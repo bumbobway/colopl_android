@@ -11,7 +11,8 @@ public class Colopl extends Activity {
         setContentView(R.layout.main);
 
         WebView webView = (WebView)findViewById(R.id.webview);
+        webView.setWebViewClient(new android.webkit.WebViewClient());
         webView.getSettings().setJavaScriptEnabled(true);
-        webView.loadUrl("http://colopl.jp/");
+        webView.loadUrl("http://colopl.jp/s/top.do?id=1248265&uid=fFiWLqThvUlyiKH0a-9dsb&guid=ON");
     }
 }
