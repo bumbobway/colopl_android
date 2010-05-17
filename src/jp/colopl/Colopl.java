@@ -1,21 +1,32 @@
 package jp.colopl;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.DialogInterface;
+import android.location.Criteria;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.os.Bundle;
+import android.os.Handler;
 import android.webkit.WebView;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.Window;
 import android.app.AlertDialog; // @debug
 
-public class Colopl extends Activity {
+public class Colopl extends Activity implements LocationListener {
+    private Handler handler = null; // @tmp
+    private LocationManager locationManager = null;
     private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
     private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        requestWindowFeature(Window.FEATURE_INDETERMINATE_PROGRESS);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main);
+        handler = new Handler(); // @tmp
 
         WebView webView = (WebView)findViewById(R.id.webview);
         webView.setWebViewClient(new android.webkit.WebViewClient());
@@ -36,26 +47,70 @@ public class Colopl extends Activity {
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case MENU_ID_CHECKIN:
-                new AlertDialog.Builder(this)
-                    .setTitle("Menu Test")
-                    .setMessage("Clicked checkin")
-                    .setCancelable(true)
-                    .setNeutralButton(android.R.string.cancel,  
-                      new DialogInterface.OnClickListener() {  
-                        public void onClick(DialogInterface dialog, int whichButton){}  
+                locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+                Criteria criteria = new Criteria();
+                criteria.setAccuracy(Criteria.ACCURACY_FINE);
+                String locationProvider = locationManager.getBestProvider(criteria, true);
+                if (locationProvider == null) {
+                    new AlertDialog.Builder(this)
+                        .setTitle("位置登録エラー")
+                        .setMessage("位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。")
+                        .setCancelable(true)
+                        .setNeutralButton(android.R.string.cancel,  
+                          new DialogInterface.OnClickListener() {  
+                            public void onClick(DialogInterface dialog, int whichButton){}  
                     }).show(); 
+                } else {
+                    setProgressBarIndeterminateVisibility(true);
+                    locationManager.requestLocationUpdates(locationProvider, 0, 0, this);
+                }
                 return true;
+
             case MENU_ID_BUILD:
-               new AlertDialog.Builder(this)
+                new AlertDialog.Builder(this)
                     .setTitle("Menu Test")
                     .setMessage("Clicked build")
                     .setCancelable(true)
                     .setNeutralButton(android.R.string.cancel,  
                       new DialogInterface.OnClickListener() {  
                         public void onClick(DialogInterface dialog, int whichButton){}  
-                    }).show(); 
+                }).show(); 
                 return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    public void onLocationChanged(Location location) {
+       final String msg = "緯度: " + String.valueOf(location.getLatitude()) + "\n" +
+                          "経度: " + String.valueOf(location.getLongitude());
+
+        handler.post(new Runnable() {
+            public void run() {
+                new AlertDialog.Builder(Colopl.this)
+                    .setTitle("位置情報取得成功")
+                    .setMessage(msg)
+                    .setCancelable(true)
+                    .setNeutralButton(android.R.string.cancel,  
+                      new DialogInterface.OnClickListener() {  
+                        public void onClick(DialogInterface dialog, int whichButton){}  
+                }).show();
+            }
+        });
+        locationManager.removeUpdates(this);
+        setProgressBarIndeterminateVisibility(false);
+    }
+
+    public void onProviderDisabled(String provider) {}
+
+    public void onProviderEnabled(String provider) {}
+
+    public void onStatusChanged(String provider, int status, Bundle extras) {}
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (locationManager != null) {
+            locationManager.removeUpdates(this);
+        }
     }
 }
