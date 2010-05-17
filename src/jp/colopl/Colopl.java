@@ -23,7 +23,7 @@ public class Colopl extends Activity implements LocationListener {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        requestWindowFeature(Window.FEATURE_INDETERMINATE_PROGRESS);
+        requestWindowFeature(Window.FEATURE_PROGRESS);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main);
         handler = new Handler(); // @tmp
@@ -61,15 +61,15 @@ public class Colopl extends Activity implements LocationListener {
                             public void onClick(DialogInterface dialog, int whichButton){}  
                     }).show(); 
                 } else {
-                    setProgressBarIndeterminateVisibility(true);
+                    setProgressBarVisibility(true);
                     locationManager.requestLocationUpdates(locationProvider, 0, 0, this);
                 }
                 return true;
 
             case MENU_ID_BUILD:
                 new AlertDialog.Builder(this)
-                    .setTitle("Menu Test")
-                    .setMessage("Clicked build")
+                    .setTitle("施設を建造")
+                    .setMessage("実装中です")
                     .setCancelable(true)
                     .setNeutralButton(android.R.string.cancel,  
                       new DialogInterface.OnClickListener() {  
@@ -92,12 +92,12 @@ public class Colopl extends Activity implements LocationListener {
                     .setCancelable(true)
                     .setNeutralButton(android.R.string.cancel,  
                       new DialogInterface.OnClickListener() {  
-                        public void onClick(DialogInterface dialog, int whichButton){}  
+                        public void onClick(DialogInterface dialog, int whichButton){}
                 }).show();
             }
         });
         locationManager.removeUpdates(this);
-        setProgressBarIndeterminateVisibility(false);
+        setProgressBarVisibility(false);
     }
 
     public void onProviderDisabled(String provider) {}
