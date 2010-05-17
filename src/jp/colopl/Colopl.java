@@ -1,6 +1,7 @@
 package jp.colopl;
 
 import android.app.Activity;
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.location.Criteria;
@@ -12,10 +13,10 @@ import android.os.Handler;
 import android.webkit.WebView;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.Window;
 import android.app.AlertDialog; // @debug
 
 public class Colopl extends Activity implements LocationListener {
+    private ProgressDialog dialog;
     private Handler handler = null; // @tmp
     private LocationManager locationManager = null;
     private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
@@ -23,7 +24,6 @@ public class Colopl extends Activity implements LocationListener {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        requestWindowFeature(Window.FEATURE_PROGRESS);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main);
         handler = new Handler(); // @tmp
@@ -61,7 +61,10 @@ public class Colopl extends Activity implements LocationListener {
                             public void onClick(DialogInterface dialog, int whichButton){}  
                     }).show(); 
                 } else {
-                    setProgressBarVisibility(true);
+                    dialog = new ProgressDialog(this);
+                    dialog.setIndeterminate(true);
+                    dialog.setMessage("位置情報取得中");
+                    dialog.show();
                     locationManager.requestLocationUpdates(locationProvider, 0, 0, this);
                 }
                 return true;
@@ -97,7 +100,7 @@ public class Colopl extends Activity implements LocationListener {
             }
         });
         locationManager.removeUpdates(this);
-        setProgressBarVisibility(false);
+        dialog.dismiss();
     }
 
     public void onProviderDisabled(String provider) {}
