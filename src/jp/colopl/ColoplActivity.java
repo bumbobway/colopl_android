@@ -15,7 +15,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.app.AlertDialog; // @debug
 
-public class Colopl extends Activity implements LocationListener {
+public class ColoplActivity extends Activity implements LocationListener {
     private Handler handler = null; // @tmp
     private ProgressDialog dialog = null;;
     private LocationManager locationManager = null;
@@ -103,7 +103,7 @@ public class Colopl extends Activity implements LocationListener {
 
         handler.post(new Runnable() {
             public void run() {
-                new AlertDialog.Builder(Colopl.this)
+                new AlertDialog.Builder(ColoplActivity.this)
                     .setTitle("位置情報取得成功")
                     .setMessage(msg)
                     .setCancelable(true)
