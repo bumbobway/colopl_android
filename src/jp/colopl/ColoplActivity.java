@@ -16,12 +16,11 @@ import android.view.MenuItem;
 import android.app.AlertDialog; // @debug
 
 public class ColoplActivity extends Activity implements LocationListener {
-
-    // --- Activity  ---------------------------------------------------------------------
     private Handler handler;
     private ProgressDialog progressDialog;
     private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
     private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
+    private LocationManager locationManager;
 
     // 画面の作成時
     @Override
@@ -34,6 +33,16 @@ public class ColoplActivity extends Activity implements LocationListener {
         webView.setWebViewClient(new android.webkit.WebViewClient());
         webView.getSettings().setJavaScriptEnabled(true);
         webView.loadUrl("http://colopl.jp/s/top.do?id=1248265&uid=fFiWLqThvUlyiKH0a-9dsb&guid=ON");
+    }
+
+    // 画面の起動時
+    @Override
+    public void onStart() {
+        super.onStart();
+        Boolean resume = (Boolean)getLastNonConfigurationInstance(); 
+        if (resume != null && resume == true) {
+            requestLocationUpdates();
+        }
     }
 
     // メニューボタン押下時
@@ -49,7 +58,7 @@ public class ColoplActivity extends Activity implements LocationListener {
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case MENU_ID_CHECKIN:
-                checkIn();
+                requestLocationUpdates();
                 return true;
 
             case MENU_ID_BUILD:
@@ -73,11 +82,15 @@ public class ColoplActivity extends Activity implements LocationListener {
         removeLocationUpdates();
     }
 
-    // --- Location  ---------------------------------------------------------------------
-    private LocationManager locationManager;
+    // デバイス回転時
+    @Override
+    public Object onRetainNonConfigurationInstance() {
+        final Boolean resume = (progressDialog != null && progressDialog.isShowing());
+        return resume;
+    }
 
-    // 現在位置の取得実行
-    private void checkIn() {
+    // 現在位置の取得
+    private void requestLocationUpdates() {
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         Criteria criteria = new Criteria();
         criteria.setAccuracy(Criteria.ACCURACY_COARSE);
@@ -130,7 +143,7 @@ public class ColoplActivity extends Activity implements LocationListener {
     public void onProviderEnabled(String provider) {}
     public void onStatusChanged(String provider, int status, Bundle extras) {}
 
-    // Location listenを中止
+    // Location listeningを中止
     private void removeLocationUpdates() {
         if (locationManager != null) {
             locationManager.removeUpdates(this);
