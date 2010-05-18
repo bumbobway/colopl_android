@@ -16,9 +16,10 @@ import android.view.MenuItem;
 import android.app.AlertDialog; // @debug
 
 public class ColoplActivity extends Activity implements LocationListener {
+
+    // --- Activity  ---------------------------------------------------------------------
     private Handler handler;
-    private ProgressDialog dialog;
-    private LocationManager locationManager;
+    private ProgressDialog progressDialog;
     private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
     private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
 
@@ -47,31 +48,7 @@ public class ColoplActivity extends Activity implements LocationListener {
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case MENU_ID_CHECKIN:
-                locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-                Criteria criteria = new Criteria();
-                criteria.setAccuracy(Criteria.ACCURACY_COARSE);
-                String locationProvider = locationManager.getBestProvider(criteria, true);
-                if (locationProvider == null) {
-                    new AlertDialog.Builder(this)
-                        .setTitle("位置登録エラー")
-                        .setMessage("位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。")
-                        .setCancelable(true)
-                        .setNeutralButton(android.R.string.ok,
-                          new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int whichButton){}
-                    }).show();
-                } else {
-                    dialog = new ProgressDialog(this);
-                    dialog.setIndeterminate(true);
-                    dialog.setMessage("位置情報取得中");
-                    dialog.setButton("中止", new DialogInterface.OnClickListener(){
-                        public void onClick(DialogInterface dialog, int whichButton) {
-                            removeLocationUpdates();
-                        }
-                    });
-                    dialog.show();
-                    locationManager.requestLocationUpdates(locationProvider, 10000, 0, this);
-                }
+                checkIn();
                 return true;
 
             case MENU_ID_BUILD:
@@ -87,6 +64,15 @@ public class ColoplActivity extends Activity implements LocationListener {
         }
         return super.onOptionsItemSelected(item);
     }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        removeLocationUpdates();
+    }
+
+    // --- Location  ---------------------------------------------------------------------
+    private LocationManager locationManager;
 
     public void onLocationChanged(Location location) {
         final String msg = "緯度: " + String.valueOf(location.getLatitude()) + "\n" +
@@ -113,18 +99,40 @@ public class ColoplActivity extends Activity implements LocationListener {
 
     public void onStatusChanged(String provider, int status, Bundle extras) {}
 
-    @Override
-    protected void onPause() {
-        super.onPause();
-        removeLocationUpdates();
+    private void checkIn() {
+        locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        Criteria criteria = new Criteria();
+        criteria.setAccuracy(Criteria.ACCURACY_COARSE);
+        String locationProvider = locationManager.getBestProvider(criteria, true);
+        if (locationProvider == null) {
+            new AlertDialog.Builder(this)
+                .setTitle("位置登録エラー")
+                .setMessage("位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。")
+                .setCancelable(true)
+                .setNeutralButton(android.R.string.ok,
+                  new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int whichButton){}
+            }).show();
+        } else {
+            progressDialog = new ProgressDialog(this);
+            progressDialog.setIndeterminate(true);
+            progressDialog.setMessage("位置情報取得中");
+            progressDialog.setButton("中止", new DialogInterface.OnClickListener(){
+                public void onClick(DialogInterface dialog, int whichButton) {
+                    removeLocationUpdates();
+                }
+            });
+            progressDialog.show();
+            locationManager.requestLocationUpdates(locationProvider, 10000, 0, this);
+        }
     }
 
     private void removeLocationUpdates() {
         if (locationManager != null) {
             locationManager.removeUpdates(this);
         }
-        if (dialog != null) {
-            dialog.dismiss();
+        if (progressDialog != null) {
+            progressDialog.dismiss();
         }
     }
 }
