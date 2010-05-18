@@ -19,9 +19,9 @@ public class ColoplActivity extends Activity implements LocationListener {
     private ColoplTask task;
     private Handler handler;
     private ProgressDialog progressDialog;
+    private LocationManager locationManager;
     private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
     private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
-    private LocationManager locationManager;
 
     // デバイス回転時に処理状態を保持するプライベートstaticクラス
     private static class ColoplTask {
