@@ -69,7 +69,7 @@ public class ColoplActivity extends Activity implements LocationListener {
     private void requestLocationUpdates() {
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         Criteria criteria = new Criteria();
-        criteria.setAccuracy(Criteria.ACCURACY_COARSE);
+        criteria.setAccuracy(Criteria.ACCURACY_FINE);
         String locationProvider = locationManager.getBestProvider(criteria, true);
         if (locationProvider == null) {
             new AlertDialog.Builder(this)
@@ -83,7 +83,7 @@ public class ColoplActivity extends Activity implements LocationListener {
         } else {
             progressDialog = new ProgressDialog(this);
             progressDialog.setIndeterminate(true);
-            progressDialog.setMessage("位置情報取得中");
+            progressDialog.setMessage(locationProvider.toUpperCase()+"位置情報取得中");
             progressDialog.setButton("中止", new DialogInterface.OnClickListener(){
                 public void onClick(DialogInterface dialog, int whichButton) {
                     removeLocationUpdates();
