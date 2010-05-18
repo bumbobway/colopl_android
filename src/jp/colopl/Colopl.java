@@ -56,10 +56,10 @@ public class Colopl extends Activity implements LocationListener {
                         .setTitle("位置登録エラー")
                         .setMessage("位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。")
                         .setCancelable(true)
-                        .setNeutralButton(android.R.string.cancel,  
-                          new DialogInterface.OnClickListener() {  
-                            public void onClick(DialogInterface dialog, int whichButton){}  
-                    }).show(); 
+                        .setNeutralButton(android.R.string.ok,
+                          new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface dialog, int whichButton){}
+                    }).show();
                 } else {
                     dialog = new ProgressDialog(this);
                     dialog.setIndeterminate(true);
@@ -79,9 +79,9 @@ public class Colopl extends Activity implements LocationListener {
                     .setTitle("施設を建造")
                     .setMessage("実装中です")
                     .setCancelable(true)
-                    .setNeutralButton(android.R.string.cancel,  
-                      new DialogInterface.OnClickListener() {  
-                        public void onClick(DialogInterface dialog, int whichButton){}  
+                    .setNeutralButton(android.R.string.ok,
+                      new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int whichButton){}
                 }).show(); 
                 return true;
         }
@@ -107,8 +107,8 @@ public class Colopl extends Activity implements LocationListener {
                     .setTitle("位置情報取得成功")
                     .setMessage(msg)
                     .setCancelable(true)
-                    .setNeutralButton(android.R.string.cancel,  
-                      new DialogInterface.OnClickListener() {  
+                    .setNeutralButton(android.R.string.ok,
+                      new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface dialog, int whichButton){}
                 }).show();
             }
