@@ -88,15 +88,6 @@ public class ColoplActivity extends Activity implements LocationListener {
         return super.onOptionsItemSelected(item);
     }
 
-    private void removeLocationUpdates() {
-        if (locationManager != null) {
-            locationManager.removeUpdates(this);
-        }
-        if (dialog != null) {
-            dialog.dismiss();
-        }
-    }
-
     public void onLocationChanged(Location location) {
         final String msg = "緯度: " + String.valueOf(location.getLatitude()) + "\n" +
                            "経度: " + String.valueOf(location.getLongitude());
@@ -126,5 +117,14 @@ public class ColoplActivity extends Activity implements LocationListener {
     protected void onPause() {
         super.onPause();
         removeLocationUpdates();
+    }
+
+    private void removeLocationUpdates() {
+        if (locationManager != null) {
+            locationManager.removeUpdates(this);
+        }
+        if (dialog != null) {
+            dialog.dismiss();
+        }
     }
 }
