@@ -98,8 +98,8 @@ public class Colopl extends Activity implements LocationListener {
     }
 
     public void onLocationChanged(Location location) {
-       final String msg = "緯度: " + String.valueOf(location.getLatitude()) + "\n" +
-                          "経度: " + String.valueOf(location.getLongitude());
+        final String msg = "緯度: " + String.valueOf(location.getLatitude()) + "\n" +
+                           "経度: " + String.valueOf(location.getLongitude());
 
         handler.post(new Runnable() {
             public void run() {
