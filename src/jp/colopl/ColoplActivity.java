@@ -70,7 +70,7 @@ public class ColoplActivity extends Activity implements LocationListener {
                         }
                     });
                     dialog.show();
-                    locationManager.requestLocationUpdates(locationProvider, 0, 0, this);
+                    locationManager.requestLocationUpdates(locationProvider, 10000, 0, this);
                 }
                 return true;
 
