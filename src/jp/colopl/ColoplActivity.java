@@ -16,9 +16,9 @@ import android.view.MenuItem;
 import android.app.AlertDialog; // @debug
 
 public class ColoplActivity extends Activity implements LocationListener {
-    private Handler handler = null; // @tmp
-    private ProgressDialog dialog = null;
-    private LocationManager locationManager = null;
+    private Handler handler;
+    private ProgressDialog dialog;
+    private LocationManager locationManager;
     private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
     private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
 
@@ -26,7 +26,7 @@ public class ColoplActivity extends Activity implements LocationListener {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main);
-        handler = new Handler(); // @tmp
+        handler = new Handler();
 
         WebView webView = (WebView)findViewById(R.id.webview);
         webView.setWebViewClient(new android.webkit.WebViewClient());
