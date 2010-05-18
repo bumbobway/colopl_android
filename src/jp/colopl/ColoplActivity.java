@@ -16,7 +16,6 @@ import android.view.MenuItem;
 import android.app.AlertDialog; // @debug
 
 public class ColoplActivity extends Activity implements LocationListener {
-    private static Boolean isPending = false;
     private Handler handler;
     private ProgressDialog progressDialog;
     private LocationManager locationManager;
@@ -34,15 +33,6 @@ public class ColoplActivity extends Activity implements LocationListener {
         webView.setWebViewClient(new android.webkit.WebViewClient());
         webView.getSettings().setJavaScriptEnabled(true);
         webView.loadUrl("http://colopl.jp/s/top.do?id=1248265&uid=fFiWLqThvUlyiKH0a-9dsb&guid=ON");
-    }
-
-    // 画面の起動時
-    @Override
-    public void onStart() {
-        super.onStart();
-        if (isPending) {
-            requestLocationUpdates();
-        }
     }
 
     // メニューボタン押下時
@@ -99,7 +89,6 @@ public class ColoplActivity extends Activity implements LocationListener {
                     removeLocationUpdates();
                 }
             });
-            isPending = true;
             progressDialog.show();
             locationManager.requestLocationUpdates(locationProvider, 10000, 0, this);
         }
@@ -138,6 +127,5 @@ public class ColoplActivity extends Activity implements LocationListener {
         if (progressDialog != null && progressDialog.isShowing()) {
             progressDialog.dismiss();
         }
-        isPending = false;
     }
 }
