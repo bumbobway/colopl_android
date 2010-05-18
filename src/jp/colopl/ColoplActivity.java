@@ -16,17 +16,12 @@ import android.view.MenuItem;
 import android.app.AlertDialog; // @debug
 
 public class ColoplActivity extends Activity implements LocationListener {
-    private ColoplTask task;
+    private static Boolean isPending = false;
     private Handler handler;
     private ProgressDialog progressDialog;
     private LocationManager locationManager;
     private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
     private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
-
-    // デバイス回転時に処理状態を保持するプライベートstaticクラス
-    private static class ColoplTask {
-        public Boolean isPending = false;
-    }
 
     // 画面の作成時
     @Override
@@ -45,13 +40,8 @@ public class ColoplActivity extends Activity implements LocationListener {
     @Override
     public void onStart() {
         super.onStart();
-        task = (ColoplTask)getLastNonConfigurationInstance(); 
-        if (task == null) {
-            task = new ColoplTask();
-        } else {
-            if (task.isPending) {
-                requestLocationUpdates();
-            }
+        if (isPending) {
+            requestLocationUpdates();
         }
     }
 
@@ -85,12 +75,6 @@ public class ColoplActivity extends Activity implements LocationListener {
         return super.onOptionsItemSelected(item);
     }
 
-    // デバイス回転時
-    @Override
-    public Object onRetainNonConfigurationInstance() {
-        return task;
-    }
-
     // 現在位置の取得
     private void requestLocationUpdates() {
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
@@ -115,7 +99,7 @@ public class ColoplActivity extends Activity implements LocationListener {
                     removeLocationUpdates();
                 }
             });
-            task.isPending = true;
+            isPending = true;
             progressDialog.show();
             locationManager.requestLocationUpdates(locationProvider, 10000, 0, this);
         }
@@ -154,6 +138,6 @@ public class ColoplActivity extends Activity implements LocationListener {
         if (progressDialog != null && progressDialog.isShowing()) {
             progressDialog.dismiss();
         }
-        task.isPending = false;
+        isPending = false;
     }
 }
