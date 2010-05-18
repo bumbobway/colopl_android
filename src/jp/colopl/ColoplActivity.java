@@ -23,6 +23,7 @@ public class ColoplActivity extends Activity implements LocationListener {
     private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
     private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
 
+    // 画面の作成時
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -35,7 +36,7 @@ public class ColoplActivity extends Activity implements LocationListener {
         webView.loadUrl("http://colopl.jp/s/top.do?id=1248265&uid=fFiWLqThvUlyiKH0a-9dsb&guid=ON");
     }
 
-    // メニューボタン押下時に実行
+    // メニューボタン押下時
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         menu.add(Menu.NONE, MENU_ID_CHECKIN, Menu.NONE, "位置登録").setIcon(android.R.drawable.ic_menu_myplaces);
@@ -43,7 +44,7 @@ public class ColoplActivity extends Activity implements LocationListener {
         return super.onCreateOptionsMenu(menu); 
     }
 
-    //メニューアイテム押下時に実行
+    //メニューアイテム押下時
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
@@ -65,6 +66,7 @@ public class ColoplActivity extends Activity implements LocationListener {
         return super.onOptionsItemSelected(item);
     }
 
+    // 表示中断時
     @Override
     protected void onPause() {
         super.onPause();
@@ -74,31 +76,7 @@ public class ColoplActivity extends Activity implements LocationListener {
     // --- Location  ---------------------------------------------------------------------
     private LocationManager locationManager;
 
-    public void onLocationChanged(Location location) {
-        final String msg = "緯度: " + String.valueOf(location.getLatitude()) + "\n" +
-                           "経度: " + String.valueOf(location.getLongitude());
-
-        handler.post(new Runnable() {
-            public void run() {
-                new AlertDialog.Builder(ColoplActivity.this)
-                    .setTitle("位置情報取得成功")
-                    .setMessage(msg)
-                    .setCancelable(true)
-                    .setNeutralButton(android.R.string.ok,
-                      new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface dialog, int whichButton){}
-                }).show();
-            }
-        });
-        removeLocationUpdates();
-    }
-
-    public void onProviderDisabled(String provider) {}
-
-    public void onProviderEnabled(String provider) {}
-
-    public void onStatusChanged(String provider, int status, Bundle extras) {}
-
+    // 現在位置の取得実行
     private void checkIn() {
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         Criteria criteria = new Criteria();
@@ -127,6 +105,32 @@ public class ColoplActivity extends Activity implements LocationListener {
         }
     }
 
+    // 現在位置が取得できた場合
+    public void onLocationChanged(Location location) {
+        final String msg = "緯度: " + String.valueOf(location.getLatitude()) + "\n" +
+                           "経度: " + String.valueOf(location.getLongitude());
+
+        handler.post(new Runnable() {
+            public void run() {
+                new AlertDialog.Builder(ColoplActivity.this)
+                    .setTitle("位置情報取得成功")
+                    .setMessage(msg)
+                    .setCancelable(true)
+                    .setNeutralButton(android.R.string.ok,
+                      new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int whichButton){}
+                }).show();
+            }
+        });
+        removeLocationUpdates();
+    }
+
+    // LocationListenerの実装に必要なメソッド
+    public void onProviderDisabled(String provider) {}
+    public void onProviderEnabled(String provider) {}
+    public void onStatusChanged(String provider, int status, Bundle extras) {}
+
+    // Location listenを中止
     private void removeLocationUpdates() {
         if (locationManager != null) {
             locationManager.removeUpdates(this);
