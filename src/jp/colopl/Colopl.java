@@ -16,8 +16,8 @@ import android.view.MenuItem;
 import android.app.AlertDialog; // @debug
 
 public class Colopl extends Activity implements LocationListener {
-    private ProgressDialog dialog;
     private Handler handler = null; // @tmp
+    private ProgressDialog dialog = null;;
     private LocationManager locationManager = null;
     private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
     private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
@@ -64,6 +64,11 @@ public class Colopl extends Activity implements LocationListener {
                     dialog = new ProgressDialog(this);
                     dialog.setIndeterminate(true);
                     dialog.setMessage("位置情報取得中");
+                    dialog.setButton("中止", new DialogInterface.OnClickListener(){
+                        public void onClick(DialogInterface dialog, int whichButton) {
+                            stopLocationUpdates();
+                        }
+                    });
                     dialog.show();
                     locationManager.requestLocationUpdates(locationProvider, 0, 0, this);
                 }
@@ -83,6 +88,15 @@ public class Colopl extends Activity implements LocationListener {
         return super.onOptionsItemSelected(item);
     }
 
+    private void stopLocationUpdates() {
+        if (locationManager != null) {
+            locationManager.removeUpdates(this);
+        }
+        if (dialog != null) {
+            dialog.dismiss();
+        }
+    }
+
     public void onLocationChanged(Location location) {
        final String msg = "緯度: " + String.valueOf(location.getLatitude()) + "\n" +
                           "経度: " + String.valueOf(location.getLongitude());
@@ -99,8 +113,7 @@ public class Colopl extends Activity implements LocationListener {
                 }).show();
             }
         });
-        locationManager.removeUpdates(this);
-        dialog.dismiss();
+        stopLocationUpdates();
     }
 
     public void onProviderDisabled(String provider) {}
@@ -112,8 +125,6 @@ public class Colopl extends Activity implements LocationListener {
     @Override
     protected void onPause() {
         super.onPause();
-        if (locationManager != null) {
-            locationManager.removeUpdates(this);
-        }
+        stopLocationUpdates();
     }
 }
