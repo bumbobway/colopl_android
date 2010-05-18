@@ -16,11 +16,17 @@ import android.view.MenuItem;
 import android.app.AlertDialog; // @debug
 
 public class ColoplActivity extends Activity implements LocationListener {
+    private ColoplTask task;
     private Handler handler;
     private ProgressDialog progressDialog;
     private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
     private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
     private LocationManager locationManager;
+
+    // デバイス回転時に処理状態を保持するプライベートstaticクラス
+    private static class ColoplTask {
+        public Boolean isPending = false;
+    }
 
     // 画面の作成時
     @Override
@@ -39,9 +45,13 @@ public class ColoplActivity extends Activity implements LocationListener {
     @Override
     public void onStart() {
         super.onStart();
-        Boolean resume = (Boolean)getLastNonConfigurationInstance(); 
-        if (resume != null && resume == true) {
-            requestLocationUpdates();
+        task = (ColoplTask)getLastNonConfigurationInstance(); 
+        if (task == null) {
+            task = new ColoplTask();
+        } else {
+            if (task.isPending) {
+                requestLocationUpdates();
+            }
         }
     }
 
@@ -75,18 +85,10 @@ public class ColoplActivity extends Activity implements LocationListener {
         return super.onOptionsItemSelected(item);
     }
 
-    // 表示中断時
-    @Override
-    protected void onPause() {
-        super.onPause();
-        removeLocationUpdates();
-    }
-
     // デバイス回転時
     @Override
     public Object onRetainNonConfigurationInstance() {
-        final Boolean resume = (progressDialog != null && progressDialog.isShowing());
-        return resume;
+        return task;
     }
 
     // 現在位置の取得
@@ -113,6 +115,7 @@ public class ColoplActivity extends Activity implements LocationListener {
                     removeLocationUpdates();
                 }
             });
+            task.isPending = true;
             progressDialog.show();
             locationManager.requestLocationUpdates(locationProvider, 10000, 0, this);
         }
@@ -151,5 +154,6 @@ public class ColoplActivity extends Activity implements LocationListener {
         if (progressDialog != null && progressDialog.isShowing()) {
             progressDialog.dismiss();
         }
+        task.isPending = false;
     }
 }
