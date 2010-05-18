@@ -48,7 +48,7 @@ public class ColoplActivity extends Activity implements LocationListener {
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case MENU_ID_CHECKIN:
-                requestLocationUpdates();
+                requestLocationUpdates(null);
                 return true;
 
             case MENU_ID_BUILD:
@@ -66,11 +66,13 @@ public class ColoplActivity extends Activity implements LocationListener {
     }
 
     // 現在位置の取得
-    private void requestLocationUpdates() {
+    private void requestLocationUpdates(String locationProvider) {
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-        Criteria criteria = new Criteria();
-        criteria.setAccuracy(Criteria.ACCURACY_FINE);
-        String locationProvider = locationManager.getBestProvider(criteria, true);
+        if (locationProvider == null) {
+            Criteria criteria = new Criteria();
+            criteria.setAccuracy(Criteria.ACCURACY_FINE);
+            locationProvider = locationManager.getBestProvider(criteria, true);
+        }
         if (locationProvider == null) {
             new AlertDialog.Builder(this)
                 .setTitle("位置登録エラー")
@@ -84,11 +86,20 @@ public class ColoplActivity extends Activity implements LocationListener {
             progressDialog = new ProgressDialog(this);
             progressDialog.setIndeterminate(true);
             progressDialog.setMessage(locationProvider.toUpperCase()+"位置情報取得中");
-            progressDialog.setButton("中止", new DialogInterface.OnClickListener(){
+            if (locationProvider.equalsIgnoreCase("gps") && locationManager.isProviderEnabled("network")) {
+                progressDialog.setButton("WIFIを利用", new DialogInterface.OnClickListener(){
+                    public void onClick(DialogInterface dialog, int whichButton) {
+                        removeLocationUpdates();
+                        requestLocationUpdates("network");
+                    }
+                });
+            }
+            progressDialog.setButton2("中止", new DialogInterface.OnClickListener(){
                 public void onClick(DialogInterface dialog, int whichButton) {
                     removeLocationUpdates();
                 }
             });
+
             progressDialog.show();
             locationManager.requestLocationUpdates(locationProvider, 10000, 0, this);
         }
