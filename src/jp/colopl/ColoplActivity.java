@@ -66,7 +66,7 @@ public class ColoplActivity extends Activity implements LocationListener {
                     dialog.setMessage("位置情報取得中");
                     dialog.setButton("中止", new DialogInterface.OnClickListener(){
                         public void onClick(DialogInterface dialog, int whichButton) {
-                            stopLocationUpdates();
+                            removeLocationUpdates();
                         }
                     });
                     dialog.show();
@@ -88,7 +88,7 @@ public class ColoplActivity extends Activity implements LocationListener {
         return super.onOptionsItemSelected(item);
     }
 
-    private void stopLocationUpdates() {
+    private void removeLocationUpdates() {
         if (locationManager != null) {
             locationManager.removeUpdates(this);
         }
@@ -113,7 +113,7 @@ public class ColoplActivity extends Activity implements LocationListener {
                 }).show();
             }
         });
-        stopLocationUpdates();
+        removeLocationUpdates();
     }
 
     public void onProviderDisabled(String provider) {}
@@ -125,6 +125,6 @@ public class ColoplActivity extends Activity implements LocationListener {
     @Override
     protected void onPause() {
         super.onPause();
-        stopLocationUpdates();
+        removeLocationUpdates();
     }
 }
