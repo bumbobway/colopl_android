@@ -135,7 +135,7 @@ public class ColoplActivity extends Activity implements LocationListener {
         if (locationManager != null) {
             locationManager.removeUpdates(this);
         }
-        if (progressDialog != null) {
+        if (progressDialog != null && progressDialog.isShowing()) {
             progressDialog.dismiss();
         }
     }
