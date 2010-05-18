@@ -17,7 +17,7 @@ import android.app.AlertDialog; // @debug
 
 public class ColoplActivity extends Activity implements LocationListener {
     private Handler handler = null; // @tmp
-    private ProgressDialog dialog = null;;
+    private ProgressDialog dialog = null;
     private LocationManager locationManager = null;
     private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
     private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
