@@ -49,7 +49,7 @@ public class ColoplActivity extends Activity implements LocationListener {
             case MENU_ID_CHECKIN:
                 locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
                 Criteria criteria = new Criteria();
-                criteria.setAccuracy(Criteria.ACCURACY_FINE);
+                criteria.setAccuracy(Criteria.ACCURACY_COARSE);
                 String locationProvider = locationManager.getBestProvider(criteria, true);
                 if (locationProvider == null) {
                     new AlertDialog.Builder(this)
