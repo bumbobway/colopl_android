@@ -1,6 +1,11 @@
 package jp.colopl;
 
-import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.http.NameValuePair;
+import org.apache.http.message.BasicNameValuePair;
+import org.json.JSONObject;
 
 import android.app.Activity;
 import android.app.ProgressDialog;
@@ -34,7 +39,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		WebView webView = (WebView)findViewById(R.id.webview);
 		webView.setWebViewClient(new android.webkit.WebViewClient());
 		webView.getSettings().setJavaScriptEnabled(true);
-		webView.loadUrl("http://colopl.jp/s/top.do?id=1248265&uid=fFiWLqThvUlyiKH0a-9dsb&guid=ON");
+		webView.loadUrl(ColoplConfig.homeUrl);
 	}
 
 	// メニューボタン押下時
@@ -109,21 +114,43 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 	// 現在位置が取得できた場合
 	public void onLocationChanged(Location location) {
-		final String msg = "緯度: " + String.valueOf(location.getLatitude()) + "\n" +
-						   "経度: " + String.valueOf(location.getLongitude());
+		// @todo: 数回tokenの取得をトライ
+		String token = ColoplUtil.getToken();
+		if (token != null) {
+			final String json = "{\"latitude\":\""+String.valueOf(Math.round(location.getLatitude()*3600))+"\" "+
+				                 "\"longitude\":\""+String.valueOf(Math.round(location.getLongitude()*3600))+"\" "+
+				                 "\"accuracy\":\""+String.valueOf(location.getAccuracy())+"\" "+
+				                 "\"token\":\""+token+"\"}";
 
-		handler.post(new Runnable() {
-			public void run() {
-				new AlertDialog.Builder(ColoplActivity.this)
-					.setTitle("位置情報取得成功")
-					.setMessage(msg)
-					.setCancelable(true)
-					.setNeutralButton(android.R.string.ok,
-					  new DialogInterface.OnClickListener() {
-						public void onClick(DialogInterface dialog, int whichButton){}
-				}).show();
+
+			List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+			postData.add(new BasicNameValuePair("location", json));
+			String result = ColoplUtil.httpPost(ColoplConfig.locationDoUrl, postData);
+			Boolean stat = false;
+			if (result != null) {
+				try {
+					JSONObject jsonObject = new JSONObject(result);
+					if (jsonObject != null && jsonObject.getString("result").equals("ok")) {
+						stat = true;
+					}
+				} catch(Exception e) {
+				}
 			}
-		});
+			final String body = stat ? "ok" : "no";
+			
+    		handler.post(new Runnable() {
+    			public void run() {
+    				new AlertDialog.Builder(ColoplActivity.this)
+    					.setTitle("結果")
+    					.setMessage(body)
+    					.setCancelable(true)
+    					.setNeutralButton(android.R.string.ok,
+    					  new DialogInterface.OnClickListener() {
+    						public void onClick(DialogInterface dialog, int whichButton){}
+    				}).show();
+    			}
+    		});
+		}
 		removeLocationUpdates();
 	}
 

@@ -3,25 +3,72 @@ package jp.colopl;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.List;
 
-import android.util.Log;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpResponse;
+import org.apache.http.NameValuePair;
+import org.apache.http.client.HttpClient;
+import org.apache.http.client.entity.UrlEncodedFormEntity;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.impl.client.DefaultHttpClient;
+import org.json.JSONObject;
 
 public class ColoplUtil {
+	public static String readInputStream(InputStream in) {
+		try {
+			byte content[] = new byte[1024];
+			in.read(content);
+			in.close();
+			return new String(content);
+		} catch (Exception e) {
+		}
+		return null;
+	}
+
 	public static String getContentsHttp(String stringURL) {
 		try {
 			URL url = new URL(stringURL);
 			HttpURLConnection http = (HttpURLConnection)url.openConnection();
 			http.setRequestMethod("GET");
 			http.connect();
-			InputStream in = http.getInputStream();
-			byte b[] = new byte[1024];
-			in.read(b);
-			in.close();
+			String content = readInputStream(http.getInputStream());
 			http.disconnect();
-			return new String(b);
+			return content;
 		} catch(Exception e) {
-			Log.d("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "Error!!!!!");
-			return null;
 		}
+		return null;
+	}
+
+	public static String getToken() {
+		String contents = ColoplUtil.getContentsHttp(ColoplConfig.locationUrl);
+		if (contents != null) {
+			try {
+				JSONObject json = new JSONObject(contents);
+				if (json != null) {
+					return json.getString("token");
+				}
+			} catch(Exception e) {
+			}
+		}
+		return null;
+	}
+
+	public static String httpPost(String url, List<NameValuePair> postData) {
+		HttpClient httpclient = new DefaultHttpClient();
+		HttpPost httppost = new HttpPost(url);
+
+		try {  
+			httppost.setEntity(new UrlEncodedFormEntity(postData));
+			HttpResponse response = httpclient.execute(httppost);  
+			if (response != null) {
+				HttpEntity entity = response.getEntity();
+				if (entity != null) {
+					return readInputStream(entity.getContent());
+				}
+			}
+		} catch (Exception e) {  
+		}
+		return null;
 	}
 }
