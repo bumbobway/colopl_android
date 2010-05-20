@@ -111,7 +111,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		}
 	}
 
-	// 現在位置が取得できた場合
+	// 現在位置が取得時
 	public void onLocationChanged(Location location) {
 		// 3km以上の精度は有効とみなさない
 		float accuracy = location.getAccuracy();
@@ -137,24 +137,23 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 		// 位置登録の為のJSON文字列生成
 		String json =
-			"{\"latitude\":\""+String.valueOf(Math.round(location.getLatitude()*3600))+"\" "+
-			 "\"longitude\":\""+String.valueOf(Math.round(location.getLongitude()*3600))+"\" "+
-			 "\"accuracy\":\""+String.valueOf(accuracy)+"\" "+
+			"{\"latitude\":\""+String.valueOf(Math.round(location.getLatitude()*3600))+"\", "+
+			 "\"longitude\":\""+String.valueOf(Math.round(location.getLongitude()*3600))+"\", "+
+			 "\"accuracy\":\""+String.valueOf(accuracy)+"\", "+
 			 "\"token\":\""+token+"\"}";
 
 		// JSON文字列をAESで暗号化
-		char[] encoded = null;
+		char[] jsonBase64Char = null;
 		try {
-			byte[] encryptedJson = ColoplUtil.encryptAes(json);
-			encoded = Base64Coder.encode(encryptedJson); 
+			byte[] jsonEncrypted = ColoplUtil.encryptAes(json);
+			jsonBase64Char = Base64Coder.encode(jsonEncrypted);
 		} catch(Exception e) {
 			Log.d("--- encryptAes Exception ---", "here", e);
 		}
-		final char[] encodedJson = encoded;
 
 		// サーバーに位置データをPOSTして結果を取得
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
-		postData.add(new BasicNameValuePair("location", json));
+		postData.add(new BasicNameValuePair("location", String.valueOf(jsonBase64Char)));
 		String result = ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData);
 		Boolean stat = false;
 		if (result != null) {
@@ -173,7 +172,7 @@ public class ColoplActivity extends Activity implements LocationListener {
     		public void run() {
     			new AlertDialog.Builder(ColoplActivity.this)
     				.setTitle("結果")
-    				.setMessage(String.valueOf(encodedJson))
+    				.setMessage(body)
     				.setCancelable(true)
     				.setNeutralButton(android.R.string.ok,
     				  new DialogInterface.OnClickListener() {
