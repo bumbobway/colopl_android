@@ -33,8 +33,8 @@ public class ColoplUtil {
 			URL url = new URL(stringURL);
 			HttpURLConnection http = (HttpURLConnection)url.openConnection();
 			http.setRequestMethod("GET");
-			http.setConnectTimeout(ColoplConfig.httpTimeout);
-			http.setReadTimeout(ColoplConfig.httpTimeout);
+			http.setConnectTimeout(ColoplConfig.httpTimeout.connect);
+			http.setReadTimeout(ColoplConfig.httpTimeout.read);
 			http.connect();
 			String content = readInputStream(http.getInputStream());
 			http.disconnect();
@@ -45,7 +45,7 @@ public class ColoplUtil {
 	}
 
 	public static String getToken() {
-		String contents = ColoplUtil.getContentsHttp(ColoplConfig.locationUrl);
+		String contents = ColoplUtil.getContentsHttp(ColoplConfig.url.token);
 		if (contents != null) {
 			try {
 				JSONObject json = new JSONObject(contents);
@@ -61,8 +61,8 @@ public class ColoplUtil {
 	public static String httpPost(String url, List<NameValuePair> postData) {
 		HttpClient httpclient = new DefaultHttpClient();
 		HttpParams httpParams = httpclient.getParams();
-		HttpConnectionParams.setConnectionTimeout(httpParams, ColoplConfig.httpTimeout);
-		HttpConnectionParams.setSoTimeout(httpParams, ColoplConfig.httpTimeout);
+		HttpConnectionParams.setConnectionTimeout(httpParams, ColoplConfig.httpTimeout.connect);
+		HttpConnectionParams.setSoTimeout(httpParams, ColoplConfig.httpTimeout.read);
 		HttpPost httppost = new HttpPost(url);
 
 		try {  

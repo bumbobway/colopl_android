@@ -37,7 +37,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		WebView webView = (WebView)findViewById(R.id.webview);
 		webView.setWebViewClient(new android.webkit.WebViewClient());
 		webView.getSettings().setJavaScriptEnabled(true);
-		webView.loadUrl(ColoplConfig.homeUrl);
+		webView.loadUrl(ColoplConfig.url.home);
 	}
 
 	// メニューボタン押下時
@@ -123,7 +123,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 			List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 			postData.add(new BasicNameValuePair("location", json));
-			String result = ColoplUtil.httpPost(ColoplConfig.locationDoUrl, postData);
+			String result = ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData);
 			Boolean stat = false;
 			if (result != null) {
 				try {
