@@ -5,6 +5,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.List;
 
+import javax.crypto.Cipher;
+import javax.crypto.spec.SecretKeySpec;
+
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
@@ -78,4 +81,11 @@ public class ColoplUtil {
 		}
 		return null;
 	}
+
+    public static byte[] encryptAes(String text) throws Exception {
+        SecretKeySpec sksSpec = new SecretKeySpec(ColoplConfig.crypto.key.getBytes(), "AES");
+        Cipher cipher = Cipher.getInstance("AES");
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, sksSpec);
+        return cipher.doFinal(text.getBytes());
+    }
 }

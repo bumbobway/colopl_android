@@ -16,6 +16,7 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.webkit.WebView;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.app.AlertDialog; // @debug
@@ -116,43 +117,72 @@ public class ColoplActivity extends Activity implements LocationListener {
 		float accuracy = location.getAccuracy();
 		if (accuracy > 3000) return;
 
-		// @todo: 数回tokenの取得をトライ
-		String token = ColoplUtil.getToken();
-		if (token != null) {
-			final String json =
-				"{\"latitude\":\""+String.valueOf(Math.round(location.getLatitude()*3600))+"\" "+
-				 "\"longitude\":\""+String.valueOf(Math.round(location.getLongitude()*3600))+"\" "+
-				 "\"accuracy\":\""+String.valueOf(accuracy)+"\" "+
-				 "\"token\":\""+token+"\"}";
-
-//			List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
-//			postData.add(new BasicNameValuePair("location", json));
-//			String result = ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData);
-//			Boolean stat = false;
-//			if (result != null) {
-//				try {
-//					JSONObject jsonObject = new JSONObject(result);
-//					if (jsonObject != null && jsonObject.getString("result").equals("ok")) {
-//						stat = true;
-//					}
-//				} catch(Exception e) {
-//				}
-//			}
-//			final String body = stat ? "ok" : "no";
-			
-    		handler.post(new Runnable() {
-    			public void run() {
-    				new AlertDialog.Builder(ColoplActivity.this)
-    					.setTitle("結果")
-    					.setMessage(json)
-    					.setCancelable(true)
-    					.setNeutralButton(android.R.string.ok,
-    					  new DialogInterface.OnClickListener() {
-    						public void onClick(DialogInterface dialog, int whichButton){}
-    				}).show();
-    			}
-    		});
+		// 位置登録の為のone time token取得
+		String token = null;
+		for (int i=0; i<3; i++) {
+			token = ColoplUtil.getToken();
+			if (token != null) break;
 		}
+		if (token == null) {
+			new AlertDialog.Builder(this)
+				.setTitle("位置登録エラー")
+				.setMessage("システムエラーが発生しました")
+				.setCancelable(true)
+				.setNeutralButton(android.R.string.ok,
+				  new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface dialog, int whichButton){}
+			}).show();
+			return;
+		}
+
+		// 位置登録の為のJSON文字列生成
+		String json =
+			"{\"latitude\":\""+String.valueOf(Math.round(location.getLatitude()*3600))+"\" "+
+			 "\"longitude\":\""+String.valueOf(Math.round(location.getLongitude()*3600))+"\" "+
+			 "\"accuracy\":\""+String.valueOf(accuracy)+"\" "+
+			 "\"token\":\""+token+"\"}";
+
+		// JSON文字列をAESで暗号化
+		char[] encoded = null;
+		try {
+			byte[] encryptedJson = ColoplUtil.encryptAes(json);
+			encoded = Base64Coder.encode(encryptedJson); 
+		} catch(Exception e) {
+			Log.d("--- encryptAes Exception ---", "here", e);
+		}
+		final char[] encodedJson = encoded;
+
+		// サーバーに位置データをPOSTして結果を取得
+		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+		postData.add(new BasicNameValuePair("location", json));
+		String result = ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData);
+		Boolean stat = false;
+		if (result != null) {
+			try {
+				JSONObject jsonObject = new JSONObject(result);
+				if (jsonObject != null && jsonObject.getString("result").equals("ok")) {
+					stat = true;
+				}
+			} catch(Exception e) {
+			}
+		}
+		final String body = stat ? "ok" : "no";
+
+		// 取得結果の表示
+    	handler.post(new Runnable() {
+    		public void run() {
+    			new AlertDialog.Builder(ColoplActivity.this)
+    				.setTitle("結果")
+    				.setMessage(String.valueOf(encodedJson))
+    				.setCancelable(true)
+    				.setNeutralButton(android.R.string.ok,
+    				  new DialogInterface.OnClickListener() {
+    					public void onClick(DialogInterface dialog, int whichButton){}
+    			}).show();
+    		}
+    	});
+
+		// 位置情報のアップデートを中止
 		removeLocationUpdates();
 	}
 

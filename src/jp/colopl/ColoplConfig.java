@@ -1,6 +1,10 @@
 package jp.colopl;
 
 public class ColoplConfig {
+	public static class crypto {
+		public static String key = "0lqGTyfyK9I2kv5.YWnSYvcywHLbZbzJ";
+	}
+
 	public static class httpTimeout { // ミリ秒
 		public static int connect = 10000; 
 		public static int read    = 10000;
