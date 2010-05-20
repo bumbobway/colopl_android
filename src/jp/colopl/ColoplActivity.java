@@ -112,15 +112,18 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 	// 現在位置が取得できた場合
 	public void onLocationChanged(Location location) {
+		int latitude  = Math.round(location.getLatitude()*3600);
+		int longitude = Math.round(location.getLongitude()*3600);
 		float accuracy = location.getAccuracy();
+
 		// 3km以上の精度は有効とみなさない
-		if (accuracy > 3000) return;
+		if (latitude == null || longitude == null || accuracy > 3000) return;
 
 		// @todo: 数回tokenの取得をトライ
 		String token = ColoplUtil.getToken();
 		if (token != null) {
-			final String json = "{\"latitude\":\""+String.valueOf(Math.round(location.getLatitude()*3600))+"\" "+
-				                 "\"longitude\":\""+String.valueOf(Math.round(location.getLongitude()*3600))+"\" "+
+			final String json = "{\"latitude\":\""+String.valueOf(latitude)+"\" "+
+				                 "\"longitude\":\""+String.valueOf(longitude)+"\" "+
 				                 "\"accuracy\":\""+String.valueOf(accuracy)+"\" "+
 				                 "\"token\":\""+token+"\"}";
 
