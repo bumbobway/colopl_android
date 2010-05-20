@@ -112,35 +112,39 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 	// 現在位置が取得できた場合
 	public void onLocationChanged(Location location) {
+		float accuracy = location.getAccuracy();
+		// 3km以上の精度は有効とみなさない
+		if (accuracy > 3000) return;
+
 		// @todo: 数回tokenの取得をトライ
 		String token = ColoplUtil.getToken();
 		if (token != null) {
 			final String json = "{\"latitude\":\""+String.valueOf(Math.round(location.getLatitude()*3600))+"\" "+
 				                 "\"longitude\":\""+String.valueOf(Math.round(location.getLongitude()*3600))+"\" "+
-				                 "\"accuracy\":\""+String.valueOf(location.getAccuracy())+"\" "+
+				                 "\"accuracy\":\""+String.valueOf(accuracy)+"\" "+
 				                 "\"token\":\""+token+"\"}";
 
 
-			List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
-			postData.add(new BasicNameValuePair("location", json));
-			String result = ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData);
-			Boolean stat = false;
-			if (result != null) {
-				try {
-					JSONObject jsonObject = new JSONObject(result);
-					if (jsonObject != null && jsonObject.getString("result").equals("ok")) {
-						stat = true;
-					}
-				} catch(Exception e) {
-				}
-			}
-			final String body = stat ? "ok" : "no";
+//			List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+//			postData.add(new BasicNameValuePair("location", json));
+//			String result = ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData);
+//			Boolean stat = false;
+//			if (result != null) {
+//				try {
+//					JSONObject jsonObject = new JSONObject(result);
+//					if (jsonObject != null && jsonObject.getString("result").equals("ok")) {
+//						stat = true;
+//					}
+//				} catch(Exception e) {
+//				}
+//			}
+//			final String body = stat ? "ok" : "no";
 			
     		handler.post(new Runnable() {
     			public void run() {
     				new AlertDialog.Builder(ColoplActivity.this)
     					.setTitle("結果")
-    					.setMessage(body)
+    					.setMessage(json)
     					.setCancelable(true)
     					.setNeutralButton(android.R.string.ok,
     					  new DialogInterface.OnClickListener() {
