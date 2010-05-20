@@ -88,4 +88,11 @@ public class ColoplUtil {
         cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, sksSpec);
         return cipher.doFinal(text.getBytes());
     }
+
+    public static String decryptAes(byte[] encrypted) throws Exception {
+		SecretKeySpec sksSpec = new SecretKeySpec(ColoplConfig.crypto.key.getBytes(), "AES");
+		Cipher cipher = Cipher.getInstance("AES");
+		cipher.init(Cipher.DECRYPT_MODE, sksSpec);
+		return new String(cipher.doFinal(encrypted));
+    }
 }
