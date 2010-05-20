@@ -12,6 +12,8 @@ import org.apache.http.client.HttpClient;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.http.params.HttpConnectionParams;
+import org.apache.http.params.HttpParams;
 import org.json.JSONObject;
 
 public class ColoplUtil {
@@ -31,6 +33,8 @@ public class ColoplUtil {
 			URL url = new URL(stringURL);
 			HttpURLConnection http = (HttpURLConnection)url.openConnection();
 			http.setRequestMethod("GET");
+			http.setConnectTimeout(ColoplConfig.httpTimeout);
+			http.setReadTimeout(ColoplConfig.httpTimeout);
 			http.connect();
 			String content = readInputStream(http.getInputStream());
 			http.disconnect();
@@ -56,6 +60,9 @@ public class ColoplUtil {
 
 	public static String httpPost(String url, List<NameValuePair> postData) {
 		HttpClient httpclient = new DefaultHttpClient();
+		HttpParams httpParams = httpclient.getParams();
+		HttpConnectionParams.setConnectionTimeout(httpParams, ColoplConfig.httpTimeout);
+		HttpConnectionParams.setSoTimeout(httpParams, ColoplConfig.httpTimeout);
 		HttpPost httppost = new HttpPost(url);
 
 		try {  
