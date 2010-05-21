@@ -26,7 +26,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
 	private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
-	private static final int MENU_ID_BUILD	 = (Menu.FIRST + 2);
+	private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
 
 	// 画面の作成時
 	@Override
@@ -137,10 +137,12 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 		// 位置登録の為のJSON文字列生成
 		String json =
-			"{\"latitude\":\""+String.valueOf(Math.round(location.getLatitude()*3600))+"\", "+
-			 "\"longitude\":\""+String.valueOf(Math.round(location.getLongitude()*3600))+"\", "+
+			"{\"latitude\":\""+String.valueOf(location.getLatitude())+"\", "+
+			 "\"longitude\":\""+String.valueOf(location.getLongitude())+"\", "+
 			 "\"accuracy\":\""+String.valueOf(accuracy)+"\", "+
 			 "\"token\":\""+token+"\"}";
+
+		Log.d("json", json);
 
 		// JSON文字列をAESで暗号化
 		char[] jsonBase64Char = null;
