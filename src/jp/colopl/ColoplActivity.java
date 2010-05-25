@@ -18,7 +18,6 @@ import android.os.Handler;
 import android.webkit.WebView;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.app.AlertDialog; // @debug
 
 public class ColoplActivity extends Activity implements LocationListener {
 	private Handler handler;
@@ -57,14 +56,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 				return true;
 
 			case MENU_ID_BUILD:
-				new AlertDialog.Builder(this)
-					.setTitle("施設を建造")
-					.setMessage("実装中です")
-					.setCancelable(true)
-					.setNeutralButton(android.R.string.ok,
-					  new DialogInterface.OnClickListener() {
-						public void onClick(DialogInterface dialog, int whichButton){}
-				}).show(); 
+				ColoplUtil.alert(this, "施設を建造", "実装中です");
 				return true;
 		}
 		return super.onOptionsItemSelected(item);
@@ -79,14 +71,8 @@ public class ColoplActivity extends Activity implements LocationListener {
 			locationProvider = locationManager.getBestProvider(criteria, true);
 		}
 		if (locationProvider == null) {
-			new AlertDialog.Builder(this)
-				.setTitle("位置登録エラー")
-				.setMessage("位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。")
-				.setCancelable(true)
-				.setNeutralButton(android.R.string.ok,
-				  new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface dialog, int whichButton){}
-			}).show();
+			ColoplUtil.alert(this, "位置登録エラー",
+							 "位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。");
 		} else {
 			progressDialog = new ProgressDialog(this);
 			progressDialog.setIndeterminate(true);
@@ -123,14 +109,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 			if (token != null) break;
 		}
 		if (token == null) {
-			new AlertDialog.Builder(this)
-				.setTitle("位置登録エラー")
-				.setMessage("システムエラーが発生しました")
-				.setCancelable(true)
-				.setNeutralButton(android.R.string.ok,
-				  new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface dialog, int whichButton){}
-			}).show();
+			ColoplUtil.alert(this, "位置登録エラー", "システムエラーが発生しました");
 			return;
 		}
 
@@ -163,19 +142,12 @@ public class ColoplActivity extends Activity implements LocationListener {
 			} catch(Exception e) {
 			}
 		}
-		final String body = stat ? "成功" : "失敗";
 
-		// 取得結果の表示
+		// 登録結果の表示
+		final String message = (stat ? "成功" : "失敗");
     	handler.post(new Runnable() {
     		public void run() {
-    			new AlertDialog.Builder(ColoplActivity.this)
-    				.setTitle("位置情報登録")
-    				.setMessage(body)
-    				.setCancelable(true)
-    				.setNeutralButton(android.R.string.ok,
-    				  new DialogInterface.OnClickListener() {
-    					public void onClick(DialogInterface dialog, int whichButton){}
-    			}).show();
+				ColoplUtil.alert(ColoplActivity.this, "登録結果:", message);
     		}
     	});
 

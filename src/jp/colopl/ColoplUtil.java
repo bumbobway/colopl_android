@@ -19,6 +19,10 @@ import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
 import org.json.JSONObject;
 
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.DialogInterface;
+
 // Colopl utility class
 public class ColoplUtil {
 
@@ -133,4 +137,22 @@ public class ColoplUtil {
 		cipher.init(Cipher.DECRYPT_MODE, sksSpec);
 		return new String(cipher.doFinal(encrypted));
     }
+
+	/**
+	 * 引数のcontextにアラートを表示
+	 * 
+	 * @param context アラートを表示するコンテクスト
+	 * @param title   アラートのタイトル
+	 * @param message アラートのメッセージ
+	 */
+	public static void alert(Context context, String title, String message) {
+		new AlertDialog.Builder(context)
+			.setTitle(title)
+			.setMessage(message)
+			.setCancelable(true)
+			.setNeutralButton(android.R.string.ok,
+			  new DialogInterface.OnClickListener() {
+				public void onClick(DialogInterface dialog, int whichButton){}
+		}).show();
+	}
 }
