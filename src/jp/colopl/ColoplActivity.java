@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
+
 import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -42,8 +43,8 @@ public class ColoplActivity extends Activity implements LocationListener {
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-		menu.add(Menu.NONE, MENU_ID_CHECKIN, Menu.NONE, "位置登録").setIcon(android.R.drawable.ic_menu_myplaces);
-		menu.add(Menu.NONE, MENU_ID_BUILD, Menu.NONE, "建設").setIcon(android.R.drawable.ic_menu_mapmode);
+		menu.add(Menu.NONE, MENU_ID_CHECKIN, Menu.NONE, R.string.check_in).setIcon(android.R.drawable.ic_menu_myplaces);
+		menu.add(Menu.NONE, MENU_ID_BUILD, Menu.NONE, R.string.build).setIcon(android.R.drawable.ic_menu_mapmode);
 		return super.onCreateOptionsMenu(menu); 
 	}
 
@@ -56,7 +57,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 				return true;
 
 			case MENU_ID_BUILD:
-				ColoplUtil.alert(this, "施設を建造", "実装中です");
+				ColoplUtil.alert(this, "施設を建造", "実装中です"); // @tmp
 				return true;
 		}
 		return super.onOptionsItemSelected(item);
@@ -75,23 +76,23 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 		// GPSもWIFIも利用できない場合
 		if (locationProvider == null) {
-			ColoplUtil.alert(this, "位置登録エラー", "位置情報が取得できません。" +
-							 "携帯電話の設定画面から位置情報通知機能を有効にして下さい。");
+			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.cannot_access_location));
 
 		// 位置情報取得リクエスト
 		} else {
 			progressDialog = new ProgressDialog(this);
 			progressDialog.setIndeterminate(true);
-			progressDialog.setMessage((locationProvider.equalsIgnoreCase("gps") ? "GPS" : "WIFI") +"位置情報登録中");
+			int msg = locationProvider.equalsIgnoreCase("gps") ? R.string.checking_in_with_gps : R.string.checking_in_with_wifi;
+			progressDialog.setMessage(getString(msg));
 			if (locationProvider.equalsIgnoreCase("gps") && locationManager.isProviderEnabled("network")) {
-				progressDialog.setButton("WIFIを利用", new DialogInterface.OnClickListener(){
+				progressDialog.setButton(getString(R.string.use_wifi), new DialogInterface.OnClickListener(){
 					public void onClick(DialogInterface dialog, int whichButton) {
 						removeLocationUpdates();
 						requestLocationUpdates("network");
 					}
 				});
 			}
-			progressDialog.setButton2("中止", new DialogInterface.OnClickListener(){
+			progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
 				public void onClick(DialogInterface dialog, int whichButton) {
 					removeLocationUpdates();
 				}
@@ -114,7 +115,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 			if (token != null) break;
 		}
 		if (token == null) {
-			ColoplUtil.alert(this, "位置登録エラー", "位置登録に失敗しました");
+			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.failed_to_check_in));
 			removeLocationUpdates();
 			return;
 		}
@@ -132,7 +133,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 			byte[] jsonEncrypted = ColoplUtil.encryptAes(json);
 			jsonBase64Char = Base64Coder.encode(jsonEncrypted);
 		} catch(Exception e) {
-			ColoplUtil.alert(this, "位置登録エラー", "システムエラーが発生しました");
+			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.system_error_occurred));
 			removeLocationUpdates();
 			return;
 		}
@@ -153,10 +154,10 @@ public class ColoplActivity extends Activity implements LocationListener {
 		}
 
 		// 登録結果の表示
-		final String message = (stat ? "成功" : "失敗");
+		final String message = (stat ? "成功" : "失敗"); // @tmp
     	handler.post(new Runnable() {
     		public void run() {
-				ColoplUtil.alert(ColoplActivity.this, "登録結果:", message);
+				ColoplUtil.alert(ColoplActivity.this, "登録結果:", message); // @tmp
     		}
     	});
 
