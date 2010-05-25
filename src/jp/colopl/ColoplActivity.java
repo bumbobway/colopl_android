@@ -90,7 +90,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		} else {
 			progressDialog = new ProgressDialog(this);
 			progressDialog.setIndeterminate(true);
-			progressDialog.setMessage(locationProvider.toUpperCase()+"位置情報取得中");
+			progressDialog.setMessage((locationProvider.equalsIgnoreCase("gps") ? "GPS" : "WIFI") +"位置情報登録中");
 			if (locationProvider.equalsIgnoreCase("gps") && locationManager.isProviderEnabled("network")) {
 				progressDialog.setButton("WIFIを利用", new DialogInterface.OnClickListener(){
 					public void onClick(DialogInterface dialog, int whichButton) {
@@ -163,13 +163,13 @@ public class ColoplActivity extends Activity implements LocationListener {
 			} catch(Exception e) {
 			}
 		}
-		final String body = stat ? "ok" : "no";
+		final String body = stat ? "成功" : "失敗";
 
 		// 取得結果の表示
     	handler.post(new Runnable() {
     		public void run() {
     			new AlertDialog.Builder(ColoplActivity.this)
-    				.setTitle("結果")
+    				.setTitle("位置情報登録")
     				.setMessage(body)
     				.setCancelable(true)
     				.setNeutralButton(android.R.string.ok,
