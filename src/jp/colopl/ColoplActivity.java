@@ -27,7 +27,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 	private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
 	private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
 
-	// 画面の作成時
+	// 画面の作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
@@ -40,7 +40,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		webView.loadUrl(ColoplConfig.url.home);
 	}
 
-	// メニューボタン押下時
+	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
 		menu.add(Menu.NONE, MENU_ID_CHECKIN, Menu.NONE, "位置登録").setIcon(android.R.drawable.ic_menu_myplaces);
@@ -48,7 +48,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		return super.onCreateOptionsMenu(menu); 
 	}
 
-	//メニューアイテム押下時
+	//メニューアイテム押下時に実行
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
 		switch (item.getItemId()) {
@@ -70,7 +70,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		return super.onOptionsItemSelected(item);
 	}
 
-	// 現在位置の取得
+	// 現在位置を取得
 	private void requestLocationUpdates(String locationProvider) {
 		locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
 		if (locationProvider == null) {
@@ -110,7 +110,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		}
 	}
 
-	// 現在位置が取得時
+	// 現在位置取得時に実行
 	public void onLocationChanged(Location location) {
 		// 3km以上の精度は有効とみなさない
 		float accuracy = location.getAccuracy();

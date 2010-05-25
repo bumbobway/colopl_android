@@ -19,7 +19,15 @@ import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
 import org.json.JSONObject;
 
+// Colopl utility class
 public class ColoplUtil {
+
+	/**
+	 * ストリームを読み込んで、切断し、コンテンツを返す
+	 * 
+	 * @param in ストリーム
+	 * @return コンテンツ
+	 */
 	public static String readInputStream(InputStream in) {
 		try {
 			byte content[] = new byte[1024];
@@ -31,6 +39,12 @@ public class ColoplUtil {
 		return null;
 	}
 
+	/**
+	 * URLからHTTP経由でコンテンツを取得
+	 * 
+	 * @param stringURL 文字列URL
+	 * @return コンテンツ
+	 */
 	public static String getContentsHttp(String stringURL) {
 		try {
 			URL url = new URL(stringURL);
@@ -47,6 +61,11 @@ public class ColoplUtil {
 		return null;
 	}
 
+	/**
+	 * サーバーから位置登録の為のワンタイムトークンを取得
+	 * 
+	 * @return ワンタイムトークン
+	 */
 	public static String getToken() {
 		String contents = ColoplUtil.getContentsHttp(ColoplConfig.url.token);
 		if (contents != null) {
@@ -61,6 +80,13 @@ public class ColoplUtil {
 		return null;
 	}
 
+	/**
+	 * 引数のURLにHTTP POSTを行い、リスポンスコンテンツを返す
+	 * 
+	 * @param url 文字列型のURL
+	 * @param postData 送信データ
+	 * @return リスポンスコンテンツ
+	 */
 	public static String httpPost(String url, List<NameValuePair> postData) {
 		HttpClient httpclient = new DefaultHttpClient();
 		HttpParams httpParams = httpclient.getParams();
@@ -82,6 +108,12 @@ public class ColoplUtil {
 		return null;
 	}
 
+	/**
+	 * 引数の文字列をAESで暗号化
+	 * 
+	 * @param text 暗号化したい文字列
+	 * @return 暗号化したバイト列
+	 */
     public static byte[] encryptAes(String text) throws Exception {
         SecretKeySpec sksSpec = new SecretKeySpec(ColoplConfig.crypto.key.getBytes(), "AES");
         Cipher cipher = Cipher.getInstance("AES");
@@ -89,6 +121,12 @@ public class ColoplUtil {
         return cipher.doFinal(text.getBytes());
     }
 
+	/**
+	 * 引数のバイト列をAES暗号で復元
+	 * 
+	 * @param encrypted 復元したい暗号データ
+	 * @return 復元された暗号データ
+	 */
     public static String decryptAes(byte[] encrypted) throws Exception {
 		SecretKeySpec sksSpec = new SecretKeySpec(ColoplConfig.crypto.key.getBytes(), "AES");
 		Cipher cipher = Cipher.getInstance("AES");
