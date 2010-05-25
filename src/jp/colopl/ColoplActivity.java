@@ -65,14 +65,20 @@ public class ColoplActivity extends Activity implements LocationListener {
 	// 現在位置を取得
 	private void requestLocationUpdates(String locationProvider) {
 		locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+
+		// 利用する位置情報タイプが指定されていない場合、精度の高い方を優先的に利用
 		if (locationProvider == null) {
 			Criteria criteria = new Criteria();
 			criteria.setAccuracy(Criteria.ACCURACY_FINE);
 			locationProvider = locationManager.getBestProvider(criteria, true);
 		}
+
+		// GPSもWIFIも利用できない場合
 		if (locationProvider == null) {
 			ColoplUtil.alert(this, "位置登録エラー", "位置情報が取得できません。" +
 							 "携帯電話の設定画面から位置情報通知機能を有効にして下さい。");
+
+		// 位置情報取得リクエスト
 		} else {
 			progressDialog = new ProgressDialog(this);
 			progressDialog.setIndeterminate(true);
@@ -90,7 +96,6 @@ public class ColoplActivity extends Activity implements LocationListener {
 					removeLocationUpdates();
 				}
 			});
-
 			progressDialog.show();
 			locationManager.requestLocationUpdates(locationProvider, 10000, 0, this);
 		}
@@ -102,14 +107,15 @@ public class ColoplActivity extends Activity implements LocationListener {
 		float accuracy = location.getAccuracy();
 		if (accuracy > 3000) return;
 
-		// 位置登録の為のone time token取得
+		// 位置登録の為のワンタイム・トークン取得
 		String token = null;
 		for (int i=0; i<3; i++) {
 			token = ColoplUtil.getToken();
 			if (token != null) break;
 		}
 		if (token == null) {
-			ColoplUtil.alert(this, "位置登録エラー", "システムエラーが発生しました");
+			ColoplUtil.alert(this, "位置登録エラー", "位置登録に失敗しました");
+			removeLocationUpdates();
 			return;
 		}
 
@@ -126,6 +132,9 @@ public class ColoplActivity extends Activity implements LocationListener {
 			byte[] jsonEncrypted = ColoplUtil.encryptAes(json);
 			jsonBase64Char = Base64Coder.encode(jsonEncrypted);
 		} catch(Exception e) {
+			ColoplUtil.alert(this, "位置登録エラー", "システムエラーが発生しました");
+			removeLocationUpdates();
+			return;
 		}
 
 		// サーバーに位置データをPOSTして結果を取得
