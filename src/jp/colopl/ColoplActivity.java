@@ -16,7 +16,6 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.webkit.WebView;
-import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.app.AlertDialog; // @debug
@@ -142,15 +141,12 @@ public class ColoplActivity extends Activity implements LocationListener {
 			 "\"accuracy\":\""+String.valueOf(accuracy)+"\", "+
 			 "\"token\":\""+token+"\"}";
 
-		Log.d("json", json);
-
 		// JSON文字列をAESで暗号化
 		char[] jsonBase64Char = null;
 		try {
 			byte[] jsonEncrypted = ColoplUtil.encryptAes(json);
 			jsonBase64Char = Base64Coder.encode(jsonEncrypted);
 		} catch(Exception e) {
-			Log.d("--- encryptAes Exception ---", "here", e);
 		}
 
 		// サーバーに位置データをPOSTして結果を取得
