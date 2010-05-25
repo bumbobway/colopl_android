@@ -115,7 +115,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 			if (token != null) break;
 		}
 		if (token == null) {
-			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.failed_to_check_in));
+			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.failed_to_check_in)+" (Code 1)");
 			removeLocationUpdates();
 			return;
 		}
@@ -133,7 +133,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 			byte[] jsonEncrypted = ColoplUtil.encryptAes(json);
 			jsonBase64Char = Base64Coder.encode(jsonEncrypted);
 		} catch(Exception e) {
-			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.system_error_occurred));
+			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.system_error_occurred)+" (Code 2)");
 			removeLocationUpdates();
 			return;
 		}
