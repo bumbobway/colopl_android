@@ -71,8 +71,8 @@ public class ColoplActivity extends Activity implements LocationListener {
 			locationProvider = locationManager.getBestProvider(criteria, true);
 		}
 		if (locationProvider == null) {
-			ColoplUtil.alert(this, "位置登録エラー",
-							 "位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。");
+			ColoplUtil.alert(this, "位置登録エラー", "位置情報が取得できません。" +
+							 "携帯電話の設定画面から位置情報通知機能を有効にして下さい。");
 		} else {
 			progressDialog = new ProgressDialog(this);
 			progressDialog.setIndeterminate(true);
