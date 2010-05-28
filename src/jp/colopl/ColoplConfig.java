@@ -18,8 +18,9 @@ public class ColoplConfig {
 
 	// URL
 	public static class url {
-		public static String home = "http://colopl.jp/s/top.do?id=1248265&uid=fFiWLqThvUlyiKH0a-9dsb&guid=ON";
-		public static String token = "http://tomo.colopl.jp/s/c/colonies/1,yE6-RtiTW-lXz9KpTFkSKC/android/token";
-		public static String checkIn = "http://tomo.colopl.jp/s/c/colonies/1,yE6-RtiTW-lXz9KpTFkSKC/android/checkIn";
+		public static String base = "http://tomo.colopl.jp/";
+		public static String home = "http://tomo.colopl.jp/s/";
+		public static String token = "http://tomo.colopl.jp/s/c/colonies/10002,BEhQtv4iz3B2dagG_kguAC/android/token";
+		public static String checkIn = "http://tomo.colopl.jp/s/c/colonies/10002,BEhQtv4iz3B2dagG_kguAC/android/checkIn";
 	}
 }

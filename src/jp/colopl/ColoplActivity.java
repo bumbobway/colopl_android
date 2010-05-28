@@ -17,10 +17,15 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.webkit.WebView;
+import android.widget.Button;
+import android.widget.LinearLayout;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+import android.view.View.OnClickListener;
 
 public class ColoplActivity extends Activity implements LocationListener {
+	private boolean signedIn = false;
 	private Handler handler;
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
@@ -31,21 +36,69 @@ public class ColoplActivity extends Activity implements LocationListener {
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		setContentView(R.layout.main);
-		handler = new Handler();
 
-		WebView webView = (WebView)findViewById(R.id.webview);
-		webView.setWebViewClient(new android.webkit.WebViewClient());
-		webView.getSettings().setJavaScriptEnabled(true);
-		webView.loadUrl(ColoplConfig.url.home);
+		String sessionId = getSharedPreferences("colopl", MODE_PRIVATE).getString("sid", null);
+		if (sessionId == null) {
+			displayAuthenticationMenu();
+		} else {
+			setContentView(R.layout.main);
+			setContentView(R.layout.main);
+			handler = new Handler();
+
+			WebView webView = (WebView)findViewById(R.id.webview);
+			webView.setWebViewClient(new android.webkit.WebViewClient());
+			webView.getSettings().setJavaScriptEnabled(true);
+			webView.loadUrl(ColoplConfig.url.home);
+		}
+	}
+
+	// 認証メニューの表示
+	private void displayAuthenticationMenu() {
+		setContentView(R.layout.main);
+
+		LinearLayout layout = new LinearLayout(this);
+		layout.setOrientation(LinearLayout.VERTICAL);
+		setContentView(layout);
+		LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
+			LinearLayout.LayoutParams.FILL_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+		);
+		layoutParams.setMargins(10, 5, 10, 5);
+
+		Button login = new Button(this);
+		login.setText("ログイン");
+		layout.addView(login, layoutParams);
+		Button signUp = new Button(this);
+		signUp.setText("新規登録");
+		layout.addView(signUp, layoutParams);
+		Button changeDevice = new Button(this);
+		changeDevice.setText("機種変更");
+		layout.addView(changeDevice, layoutParams);
+
+		login.setOnClickListener(new OnClickListener() {
+			public void onClick(View v) {
+				ColoplUtil.alert(ColoplActivity.this, "認証", "ログイン");
+			}
+		});
+		signUp.setOnClickListener(new OnClickListener() {
+			public void onClick(View v) {
+				ColoplUtil.alert(ColoplActivity.this, "認証", "新規登録");
+			}
+		});
+		changeDevice.setOnClickListener(new OnClickListener() {
+			public void onClick(View v) {
+				ColoplUtil.alert(ColoplActivity.this, "認証", "機種変更");
+			}
+		});
 	}
 
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-		menu.add(Menu.NONE, MENU_ID_CHECKIN, Menu.NONE, R.string.check_in).setIcon(android.R.drawable.ic_menu_myplaces);
-		menu.add(Menu.NONE, MENU_ID_BUILD, Menu.NONE, R.string.build).setIcon(android.R.drawable.ic_menu_mapmode);
-		return super.onCreateOptionsMenu(menu); 
+		if (signedIn == true) {
+			menu.add(Menu.NONE, MENU_ID_CHECKIN, Menu.NONE, R.string.check_in).setIcon(android.R.drawable.ic_menu_myplaces);
+			menu.add(Menu.NONE, MENU_ID_BUILD, Menu.NONE, R.string.build).setIcon(android.R.drawable.ic_menu_mapmode);
+			return super.onCreateOptionsMenu(menu); 
+		}
 	}
 
 	//メニューアイテム押下時に実行
