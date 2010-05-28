@@ -27,7 +27,7 @@ import android.content.DialogInterface;
 public class ColoplUtil {
 
 	/**
-	 * ストリームを読み込んで、切断し、コンテンツを返す
+	 * ストリームを読み込んで、切断し、取得コンテンツを返す
 	 * 
 	 * @param in ストリーム
 	 * @return コンテンツ
