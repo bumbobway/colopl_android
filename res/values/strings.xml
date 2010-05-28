@@ -11,4 +11,7 @@
     <string name="use_wifi">WIFIを利用</string>
     <string name="system_error_occurred">システムエラーが発生しました</string>
     <string name="cancel">中止</string>
+    <string name="signIn">ログイン</string>
+    <string name="signUp">新規登録</string>
+    <string name="changeDevice">機種変更</string>
 </resources>
