@@ -5,11 +5,11 @@ import java.util.List;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
-
 import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.location.Criteria;
 import android.location.Location;
 import android.location.LocationListener;
@@ -17,8 +17,6 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.webkit.WebView;
-import android.widget.Button;
-import android.widget.LinearLayout;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -56,12 +54,12 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				ColoplUtil.alert(ColoplActivity.this, "認証", "ログイン");
+				startActivity(new Intent(ColoplActivity.this, ColoplSignInActivity.class));
 			}
 		});
 		this.findViewById(R.id.signUp).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				ColoplUtil.alert(ColoplActivity.this, "認証", "新規登録");
+				startActivity(new Intent(ColoplActivity.this, ColoplSignUpActivity.class));
 			}
 		});
 		this.findViewById(R.id.changeDevice).setOnClickListener(new OnClickListener() {
@@ -188,11 +186,11 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 		// 登録結果の表示
 		final String message = (stat ? "成功" : "失敗"); // @tmp
-    	handler.post(new Runnable() {
-    		public void run() {
+		handler.post(new Runnable() {
+			public void run() {
 				ColoplUtil.alert(ColoplActivity.this, "登録結果:", message); // @tmp
-    		}
-    	});
+			}
+		});
 
 		// 位置情報のアップデートを中止
 		removeLocationUpdates();
