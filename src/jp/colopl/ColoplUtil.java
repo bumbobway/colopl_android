@@ -19,10 +19,13 @@ import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
 import org.json.JSONObject;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.util.Log;
+import android.view.View;
+import android.webkit.WebView;
 
 // Colopl utility class
 public class ColoplUtil {
@@ -104,25 +107,6 @@ public class ColoplUtil {
 	}
 
 	/**
-	 * 引数の回数分だけサーバーからトークンの取得を試みる
-	 * 
-	 * @param トライする回数
-	 * @param URL
-	 */
-	public static String getTokenFor(int times, Context context, String url) {
-		String token = null;
-		for (int i=1; i<=times; i++) {
-			token = ColoplUtil.getToken(url);
-			if (token == null) {
-				if (i != times) { try { context.wait(500); } catch (Exception e) {} }
-			} else {
-				break;
-			}
-		}
-		return token;
-	}
-
-	/**
 	 * 引数のURLにHTTP POSTを行い、リスポンスコンテンツを返す
 	 * 
 	 * @param url 文字列型のURL
@@ -192,5 +176,18 @@ public class ColoplUtil {
 			  new DialogInterface.OnClickListener() {
 				public void onClick(DialogInterface dialog, int whichButton){}
 		}).show();
+	}
+
+	/**
+	 * 引数のURLをwebViewで表示
+	 * 
+	 * @param 表示するURL
+	 */
+	public static void loadWebView(Activity activity, String url) {
+		activity.setContentView(R.layout.main);
+		WebView webView = (WebView)activity.findViewById(R.id.webview);
+		webView.setWebViewClient(new android.webkit.WebViewClient());
+		webView.getSettings().setJavaScriptEnabled(true);
+		webView.loadUrl(url);
 	}
 }

@@ -58,15 +58,11 @@ public class ColoplActivity extends Activity implements LocationListener {
 		}
 
 		user = new ColoplUser(this);
-		if (!user.isSignedIn()) {
+		if (!user.isSignedIn()) { // 未ログイン
 			displayAuthenticationMenu();
-		} else {
+		} else {                  // ログイン済
 			handler = new Handler();
-			setContentView(R.layout.main);
-			WebView webView = (WebView)findViewById(R.id.webview);
-			webView.setWebViewClient(new android.webkit.WebViewClient());
-			webView.getSettings().setJavaScriptEnabled(true);
-			webView.loadUrl(ColoplConfig.url.top);
+			ColoplUtil.loadWebView(this, ColoplConfig.url.top);
 		}
 	}
 
@@ -84,12 +80,39 @@ public class ColoplActivity extends Activity implements LocationListener {
 		// 新規登録ボタン押下時
 		this.findViewById(R.id.signUp).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				// tokenを取得して、新規画面にリダイレクト
-				String token = ColoplUtil.getTokenFor(3, ColoplActivity.this, ColoplConfig.url.signUpToken);
-				if (token == null) {
+				// ワンタイム・トークンの取得
+				String id = null, token = null;
+				for (int i=1; i<=3; i++) {
+					String contents = ColoplUtil.getContentsHttp(ColoplConfig.url.signUpToken);
+					if (contents == null) {
+						if (i != 3) { try { wait(500); } catch (Exception e) {} }
+					} else {
+						try { // JSONのParse
+							JSONObject json = new JSONObject(contents);
+							if (json != null) {
+								id    = json.getString("id");
+								token = json.getString("token");
+							}
+						} catch (Exception e) {
+						}
+						break;
+					}
+				}
+
+				// tokenの取得失敗
+				if (id == null || token == null) {
 					ColoplUtil.alert(ColoplActivity.this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 2)");
-				} else {
-					ColoplUtil.alert(ColoplActivity.this, "signUpToken", token); // @tmp
+					return;
+				}
+
+				// tokenを暗号化して、新規登録画面を表示
+				String encryptedToken = null;
+				try {
+					encryptedToken = String.valueOf(Base64Coder.encode(ColoplUtil.encryptAes(token)));
+					ColoplUtil.loadWebView(ColoplActivity.this, ColoplConfig.url.signUp+"?id="+id+"&token="+encryptedToken);
+				} catch(Exception e) {
+					ColoplUtil.alert(ColoplActivity.this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 3)");
+					return;
 				}
 			}
 		});
@@ -107,14 +130,8 @@ public class ColoplActivity extends Activity implements LocationListener {
 							public void onClick(DialogInterface dialog, int whichButton) {
 								String url = editInput.getText().toString();
 								if (url.startsWith("http://tomo.colopl.jp/")) { // @todo: urlをサーバーから取得
-									// 入力URLがvalid => 機種変更画面をwebViewで表示
-									setContentView(R.layout.main);
-									WebView webView = (WebView)findViewById(R.id.webview);
-									webView.setWebViewClient(new android.webkit.WebViewClient());
-									webView.getSettings().setJavaScriptEnabled(true);
-									webView.loadUrl(url);
+									ColoplUtil.loadWebView(ColoplActivity.this, url);
 								} else {
-									// 入力URLがinvalid
 									ColoplUtil.alert(ColoplActivity.this, getString(R.string.error), getString(R.string.invalid_url));
 								}
 							}
@@ -199,9 +216,19 @@ public class ColoplActivity extends Activity implements LocationListener {
 		if (accuracy > 3000) return;
 
 		// 位置登録の為のワンタイム・トークン取得
-		String token = ColoplUtil.getTokenFor(3, this, ColoplConfig.url.checkInToken);
+		String token = null;
+		for (int i=1; i<=3; i++) {
+			token = ColoplUtil.getToken(ColoplConfig.url.checkInToken);
+			if (token == null) {
+				if (i != 3) { try { wait(500); } catch (Exception e) {} }
+			} else {
+				break;
+			}
+		}
+
+		// トークン取得失敗
 		if (token == null) {
-			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 3)");
+			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 4)");
 			removeLocationUpdates();
 			return;
 		}
@@ -214,21 +241,19 @@ public class ColoplActivity extends Activity implements LocationListener {
 			 "\"token\":\""+token+"\"}";
 
 		// JSON文字列をAESで暗号化
-		char[] jsonBase64Char = null;
+		String encryptedJson = null;
 		try {
-			byte[] jsonEncrypted = ColoplUtil.encryptAes(json);
-			jsonBase64Char = Base64Coder.encode(jsonEncrypted);
+			encryptedJson = String.valueOf(Base64Coder.encode(ColoplUtil.encryptAes(json)));
 		} catch(Exception e) {
-			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 4)");
+			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 5)");
 			removeLocationUpdates();
 			return;
 		}
 
 		// サーバーに位置データをPOSTして結果を取得
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
-		postData.add(new BasicNameValuePair("location", String.valueOf(jsonBase64Char)));
-		//String result = ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData);
-		String result = null; // @tmp
+		postData.add(new BasicNameValuePair("location", encryptedJson));
+		String result = ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData);
 		Boolean stat = false;
 		if (result != null) {
 			try {
