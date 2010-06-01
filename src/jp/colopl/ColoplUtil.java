@@ -22,6 +22,7 @@ import org.json.JSONObject;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.util.Log;
 
 // Colopl utility class
 public class ColoplUtil {
@@ -66,12 +67,30 @@ public class ColoplUtil {
 	}
 
 	/**
+	 * サーバーから設定情報の取得
+	 * 
+	 * @return 設定情報
+	 */
+	public static JSONObject getSettings() {
+		String settings = ColoplUtil.getContentsHttp(ColoplConfig.url.settings);
+		if (settings != null) {
+			try {
+				return new JSONObject(settings);
+			} catch(Exception e) {
+				Log.d("getSettings", "Exception", e);
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * サーバーから位置登録の為のワンタイムトークンを取得
 	 * 
 	 * @return ワンタイムトークン
 	 */
 	public static String getToken() {
-		String contents = ColoplUtil.getContentsHttp(ColoplConfig.url.token);
+		//String contents = ColoplUtil.getContentsHttp(ColoplConfig.url.token);
+		String contents = null; // @tmp
 		if (contents != null) {
 			try {
 				JSONObject json = new JSONObject(contents);

@@ -6,6 +6,7 @@ import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -17,6 +18,8 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.webkit.WebView;
+import android.widget.EditText;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -27,6 +30,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 	private Handler handler;
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
+	private ColoplUser user;
 	private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
 	private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
 
@@ -35,16 +39,35 @@ public class ColoplActivity extends Activity implements LocationListener {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 
-		String sessionId = getSharedPreferences("colopl", MODE_PRIVATE).getString("sid", null);
-		if (sessionId == null) {
+		// 設定情報の取得
+		JSONObject settings = null;
+		int max = 3;
+		for (int i=1; i<=max; i++) {
+			settings = ColoplUtil.getSettings();
+			if (settings == null) {
+				if (i != max) { try { wait(500); } catch (Exception e) {} }
+			} else {
+				break;
+			}
+		}
+
+		// 設定取得失敗
+		if (settings == null || !ColoplConfig.setConfig(settings)) {
+			setContentView(R.layout.main);
+			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 1)");
+			return;
+		}
+
+		user = new ColoplUser(this);
+		if (!user.isSignedIn()) {
 			displayAuthenticationMenu();
 		} else {
-			setContentView(R.layout.main);
 			handler = new Handler();
+			setContentView(R.layout.main);
 			WebView webView = (WebView)findViewById(R.id.webview);
 			webView.setWebViewClient(new android.webkit.WebViewClient());
 			webView.getSettings().setJavaScriptEnabled(true);
-			webView.loadUrl(ColoplConfig.url.home);
+			webView.loadUrl(ColoplConfig.url.top);
 		}
 	}
 
@@ -52,19 +75,50 @@ public class ColoplActivity extends Activity implements LocationListener {
 	private void displayAuthenticationMenu() {
 		setContentView(R.layout.authentication_menu);
 
+		// ログインボタン押下時
 		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				startActivity(new Intent(ColoplActivity.this, ColoplSignInActivity.class));
 			}
 		});
+
+		// 新規登録ボタン押下時
 		this.findViewById(R.id.signUp).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				startActivity(new Intent(ColoplActivity.this, ColoplSignUpActivity.class));
+				// tokenを取得して、新規画面にリダイレクト
 			}
 		});
+
+		// 機種変更ボタン押下時
 		this.findViewById(R.id.changeDevice).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				ColoplUtil.alert(ColoplActivity.this, "認証", "機種変更");
+				final EditText editInput = new EditText(ColoplActivity.this);
+				new AlertDialog.Builder(ColoplActivity.this)
+					.setIcon(android.R.drawable.ic_menu_manage)
+					.setTitle("機種変更URL")
+					.setView(editInput)
+					.setPositiveButton(getString(R.string.ok), new DialogInterface.OnClickListener() {
+							/* OKボタンをクリックした時の処理 */
+							public void onClick(DialogInterface dialog, int whichButton) {
+								String url = editInput.getText().toString();
+								if (url.startsWith("http://tomo.colopl.jp/")) { // @todo: urlをサーバーから取得
+									// 入力URLがvalid => 機種変更画面をwebViewで表示
+									setContentView(R.layout.main);
+									WebView webView = (WebView)findViewById(R.id.webview);
+									webView.setWebViewClient(new android.webkit.WebViewClient());
+									webView.getSettings().setJavaScriptEnabled(true);
+									webView.loadUrl(url);
+								} else {
+									// 入力URLがinvalid
+									ColoplUtil.alert(ColoplActivity.this, getString(R.string.error), getString(R.string.invalid_url));
+								}
+							}
+						})
+					.setNegativeButton(getString(R.string.cancel), new DialogInterface.OnClickListener() {
+							/* Cancel ボタンをクリックした時の処理 */
+							public void onClick(DialogInterface dialog, int whichButton) {}
+						})
+					.show();
 			}
 		});
 	}
@@ -146,7 +200,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 			if (token != null) break;
 		}
 		if (token == null) {
-			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.failed_to_check_in)+" (Code 1)");
+			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.failed_to_check_in)+" (Code 2)");
 			removeLocationUpdates();
 			return;
 		}
@@ -164,7 +218,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 			byte[] jsonEncrypted = ColoplUtil.encryptAes(json);
 			jsonBase64Char = Base64Coder.encode(jsonEncrypted);
 		} catch(Exception e) {
-			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.system_error_occurred)+" (Code 2)");
+			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.system_error_occurred)+" (Code 3)");
 			removeLocationUpdates();
 			return;
 		}
@@ -172,7 +226,8 @@ public class ColoplActivity extends Activity implements LocationListener {
 		// サーバーに位置データをPOSTして結果を取得
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("location", String.valueOf(jsonBase64Char)));
-		String result = ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData);
+		//String result = ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData);
+		String result = null; // @tmp
 		Boolean stat = false;
 		if (result != null) {
 			try {
