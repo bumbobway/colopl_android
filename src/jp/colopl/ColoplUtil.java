@@ -58,6 +58,7 @@ public class ColoplUtil {
 			URL url = new URL(stringURL);
 			HttpURLConnection http = (HttpURLConnection)url.openConnection();
 			http.setRequestMethod("GET");
+			http.setUseCaches(false);
 			http.setConnectTimeout(ColoplConfig.httpTimeout.connect);
 			http.setReadTimeout(ColoplConfig.httpTimeout.read);
 			http.connect();
@@ -133,6 +134,7 @@ public class ColoplUtil {
 		}
 		return null;
 	}
+
 
 	/**
 	 * 引数の文字列をAESで暗号化

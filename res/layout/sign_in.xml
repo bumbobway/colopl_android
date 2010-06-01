@@ -31,7 +31,7 @@
             android:layout_alignParentRight="true"
             android:layout_marginLeft="10px"
             android:text="@string/cancel" />
-    <Button android:id="@+id/ok" 
+    <Button android:id="@+id/signIn" 
             android:layout_width="wrap_content" 
             android:layout_height="wrap_content"
             android:layout_toLeftOf="@id/cancel"
