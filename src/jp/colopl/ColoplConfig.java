@@ -7,7 +7,7 @@ public class ColoplConfig {
 	// URL
 	public static class url {
 		final public static String settings = "http://tomo.colopl.jp/s/c/smartphone/api/settings.json";
-		public static String top, signedIn, checkInToken, checkIn, signUp, changeDevice;
+		public static String top, signedIn, checkInToken, checkIn, signUpToken, signUp, changeDevice;
 	}
 	// Cookie
 	public static class cookie {
@@ -45,6 +45,7 @@ public class ColoplConfig {
 				ColoplConfig.url.signedIn     = url.getString("signedIn");
 				ColoplConfig.url.checkInToken = url.getString("checkInToken");
 				ColoplConfig.url.checkIn      = url.getString("checkIn");
+				ColoplConfig.url.signUpToken  = url.getString("signUpToken");
 				ColoplConfig.url.signUp	      = url.getString("signUp");
 				ColoplConfig.url.changeDevice = url.getString("changeDevice");
 			}

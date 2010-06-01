@@ -2,17 +2,16 @@
 <resources>
     <string name="ok">送信</string>
     <string name="cancel">キャンセル</string>
-    <string name="error">エラー</string>
     <string name="app_name">Colopl</string>
     <string name="check_in">位置登録</string>
     <string name="build">建設</string>
-    <string name="check_in_error">位置登録エラー</string>
-    <string name="failed_to_check_in">位置登録に失敗しました</string>
+    <string name="error">エラー</string>
+    <string name="system_error_occurred">システムエラーが発生しました</string>
+    <string name="server_connection_error">サーバーとの通信に失敗しました。お手数ですが、時間をあけて再度実行して下さい。</string>
     <string name="cannot_access_location">位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。</string>
     <string name="checking_in_with_gps">GPS位置情報登録中</string>
     <string name="checking_in_with_wifi">WIFI位置情報登録中</string>
     <string name="use_wifi">WIFIを利用</string>
-    <string name="system_error_occurred">システムエラーが発生しました</string>
     <string name="signIn">ログイン</string>
     <string name="signUp">新規登録</string>
     <string name="changeDevice">機種変更</string>

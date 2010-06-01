@@ -84,13 +84,13 @@ public class ColoplUtil {
 	}
 
 	/**
-	 * サーバーから位置登録の為のワンタイムトークンを取得
+	 * サーバーからトークンを取得
 	 * 
+	 * @param URL
 	 * @return ワンタイムトークン
 	 */
-	public static String getToken() {
-		//String contents = ColoplUtil.getContentsHttp(ColoplConfig.url.token);
-		String contents = null; // @tmp
+	public static String getToken(String url) {
+		String contents = ColoplUtil.getContentsHttp(url);
 		if (contents != null) {
 			try {
 				JSONObject json = new JSONObject(contents);
@@ -101,6 +101,25 @@ public class ColoplUtil {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * 引数の回数分だけサーバーからトークンの取得を試みる
+	 * 
+	 * @param トライする回数
+	 * @param URL
+	 */
+	public static String getTokenFor(int times, Context context, String url) {
+		String token = null;
+		for (int i=1; i<=times; i++) {
+			token = ColoplUtil.getToken(url);
+			if (token == null) {
+				if (i != times) { try { context.wait(500); } catch (Exception e) {} }
+			} else {
+				break;
+			}
+		}
+		return token;
 	}
 
 	/**

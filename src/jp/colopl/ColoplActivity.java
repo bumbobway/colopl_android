@@ -41,11 +41,10 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 		// 設定情報の取得
 		JSONObject settings = null;
-		int max = 3;
-		for (int i=1; i<=max; i++) {
+		for (int i=1; i<=3; i++) {
 			settings = ColoplUtil.getSettings();
 			if (settings == null) {
-				if (i != max) { try { wait(500); } catch (Exception e) {} }
+				if (i != 3) { try { wait(500); } catch (Exception e) {} }
 			} else {
 				break;
 			}
@@ -54,7 +53,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		// 設定取得失敗
 		if (settings == null || !ColoplConfig.setConfig(settings)) {
 			setContentView(R.layout.main);
-			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 1)");
+			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 1)");
 			return;
 		}
 
@@ -86,6 +85,12 @@ public class ColoplActivity extends Activity implements LocationListener {
 		this.findViewById(R.id.signUp).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				// tokenを取得して、新規画面にリダイレクト
+				String token = ColoplUtil.getTokenFor(3, ColoplActivity.this, ColoplConfig.url.signUpToken);
+				if (token == null) {
+					ColoplUtil.alert(ColoplActivity.this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 2)");
+				} else {
+					ColoplUtil.alert(ColoplActivity.this, "signUpToken", token); // @tmp
+				}
 			}
 		});
 
@@ -161,7 +166,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 		// GPSもWIFIも利用できない場合
 		if (locationProvider == null) {
-			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.cannot_access_location));
+			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.cannot_access_location));
 
 		// 位置情報取得リクエスト
 		} else {
@@ -194,13 +199,9 @@ public class ColoplActivity extends Activity implements LocationListener {
 		if (accuracy > 3000) return;
 
 		// 位置登録の為のワンタイム・トークン取得
-		String token = null;
-		for (int i=0; i<3; i++) {
-			token = ColoplUtil.getToken();
-			if (token != null) break;
-		}
+		String token = ColoplUtil.getTokenFor(3, this, ColoplConfig.url.checkInToken);
 		if (token == null) {
-			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.failed_to_check_in)+" (Code 2)");
+			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 3)");
 			removeLocationUpdates();
 			return;
 		}
@@ -218,7 +219,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 			byte[] jsonEncrypted = ColoplUtil.encryptAes(json);
 			jsonBase64Char = Base64Coder.encode(jsonEncrypted);
 		} catch(Exception e) {
-			ColoplUtil.alert(this, getString(R.string.check_in_error), getString(R.string.system_error_occurred)+" (Code 3)");
+			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 4)");
 			removeLocationUpdates();
 			return;
 		}
