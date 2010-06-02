@@ -21,6 +21,7 @@ public class ColoplSignUpActivity extends Activity {
 		}
 
 		// 新規登録画面を表示
+		Thread.sleep(100); // memcashの反映を少し待つ
 		String url = ColoplConfig.url.signUp+"?id="+token.getId()+"&token="+token.getEncryptedToken();
 		ColoplUtil.loadWebView(ColoplSignUpActivity.this, url);
 	}
