@@ -19,6 +19,7 @@
               android:text="@string/password"
               android:layout_below="@id/user_name" />
     <EditText android:id="@+id/password" 
+              android:inputType="textPassword" 
               android:layout_width="fill_parent" 
               android:layout_height="wrap_content" 
               android:background="@android:drawable/editbox_background"

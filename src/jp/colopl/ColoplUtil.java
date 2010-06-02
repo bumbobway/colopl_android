@@ -24,7 +24,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.util.Log;
-import android.view.View;
 import android.webkit.WebView;
 
 // Colopl utility class
@@ -105,6 +104,25 @@ public class ColoplUtil {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * 文字列型のjsonデータから結果をパースして返す
+	 * 
+	 * @param json コンテンツ
+	 * @return 結果
+	 */
+	public static boolean getResult(String json) {
+		if (json != null) {
+			try {
+				JSONObject obj = new JSONObject(json);
+				if (obj != null) {
+					return obj.getString("result").equals("true");
+				}
+			} catch(Exception e) {
+			}
+		}
+		return false;
 	}
 
 	/**

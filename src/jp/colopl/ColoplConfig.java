@@ -7,7 +7,7 @@ public class ColoplConfig {
 	// URL
 	public static class url {
 		final public static String settings = "http://tomo.colopl.jp/s/c/smartphone/api/settings.json";
-		public static String top, signedIn, checkInToken, checkIn, signUpToken, signUp, changeDevice;
+		public static String top, signedIn, signInToken, signIn, signUpToken, signUp, checkInToken, checkIn, changeDevice;
 	}
 	// Cookie
 	public static class cookie {
@@ -27,7 +27,7 @@ public class ColoplConfig {
 	}
 
 	/**
-	 * 引数の設定情報をstatic fieldにセット
+	 * 引数の設定情報をフィールドにセット
 	 * 
 	 * @param サーバーから取得したJSONObject形式の設定情報
 	 */
@@ -41,13 +41,11 @@ public class ColoplConfig {
 			}
 			JSONObject url = settings.getJSONObject("url");
 			if (url != null) {
-				ColoplConfig.url.top          = url.getString("top");
-				ColoplConfig.url.signedIn     = url.getString("signedIn");
-				ColoplConfig.url.checkInToken = url.getString("checkInToken");
-				ColoplConfig.url.checkIn      = url.getString("checkIn");
-				ColoplConfig.url.signUpToken  = url.getString("signUpToken");
-				ColoplConfig.url.signUp	      = url.getString("signUp");
-				ColoplConfig.url.changeDevice = url.getString("changeDevice");
+				String[] fields = {"top", "signedIn", "signInToken", "signIn", "signUpToken", "signUp", "checkInToken", "checkIn", "changeDevice"};
+				Class cls = ColoplConfig.url.class;
+				for (int i=0; i<fields.length; i++) {
+					cls.getField(fields[i]).set(cls, url.getString(fields[i]));
+				}
 			}
 		} catch (Exception e) {
 			return false;
