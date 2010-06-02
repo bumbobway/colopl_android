@@ -29,7 +29,7 @@ public class ColoplSignInActivity extends Activity {
 		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				// ワンタイム・トークンの取得
-				ColoplToken token = new ColoplToken(ColoplSignInActivity.this, ColoplConfig.url.signInToken);
+				ColoplToken token = new ColoplToken(ColoplConfig.url.signInToken);
 				if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
 					ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 3-1)");
 					return;

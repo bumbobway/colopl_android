@@ -14,7 +14,7 @@ public class ColoplSignUpActivity extends Activity {
 		super.onCreate(savedInstanceState);
 
 		// ワンタイム・トークンの取得
-		ColoplToken token = new ColoplToken(ColoplSignUpActivity.this, ColoplConfig.url.signUpToken);
+		ColoplToken token = new ColoplToken(ColoplConfig.url.signUpToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
 			ColoplUtil.alert(ColoplSignUpActivity.this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 4-1)");
 			return;

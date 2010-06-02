@@ -40,7 +40,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		for (int i=1; i<=5; i++) {
 			settings = ColoplUtil.getSettings();
 			if (settings == null) {
-				if (i != 5) { try { wait(500); } catch (Exception e) {} }
+				if (i != 5) { try { Thread.sleep(100); } catch (Exception e) {} }
 			} else {
 				break;
 			}
@@ -157,7 +157,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		if (accuracy > 3000) return;
 
 		// 位置登録の為のワンタイム・トークン取得
-		ColoplToken token = new ColoplToken(ColoplActivity.this, ColoplConfig.url.checkInToken);
+		ColoplToken token = new ColoplToken(ColoplConfig.url.checkInToken);
 		if (token.getToken() == null) { // 取得失敗
 			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 1-2)");
 			removeLocationUpdates();

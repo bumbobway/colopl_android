@@ -2,8 +2,6 @@ package jp.colopl;
 
 import org.json.JSONObject;
 
-import android.content.Context;
-
 /**
  * サーバーからtokenを取得するクラス
  */
@@ -16,16 +14,16 @@ public class ColoplToken {
 	/* 暗号化されたtoken */
 	private String encryptedToken;
 	/* 取得を試みる回数 */
-	private int tryTimes = 3;
+	private int tryTimes = 5;
 
 	/**
 	 * Constructor
      */
-	public ColoplToken(Context context, String url) {
+	public ColoplToken(String url) {
 		for (int i=1; i<=this.tryTimes; i++) {
 			String contents = ColoplUtil.getContentsHttp(url);
 			if (contents == null) {
-				if (i != this.tryTimes) { try { context.wait(500); } catch (Exception e) {} }
+				if (i != this.tryTimes) { try { Thread.sleep(100); } catch (Exception e) {} }
 			} else {
 				try { // JSONのParse
 					JSONObject json = new JSONObject(contents);
