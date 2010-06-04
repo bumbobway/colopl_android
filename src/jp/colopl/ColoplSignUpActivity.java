@@ -22,7 +22,6 @@ public class ColoplSignUpActivity extends Activity {
 		}
 
 		// 新規登録画面を表示
-		Log.d("encryptedToken", token.getEncryptedToken());
 		String url = ColoplConfig.url.signUp+"?tokenId="+token.getId()+"&token="+token.getEncryptedToken();
 		ColoplUtil.loadWebView(this, url);
 	}
