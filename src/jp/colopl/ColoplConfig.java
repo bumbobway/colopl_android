@@ -6,17 +6,15 @@ import org.json.JSONObject;
 public class ColoplConfig {
 	// URL
 	public static class url {
+		// 設定情報を取得するURL
 		final public static String settings = "http://tomo.colopl.jp/s/c/smartphone/api/settings.json";
+		// サーバーから取得したURLをセット
 		public static String top, signedIn, signInToken, signIn, signUpToken, signUp, checkInToken, checkIn, changeDevice;
 	}
 	// Cookie
 	public static class cookie {
+		// サーバーから取得したCookie情報をセット
 		public static String name, domain, path;
-	}
-	// 暗号化
-	public static class crypto {
-		// AES暗号に利用するキー（サーバーと共通）
-		final public static String key = "0lqGTyfyK9I2kv5.YWnSYvcywHLbZbzJ";
 	}
 	// HTTPタイムアウト
 	public static class httpTimeout { // ミリ秒

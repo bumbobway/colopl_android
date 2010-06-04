@@ -4,10 +4,6 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.List;
-
-import javax.crypto.Cipher;
-import javax.crypto.spec.SecretKeySpec;
-
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
@@ -18,7 +14,6 @@ import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
 import org.json.JSONObject;
-
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -148,43 +143,16 @@ public class ColoplUtil {
 					return readInputStream(entity.getContent());
 				}
 			}
-		} catch (Exception e) {  
+		} catch (Exception e) {	 
 		}
 		return null;
 	}
-
-
-	/**
-	 * 引数の文字列をAESで暗号化
-	 * 
-	 * @param text 暗号化したい文字列
-	 * @return 暗号化したバイト列
-	 */
-    public static byte[] encryptAes(String text) throws Exception {
-        SecretKeySpec sksSpec = new SecretKeySpec(ColoplConfig.crypto.key.getBytes(), "AES");
-        Cipher cipher = Cipher.getInstance("AES");
-        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, sksSpec);
-        return cipher.doFinal(text.getBytes());
-    }
-
-	/**
-	 * 引数のバイト列をAES暗号で復元
-	 * 
-	 * @param encrypted 復元したい暗号データ
-	 * @return 復元された暗号データ
-	 */
-    public static String decryptAes(byte[] encrypted) throws Exception {
-		SecretKeySpec sksSpec = new SecretKeySpec(ColoplConfig.crypto.key.getBytes(), "AES");
-		Cipher cipher = Cipher.getInstance("AES");
-		cipher.init(Cipher.DECRYPT_MODE, sksSpec);
-		return new String(cipher.doFinal(encrypted));
-    }
 
 	/**
 	 * 引数のcontextにアラートを表示
 	 * 
 	 * @param context アラートを表示するコンテクスト
-	 * @param title   アラートのタイトル
+	 * @param title	  アラートのタイトル
 	 * @param message アラートのメッセージ
 	 */
 	public static void alert(Context context, String title, String message) {
@@ -206,6 +174,7 @@ public class ColoplUtil {
 	public static void loadWebView(Activity activity, String url) {
 		activity.setContentView(R.layout.main);
 		WebView webView = (WebView)activity.findViewById(R.id.webview);
+		webView.clearCache(true);
 		webView.setWebViewClient(new android.webkit.WebViewClient());
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.loadUrl(url);

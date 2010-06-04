@@ -2,6 +2,7 @@ package jp.colopl;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.util.Log;
 
 /**
  * 新規登録Activity
@@ -21,8 +22,8 @@ public class ColoplSignUpActivity extends Activity {
 		}
 
 		// 新規登録画面を表示
-		Thread.sleep(100); // memcashの反映を少し待つ
-		String url = ColoplConfig.url.signUp+"?id="+token.getId()+"&token="+token.getEncryptedToken();
-		ColoplUtil.loadWebView(ColoplSignUpActivity.this, url);
+		Log.d("encryptedToken", token.getEncryptedToken());
+		String url = ColoplConfig.url.signUp+"?tokenId="+token.getId()+"&token="+token.getEncryptedToken();
+		ColoplUtil.loadWebView(this, url);
 	}
 }

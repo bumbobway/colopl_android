@@ -62,7 +62,8 @@ public class ColoplToken {
 	public void setEncryptedToken() {
 		if (this.token != null) {
 			try {
-				this.encryptedToken = String.valueOf(Base64Coder.encode(ColoplUtil.encryptAes(this.token)));
+				byte[] token = ColoplCrypto.encryptAes(this.token);
+				this.encryptedToken = ColoplCrypto.getHexString(token); 
 			} catch(Exception e) {
 				// ignore
 			}

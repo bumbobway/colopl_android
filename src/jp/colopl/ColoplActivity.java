@@ -174,7 +174,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		// JSON文字列をAESで暗号化
 		String encryptedJson = null;
 		try {
-			encryptedJson = String.valueOf(Base64Coder.encode(ColoplUtil.encryptAes(json)));
+			encryptedJson = ColoplCrypto.getHexString(ColoplCrypto.encryptAes(json));
 		} catch(Exception e) {
 			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 1-3)");
 			removeLocationUpdates();
