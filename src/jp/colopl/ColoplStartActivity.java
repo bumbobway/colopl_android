@@ -5,7 +5,6 @@ import org.json.JSONObject;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.TextView;
 
 /**
  * アプリ起動時に実行するActivity
@@ -38,12 +37,13 @@ public class ColoplStartActivity extends Activity {
 		ColoplUser.createInstance(this);
 		ColoplUser user = ColoplUser.getInstance();
 		if (user.isSignedIn()) {
-			TextView display = new TextView(this);
-			display.setText("isSignedIn!");
-			setContentView(display);
-			user.signOut(ColoplStartActivity.this);
+			Intent intent = new Intent(ColoplStartActivity.this, ColoplMainActivity.class);
+			intent.putExtra("url", String.format(ColoplConfig.url.home, user.getId(), user.getUid()));
+			startActivity(intent); 
 		} else {
 			startActivity(new Intent(this, ColoplAuthActivity.class));
 		}
+
+		finish();
 	}
 }

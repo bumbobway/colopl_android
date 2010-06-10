@@ -44,9 +44,9 @@ public class ColoplUser {
 	 * @return ユーザーが認証済みかどうか
      */
 	public boolean isSignedIn () {
-		if (preferences.getString("cookie", null) == null
-		||	preferences.getString("id",     null) == null
+		if (preferences.getInt   ("id",       -1) ==   -1
 		||	preferences.getString("uid",    null) == null
+        ||  preferences.getString("cookie", null) == null
 		) {
 			return false;
 		}
@@ -70,8 +70,8 @@ public class ColoplUser {
 	 * 
 	 * @return ユーザーID
 	 */
-	public String getId() {
-		return preferences.getString("id", null);
+	public int getId() {
+		return preferences.getInt("id", -1);
 	}
 
 	/**
@@ -98,8 +98,8 @@ public class ColoplUser {
 	 * 
 	 * @param ユーザーID
 	 */
-	public void setId(String id) {
-		this.editor.putString("id", id);
+	public void setId(int id) {
+		this.editor.putInt("id", id);
 		this.editor.commit();
 	}
 

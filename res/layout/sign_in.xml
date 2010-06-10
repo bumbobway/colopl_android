@@ -37,5 +37,5 @@
             android:layout_height="wrap_content"
             android:layout_toLeftOf="@id/cancel"
             android:layout_alignTop="@id/cancel"
-            android:text="@string/signIn" />
+            android:text="@string/sign_in" />
 </RelativeLayout>

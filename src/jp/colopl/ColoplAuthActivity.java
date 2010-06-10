@@ -34,13 +34,5 @@ public class ColoplAuthActivity extends Activity {
 				startActivity(new Intent(ColoplAuthActivity.this, ColoplChangeDeviceActivity.class));
 			}
 		});
-		// ログアウトボタン押下時 (for debugging)
-		this.findViewById(R.id.signOut).setOnClickListener(new OnClickListener() {
-			public void onClick(View v) {
-				ColoplUtil.alert(ColoplAuthActivity.this, "完了", "ログアウトしました");
-				ColoplUser user = ColoplUser.getInstance();
-				user.signOut(ColoplAuthActivity.this);
-			}
-		});
 	}
 }

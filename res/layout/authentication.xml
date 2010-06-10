@@ -4,7 +4,7 @@
               android:layout_width="fill_parent"
               android:layout_height="fill_parent">
   <Button android:id="@+id/signIn"
-          android:text="@string/signIn"
+          android:text="@string/sign_in"
           android:layout_width="fill_parent"
           android:layout_height="wrap_content"
           android:layout_marginTop="10dip"
@@ -12,7 +12,7 @@
           android:layout_marginRight="10dip"
           />
   <Button android:id="@+id/signUp"
-          android:text="@string/signUp"
+          android:text="@string/sign_up"
           android:layout_width="fill_parent"
           android:layout_height="wrap_content"
           android:layout_marginTop="5dip"
@@ -20,15 +20,7 @@
           android:layout_marginRight="10dip"
           />
   <Button android:id="@+id/changeDevice"
-          android:text="@string/changeDevice"
-          android:layout_width="fill_parent"
-          android:layout_height="wrap_content"
-          android:layout_marginTop="5dip"
-          android:layout_marginLeft="10dip"
-          android:layout_marginRight="10dip"
-          />
-  <Button android:id="@+id/signOut"
-          android:text="ログアウト"
+          android:text="@string/change_device"
           android:layout_width="fill_parent"
           android:layout_height="wrap_content"
           android:layout_marginTop="5dip"

@@ -35,8 +35,7 @@ public class ColoplSignInActivity extends Activity {
 			public void onClick(View v) {
 				if (setCookie(username.getText().toString(), password.getText().toString()) && setColony()) {
 					Intent intent = new Intent(ColoplSignInActivity.this, ColoplMainActivity.class);
-					int id = Integer.parseInt(user.getId());
-					intent.putExtra("url", String.format(ColoplConfig.url.home, id, user.getUid()));
+					intent.putExtra("url", String.format(ColoplConfig.url.home, user.getId(), user.getUid()));
 					startActivity(intent); 
 					finish();
 				}
@@ -147,7 +146,7 @@ public class ColoplSignInActivity extends Activity {
 				int id = obj.getInt("id");
 				String uid = obj.getString("uid");
 				if (id != 0 && uid != null) {
-					user.setId(String.valueOf(id));
+					user.setId(id);
 					user.setUid(uid);
 					return true;
 				}

@@ -27,6 +27,7 @@ public class ColoplMainActivity extends Activity implements LocationListener {
 	private LocationManager locationManager;
 	private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
 	private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
+	private static final int MENU_ID_SIGNOUT = (Menu.FIRST + 3);
 
 	// 画面の作成時に実行
 	@Override
@@ -40,7 +41,8 @@ public class ColoplMainActivity extends Activity implements LocationListener {
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
 		menu.add(Menu.NONE, MENU_ID_CHECKIN, Menu.NONE, R.string.check_in).setIcon(android.R.drawable.ic_menu_myplaces);
-		menu.add(Menu.NONE, MENU_ID_BUILD, Menu.NONE, R.string.build).setIcon(android.R.drawable.ic_menu_mapmode);
+		menu.add(Menu.NONE, MENU_ID_BUILD,   Menu.NONE, R.string.build   ).setIcon(android.R.drawable.ic_menu_mapmode);
+		menu.add(Menu.NONE, MENU_ID_SIGNOUT, Menu.NONE, R.string.sign_out).setIcon(android.R.drawable.ic_menu_revert);
 		return super.onCreateOptionsMenu(menu); 
 	}
 
@@ -54,6 +56,13 @@ public class ColoplMainActivity extends Activity implements LocationListener {
 
 			case MENU_ID_BUILD:
 				ColoplUtil.alert(this, "施設を建造", "実装中です"); // @tmp
+				return true;
+
+			case MENU_ID_SIGNOUT:
+				ColoplUser user = ColoplUser.getInstance();
+				user.signOut(ColoplMainActivity.this);
+				startActivity(new Intent(ColoplMainActivity.this, ColoplAuthActivity.class));
+				finish();
 				return true;
 		}
 		return super.onOptionsItemSelected(item);
