@@ -7,7 +7,6 @@ import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
 import android.app.Activity;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -19,14 +18,15 @@ import android.widget.EditText;
  * ログインActivity
  */
 public class ColoplSignInActivity extends Activity {
-	private SharedPreferences preferences;
+
+	ColoplUser user;
 
 	// 画面の作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		preferences = getSharedPreferences("colopl", MODE_PRIVATE);
 		setContentView(R.layout.sign_in);
+		user = ColoplUser.getInstance();
 
 		// ログインボタン押下時
 		final EditText username = (EditText)this.findViewById(R.id.user_name);
@@ -35,7 +35,8 @@ public class ColoplSignInActivity extends Activity {
 			public void onClick(View v) {
 				if (setCookie(username.getText().toString(), password.getText().toString()) && setColony()) {
 					Intent intent = new Intent(ColoplSignInActivity.this, ColoplMainActivity.class);
-					intent.putExtra("url", String.format(ColoplConfig.url.home, ColoplConfig.user.id, ColoplConfig.user.uid));
+					int id = Integer.parseInt(user.getId());
+					intent.putExtra("url", String.format(ColoplConfig.url.home, id, user.getUid()));
 					startActivity(intent); 
 					finish();
 				}
@@ -58,7 +59,7 @@ public class ColoplSignInActivity extends Activity {
 	 * @return 結果
 	 */
 	private boolean setCookie(String username, String password) {
-		if (preferences.getString("cookie", null) != null && ColoplUtil.getResult(ColoplConfig.url.isValidCookie)) {
+		if (user.getCookie() != null && ColoplUtil.getResult(ColoplConfig.url.isValidCookie)) {
 			return true; // 既にvalidなcookieがセット済み
 		}
 
@@ -68,19 +69,12 @@ public class ColoplSignInActivity extends Activity {
 			return false;
 		// 成功
 		} else {
-			// クッキーをファイルに書き込んで永続化
-			SharedPreferences.Editor editor = preferences.edit();
-			editor.putString("cookie", cookie);
-			editor.commit();
-
-			// クッキーをセット
+			user.setCookie(cookie);
 			CookieManager cookieManager = CookieManager.getInstance();
 			String cookieString = ColoplConfig.cookie.name+"="+cookie+"; domain="+ColoplConfig.cookie.domain;
 			cookieManager.setCookie(ColoplConfig.cookie.domain, cookieString); 
 			CookieSyncManager.createInstance(this);
 			CookieSyncManager.getInstance().sync();
-			ColoplConfig.user.cookie = cookie;
-
 			return true;
 		}
 	}
@@ -139,7 +133,7 @@ public class ColoplSignInActivity extends Activity {
 	 * @return 結果
 	 */
 	private boolean setColony() {
-		String cookie = ColoplConfig.cookie.name+"="+ColoplConfig.user.cookie;
+		String cookie = ColoplConfig.cookie.name+"="+user.getCookie();
 		String contents = ColoplUtil.getContentsHttp(ColoplConfig.url.getColony, cookie);
 		if (contents == null) {
 			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
@@ -153,12 +147,8 @@ public class ColoplSignInActivity extends Activity {
 				int id = obj.getInt("id");
 				String uid = obj.getString("uid");
 				if (id != 0 && uid != null) {
-					SharedPreferences.Editor editor = preferences.edit();
-					editor.putString("id",  String.valueOf(id));
-					editor.putString("uid", uid);
-					editor.commit();
-					ColoplConfig.user.id  = id;
-					ColoplConfig.user.uid = uid;
+					user.setId(String.valueOf(id));
+					user.setUid(uid);
 					return true;
 				}
 			} else {

@@ -5,8 +5,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
-import android.webkit.CookieManager;
-import android.webkit.CookieSyncManager;
 
 /**
  * コロプラ認証Activity （認証済みでない場合のみ実行）
@@ -39,12 +37,10 @@ public class ColoplAuthActivity extends Activity {
 		// ログアウトボタン押下時 (for debugging)
 		this.findViewById(R.id.signOut).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				CookieSyncManager.createInstance(ColoplAuthActivity.this);
-				CookieSyncManager.getInstance().sync();
-				CookieManager.getInstance().removeAllCookie();
-				ColoplUtil.alert(ColoplAuthActivity.this, "完了", "ログアウトしました"); // @tmp
+				ColoplUtil.alert(ColoplAuthActivity.this, "完了", "ログアウトしました");
+				ColoplUser user = ColoplUser.getInstance();
+				user.signOut(ColoplAuthActivity.this);
 			}
 		});
-
 	}
 }

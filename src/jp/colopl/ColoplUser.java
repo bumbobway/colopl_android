@@ -2,6 +2,8 @@ package jp.colopl;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.webkit.CookieManager;
+import android.webkit.CookieSyncManager;
 
 public class ColoplUser {
 
@@ -13,13 +15,10 @@ public class ColoplUser {
 	SharedPreferences.Editor editor;
 
 	/**
-	 * Singleton ColoplUserインスタンスの取得
-	 * 
-     * @return ColoplUser
+	 * Singleton ColoplUserインスタンスの生成
 	 */
-	public static ColoplUser getInstance(Context context) {
+	public static void createInstance(Context context) {
 		user = new ColoplUser(context);
-		return user;
 	}
 
 	/**
@@ -107,10 +106,21 @@ public class ColoplUser {
 	/**
 	 * ユーザーUIDのセット
 	 * 
-	 * @return ユーザーUID
+	 * @param ユーザーUID
 	 */
 	public void setUid(String uid) {
 		this.editor.putString("uid", uid);
 		this.editor.commit();
+	}
+
+	/**
+	 * サインアウト
+	 */
+	public void signOut(Context context) {
+		this.editor.clear();
+		this.editor.commit();
+		CookieSyncManager.createInstance(context);
+		CookieSyncManager.getInstance().sync();
+		CookieManager.getInstance().removeAllCookie();
 	}
 }

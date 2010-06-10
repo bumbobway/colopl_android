@@ -35,11 +35,13 @@ public class ColoplStartActivity extends Activity {
 		}
 
 		// 認証
-		ColoplUser user = ColoplUser.getInstance(this);
+		ColoplUser.createInstance(this);
+		ColoplUser user = ColoplUser.getInstance();
 		if (user.isSignedIn()) {
 			TextView display = new TextView(this);
 			display.setText("isSignedIn!");
 			setContentView(display);
+			user.signOut(ColoplStartActivity.this);
 		} else {
 			startActivity(new Intent(this, ColoplAuthActivity.class));
 		}

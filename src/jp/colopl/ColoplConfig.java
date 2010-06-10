@@ -4,15 +4,6 @@ import org.json.JSONObject;
 
 // 設定保持クラス
 public class ColoplConfig {
-	// User
-	public static class user {
-		// colony id
-		public static int id;
-		// colony uid
-		public static String uid;
-		// session cookie value
-		public static String cookie;
-	}
 	// URL
 	public static class url {
 		// 設定情報を取得するURL
