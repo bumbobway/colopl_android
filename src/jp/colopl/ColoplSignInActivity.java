@@ -97,7 +97,7 @@ public class ColoplSignInActivity extends Activity {
 		ColoplToken token = new ColoplToken(ColoplConfig.url.signInToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
 			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-							 getString(R.string.server_connection_error)+" (Code 4-1)");
+							 getString(R.string.server_connection_error)+" (Code 2-1)");
 			return null;
 		}
 
@@ -120,7 +120,7 @@ public class ColoplSignInActivity extends Activity {
 					return cookie;
 				} else {
 					ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-									 getString(R.string.server_connection_error)+" (Code 4-2)");
+									 getString(R.string.server_connection_error)+" (Code 2-2)");
 				}
 			} else {
 				ColoplUtil.alert(ColoplSignInActivity.this,
@@ -128,7 +128,7 @@ public class ColoplSignInActivity extends Activity {
 			}
 		} catch(Exception e) {
 			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-							 getString(R.string.system_error_occurred)+" (Code 4-3)");
+							 getString(R.string.system_error_occurred)+" (Code 2-3)");
 		}
 		return null;
 	}
@@ -143,7 +143,7 @@ public class ColoplSignInActivity extends Activity {
 		String contents = ColoplUtil.getContentsHttp(ColoplConfig.url.getColony, cookie);
 		if (contents == null) {
 			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-							 getString(R.string.server_connection_error)+" (Code 4-4)");
+							 getString(R.string.server_connection_error)+" (Code 2-4)");
 			return false;
 		}
 
@@ -163,11 +163,11 @@ public class ColoplSignInActivity extends Activity {
 				}
 			} else {
 				ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-								 getString(R.string.system_error_occurred)+" (Code 4-5)");
+								 getString(R.string.system_error_occurred)+" (Code 2-5)");
 			}
 		} catch(Exception e) {
 			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-							 getString(R.string.system_error_occurred)+" (Code 4-6)");
+							 getString(R.string.system_error_occurred)+" (Code 2-6)");
 		}
 		return false;
 	}

@@ -30,7 +30,7 @@ public class ColoplStartActivity extends Activity {
 		// 設定取得失敗
 		if (settings == null || !ColoplConfig.setConfig(settings)) {
 			setContentView(R.layout.main);
-			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 1-1)");
+			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 4-1)");
 			return;
 		}
 

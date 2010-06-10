@@ -112,7 +112,7 @@ public class ColoplMainActivity extends Activity implements LocationListener {
 		// 位置登録の為のワンタイム・トークン取得
 		ColoplToken token = new ColoplToken(ColoplConfig.url.checkInToken);
 		if (token.getToken() == null) { // 取得失敗
-			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 1-2)");
+			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 1-1)");
 			removeLocationUpdates();
 			return;
 		}
@@ -129,7 +129,7 @@ public class ColoplMainActivity extends Activity implements LocationListener {
 		try {
 			encryptedJson = ColoplCrypto.getHexString(ColoplCrypto.encryptAes(json));
 		} catch(Exception e) {
-			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 1-3)");
+			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 1-2)");
 			removeLocationUpdates();
 			return;
 		}
