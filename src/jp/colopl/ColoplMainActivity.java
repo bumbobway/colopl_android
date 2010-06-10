@@ -23,12 +23,13 @@ import android.view.View.OnClickListener;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
 
-public class ColoplActivity extends Activity implements LocationListener {
-	private boolean signedIn = false;
+/**
+ * webViewでコロプラを表示するメインActivity
+ */
+public class ColoplMainActivity extends Activity implements LocationListener {
 	private Handler handler;
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
-	private ColoplUser user;
 	private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
 	private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
 
@@ -36,41 +37,15 @@ public class ColoplActivity extends Activity implements LocationListener {
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-
-		// 設定情報の取得
-		JSONObject settings = null;
-		for (int i=1; i<=5; i++) {
-			settings = ColoplUtil.getSettings();
-			if (settings == null) {
-				if (i != 5) { try { Thread.sleep(100); } catch (Exception e) {} }
-			} else {
-				break;
-			}
-		}
-
-		// 設定取得失敗
-		if (settings == null || !ColoplConfig.setConfig(settings)) {
-			setContentView(R.layout.main);
-			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 1-1)");
-			return;
-		}
-
-		user = new ColoplUser(this);
-		if (!user.isSignedIn()) { // 未ログイン
-			displayAuthenticationMenu();
-		} else {                  // ログイン済
-			handler = new Handler();
-			ColoplUtil.loadWebView(this, ColoplConfig.url.home);
-		}
+        Intent intent = getIntent();
+		ColoplUtil.loadWebView(this, intent.getStringExtra("url"));
 	}
 
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-		if (signedIn == true) {
-			menu.add(Menu.NONE, MENU_ID_CHECKIN, Menu.NONE, R.string.check_in).setIcon(android.R.drawable.ic_menu_myplaces);
-			menu.add(Menu.NONE, MENU_ID_BUILD, Menu.NONE, R.string.build).setIcon(android.R.drawable.ic_menu_mapmode);
-		}
+		menu.add(Menu.NONE, MENU_ID_CHECKIN, Menu.NONE, R.string.check_in).setIcon(android.R.drawable.ic_menu_myplaces);
+		menu.add(Menu.NONE, MENU_ID_BUILD, Menu.NONE, R.string.build).setIcon(android.R.drawable.ic_menu_mapmode);
 		return super.onCreateOptionsMenu(menu); 
 	}
 
@@ -168,7 +143,7 @@ public class ColoplActivity extends Activity implements LocationListener {
 		final String message = (succeed ? "成功" : "失敗"); // @tmp
 		handler.post(new Runnable() {
 			public void run() {
-				ColoplUtil.alert(ColoplActivity.this, "登録結果:", message); // @tmp
+				ColoplUtil.alert(ColoplMainActivity.this, "登録結果:", message); // @tmp
 			}
 		});
 
@@ -193,45 +168,5 @@ public class ColoplActivity extends Activity implements LocationListener {
 
 	// 認証メニューの表示
 	private void displayAuthenticationMenu() {
-		setContentView(R.layout.authentication_menu);
-
-		// ログインボタン押下時
-		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
-			public void onClick(View v) {
-				startActivityForResult(new Intent(ColoplActivity.this, ColoplSignInActivity.class), 1);
-			}
-		});
-		// 新規登録ボタン押下時
-		this.findViewById(R.id.signUp).setOnClickListener(new OnClickListener() {
-			public void onClick(View v) {
-				startActivityForResult(new Intent(ColoplActivity.this, ColoplSignUpActivity.class), 2);
-			}
-		});
-		// 機種変更ボタン押下時
-		this.findViewById(R.id.changeDevice).setOnClickListener(new OnClickListener() {
-			public void onClick(View v) {
-				startActivityForResult(new Intent(ColoplActivity.this, ColoplChangeDeviceActivity.class), 3);
-			}
-		});
-		// ログアウトボタン押下時 (for debugging)
-		this.findViewById(R.id.signOut).setOnClickListener(new OnClickListener() {
-			public void onClick(View v) {
-				CookieSyncManager.createInstance(ColoplActivity.this);
-				CookieSyncManager.getInstance().sync();
-				CookieManager.getInstance().removeAllCookie();
-				ColoplUtil.alert(ColoplActivity.this, "完了", "ログアウトしました"); // @tmp
-			}
-		});
-	}
-
-	// Intentから戻ってきた際に実行
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (resultCode == RESULT_OK) {
-			String url = data.getStringExtra("url");
-			if (url != null) {
-				ColoplUtil.loadWebView(ColoplActivity.this, url);
-			}
-		}
 	}
 }

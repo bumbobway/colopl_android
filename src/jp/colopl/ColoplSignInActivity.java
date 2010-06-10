@@ -34,9 +34,9 @@ public class ColoplSignInActivity extends Activity {
 		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				if (setCookie(username.getText().toString(), password.getText().toString()) && setColony()) {
-					Intent intent = new Intent();
+					Intent intent = new Intent(ColoplSignInActivity.this, ColoplMainActivity.class);
 					intent.putExtra("url", String.format(ColoplConfig.url.home, ColoplConfig.user.id, ColoplConfig.user.uid));
-					setResult(RESULT_OK, intent);
+					startActivity(intent); 
 					finish();
 				}
 			}

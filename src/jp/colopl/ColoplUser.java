@@ -5,24 +5,38 @@ import android.content.SharedPreferences;
 
 public class ColoplUser {
 
-	/* Cookie session id */
-	private String cookie;
-	/* User id */
-	private String id;
-	/* User uid */
-	private String uid;
+	/* Singleton ColoplUser */
+	private static ColoplUser user;
+	/* SharedPreferences */
+	private SharedPreferences preferences;
 	/* SharedPreferences.Editor */
 	SharedPreferences.Editor editor;
+
+	/**
+	 * Singleton ColoplUserインスタンスの取得
+	 * 
+     * @return ColoplUser
+	 */
+	public static ColoplUser getInstance(Context context) {
+		user = new ColoplUser(context);
+		return user;
+	}
+
+	/**
+	 * Singleton ColoplUserインスタンスの取得
+	 * 
+     * @return ColoplUser
+	 */
+	public static ColoplUser getInstance() {
+		return user;
+	}
 
 	/**
 	 * Constructor
      */
 	public ColoplUser (Context context) {
-		SharedPreferences user = context.getApplicationContext().getSharedPreferences("user", Context.MODE_PRIVATE);
-		this.cookie = user.getString("cookie", null);;
-		this.id     = user.getString("id", null);;
-		this.uid    = user.getString("uid", null);;
-		this.editor = user.edit();
+		preferences = context.getSharedPreferences("user", Context.MODE_PRIVATE);
+		this.editor = preferences.edit();
 	}
 
 	/**
@@ -31,7 +45,10 @@ public class ColoplUser {
 	 * @return ユーザーが認証済みかどうか
      */
 	public boolean isSignedIn () {
-		if (cookie == null || id == null || uid == null) {
+		if (preferences.getString("cookie", null) == null
+		||	preferences.getString("id",     null) == null
+		||	preferences.getString("uid",    null) == null
+		) {
 			return false;
 		}
 
@@ -46,7 +63,7 @@ public class ColoplUser {
 	 * @return cookie session id
 	 */
 	public String getCookie() {
-		return this.cookie;
+		return preferences.getString("cookie", null);
 	}
 
 	/**
@@ -55,7 +72,7 @@ public class ColoplUser {
 	 * @return ユーザーID
 	 */
 	public String getId() {
-		return this.id;
+		return preferences.getString("id", null);
 	}
 
 	/**
@@ -64,7 +81,7 @@ public class ColoplUser {
 	 * @return ユーザーUID
 	 */
 	public String getUid() {
-		return this.uid;
+		return preferences.getString("uid", null);
 	}
 
 	/**
@@ -73,7 +90,6 @@ public class ColoplUser {
 	 * @param cookie session id
 	 */
 	public void setCookie(String cookie) {
-		this.cookie = cookie;
 		this.editor.putString("cookie", cookie);
 		this.editor.commit();
 	}
@@ -84,7 +100,6 @@ public class ColoplUser {
 	 * @param ユーザーID
 	 */
 	public void setId(String id) {
-		this.id = id;
 		this.editor.putString("id", id);
 		this.editor.commit();
 	}
@@ -95,7 +110,6 @@ public class ColoplUser {
 	 * @return ユーザーUID
 	 */
 	public void setUid(String uid) {
-		this.uid = uid;
 		this.editor.putString("uid", uid);
 		this.editor.commit();
 	}

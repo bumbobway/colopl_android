@@ -7,7 +7,7 @@ import org.json.JSONObject;
  */
 public class ColoplToken {
 
-	/* token id (存在しない場合あり) */
+	/* token id */
 	private String id;
 	/* token */
 	private String token;
