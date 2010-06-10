@@ -27,4 +27,12 @@
           android:layout_marginLeft="10dip"
           android:layout_marginRight="10dip"
           />
+  <Button android:id="@+id/signOut"
+          android:text="ログアウト"
+          android:layout_width="fill_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="5dip"
+          android:layout_marginLeft="10dip"
+          android:layout_marginRight="10dip"
+          />
 </LinearLayout>

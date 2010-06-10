@@ -21,7 +21,7 @@ public class ColoplToken {
      */
 	public ColoplToken(String url) {
 		for (int i=1; i<=this.tryTimes; i++) {
-			String contents = ColoplUtil.getContentsHttp(url);
+			String contents = ColoplUtil.getContentsHttp(url, null);
 			if (contents == null) {
 				if (i != this.tryTimes) { try { Thread.sleep(100); } catch (Exception e) {} }
 			} else {

@@ -13,6 +13,7 @@ import org.apache.http.client.methods.HttpPost;
 import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
+import org.apache.http.params.HttpProtocolParams;
 import org.json.JSONObject;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -47,14 +48,16 @@ public class ColoplUtil {
 	 * @param stringURL 文字列URL
 	 * @return コンテンツ
 	 */
-	public static String getContentsHttp(String stringURL) {
+	public static String getContentsHttp(String stringURL, String cookie) {
 		try {
 			URL url = new URL(stringURL);
 			HttpURLConnection http = (HttpURLConnection)url.openConnection();
+			http.setRequestProperty("User-Agent", "Android");
 			http.setRequestMethod("GET");
 			http.setUseCaches(false);
 			http.setConnectTimeout(ColoplConfig.httpTimeout.connect);
 			http.setReadTimeout(ColoplConfig.httpTimeout.read);
+			if (cookie != null) { http.setRequestProperty("Cookie", cookie); }
 			http.connect();
 			String content = readInputStream(http.getInputStream());
 			http.disconnect();
@@ -70,7 +73,7 @@ public class ColoplUtil {
 	 * @return 設定情報
 	 */
 	public static JSONObject getSettings() {
-		String settings = ColoplUtil.getContentsHttp(ColoplConfig.url.settings);
+		String settings = ColoplUtil.getContentsHttp(ColoplConfig.url.settings, null);
 		if (settings != null) {
 			try {
 				return new JSONObject(settings);
@@ -88,7 +91,7 @@ public class ColoplUtil {
 	 * @return ワンタイムトークン
 	 */
 	public static String getToken(String url) {
-		String contents = ColoplUtil.getContentsHttp(url);
+		String contents = ColoplUtil.getContentsHttp(url, null);
 		if (contents != null) {
 			try {
 				JSONObject json = new JSONObject(contents);
@@ -102,7 +105,7 @@ public class ColoplUtil {
 	}
 
 	/**
-	 * 文字列型のjsonデータから結果をパースして返す
+	 * Jsonのresultの値をboolで返す
 	 * 
 	 * @param json コンテンツ
 	 * @return 結果
@@ -112,7 +115,7 @@ public class ColoplUtil {
 			try {
 				JSONObject obj = new JSONObject(json);
 				if (obj != null) {
-					return obj.getString("result").equals("true");
+					return obj.getString("result").equals("ok");
 				}
 			} catch(Exception e) {
 			}
@@ -132,6 +135,7 @@ public class ColoplUtil {
 		HttpParams httpParams = httpclient.getParams();
 		HttpConnectionParams.setConnectionTimeout(httpParams, ColoplConfig.httpTimeout.connect);
 		HttpConnectionParams.setSoTimeout(httpParams, ColoplConfig.httpTimeout.read);
+		HttpProtocolParams.setUserAgent(httpParams, "Android");
 		HttpPost httppost = new HttpPost(url);
 
 		try {  

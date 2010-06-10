@@ -20,6 +20,8 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.webkit.CookieManager;
+import android.webkit.CookieSyncManager;
 
 public class ColoplActivity extends Activity implements LocationListener {
 	private boolean signedIn = false;
@@ -58,32 +60,8 @@ public class ColoplActivity extends Activity implements LocationListener {
 			displayAuthenticationMenu();
 		} else {                  // ログイン済
 			handler = new Handler();
-			ColoplUtil.loadWebView(this, ColoplConfig.url.top);
+			ColoplUtil.loadWebView(this, ColoplConfig.url.home);
 		}
-	}
-
-	// 認証メニューの表示
-	private void displayAuthenticationMenu() {
-		setContentView(R.layout.authentication_menu);
-
-		// ログインボタン押下時
-		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
-			public void onClick(View v) {
-				startActivity(new Intent(ColoplActivity.this, ColoplSignInActivity.class));
-			}
-		});
-		// 新規登録ボタン押下時
-		this.findViewById(R.id.signUp).setOnClickListener(new OnClickListener() {
-			public void onClick(View v) {
-				startActivity(new Intent(ColoplActivity.this, ColoplSignUpActivity.class));
-			}
-		});
-		// 機種変更ボタン押下時
-		this.findViewById(R.id.changeDevice).setOnClickListener(new OnClickListener() {
-			public void onClick(View v) {
-				startActivity(new Intent(ColoplActivity.this, ColoplChangeDeviceActivity.class));
-			}
-		});
 	}
 
 	// メニューボタン押下時に実行
@@ -184,10 +162,10 @@ public class ColoplActivity extends Activity implements LocationListener {
 		// サーバーに位置データをPOSTして結果を取得
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("location", encryptedJson));
-		Boolean result = ColoplUtil.getResult(ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData));
+		Boolean succeed = ColoplUtil.getResult(ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData));
 
 		// 登録結果の表示
-		final String message = (result ? "成功" : "失敗"); // @tmp
+		final String message = (succeed ? "成功" : "失敗"); // @tmp
 		handler.post(new Runnable() {
 			public void run() {
 				ColoplUtil.alert(ColoplActivity.this, "登録結果:", message); // @tmp
@@ -210,6 +188,50 @@ public class ColoplActivity extends Activity implements LocationListener {
 		}
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
+		}
+	}
+
+	// 認証メニューの表示
+	private void displayAuthenticationMenu() {
+		setContentView(R.layout.authentication_menu);
+
+		// ログインボタン押下時
+		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
+			public void onClick(View v) {
+				startActivityForResult(new Intent(ColoplActivity.this, ColoplSignInActivity.class), 1);
+			}
+		});
+		// 新規登録ボタン押下時
+		this.findViewById(R.id.signUp).setOnClickListener(new OnClickListener() {
+			public void onClick(View v) {
+				startActivityForResult(new Intent(ColoplActivity.this, ColoplSignUpActivity.class), 2);
+			}
+		});
+		// 機種変更ボタン押下時
+		this.findViewById(R.id.changeDevice).setOnClickListener(new OnClickListener() {
+			public void onClick(View v) {
+				startActivityForResult(new Intent(ColoplActivity.this, ColoplChangeDeviceActivity.class), 3);
+			}
+		});
+		// ログアウトボタン押下時 (for debugging)
+		this.findViewById(R.id.signOut).setOnClickListener(new OnClickListener() {
+			public void onClick(View v) {
+				CookieSyncManager.createInstance(ColoplActivity.this);
+				CookieSyncManager.getInstance().sync();
+				CookieManager.getInstance().removeAllCookie();
+				ColoplUtil.alert(ColoplActivity.this, "完了", "ログアウトしました"); // @tmp
+			}
+		});
+	}
+
+	// Intentから戻ってきた際に実行
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (resultCode == RESULT_OK) {
+			String url = data.getStringExtra("url");
+			if (url != null) {
+				ColoplUtil.loadWebView(ColoplActivity.this, url);
+			}
 		}
 	}
 }
