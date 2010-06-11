@@ -22,6 +22,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.util.Log;
 import android.webkit.CookieManager;
+import android.webkit.CookieSyncManager;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -201,5 +202,21 @@ public class ColoplUtil {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * クッキーをセット
+	 * 
+	 * @param  context コンテキスト
+	 * @param  domain  クッキーのドメイン
+	 * @param  name    クッキーの名前
+	 * @param  value   クッキーの値
+	 */
+	public static void setCookie(Context context, String domain, String name, String value) {
+		CookieManager cookieManager = CookieManager.getInstance();
+		String cookieString = name+"="+value+"; domain="+domain;
+		cookieManager.setCookie(domain, cookieString); 
+		CookieSyncManager.createInstance(context);
+		CookieSyncManager.getInstance().sync();
 	}
 }

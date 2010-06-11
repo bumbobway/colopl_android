@@ -52,9 +52,6 @@ public class ColoplUser {
 		) {
 			return false;
 		}
-
-		// @todo: サーバーに問い合わせて認証済みかどうか確認
-
 		return true;
 	}
 

@@ -81,11 +81,7 @@ public class ColoplSignInActivity extends Activity {
 		// 成功
 		} else {
 			user.setCookie(cookie);
-			CookieManager cookieManager = CookieManager.getInstance();
-			String cookieString = ColoplConfig.cookie.name+"="+cookie+"; domain="+ColoplConfig.cookie.domain;
-			cookieManager.setCookie(ColoplConfig.cookie.domain, cookieString); 
-			CookieSyncManager.createInstance(this);
-			CookieSyncManager.getInstance().sync();
+			ColoplUtil.setCookie(this, ColoplConfig.cookie.domain, ColoplConfig.cookie.name, cookie);
 			return true;
 		}
 	}

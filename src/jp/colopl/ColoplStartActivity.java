@@ -33,14 +33,22 @@ public class ColoplStartActivity extends Activity {
 			return;
 		}
 
-		// 認証
+		// クッキーのセット（確実に永続化をする為、ファイルに保存したクッキーの値を常に利用）
 		ColoplUser.createInstance(this);
 		ColoplUser user = ColoplUser.getInstance();
-		if (user.isSignedIn()) {
+		String cookie = user.getCookie();
+		if (cookie != null) {
+			ColoplUtil.setCookie(this, ColoplConfig.cookie.domain, ColoplConfig.cookie.name, cookie);
+		}
+
+		// 認証
+		boolean signedIn = false;
+		try { signedIn = cookie != null && user.setColony(); } catch(Exception e) {}
+		if (signedIn) { // ログイン済み
 			Intent intent = new Intent(ColoplStartActivity.this, ColoplMainActivity.class);
 			intent.putExtra("url", String.format(ColoplConfig.url.home, user.getId(), user.getUid()));
 			startActivity(intent); 
-		} else {
+		} else {        // ログインしていない
 			startActivity(new Intent(this, ColoplAuthActivity.class));
 		}
 
