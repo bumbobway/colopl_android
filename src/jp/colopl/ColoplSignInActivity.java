@@ -36,14 +36,18 @@ public class ColoplSignInActivity extends Activity {
 			public void onClick(View v) {
 				if (setCookie(username.getText().toString(), password.getText().toString())) {
 					try {
-						user.setColony();
-						Intent intent = new Intent(ColoplSignInActivity.this, ColoplMainActivity.class);
-						intent.putExtra("url", String.format(ColoplConfig.url.home, user.getId(), user.getUid()));
-						startActivity(intent); 
-						finish();
+						if (!user.setColony()) {
+							ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
+											 getString(R.string.system_error_occurred)+" (Code 2-1)");
+						} else {
+							Intent intent = new Intent(ColoplSignInActivity.this, ColoplMainActivity.class);
+							intent.putExtra("url", String.format(ColoplConfig.url.home, user.getId(), user.getUid()));
+							startActivity(intent); 
+							finish();
+						}
 					} catch (ColoplServerException e) {
 						ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-										 getString(R.string.server_connection_error)+" (Code 2-1)");
+										 getString(R.string.server_connection_error)+" (Code 2-2)");
 
 					}
 				}
@@ -98,7 +102,7 @@ public class ColoplSignInActivity extends Activity {
 		ColoplToken token = new ColoplToken(ColoplConfig.url.signInToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
 			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-							 getString(R.string.server_connection_error)+" (Code 2-2)");
+							 getString(R.string.server_connection_error)+" (Code 2-3)");
 			return null;
 		}
 
@@ -121,7 +125,7 @@ public class ColoplSignInActivity extends Activity {
 					return cookie;
 				} else {
 					ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-									 getString(R.string.server_connection_error)+" (Code 2-3)");
+									 getString(R.string.server_connection_error)+" (Code 2-4)");
 				}
 			} else {
 				ColoplUtil.alert(ColoplSignInActivity.this,
@@ -129,7 +133,7 @@ public class ColoplSignInActivity extends Activity {
 			}
 		} catch(JSONException e) {
 			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-							 getString(R.string.system_error_occurred)+" (Code 2-4)");
+							 getString(R.string.system_error_occurred)+" (Code 2-5)");
 		}
 		return null;
 	}

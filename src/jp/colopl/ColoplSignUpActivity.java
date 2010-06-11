@@ -38,24 +38,29 @@ public class ColoplSignUpActivity extends Activity {
 			try {
 				final ColoplUser user = ColoplUser.getInstance();
 				user.setCookie(cookie);
-				user.setColony();
-				// ログイン完了
-				new AlertDialog.Builder(ColoplSignUpActivity.this)
-					.setTitle(getString(R.string.signed_up))
-					.setMessage(getString(R.string.welcome_to_colopl))
-					.setCancelable(true)
-					.setNeutralButton(android.R.string.ok,
-					  new DialogInterface.OnClickListener() {
-						public void onClick(DialogInterface dialog, int whichButton){
-							Intent intent = new Intent(ColoplSignUpActivity.this, ColoplMainActivity.class);
-							intent.putExtra("url", String.format(ColoplConfig.url.home, user.getId(), user.getUid()));
-							startActivity(intent); 
+				if (!user.setColony()) {
+					// システムエラー
+					ColoplUtil.alert(ColoplSignUpActivity.this, getString(R.string.error),
+									 getString(R.string.system_error_occurred)+" (Code 3-1)");
+				} else {
+					// ログイン完了
+					new AlertDialog.Builder(ColoplSignUpActivity.this)
+						.setTitle(getString(R.string.signed_up))
+						.setMessage(getString(R.string.welcome_to_colopl))
+						.setCancelable(true)
+						.setNeutralButton(android.R.string.ok,
+						  new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface dialog, int whichButton){
+								Intent intent = new Intent(ColoplSignUpActivity.this, ColoplMainActivity.class);
+								intent.putExtra("url", String.format(ColoplConfig.url.home, user.getId(), user.getUid()));
+								startActivity(intent); 
+							}
 						}
-					}
-				).show();
+					).show();
+				}
 			// ログイン失敗
 			} catch(ColoplServerException e) {
-				displayServerErrorDialog(" (Code 3-1)");
+				displayServerErrorDialog(" (Code 3-2)");
 			}
 		}
 
@@ -67,7 +72,7 @@ public class ColoplSignUpActivity extends Activity {
 			if (url.startsWith(topUrl)) {
 				String cookie = ColoplUtil.getCookie(ColoplConfig.cookie.domain, ColoplConfig.cookie.name);
 				if (cookie == null) {
-					displayServerErrorDialog(" (Code 3-2)");
+					displayServerErrorDialog(" (Code 3-3)");
 				} else {
 					signIn(cookie);
 				}
@@ -87,7 +92,7 @@ public class ColoplSignUpActivity extends Activity {
 		ColoplToken token = new ColoplToken(ColoplConfig.url.signUpToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
 			ColoplUtil.alert(ColoplSignUpActivity.this, getString(R.string.error),
-							 getString(R.string.server_connection_error)+" (Code 3-3)");
+							 getString(R.string.server_connection_error)+" (Code 3-4)");
 			return;
 		}
 

@@ -142,12 +142,12 @@ public class ColoplUser {
 				int id = obj.getInt("id");
 				String uid = obj.getString("uid");
 				if (id != 0 && uid != null) {
-					user.setId(id);
-					user.setUid(uid);
+					this.setId(id);
+					this.setUid(uid);
 					return true;
 				}
 			} else {
-				throw new ColoplServerException();
+				return false; // Platformにログインしていない
 			}
 		} catch(JSONException e) {
 			throw new ColoplServerException();
