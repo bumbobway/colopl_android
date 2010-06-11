@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
+import org.json.JSONException;
 import org.json.JSONObject;
 import android.app.Activity;
 import android.content.Intent;
@@ -126,7 +127,7 @@ public class ColoplSignInActivity extends Activity {
 				ColoplUtil.alert(ColoplSignInActivity.this,
 								 getString(R.string.error), obj.getString("msg"));
 			}
-		} catch(Exception e) {
+		} catch(JSONException e) {
 			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
 							 getString(R.string.system_error_occurred)+" (Code 2-4)");
 		}

@@ -14,6 +14,7 @@ import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
 import org.apache.http.params.HttpProtocolParams;
+import org.json.JSONException;
 import org.json.JSONObject;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -79,7 +80,7 @@ public class ColoplUtil {
 		if (settings != null) {
 			try {
 				return new JSONObject(settings);
-			} catch(Exception e) {
+			} catch(JSONException e) {
 				Log.d("getSettings", "Exception", e);
 			}
 		}
@@ -100,7 +101,7 @@ public class ColoplUtil {
 				if (json != null) {
 					return json.getString("token");
 				}
-			} catch(Exception e) {
+			} catch(JSONException e) {
 			}
 		}
 		return null;
@@ -119,7 +120,7 @@ public class ColoplUtil {
 				if (obj != null) {
 					return obj.getString("result").equals("ok");
 				}
-			} catch(Exception e) {
+			} catch(JSONException e) {
 			}
 		}
 		return false;

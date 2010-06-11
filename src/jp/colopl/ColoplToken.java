@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
@@ -31,7 +32,7 @@ public class ColoplToken {
 						this.id    = json.getString("id");
 						this.token = json.getString("token");
 					}
-				} catch (Exception e) {
+				} catch (JSONException e) {
 				}
 				break;
 			}
