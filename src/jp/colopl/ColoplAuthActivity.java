@@ -11,10 +11,11 @@ import android.view.View.OnClickListener;
  */
 public class ColoplAuthActivity extends Activity {
 
-    @Override
+	@Override
     public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.authentication);
+		ColoplUser.getInstance().signOut(this);
 
 		// ログインボタン押下時
 		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {

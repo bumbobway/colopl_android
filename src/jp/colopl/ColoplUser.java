@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
+import org.json.JSONObject;
+import org.json.JSONException;
 
 public class ColoplUser {
 
@@ -122,5 +124,34 @@ public class ColoplUser {
 		CookieSyncManager.createInstance(context);
 		CookieSyncManager.getInstance().sync();
 		CookieManager.getInstance().removeAllCookie();
+	}
+
+	/**
+	 * コロニーのセット
+	 */
+	public boolean setColony() throws ColoplServerException {
+		String cookie = ColoplConfig.cookie.name+"="+this.getCookie();
+		String contents = ColoplUtil.getContentsHttp(ColoplConfig.url.getColony, cookie);
+		if (contents == null) {
+			throw new ColoplServerException();
+		}
+
+		try {
+			JSONObject obj = new JSONObject(contents);
+			if (obj != null && obj.getString("result").equals("ok")) {
+				int id = obj.getInt("id");
+				String uid = obj.getString("uid");
+				if (id != 0 && uid != null) {
+					user.setId(id);
+					user.setUid(uid);
+					return true;
+				}
+			} else {
+				throw new ColoplServerException();
+			}
+		} catch(JSONException e) {
+			throw new ColoplServerException();
+		}
+		return false;
 	}
 }

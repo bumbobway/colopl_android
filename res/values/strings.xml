@@ -20,4 +20,6 @@
     <string name="user_name">ユーザー名</string>
     <string name="password">パスワード</string>
     <string name="change_device_url">機種変更URL</string>
+    <string name="signed_up">新規登録完了</string>
+    <string name="welcome_to_colopl">コロプラの世界へようこそ！</string>
 </resources>

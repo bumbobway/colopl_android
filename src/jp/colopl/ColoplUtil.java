@@ -20,7 +20,9 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.util.Log;
+import android.webkit.CookieManager;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 // Colopl utility class
 public class ColoplUtil {
@@ -176,11 +178,27 @@ public class ColoplUtil {
 	 * @param 表示するURL
 	 */
 	public static void loadWebView(Activity activity, String url) {
-		activity.setContentView(R.layout.main);
+		activity.setContentView(R.layout.webview);
 		WebView webView = (WebView)activity.findViewById(R.id.webview);
 		webView.clearCache(true);
-		webView.setWebViewClient(new android.webkit.WebViewClient());
+		webView.setWebViewClient(new WebViewClient());
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.loadUrl(url);
+	}
+
+	/**
+	 * 引数のurlとクッキーの名前から、該当するクッキーを返す
+	 * 
+	 * @param クッキーの値
+	 */
+	public static String getCookie(String url, String name) {
+		CookieManager cookieManager = CookieManager.getInstance();
+		String[] cookies = cookieManager.getCookie(url).split(";");
+		for (int i=0; i<cookies.length; i++) {
+			if (cookies[i].startsWith(name+"=")) {
+				return cookies[i].substring(name.length()+1).trim();
+			}
+		}
+		return null;
 	}
 }

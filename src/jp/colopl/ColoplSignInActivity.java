@@ -33,11 +33,18 @@ public class ColoplSignInActivity extends Activity {
 		final EditText password = (EditText)this.findViewById(R.id.password);
 		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				if (setCookie(username.getText().toString(), password.getText().toString()) && setColony()) {
-					Intent intent = new Intent(ColoplSignInActivity.this, ColoplMainActivity.class);
-					intent.putExtra("url", String.format(ColoplConfig.url.home, user.getId(), user.getUid()));
-					startActivity(intent); 
-					finish();
+				if (setCookie(username.getText().toString(), password.getText().toString())) {
+					try {
+						user.setColony();
+						Intent intent = new Intent(ColoplSignInActivity.this, ColoplMainActivity.class);
+						intent.putExtra("url", String.format(ColoplConfig.url.home, user.getId(), user.getUid()));
+						startActivity(intent); 
+						finish();
+					} catch (ColoplServerException e) {
+						ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
+										 getString(R.string.server_connection_error)+" (Code 2-1)");
+
+					}
 				}
 			}
 		});
@@ -90,7 +97,7 @@ public class ColoplSignInActivity extends Activity {
 		ColoplToken token = new ColoplToken(ColoplConfig.url.signInToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
 			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-							 getString(R.string.server_connection_error)+" (Code 2-1)");
+							 getString(R.string.server_connection_error)+" (Code 2-2)");
 			return null;
 		}
 
@@ -113,7 +120,7 @@ public class ColoplSignInActivity extends Activity {
 					return cookie;
 				} else {
 					ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-									 getString(R.string.server_connection_error)+" (Code 2-2)");
+									 getString(R.string.server_connection_error)+" (Code 2-3)");
 				}
 			} else {
 				ColoplUtil.alert(ColoplSignInActivity.this,
@@ -121,43 +128,8 @@ public class ColoplSignInActivity extends Activity {
 			}
 		} catch(Exception e) {
 			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-							 getString(R.string.system_error_occurred)+" (Code 2-3)");
+							 getString(R.string.system_error_occurred)+" (Code 2-4)");
 		}
 		return null;
-	}
-
-	/**
-	 * colony情報をサーバーから取得して、id, uidをセット
-	 * 
-	 * @return 結果
-	 */
-	private boolean setColony() {
-		String cookie = ColoplConfig.cookie.name+"="+user.getCookie();
-		String contents = ColoplUtil.getContentsHttp(ColoplConfig.url.getColony, cookie);
-		if (contents == null) {
-			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-							 getString(R.string.server_connection_error)+" (Code 2-4)");
-			return false;
-		}
-
-		try {
-			JSONObject obj = new JSONObject(contents);
-			if (obj != null && obj.getString("result").equals("ok")) {
-				int id = obj.getInt("id");
-				String uid = obj.getString("uid");
-				if (id != 0 && uid != null) {
-					user.setId(id);
-					user.setUid(uid);
-					return true;
-				}
-			} else {
-				ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-								 getString(R.string.system_error_occurred)+" (Code 2-5)");
-			}
-		} catch(Exception e) {
-			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
-							 getString(R.string.system_error_occurred)+" (Code 2-6)");
-		}
-		return false;
 	}
 }
