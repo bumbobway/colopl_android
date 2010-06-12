@@ -26,8 +26,8 @@ import android.webkit.CookieSyncManager;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-// Colopl utility class
-public class ColoplUtil {
+//  utility class
+public class Util {
 
 	/**
 	 * ストリームを読み込んで、切断し、取得コンテンツを返す
@@ -59,8 +59,8 @@ public class ColoplUtil {
 			http.setRequestProperty("User-Agent", "Android");
 			http.setRequestMethod("GET");
 			http.setUseCaches(false);
-			http.setConnectTimeout(ColoplConfig.httpTimeout.connect);
-			http.setReadTimeout(ColoplConfig.httpTimeout.read);
+			http.setConnectTimeout(Config.httpTimeout.connect);
+			http.setReadTimeout(Config.httpTimeout.read);
 			if (cookie != null) { http.setRequestProperty("Cookie", cookie); }
 			http.connect();
 			String content = readInputStream(http.getInputStream());
@@ -77,7 +77,7 @@ public class ColoplUtil {
 	 * @return 設定情報
 	 */
 	public static JSONObject getSettings() {
-		String settings = ColoplUtil.getContentsHttp(ColoplConfig.url.settings, null);
+		String settings = Util.getContentsHttp(Config.url.settings, null);
 		if (settings != null) {
 			try {
 				return new JSONObject(settings);
@@ -95,7 +95,7 @@ public class ColoplUtil {
 	 * @return ワンタイムトークン
 	 */
 	public static String getToken(String url) {
-		String contents = ColoplUtil.getContentsHttp(url, null);
+		String contents = Util.getContentsHttp(url, null);
 		if (contents != null) {
 			try {
 				JSONObject json = new JSONObject(contents);
@@ -137,8 +137,8 @@ public class ColoplUtil {
 	public static String httpPost(String url, List<NameValuePair> postData) {
 		HttpClient httpclient = new DefaultHttpClient();
 		HttpParams httpParams = httpclient.getParams();
-		HttpConnectionParams.setConnectionTimeout(httpParams, ColoplConfig.httpTimeout.connect);
-		HttpConnectionParams.setSoTimeout(httpParams, ColoplConfig.httpTimeout.read);
+		HttpConnectionParams.setConnectionTimeout(httpParams, Config.httpTimeout.connect);
+		HttpConnectionParams.setSoTimeout(httpParams, Config.httpTimeout.read);
 		HttpProtocolParams.setUserAgent(httpParams, "Android");
 		HttpPost httppost = new HttpPost(url);
 

@@ -3,7 +3,7 @@ package jp.colopl;
 import org.json.JSONObject;
 
 // 設定保持クラス
-public class ColoplConfig {
+public class Config {
 	// URL
 	public static class url {
 		// 設定情報を取得するURL
@@ -33,13 +33,13 @@ public class ColoplConfig {
 		try {
 			JSONObject cookie = settings.getJSONObject("cookie");
 			if (cookie != null) {
-				ColoplConfig.cookie.name   = cookie.getString("name");
-				ColoplConfig.cookie.domain = cookie.getString("domain");
+				Config.cookie.name   = cookie.getString("name");
+				Config.cookie.domain = cookie.getString("domain");
 			}
 			JSONObject url = settings.getJSONObject("url");
 			if (url != null) {
 				String[] fields = {"home", "isValidCookie", "getColony", "signedIn", "signInToken", "signIn", "signUpToken", "signUp", "checkInToken", "checkIn", "changeDevice"};
-				Class cls = ColoplConfig.url.class;
+				Class cls = Config.url.class;
 				for (int i=0; i<fields.length; i++) {
 					cls.getField(fields[i]).set(cls, url.getString(fields[i]));
 				}

@@ -4,17 +4,17 @@
       android:versionCode="1"
       android:versionName="1.0">
     <application android:icon="@drawable/icon" android:label="@string/app_name" android:debuggable="true">
-        <activity android:name=".ColoplStartActivity" android:label="@string/app_name">
+        <activity android:name=".StartActivity" android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ColoplAuthActivity" android:configChanges="orientation" />
-        <activity android:name=".ColoplMainActivity" android:configChanges="orientation" />
-        <activity android:name=".ColoplChangeDeviceActivity" />
-        <activity android:name=".ColoplSignInActivity" />
-        <activity android:name=".ColoplSignUpActivity" />
+        <activity android:name=".AuthActivity" android:configChanges="orientation" />
+        <activity android:name=".MainActivity" android:configChanges="orientation" />
+        <activity android:name=".ChangeDeviceActivity" />
+        <activity android:name=".SignInActivity" />
+        <activity android:name=".SignUpActivity" />
     </application>
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>

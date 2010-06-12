@@ -11,7 +11,7 @@ import android.webkit.WebViewClient;
 /**
  * 新規登録Activity
  */
-public class ColoplSignUpActivity extends Activity {
+public class SignUpActivity extends Activity {
 
 	// コロプラトップページのURL
 	private String topUrl;
@@ -20,7 +20,7 @@ public class ColoplSignUpActivity extends Activity {
 	private class webViewClient extends WebViewClient {
 		// サーバーエラーダイアログを表示
 		private void displayServerErrorDialog(String errorCode) {
-			new AlertDialog.Builder(ColoplSignUpActivity.this)
+			new AlertDialog.Builder(SignUpActivity.this)
 				.setTitle(getString(R.string.error))
 				.setMessage(getString(R.string.server_connection_error)+errorCode)
 				.setCancelable(true)
@@ -36,30 +36,30 @@ public class ColoplSignUpActivity extends Activity {
 		// ログイン
 		private void signIn(String cookie) {
 			try {
-				final ColoplUser user = ColoplUser.getInstance();
+				final User user = User.getInstance();
 				user.setCookie(cookie);
 				if (!user.setColony()) {
 					// システムエラー
-					ColoplUtil.alert(ColoplSignUpActivity.this, getString(R.string.error),
+					Util.alert(SignUpActivity.this, getString(R.string.error),
 									 getString(R.string.system_error_occurred)+" (Code 3-1)");
 				} else {
 					// ログイン完了
-					new AlertDialog.Builder(ColoplSignUpActivity.this)
+					new AlertDialog.Builder(SignUpActivity.this)
 						.setTitle(getString(R.string.signed_up))
 						.setMessage(getString(R.string.welcome_to_colopl))
 						.setCancelable(true)
 						.setNeutralButton(android.R.string.ok,
 						  new DialogInterface.OnClickListener() {
 							public void onClick(DialogInterface dialog, int whichButton){
-								Intent intent = new Intent(ColoplSignUpActivity.this, ColoplMainActivity.class);
-								intent.putExtra("url", String.format(ColoplConfig.url.home, user.getId(), user.getUid()));
+								Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
+								intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
 								startActivity(intent); 
 							}
 						}
 					).show();
 				}
 			// ログイン失敗
-			} catch(ColoplServerException e) {
+			} catch(ServerException e) {
 				displayServerErrorDialog(" (Code 3-2)");
 			}
 		}
@@ -70,7 +70,7 @@ public class ColoplSignUpActivity extends Activity {
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
 			if (url.startsWith(topUrl)) {
-				String cookie = ColoplUtil.getCookie(ColoplConfig.cookie.domain, ColoplConfig.cookie.name);
+				String cookie = Util.getCookie(Config.cookie.domain, Config.cookie.name);
 				if (cookie == null) {
 					displayServerErrorDialog(" (Code 3-3)");
 				} else {
@@ -86,12 +86,12 @@ public class ColoplSignUpActivity extends Activity {
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		topUrl = ColoplConfig.url.home.split("\\?")[0];
+		topUrl = Config.url.home.split("\\?")[0];
 
 		// ワンタイム・トークンの取得
-		ColoplToken token = new ColoplToken(ColoplConfig.url.signUpToken);
+		Token token = new Token(Config.url.signUpToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
-			ColoplUtil.alert(ColoplSignUpActivity.this, getString(R.string.error),
+			Util.alert(SignUpActivity.this, getString(R.string.error),
 							 getString(R.string.server_connection_error)+" (Code 3-4)");
 			return;
 		}
@@ -102,6 +102,6 @@ public class ColoplSignUpActivity extends Activity {
 		webView.clearCache(true);
 		webView.setWebViewClient(new webViewClient());
 		webView.getSettings().setJavaScriptEnabled(true);
-		webView.loadUrl(ColoplConfig.url.signUp+"?tokenId="+token.getId()+"&token="+token.getEncryptedToken());
+		webView.loadUrl(Config.url.signUp+"?tokenId="+token.getId()+"&token="+token.getEncryptedToken());
 	}
 }

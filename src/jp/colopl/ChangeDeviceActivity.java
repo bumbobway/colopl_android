@@ -9,7 +9,7 @@ import android.widget.EditText;
 /**
  * 機種変更Activity
  */
-public class ColoplChangeDeviceActivity extends Activity {
+public class ChangeDeviceActivity extends Activity {
 
 	// 画面の作成時に実行
 	@Override
@@ -22,10 +22,10 @@ public class ColoplChangeDeviceActivity extends Activity {
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String url = input.getText().toString();
-				if (url.startsWith(ColoplConfig.url.changeDevice)) {
-					ColoplUtil.loadWebView(ColoplChangeDeviceActivity.this, url);
+				if (url.startsWith(Config.url.changeDevice)) {
+					Util.loadWebView(ChangeDeviceActivity.this, url);
 				} else {
-					ColoplUtil.alert(ColoplChangeDeviceActivity.this, getString(R.string.error), getString(R.string.invalid_url));
+					Util.alert(ChangeDeviceActivity.this, getString(R.string.error), getString(R.string.invalid_url));
 				}
 			}
 		});

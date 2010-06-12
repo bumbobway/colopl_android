@@ -18,16 +18,16 @@ import android.widget.EditText;
 /**
  * ログインActivity
  */
-public class ColoplSignInActivity extends Activity {
+public class SignInActivity extends Activity {
 
-	ColoplUser user;
+	User user;
 
 	// 画面の作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.sign_in);
-		user = ColoplUser.getInstance();
+		user = User.getInstance();
 
 		// ログインボタン押下時
 		final EditText username = (EditText)this.findViewById(R.id.user_name);
@@ -37,16 +37,16 @@ public class ColoplSignInActivity extends Activity {
 				if (setCookie(username.getText().toString(), password.getText().toString())) {
 					try {
 						if (!user.setColony()) {
-							ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
+							Util.alert(SignInActivity.this, getString(R.string.error),
 											 getString(R.string.system_error_occurred)+" (Code 2-1)");
 						} else {
-							Intent intent = new Intent(ColoplSignInActivity.this, ColoplMainActivity.class);
-							intent.putExtra("url", String.format(ColoplConfig.url.home, user.getId(), user.getUid()));
+							Intent intent = new Intent(SignInActivity.this, MainActivity.class);
+							intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
 							startActivity(intent); 
 							finish();
 						}
-					} catch (ColoplServerException e) {
-						ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
+					} catch (ServerException e) {
+						Util.alert(SignInActivity.this, getString(R.string.error),
 										 getString(R.string.server_connection_error)+" (Code 2-2)");
 
 					}
@@ -70,7 +70,7 @@ public class ColoplSignInActivity extends Activity {
 	 * @return 結果
 	 */
 	private boolean setCookie(String username, String password) {
-		if (user.getCookie() != null && ColoplUtil.getResult(ColoplConfig.url.isValidCookie)) {
+		if (user.getCookie() != null && Util.getResult(Config.url.isValidCookie)) {
 			return true; // 既にvalidなcookieがセット済み
 		}
 
@@ -81,7 +81,7 @@ public class ColoplSignInActivity extends Activity {
 		// 成功
 		} else {
 			user.setCookie(cookie);
-			ColoplUtil.setCookie(this, ColoplConfig.cookie.domain, ColoplConfig.cookie.name, cookie);
+			Util.setCookie(this, Config.cookie.domain, Config.cookie.name, cookie);
 			return true;
 		}
 	}
@@ -95,9 +95,9 @@ public class ColoplSignInActivity extends Activity {
 	 */
 	private String getCookie(String username, String password) {
 		// Platform認証: ワンタイム・トークンの取得
-		ColoplToken token = new ColoplToken(ColoplConfig.url.signInToken);
+		Token token = new Token(Config.url.signInToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
-			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
+			Util.alert(SignInActivity.this, getString(R.string.error),
 							 getString(R.string.server_connection_error)+" (Code 2-3)");
 			return null;
 		}
@@ -110,7 +110,7 @@ public class ColoplSignInActivity extends Activity {
 		postData.add(new BasicNameValuePair("password", password));
 		postData.add(new BasicNameValuePair("encrypted", token.getEncryptedToken()));
 		postData.add(new BasicNameValuePair("tokenId",  token.getId()));
-		String contents = ColoplUtil.httpPost(ColoplConfig.url.signIn, postData);
+		String contents = Util.httpPost(Config.url.signIn, postData);
 
 		// Platform認証: 結果取得
 		try {
@@ -120,15 +120,15 @@ public class ColoplSignInActivity extends Activity {
 				if (token != null) {
 					return cookie;
 				} else {
-					ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
+					Util.alert(SignInActivity.this, getString(R.string.error),
 									 getString(R.string.server_connection_error)+" (Code 2-4)");
 				}
 			} else {
-				ColoplUtil.alert(ColoplSignInActivity.this,
+				Util.alert(SignInActivity.this,
 								 getString(R.string.error), obj.getString("msg"));
 			}
 		} catch(JSONException e) {
-			ColoplUtil.alert(ColoplSignInActivity.this, getString(R.string.error),
+			Util.alert(SignInActivity.this, getString(R.string.error),
 							 getString(R.string.system_error_occurred)+" (Code 2-5)");
 		}
 		return null;

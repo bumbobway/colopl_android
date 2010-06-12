@@ -7,35 +7,35 @@ import android.webkit.CookieSyncManager;
 import org.json.JSONObject;
 import org.json.JSONException;
 
-public class ColoplUser {
+public class User {
 
-	/* Singleton ColoplUser */
-	private static ColoplUser user;
+	/* Singleton User */
+	private static User user;
 	/* SharedPreferences */
 	private SharedPreferences preferences;
 	/* SharedPreferences.Editor */
 	SharedPreferences.Editor editor;
 
 	/**
-	 * Singleton ColoplUserインスタンスの生成
+	 * Singleton Userインスタンスの生成
 	 */
 	public static void createInstance(Context context) {
-		user = new ColoplUser(context);
+		user = new User(context);
 	}
 
 	/**
-	 * Singleton ColoplUserインスタンスの取得
+	 * Singleton Userインスタンスの取得
 	 * 
-     * @return ColoplUser
+     * @return User
 	 */
-	public static ColoplUser getInstance() {
+	public static User getInstance() {
 		return user;
 	}
 
 	/**
 	 * Constructor
      */
-	public ColoplUser (Context context) {
+	public User (Context context) {
 		preferences = context.getSharedPreferences("user", Context.MODE_PRIVATE);
 		this.editor = preferences.edit();
 	}
@@ -126,11 +126,11 @@ public class ColoplUser {
 	/**
 	 * コロニーのセット
 	 */
-	public boolean setColony() throws ColoplServerException {
-		String cookie = ColoplConfig.cookie.name+"="+this.getCookie();
-		String contents = ColoplUtil.getContentsHttp(ColoplConfig.url.getColony, cookie);
+	public boolean setColony() throws ServerException {
+		String cookie = Config.cookie.name+"="+this.getCookie();
+		String contents = Util.getContentsHttp(Config.url.getColony, cookie);
 		if (contents == null) {
-			throw new ColoplServerException();
+			throw new ServerException();
 		}
 
 		try {
@@ -147,7 +147,7 @@ public class ColoplUser {
 				return false; // Platformにログインしていない
 			}
 		} catch(JSONException e) {
-			throw new ColoplServerException();
+			throw new ServerException();
 		}
 		return false;
 	}

@@ -22,7 +22,7 @@ import android.view.MenuItem;
 /**
  * webViewでコロプラを表示するメインActivity
  */
-public class ColoplMainActivity extends Activity implements LocationListener {
+public class MainActivity extends Activity implements LocationListener {
 	private Handler handler;
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
@@ -35,7 +35,7 @@ public class ColoplMainActivity extends Activity implements LocationListener {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
         Intent intent = getIntent();
-		ColoplUtil.loadWebView(this, intent.getStringExtra("url"));
+		Util.loadWebView(this, intent.getStringExtra("url"));
 	}
 
 	// メニューボタン押下時に実行
@@ -56,13 +56,13 @@ public class ColoplMainActivity extends Activity implements LocationListener {
 				return true;
 
 			case MENU_ID_BUILD:
-				ColoplUtil.alert(this, "施設を建造", "実装中です"); // @tmp
+				Util.alert(this, "施設を建造", "実装中です"); // @tmp
 				return true;
 
 			case MENU_ID_SIGNOUT:
-				ColoplUser user = ColoplUser.getInstance();
-				user.signOut(ColoplMainActivity.this);
-				startActivity(new Intent(ColoplMainActivity.this, ColoplAuthActivity.class));
+				User user = User.getInstance();
+				user.signOut(MainActivity.this);
+				startActivity(new Intent(MainActivity.this, AuthActivity.class));
 				finish();
 				return true;
 		}
@@ -82,7 +82,7 @@ public class ColoplMainActivity extends Activity implements LocationListener {
 
 		// GPSもWIFIも利用できない場合
 		if (locationProvider == null) {
-			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.cannot_access_location));
+			Util.alert(this, getString(R.string.error), getString(R.string.cannot_access_location));
 
 		// 位置情報取得リクエスト
 		} else {
@@ -115,9 +115,9 @@ public class ColoplMainActivity extends Activity implements LocationListener {
 		if (accuracy > 3000) return;
 
 		// 位置登録の為のワンタイム・トークン取得
-		ColoplToken token = new ColoplToken(ColoplConfig.url.checkInToken);
+		Token token = new Token(Config.url.checkInToken);
 		if (token.getToken() == null) { // 取得失敗
-			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 1-1)");
+			Util.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 1-1)");
 			removeLocationUpdates();
 			return;
 		}
@@ -132,9 +132,9 @@ public class ColoplMainActivity extends Activity implements LocationListener {
 		// JSON文字列をAESで暗号化
 		String encryptedJson = null;
 		try {
-			encryptedJson = ColoplCrypto.getHexString(ColoplCrypto.encryptAes(json));
+			encryptedJson = Crypto.getHexString(Crypto.encryptAes(json));
 		} catch(Exception e) {
-			ColoplUtil.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 1-2)");
+			Util.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 1-2)");
 			removeLocationUpdates();
 			return;
 		}
@@ -142,13 +142,13 @@ public class ColoplMainActivity extends Activity implements LocationListener {
 		// サーバーに位置データをPOSTして結果を取得
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("location", encryptedJson));
-		Boolean succeed = ColoplUtil.getResult(ColoplUtil.httpPost(ColoplConfig.url.checkIn, postData));
+		Boolean succeed = Util.getResult(Util.httpPost(Config.url.checkIn, postData));
 
 		// 登録結果の表示
 		final String message = (succeed ? "成功" : "失敗"); // @tmp
 		handler.post(new Runnable() {
 			public void run() {
-				ColoplUtil.alert(ColoplMainActivity.this, "登録結果:", message); // @tmp
+				Util.alert(MainActivity.this, "登録結果:", message); // @tmp
 			}
 		});
 

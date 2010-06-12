@@ -6,7 +6,7 @@ import org.json.JSONObject;
 /**
  * サーバーからtokenを取得するクラス
  */
-public class ColoplToken {
+public class Token {
 
 	/* token id */
 	private String id;
@@ -20,9 +20,9 @@ public class ColoplToken {
 	/**
 	 * Constructor
      */
-	public ColoplToken(String url) {
+	public Token(String url) {
 		for (int i=1; i<=this.tryTimes; i++) {
-			String contents = ColoplUtil.getContentsHttp(url, null);
+			String contents = Util.getContentsHttp(url, null);
 			if (contents == null) {
 				if (i != this.tryTimes) { try { Thread.sleep(100); } catch (Exception e) {} }
 			} else {
@@ -63,8 +63,8 @@ public class ColoplToken {
 	public void setEncryptedToken() {
 		if (this.token != null) {
 			try {
-				byte[] token = ColoplCrypto.encryptAes(this.token);
-				this.encryptedToken = ColoplCrypto.getHexString(token); 
+				byte[] token = Crypto.encryptAes(this.token);
+				this.encryptedToken = Crypto.getHexString(token); 
 			} catch(Exception e) {
 				// ignore
 			}

@@ -3,7 +3,7 @@ package jp.colopl;
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
 
-public class ColoplCrypto {
+public class Crypto {
 
 	/* 暗号化キー ※サーバーと共通の為、変更不可 */
 	private final static String key = "0lqGTyfyK9I2kv5.YWnSYvcywHLbZbzJ";
