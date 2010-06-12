@@ -29,7 +29,8 @@ public class StartActivity extends Activity {
 		// 設定取得失敗
 		if (settings == null || !Config.setConfig(settings)) {
 			setContentView(R.layout.webview);
-			Util.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 4-1)");
+			String errorCode = (settings == null) ? " (Code 4-1)" : " (Code 4-2)";
+			Util.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+errorCode);
 			return;
 		}
 
