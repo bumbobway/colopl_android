@@ -17,10 +17,10 @@ public class StartActivity extends Activity {
 
 		// 設定情報の取得
 		JSONObject settings = null;
-		for (int i=1; i<=5; i++) {
+		for (int i=1; i<=3; i++) {
 			settings = Util.getSettings();
 			if (settings == null) {
-				if (i != 5) { try { Thread.sleep(100); } catch (Exception e) {} }
+				if (i != 3) { try { Thread.sleep(500); } catch (Exception e) {} }
 			} else {
 				break;
 			}

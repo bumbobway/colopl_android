@@ -15,7 +15,7 @@ public class Token {
 	/* 暗号化されたtoken */
 	private String encryptedToken;
 	/* 取得を試みる回数 */
-	private int tryTimes = 5;
+	private int tryTimes = 3;
 
 	/**
 	 * Constructor
@@ -24,7 +24,7 @@ public class Token {
 		for (int i=1; i<=this.tryTimes; i++) {
 			String contents = Util.getContentsHttp(url, null);
 			if (contents == null) {
-				if (i != this.tryTimes) { try { Thread.sleep(100); } catch (Exception e) {} }
+				if (i != this.tryTimes) { try { Thread.sleep(500); } catch (Exception e) {} }
 			} else {
 				try { // JSONのParse
 					JSONObject json = new JSONObject(contents);
