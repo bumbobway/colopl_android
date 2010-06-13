@@ -1,65 +1,138 @@
 package jp.colopl;
 
+import java.io.UnsupportedEncodingException;
+import java.security.InvalidKeyException;
+import java.security.Key;
+import java.security.NoSuchAlgorithmException;
+import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.SecretKeySpec;
 
+/**
+ * Crypto
+ */
 public class Crypto {
 
-	/* 暗号化キー ※サーバーと共通の為、変更不可 */
-	private final static String key = "0lqGTyfyK9I2kv5.YWnSYvcywHLbZbzJ";
+	/**
+	 * Crypto class singleton instance object
+	 */
+	private static Crypto crypto;
 
 	/**
-	 * 引数の文字列をAESで暗号化
-	 * 
-	 * @param text 暗号化したい文字列
-	 * @return 暗号化したバイト列
+	 * algorithm
 	 */
-	public static byte[] encryptAes(String text) throws Exception {
-		SecretKeySpec sksSpec = new SecretKeySpec(key.getBytes(), "AES");
-		Cipher cipher = Cipher.getInstance("AES");
-		cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, sksSpec);
-		return cipher.doFinal(text.getBytes());
-	}
+	private String algorithm = "AES";
 
 	/**
-	 * 引数のバイト列をAES暗号で復元
-	 * 
-	 * @param encrypted 復元したい暗号データ
-	 * @return 復元された暗号データ
+	 * key
 	 */
-	public static String decryptAes(byte[] encrypted) throws Exception {
-		SecretKeySpec sksSpec = new SecretKeySpec(key.getBytes(), "AES");
-		Cipher cipher = Cipher.getInstance("AES");
-		cipher.init(Cipher.DECRYPT_MODE, sksSpec);
-		return new String(cipher.doFinal(encrypted), "UTF-8");
-	}
+	private Key key;
 
 	/**
-	 * 引数のバイト列を16進数の文字列に変換
-	 * 
-	 * @param byte 変換したいバイト列
-	 * @return 変換された16進数の文字列
+	 * secretKey
 	 */
-	public static String getHexString(byte[] b) throws Exception {
-		String result = "";
-		for (int i=0; i<b.length; i++) {
-			result += Integer.toString((b[i] & 0xff) + 0x100, 16).substring(1);
+	private String secretKey = "0lqGTyfyK9I2kv5.YWnSYvcywHLbZbzJ";
+
+	/**
+	 * stringEncoding
+	 */
+	private String stringEncoding = "UTF-8";
+
+	/**
+	 * Returns a singleton instance of Crypto
+	 * 
+	 * @return Crypto
+	 */
+	public static Crypto getInstance() {
+		if (crypto == null) {
+			crypto = new Crypto();
+			crypto.init();
 		}
-		return result;
+		return crypto;
+	}
+
+	public String decrypt(final String input) throws Exception {
+		return new String(this.decryptAsBytes(input), this.stringEncoding);
+	}
+
+	public byte[] decryptAsBytes(final String input) throws Exception {
+		final byte[] base = Base64Coder.decode(input);
+		return this.doCipher(base, Cipher.DECRYPT_MODE);
+	}
+
+	public String encrypt(final byte[] input) throws Exception {
+		final byte[] base = this.doCipher(input, Cipher.ENCRYPT_MODE);
+		return new String(Base64Coder.encode(base));
+	}
+
+	public String encrypt(final String input) throws Exception {
+		try {
+			return this.encrypt(input.getBytes(this.stringEncoding));
+		} catch (final UnsupportedEncodingException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	/**
-	 * 引数の16進数の文字列をバイト列に変換
-	 * 
-	 * @param text 変換したい16進数の文字列
-	 * @return 変換されたバイト列
+	 * init
 	 */
-	public static byte[] getByteArray(String s) {
-	    int len = s.length();
-	    byte[] data = new byte[len / 2];
-	    for (int i = 0; i < len; i += 2) {
-	    	data[i/2] = (byte)((Character.digit(s.charAt(i), 16) << 4) + Character.digit(s.charAt(i+1), 16));
-	    }
-	    return data;
+	public void init() {
+		try {
+			this.key = new SecretKeySpec(this.secretKey.getBytes(this.stringEncoding), this.algorithm);
+		} catch (final UnsupportedEncodingException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/**
+	 * setAlgorithm
+	 * 
+	 * @param algorithm
+	 *            algorithm
+	 */
+	public void setAlgorithm(final String algorithm) {
+		this.algorithm = algorithm;
+	}
+
+	/**
+	 * setSecretKey
+	 * 
+	 * @param secretKey
+	 *            secretKey
+	 */
+	public void setSecretKey(final String secretKey) {
+		this.secretKey = secretKey;
+	}
+
+	/**
+	 * setStringEncoding
+	 * 
+	 * @param stringEncoding
+	 *            stringEncoding
+	 */
+	public void setStringEncoding(final String stringEncoding) {
+		this.stringEncoding = stringEncoding;
+	}
+
+	/**
+	 * doCipher
+	 * 
+	 * @param input
+	 *            input
+	 * @param mode
+	 *            mode
+	 * @return output
+	 * @throws NoSuchPaddingException 
+	 * @throws NoSuchAlgorithmException 
+	 * @throws InvalidKeyException 
+	 * @throws BadPaddingException 
+	 * @throws IllegalBlockSizeException 
+	 */
+	protected byte[] doCipher(final byte[] input, final int mode) throws Exception {
+		final Cipher cipher = Cipher.getInstance(this.algorithm);
+		cipher.init(mode, this.key);
+		return cipher.doFinal(input);
 	}
 }
