@@ -132,7 +132,7 @@ public class MainActivity extends Activity implements LocationListener {
 		// JSON文字列をAESで暗号化
 		String encryptedJson = null;
 		try {
-			encryptedJson = Crypto.getInstance().encrypt(json);
+			encryptedJson = Crypto.getHexString(Crypto.encryptAes(json));
 		} catch(Exception e) {
 			Util.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 1-2)");
 			removeLocationUpdates();

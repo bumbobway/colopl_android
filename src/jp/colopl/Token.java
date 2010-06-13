@@ -63,7 +63,8 @@ public class Token {
 	public void setEncryptedToken() {
 		if (this.token != null) {
 			try {
-				this.encryptedToken = Crypto.getInstance().encrypt(this.token);
+				byte[] token = Crypto.encryptAes(this.token);
+				this.encryptedToken = Crypto.getHexString(token); 
 			} catch(Exception e) {
 				// ignore
 			}
