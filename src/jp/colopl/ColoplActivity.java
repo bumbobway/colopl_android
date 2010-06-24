@@ -4,11 +4,13 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.view.Window;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 abstract class ColoplActivity extends Activity {
 
 	/**
-	 * 共通カスタム・タイトルと共に、引数のlayout resourceをactivity contentにセット
+	 * 共通のタイトルバーと共に、引数のlayout resourceを表示
 	 * 
 	 * @param layoutResID Resource ID to be inflated.
 	 */
@@ -17,6 +19,19 @@ abstract class ColoplActivity extends Activity {
 		requestWindowFeature(Window.FEATURE_CUSTOM_TITLE);
 		getWindow().setContentView(layoutResID);
 		getWindow().setFeatureInt(Window.FEATURE_CUSTOM_TITLE, R.layout.title);
+	}
+
+	/**
+	 * 引数のURLをwebViewで表示
+	 * 
+	 * @param 表示するURL
+	 */
+	public void setWebView(String url) {
+		this.setContentView(R.layout.webview);
+		WebView webView = (WebView)findViewById(R.id.webview);
+		webView.setWebViewClient(new WebViewClient());
+		webView.getSettings().setJavaScriptEnabled(true);
+		webView.loadUrl(url);
 	}
 
 	/**

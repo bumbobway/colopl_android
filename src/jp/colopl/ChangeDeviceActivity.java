@@ -22,7 +22,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			public void onClick(View v) {
 				String url = input.getText().toString();
 				if (url.startsWith(Config.url.changeDevice)) {
-					Util.loadWebView(ChangeDeviceActivity.this, url);
+					setWebView(url);
 				} else {
 					alert(getString(R.string.error), getString(R.string.invalid_url));
 				}

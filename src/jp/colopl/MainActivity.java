@@ -34,7 +34,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
         Intent intent = getIntent();
-		Util.loadWebView(this, intent.getStringExtra("url"));
+		setWebView(intent.getStringExtra("url"));
 	}
 
 	// メニューボタン押下時に実行

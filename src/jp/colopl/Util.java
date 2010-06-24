@@ -16,13 +16,10 @@ import org.apache.http.params.HttpParams;
 import org.apache.http.params.HttpProtocolParams;
 import org.json.JSONException;
 import org.json.JSONObject;
-import android.app.Activity;
 import android.content.Context;
 import android.util.Log;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 
 //  utility class
 public class Util {
@@ -155,20 +152,6 @@ public class Util {
 	}
 
 	/**
-	 * 引数のURLをwebViewで表示
-	 * 
-	 * @param 表示するURL
-	 */
-	public static void loadWebView(Activity activity, String url) {
-		activity.setContentView(R.layout.webview);
-		WebView webView = (WebView)activity.findViewById(R.id.webview);
-		webView.clearCache(true);
-		webView.setWebViewClient(new WebViewClient());
-		webView.getSettings().setJavaScriptEnabled(true);
-		webView.loadUrl(url);
-	}
-
-	/**
 	 * 引数のurlとクッキーの名前から、該当するクッキーを返す
 	 * 
 	 * @param クッキーの値
@@ -196,7 +179,6 @@ public class Util {
 		CookieManager cookieManager = CookieManager.getInstance();
 		String cookieString = name+"="+value+"; domain="+domain;
 		cookieManager.setCookie(domain, cookieString); 
-		CookieSyncManager.createInstance(context);
 		CookieSyncManager.getInstance().sync();
 	}
 }
