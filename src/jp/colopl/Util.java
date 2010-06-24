@@ -17,9 +17,7 @@ import org.apache.http.params.HttpProtocolParams;
 import org.json.JSONException;
 import org.json.JSONObject;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.util.Log;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
@@ -154,24 +152,6 @@ public class Util {
 		} catch (Exception e) {	 
 		}
 		return null;
-	}
-
-	/**
-	 * 引数のcontextにアラートを表示
-	 * 
-	 * @param context アラートを表示するコンテクスト
-	 * @param title	  アラートのタイトル
-	 * @param message アラートのメッセージ
-	 */
-	public static void alert(Context context, String title, String message) {
-		new AlertDialog.Builder(context)
-			.setTitle(title)
-			.setMessage(message)
-			.setCancelable(true)
-			.setNeutralButton(android.R.string.ok,
-			  new DialogInterface.OnClickListener() {
-				public void onClick(DialogInterface dialog, int whichButton){}
-		}).show();
 	}
 
 	/**

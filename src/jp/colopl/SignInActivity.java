@@ -36,8 +36,7 @@ public class SignInActivity extends ColoplActivity {
 				if (setCookie(username.getText().toString(), password.getText().toString())) {
 					try {
 						if (!user.setColony()) {
-							Util.alert(SignInActivity.this, getString(R.string.error),
-											 getString(R.string.system_error_occurred)+" (Code 2-1)");
+							alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 2-1)");
 						} else {
 							Intent intent = new Intent(SignInActivity.this, MainActivity.class);
 							intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
@@ -45,9 +44,7 @@ public class SignInActivity extends ColoplActivity {
 							finish();
 						}
 					} catch (ServerException e) {
-						Util.alert(SignInActivity.this, getString(R.string.error),
-										 getString(R.string.server_connection_error)+" (Code 2-2)");
-
+						alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 2-2)");
 					}
 				}
 			}
@@ -96,8 +93,7 @@ public class SignInActivity extends ColoplActivity {
 		// Platform認証: ワンタイム・トークンの取得
 		Token token = new Token(Config.url.signInToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
-			Util.alert(SignInActivity.this, getString(R.string.error),
-							 getString(R.string.server_connection_error)+" (Code 2-3)");
+			alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 2-3)");
 			return null;
 		}
 
@@ -119,16 +115,13 @@ public class SignInActivity extends ColoplActivity {
 				if (token != null) {
 					return cookie;
 				} else {
-					Util.alert(SignInActivity.this, getString(R.string.error),
-									 getString(R.string.server_connection_error)+" (Code 2-4)");
+					alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 2-4)");
 				}
 			} else {
-				Util.alert(SignInActivity.this,
-								 getString(R.string.error), obj.getString("msg"));
+				alert(getString(R.string.error), obj.getString("msg"));
 			}
 		} catch(JSONException e) {
-			Util.alert(SignInActivity.this, getString(R.string.error),
-							 getString(R.string.system_error_occurred)+" (Code 2-5)");
+			alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 2-5)");
 		}
 		return null;
 	}

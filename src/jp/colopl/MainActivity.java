@@ -55,7 +55,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				return true;
 
 			case MENU_ID_BUILD:
-				Util.alert(this, "施設を建造", "実装中です"); // @tmp
+				alert("施設を建造", "実装中です"); // @tmp
 				return true;
 
 			case MENU_ID_SIGNOUT:
@@ -81,7 +81,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 		// GPSもWIFIも利用できない場合
 		if (locationProvider == null) {
-			Util.alert(this, getString(R.string.error), getString(R.string.cannot_access_location));
+			alert(getString(R.string.error), getString(R.string.cannot_access_location));
 
 		// 位置情報取得リクエスト
 		} else {
@@ -116,7 +116,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		// 位置登録の為のワンタイム・トークン取得
 		Token token = new Token(Config.url.checkInToken);
 		if (token.getToken() == null) { // 取得失敗
-			Util.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+" (Code 1-1)");
+			alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 1-1)");
 			removeLocationUpdates();
 			return;
 		}
@@ -133,7 +133,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		try {
 			encryptedJson = Crypto.getHexString(Crypto.encryptAes(json));
 		} catch(Exception e) {
-			Util.alert(this, getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 1-2)");
+			alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 1-2)");
 			removeLocationUpdates();
 			return;
 		}
@@ -147,7 +147,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		final String message = (succeed ? "成功" : "失敗"); // @tmp
 		handler.post(new Runnable() {
 			public void run() {
-				Util.alert(MainActivity.this, "登録結果:", message); // @tmp
+				alert("登録結果:", message); // @tmp
 			}
 		});
 

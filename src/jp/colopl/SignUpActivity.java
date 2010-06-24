@@ -39,8 +39,7 @@ public class SignUpActivity extends ColoplActivity {
 				user.setCookie(cookie);
 				if (!user.setColony()) {
 					// システムエラー
-					Util.alert(SignUpActivity.this, getString(R.string.error),
-									 getString(R.string.system_error_occurred)+" (Code 3-1)");
+					alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 3-1)");
 				} else {
 					// ログイン完了
 					new AlertDialog.Builder(SignUpActivity.this)
@@ -90,8 +89,7 @@ public class SignUpActivity extends ColoplActivity {
 		// ワンタイム・トークンの取得
 		Token token = new Token(Config.url.signUpToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
-			Util.alert(SignUpActivity.this, getString(R.string.error),
-							 getString(R.string.server_connection_error)+" (Code 3-4)");
+			alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 3-4)");
 			return;
 		}
 

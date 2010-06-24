@@ -29,7 +29,7 @@ public class StartActivity extends ColoplActivity {
 		if (settings == null || !Config.setConfig(settings)) {
 			setContentView(R.layout.webview);
 			String errorCode = (settings == null) ? " (Code 4-1)" : " (Code 4-2)";
-			Util.alert(this, getString(R.string.error), getString(R.string.server_connection_error)+errorCode);
+			alert(getString(R.string.error), getString(R.string.server_connection_error)+errorCode);
 			return;
 		}
 

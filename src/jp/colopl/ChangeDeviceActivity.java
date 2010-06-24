@@ -24,7 +24,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				if (url.startsWith(Config.url.changeDevice)) {
 					Util.loadWebView(ChangeDeviceActivity.this, url);
 				} else {
-					Util.alert(ChangeDeviceActivity.this, getString(R.string.error), getString(R.string.invalid_url));
+					alert(getString(R.string.error), getString(R.string.invalid_url));
 				}
 			}
 		});
