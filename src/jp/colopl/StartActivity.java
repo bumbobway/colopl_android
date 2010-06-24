@@ -50,7 +50,7 @@ public class StartActivity extends ColoplActivity {
 			return;
 		}
 
-		// クッキーのセット（確実に永続化をする為、ファイルに保存したクッキーの値を常に利用）
+		// クッキーのセット（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
 		User.createInstance(this);
 		User user = User.getInstance();
 		String cookie = user.getCookie();
