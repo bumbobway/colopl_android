@@ -19,7 +19,6 @@
     <EditText android:id="@+id/user_name" 
               android:layout_width="fill_parent" 
               android:layout_height="wrap_content" 
-              android:background="@android:drawable/editbox_background"
               android:layout_below="@id/user_name_label"
               android:layout_marginBottom="15dip" />
     <TextView android:id="@+id/password_label" 
@@ -33,7 +32,6 @@
               android:inputType="textPassword" 
               android:layout_width="fill_parent" 
               android:layout_height="wrap_content" 
-              android:background="@android:drawable/editbox_background"
               android:layout_below="@id/password_label"
               android:layout_marginBottom="15dip" />
     <Button android:id="@+id/cancel" 
