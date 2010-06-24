@@ -1,6 +1,5 @@
 package jp.colopl;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -11,7 +10,7 @@ import android.webkit.WebViewClient;
 /**
  * 新規登録Activity
  */
-public class SignUpActivity extends Activity {
+public class SignUpActivity extends ColoplActivity {
 
 	// コロプラトップページのURL
 	private String topUrl;

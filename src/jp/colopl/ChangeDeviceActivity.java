@@ -1,6 +1,5 @@
 package jp.colopl;
 
-import android.app.Activity;
 import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -9,7 +8,7 @@ import android.widget.EditText;
 /**
  * 機種変更Activity
  */
-public class ChangeDeviceActivity extends Activity {
+public class ChangeDeviceActivity extends ColoplActivity {
 
 	// 画面の作成時に実行
 	@Override

@@ -2,14 +2,13 @@ package jp.colopl;
 
 import org.json.JSONObject;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 
 /**
  * アプリ起動時に実行するActivity
  */
-public class StartActivity extends Activity {
+public class StartActivity extends ColoplActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {

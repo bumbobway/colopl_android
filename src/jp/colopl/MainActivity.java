@@ -5,7 +5,6 @@ import java.util.List;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 
-import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -22,7 +21,7 @@ import android.view.MenuItem;
 /**
  * webViewでコロプラを表示するメインActivity
  */
-public class MainActivity extends Activity implements LocationListener {
+public class MainActivity extends ColoplActivity implements LocationListener {
 	private Handler handler;
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;

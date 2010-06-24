@@ -6,7 +6,6 @@ import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONException;
 import org.json.JSONObject;
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -18,7 +17,7 @@ import android.widget.EditText;
 /**
  * ログインActivity
  */
-public class SignInActivity extends Activity {
+public class SignInActivity extends ColoplActivity {
 
 	User user;
 

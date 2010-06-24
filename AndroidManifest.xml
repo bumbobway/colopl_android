@@ -3,18 +3,18 @@
       package="jp.colopl"
       android:versionCode="1"
       android:versionName="1.0">
-    <application android:icon="@drawable/icon" android:label="@string/app_name" android:debuggable="true">
+    <application android:icon="@drawable/icon" android:label="@string/app_name" android:debuggable="true" android:theme="@style/customTheme">
         <activity android:name=".StartActivity" android:label="@string/app_name" android:clearTaskOnLaunch="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".AuthActivity" android:theme="@style/customTheme" />
-        <activity android:name=".MainActivity" android:configChanges="orientation" />
-        <activity android:name=".ChangeDeviceActivity" />
-        <activity android:name=".SignInActivity" />
+        <activity android:name=".AuthActivity" />
         <activity android:name=".SignUpActivity" />
+        <activity android:name=".SignInActivity" />
+        <activity android:name=".ChangeDeviceActivity" />
+        <activity android:name=".MainActivity" android:configChanges="orientation" />
     </application>
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
