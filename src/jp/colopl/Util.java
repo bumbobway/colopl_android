@@ -26,7 +26,7 @@ public class Util {
 	 * @param in ストリーム
 	 * @return コンテンツ
 	 */
-	public static String readInputStream(InputStream in) {
+	 static String readInputStream(InputStream in) {
 		try {
 			byte content[] = new byte[1024];
 			in.read(content);
@@ -58,22 +58,6 @@ public class Util {
 			http.disconnect();
 			return content;
 		} catch(Exception e) {
-		}
-		return null;
-	}
-
-	/**
-	 * サーバーから設定情報の取得
-	 * 
-	 * @return 設定情報
-	 */
-	public static JSONObject getSettings() {
-		String settings = Util.getContentsHttp(Config.url.settings, null);
-		if (settings != null) {
-			try {
-				return new JSONObject(settings);
-			} catch(JSONException e) {
-			}
 		}
 		return null;
 	}

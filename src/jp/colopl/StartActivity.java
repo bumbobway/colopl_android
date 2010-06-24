@@ -1,7 +1,7 @@
 package jp.colopl;
 
+import org.json.JSONException;
 import org.json.JSONObject;
-
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -10,6 +10,23 @@ import android.os.Bundle;
  */
 public class StartActivity extends ColoplActivity {
 
+	/**
+	 * サーバーから設定情報の取得
+	 * 
+	 * @return 設定情報
+	 */
+	private JSONObject getSettings() {
+		String settings = Util.getContentsHttp(Config.url.settings, null);
+		if (settings != null) {
+			try {
+				return new JSONObject(settings);
+			} catch(JSONException e) {
+				// ignore
+			}
+		}
+		return null;
+	}
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
@@ -17,7 +34,7 @@ public class StartActivity extends ColoplActivity {
 		// 設定情報の取得
 		JSONObject settings = null;
 		for (int i=1; i<=3; i++) {
-			settings = Util.getSettings();
+			settings = getSettings();
 			if (settings == null) {
 				if (i != 3) { try { Thread.sleep(500); } catch (Exception e) {} }
 			} else {
