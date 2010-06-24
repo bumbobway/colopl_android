@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:orientation="vertical"
+              android:layout_width="fill_parent"
+              android:layout_height="fill_parent"
+              android:background="@color/background" >
+  <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dip"
+                android:layout_marginBottom="8dip"
+                android:gravity="center" >
+    <ImageView android:layout_width="wrap_content"
+               android:layout_height="wrap_content"
+               android:src="@drawable/header"/>
+  </LinearLayout>
+  <Button android:id="@+id/signIn"
+          android:text="@string/sign_in"
+          android:layout_width="fill_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginLeft="15dip"
+          android:layout_marginRight="15dip"
+          />
+  <Button android:id="@+id/signUp"
+          android:text="@string/sign_up"
+          android:layout_width="fill_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="3dip"
+          android:layout_marginLeft="15dip"
+          android:layout_marginRight="15dip"
+          />
+  <Button android:id="@+id/changeDevice"
+          android:text="@string/change_device"
+          android:layout_width="fill_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="3dip"
+          android:layout_marginLeft="15dip"
+          android:layout_marginRight="15dip"
+          />
+</LinearLayout>

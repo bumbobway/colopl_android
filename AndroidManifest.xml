@@ -10,7 +10,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".AuthActivity" android:configChanges="orientation" />
+        <activity android:name=".AuthActivity" android:theme="@style/customTheme" />
         <activity android:name=".MainActivity" android:configChanges="orientation" />
         <activity android:name=".ChangeDeviceActivity" />
         <activity android:name=".SignInActivity" />
