@@ -33,7 +33,16 @@ public class SignInActivity extends ColoplActivity {
 		final EditText password = (EditText)this.findViewById(R.id.password);
 		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				if (setCookie(username.getText().toString(), password.getText().toString())) {
+				String name = username.getText().toString();
+				String pass = password.getText().toString();
+
+				if (name.length() == 0) {           // ユーザー名が未入力
+					alert(getString(R.string.error), getString(R.string.username_cannot_be_empty));
+					return;
+				} else if (pass.length() == 0) {    // パスワードが未入力
+					alert(getString(R.string.error), getString(R.string.password_cannot_be_empty));
+					return;
+				} else if (setCookie(name, pass)) { // サーバーにログイン情報の送信
 					try {
 						if (!user.setColony()) {
 							alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 2-1)");
