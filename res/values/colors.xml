@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>   
-    <color name="titleBackground">#0075C1</color>
+    <color name="titleBackground">#FF9933</color>
     <color name="titleText">#FFFFFF</color>
     <color name="background">#FFFFFF</color>
 </resources>
