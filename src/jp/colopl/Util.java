@@ -16,7 +16,6 @@ import org.apache.http.params.HttpParams;
 import org.apache.http.params.HttpProtocolParams;
 import org.json.JSONException;
 import org.json.JSONObject;
-import android.util.Log;
 
 //  utility class
 public class Util {
@@ -74,7 +73,6 @@ public class Util {
 			try {
 				return new JSONObject(settings);
 			} catch(JSONException e) {
-				Log.d("getSettings", "Exception", e);
 			}
 		}
 		return null;
