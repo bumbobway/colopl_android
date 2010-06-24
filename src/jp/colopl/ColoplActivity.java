@@ -6,8 +6,7 @@ import android.view.Window;
 abstract class ColoplActivity extends Activity {
 
 	/**
-	 * 共通カスタム・タイトルと共に、引数のlayout resourceを
-	 * activity contentにセット
+	 * 共通カスタム・タイトルと共に、引数のlayout resourceをactivity contentにセット
 	 * 
 	 * @param layoutResID Resource ID to be inflated.
 	 */
