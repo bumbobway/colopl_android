@@ -49,13 +49,6 @@ public class SignInActivity extends ColoplActivity {
 				}
 			}
 		});
-
-		// キャンセルボタン押下時
-		this.findViewById(R.id.cancel).setOnClickListener(new OnClickListener() {
-			public void onClick(View v) {
-				finish();
-			}
-		});
 	}
 
 	/**

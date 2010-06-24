@@ -22,18 +22,11 @@
               android:layout_height="wrap_content" 
               android:layout_below="@id/url_label"
               android:layout_marginBottom="15dip" />
-    <Button android:id="@+id/cancel" 
-            android:layout_width="wrap_content" 
-            android:layout_height="wrap_content" 
+    <Button android:id="@+id/submit" 
+            android:layout_width="100dip" 
+            android:layout_height="wrap_content"
             android:layout_below="@id/url"
             android:layout_alignParentRight="true"
-            android:layout_marginLeft="10px"
-            android:text="@string/cancel" />
-    <Button android:id="@+id/submit" 
-            android:layout_width="wrap_content" 
-            android:layout_height="wrap_content"
-            android:layout_toLeftOf="@id/cancel"
-            android:layout_alignTop="@id/cancel"
             android:text="@string/submit" />
 </RelativeLayout>
 </LinearLayout>

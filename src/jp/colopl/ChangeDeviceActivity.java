@@ -28,12 +28,5 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				}
 			}
 		});
-
-		// キャンセルボタン押下時
-		this.findViewById(R.id.cancel).setOnClickListener(new OnClickListener() {
-			public void onClick(View v) {
-				finish();
-			}
-		});
 	}
 }
