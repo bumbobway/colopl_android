@@ -3,4 +3,5 @@
     <color name="titleBackground">#FF9933</color>
     <color name="titleText">#FFFFFF</color>
     <color name="background">#FFFFFF</color>
+    <color name="label">#6E6E6E</color>
 </resources>
