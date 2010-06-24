@@ -2,7 +2,13 @@ package jp.colopl;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Bundle;
 
 /**
@@ -27,9 +33,35 @@ public class StartActivity extends ColoplActivity {
 		return null;
 	}
 
+	/**
+	 * AlertDialogでエラーメッセージを表示し、確認ボタン押下時にアプリを終了
+	 * 
+	 * @param msg エラーメッセージ
+	 */
+	private void errorDialog(String msg) {
+		new AlertDialog.Builder(this)
+			.setTitle(getString(R.string.error))
+			.setMessage(msg)
+			.setCancelable(true)
+			.setNeutralButton(R.string.quit_app,
+			  new DialogInterface.OnClickListener() {
+				public void onClick(DialogInterface dialog, int whichButton){
+					finish();
+				}
+			}
+		).show();
+	}
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+
+		// ネットワークの接続確認
+		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
+		NetworkInfo net = con.getActiveNetworkInfo();
+		if (net == null || net.isConnected() == false) {
+			errorDialog(getString(R.string.network_error)+" (Code 4-1)"); return;
+		}
 
 		// 設定情報の取得
 		JSONObject settings = null;
@@ -45,8 +77,8 @@ public class StartActivity extends ColoplActivity {
 		// 設定取得失敗
 		if (settings == null || !Config.setConfig(settings)) {
 			setContentView(R.layout.webview);
-			String errorCode = (settings == null) ? " (Code 4-1)" : " (Code 4-2)";
-			alert(getString(R.string.error), getString(R.string.server_connection_error)+errorCode);
+			String errorCode = (settings == null) ? " (Code 4-2)" : " (Code 4-3)";
+			errorDialog(getString(R.string.server_connection_error)+errorCode);
 			return;
 		}
 
