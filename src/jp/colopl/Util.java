@@ -16,10 +16,7 @@ import org.apache.http.params.HttpParams;
 import org.apache.http.params.HttpProtocolParams;
 import org.json.JSONException;
 import org.json.JSONObject;
-import android.content.Context;
 import android.util.Log;
-import android.webkit.CookieManager;
-import android.webkit.CookieSyncManager;
 
 //  utility class
 public class Util {
@@ -149,36 +146,5 @@ public class Util {
 		} catch (Exception e) {	 
 		}
 		return null;
-	}
-
-	/**
-	 * 引数のurlとクッキーの名前から、該当するクッキーを返す
-	 * 
-	 * @param クッキーの値
-	 */
-	public static String getCookie(String url, String name) {
-		CookieManager cookieManager = CookieManager.getInstance();
-		String[] cookies = cookieManager.getCookie(url).split(";");
-		for (int i=0; i<cookies.length; i++) {
-			if (cookies[i].startsWith(name+"=")) {
-				return cookies[i].substring(name.length()+1).trim();
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * クッキーをセット
-	 * 
-	 * @param  context コンテキスト
-	 * @param  domain  クッキーのドメイン
-	 * @param  name    クッキーの名前
-	 * @param  value   クッキーの値
-	 */
-	public static void setCookie(Context context, String domain, String name, String value) {
-		CookieManager cookieManager = CookieManager.getInstance();
-		String cookieString = name+"="+value+"; domain="+domain;
-		cookieManager.setCookie(domain, cookieString); 
-		CookieSyncManager.getInstance().sync();
 	}
 }

@@ -68,7 +68,7 @@ public class SignUpActivity extends ColoplActivity {
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
 			if (url.startsWith(topUrl)) {
-				String cookie = Util.getCookie(Config.cookie.domain, Config.cookie.name);
+				String cookie = getCookie(Config.cookie.domain, Config.cookie.name);
 				if (cookie == null) {
 					displayServerErrorDialog(" (Code 3-3)");
 				} else {

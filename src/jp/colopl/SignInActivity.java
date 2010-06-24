@@ -77,7 +77,7 @@ public class SignInActivity extends ColoplActivity {
 		// 成功
 		} else {
 			user.setCookie(cookie);
-			Util.setCookie(this, Config.cookie.domain, Config.cookie.name, cookie);
+			super.setCookie(Config.cookie.domain, Config.cookie.name, cookie);
 			return true;
 		}
 	}
@@ -89,7 +89,7 @@ public class SignInActivity extends ColoplActivity {
 	 * @param  password パスワード
 	 * @return ログインクッキーの値
 	 */
-	private String getCookie(String username, String password) {
+	public String getCookie(String username, String password) {
 		// Platform認証: ワンタイム・トークンの取得
 		Token token = new Token(Config.url.signInToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗

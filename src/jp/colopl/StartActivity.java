@@ -38,7 +38,7 @@ public class StartActivity extends ColoplActivity {
 		User user = User.getInstance();
 		String cookie = user.getCookie();
 		if (cookie != null) {
-			Util.setCookie(this, Config.cookie.domain, Config.cookie.name, cookie);
+			setCookie(Config.cookie.domain, Config.cookie.name, cookie);
 		}
 
 		// 認証

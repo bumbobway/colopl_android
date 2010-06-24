@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.view.Window;
+import android.webkit.CookieManager;
+import android.webkit.CookieSyncManager;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -49,5 +51,35 @@ abstract class ColoplActivity extends Activity {
 			  new DialogInterface.OnClickListener() {
 				public void onClick(DialogInterface dialog, int whichButton){}
 		}).show();
+	}
+
+	/**
+	 * 引数のurlとクッキーの名前から、該当するクッキーを返す
+	 * 
+	 * @param クッキーの値
+	 */
+	public String getCookie(String url, String name) {
+		CookieManager cookieManager = CookieManager.getInstance();
+		String[] cookies = cookieManager.getCookie(url).split(";");
+		for (int i=0; i<cookies.length; i++) {
+			if (cookies[i].startsWith(name+"=")) {
+				return cookies[i].substring(name.length()+1).trim();
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * クッキーをセット
+	 * 
+	 * @param  domain  クッキーのドメイン
+	 * @param  name    クッキーの名前
+	 * @param  value   クッキーの値
+	 */
+	public void setCookie(String domain, String name, String value) {
+		CookieManager cookieManager = CookieManager.getInstance();
+		String cookieString = name+"="+value+"; domain="+domain;
+		cookieManager.setCookie(domain, cookieString); 
+		CookieSyncManager.getInstance().sync();
 	}
 }
