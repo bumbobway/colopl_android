@@ -79,26 +79,6 @@ public class Util {
 	}
 
 	/**
-	 * サーバーからトークンを取得
-	 * 
-	 * @param URL
-	 * @return ワンタイムトークン
-	 */
-	public static String getToken(String url) {
-		String contents = Util.getContentsHttp(url, null);
-		if (contents != null) {
-			try {
-				JSONObject json = new JSONObject(contents);
-				if (json != null) {
-					return json.getString("token");
-				}
-			} catch(JSONException e) {
-			}
-		}
-		return null;
-	}
-
-	/**
 	 * Jsonのresultの値をboolで返す
 	 * 
 	 * @param json コンテンツ
