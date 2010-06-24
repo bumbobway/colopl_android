@@ -39,7 +39,7 @@ public class Config {
 			JSONObject url = settings.getJSONObject("url");
 			if (url != null) {
 				String[] fields = {"home", "isValidCookie", "getColony", "signedIn", "signInToken", "signIn", "signUpToken", "signUp", "checkInToken", "checkIn", "changeDevice"};
-				Class cls = Config.url.class;
+				Class<?> cls = Config.url.class;
 				for (int i=0; i<fields.length; i++) {
 					cls.getField(fields[i]).set(cls, url.getString(fields[i]));
 				}
