@@ -68,8 +68,14 @@ public class SignInActivity extends ColoplActivity {
 	 * @return 結果
 	 */
 	private boolean setCookie(String username, String password) {
-		if (user.getCookie() != null && Util.getResult(Config.url.isValidCookie)) {
-			return true; // 既にvalidなcookieがセット済み
+		if (user.getCookie() != null) {
+			try {
+				JSONObject obj = new JSONObject(HTTP.get(Config.url.isValidCookie, null));
+				if (obj != null && obj.getString("result").equals("ok")) {
+					return true; // 既にvalidなcookieがセット済み
+				}
+			} catch(JSONException e) {
+			}
 		}
 
 		String cookie = getCookie(username, password);
