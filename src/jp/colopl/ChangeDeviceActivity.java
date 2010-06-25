@@ -7,7 +7,6 @@ import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONException;
 import org.json.JSONObject;
-
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -49,11 +48,11 @@ public class ChangeDeviceActivity extends ColoplActivity {
 							} else if (!obj.getString("ticket").equals("valid")) {
 								alert(getString(R.string.error), getString(R.string.invalid_change_device_url));
 							} else {
-								if (obj.getString("password").equals("set")) {
-									// TODO: パスワードの再確認
-								} else {
-									startActivity(new Intent(ChangeDeviceActivity.this, EditAccountActivity.class));
-								}
+								Intent intent = new Intent(ChangeDeviceActivity.this, EditAccountActivity.class);
+								intent.putExtra("token",    obj.getString("token"));
+								intent.putExtra("tokenId",  obj.getString("id"));
+								intent.putExtra("password", obj.getString("password"));
+								startActivity(intent);
 							}
 						} catch(JSONException e) {
 							alert(getString(R.string.error), getString(R.string.server_connection_error));
