@@ -1,0 +1,91 @@
+package jp.colopl;
+
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.List;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpResponse;
+import org.apache.http.NameValuePair;
+import org.apache.http.client.HttpClient;
+import org.apache.http.client.entity.UrlEncodedFormEntity;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.http.params.HttpConnectionParams;
+import org.apache.http.params.HttpParams;
+import org.apache.http.params.HttpProtocolParams;
+
+// HTTP utility class
+public class HTTP {
+
+	/**
+	 * ストリームを読み込んで、切断し、取得コンテンツを返す
+	 * 
+	 * @param in ストリーム
+	 * @return コンテンツ
+	 */
+	private static String getStreamContents(InputStream in) {
+		try {
+			byte content[] = new byte[1024];
+			in.read(content);
+			in.close();
+			return new String(content);
+		} catch (Exception e) {
+		}
+		return null;
+	}
+
+	/**
+	 * URLからHTTP経由でコンテンツを取得
+	 * 
+	 * @param stringURL 文字列URL
+	 * @return コンテンツ
+	 */
+	public static String get(String stringURL, String cookie) {
+		try {
+			URL url = new URL(stringURL);
+			HttpURLConnection http = (HttpURLConnection)url.openConnection();
+			http.setRequestProperty("User-Agent", "Android");
+			http.setRequestMethod("GET");
+			http.setUseCaches(false);
+			http.setConnectTimeout(Config.httpTimeout.connect);
+			http.setReadTimeout(Config.httpTimeout.read);
+			if (cookie != null) { http.setRequestProperty("Cookie", cookie); }
+			http.connect();
+			String content = getStreamContents(http.getInputStream());
+			http.disconnect();
+			return content;
+		} catch(Exception e) {
+		}
+		return null;
+	}
+
+	/**
+	 * 引数のURLにHTTP POSTを行い、リスポンスコンテンツを返す
+	 * 
+	 * @param url 文字列型のURL
+	 * @param postData 送信データ
+	 * @return リスポンスコンテンツ
+	 */
+	public static String post(String url, List<NameValuePair> postData) {
+		HttpClient httpclient = new DefaultHttpClient();
+		HttpParams httpParams = httpclient.getParams();
+		HttpConnectionParams.setConnectionTimeout(httpParams, Config.httpTimeout.connect);
+		HttpConnectionParams.setSoTimeout(httpParams, Config.httpTimeout.read);
+		HttpProtocolParams.setUserAgent(httpParams, "Android");
+		HttpPost httppost = new HttpPost(url);
+
+		try {
+			httppost.setEntity(new UrlEncodedFormEntity(postData));
+			HttpResponse response = httpclient.execute(httppost);
+			if (response != null) {
+				HttpEntity entity = response.getEntity();
+				if (entity != null) {
+					return getStreamContents(entity.getContent());
+				}
+			}
+		} catch (Exception e) {
+		}
+		return null;
+	}
+}

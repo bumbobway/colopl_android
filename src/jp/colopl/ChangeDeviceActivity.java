@@ -21,10 +21,10 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String url = input.getText().toString();
-				if (!url.startsWith(Config.url.changeDevice)) {
+				if (!url.startsWith(Config.url.changeDevice)) { // 機種変更URLが不正
 					alert(getString(R.string.error), getString(R.string.invalid_change_device_url));
 				} else {
-					setWebView(url);
+
 				}
 			}
 		});

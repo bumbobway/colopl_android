@@ -22,7 +22,7 @@ public class Token {
      */
 	public Token(String url) {
 		for (int i=1; i<=this.tryTimes; i++) {
-			String contents = Util.getContentsHttp(url, null);
+			String contents = HTTP.get(url, null);
 			if (contents == null) {
 				if (i != this.tryTimes) { try { Thread.sleep(500); } catch (Exception e) {} }
 			} else {

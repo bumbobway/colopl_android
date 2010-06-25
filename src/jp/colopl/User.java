@@ -128,7 +128,7 @@ public class User {
 	 */
 	public boolean setColony() throws ServerException {
 		String cookie = Config.cookie.name+"="+this.getCookie();
-		String contents = Util.getContentsHttp(Config.url.getColony, cookie);
+		String contents = HTTP.get(Config.url.getColony, cookie);
 		if (contents == null) {
 			throw new ServerException();
 		}

@@ -141,7 +141,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		// サーバーに位置データをPOSTして結果を取得
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("location", encryptedJson));
-		Boolean succeed = Util.getResult(Util.httpPost(Config.url.checkIn, postData));
+		Boolean succeed = Util.getResult(HTTP.post(Config.url.checkIn, postData));
 
 		// 登録結果の表示
 		final String message = (succeed ? "成功" : "失敗"); // @tmp

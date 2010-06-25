@@ -9,15 +9,16 @@ public class Config {
 		// 設定情報を取得するURL
 		final public static String settings = "http://tomo.colopl.jp/s/c/smartphone/api/settings.json";
 		// サーバーから取得したURLをセット
-		public static String home, isValidCookie, getColony, signedIn, signInToken, signIn, signUpToken, signUp, checkInToken, checkIn, changeDevice;
+		public static String home, isValidCookie, getColony, signedIn, signInToken, signIn,
+			signUpToken, signUp, checkInToken, checkIn, isValidTicket, changeDevice;
 	}
 	// Cookie
 	public static class cookie {
 		// サーバーから取得したCookie情報をセット
 		public static String name, domain;
 	}
-	// HTTPタイムアウト
-	public static class httpTimeout { // ミリ秒
+	// HTTPタイムアウト (ミリ秒)
+	public static class httpTimeout {
 		// 接続
 		public static int connect = 10000; 
 		// 読み込み
@@ -38,7 +39,9 @@ public class Config {
 			}
 			JSONObject url = settings.getJSONObject("url");
 			if (url != null) {
-				String[] fields = {"home", "isValidCookie", "getColony", "signedIn", "signInToken", "signIn", "signUpToken", "signUp", "checkInToken", "checkIn", "changeDevice"};
+				String[] fields = {"home", "isValidCookie", "getColony", "signedIn", "signInToken",
+								   "signIn", "signUpToken", "signUp", "checkInToken", "checkIn",
+								   "isValidTicket", "changeDevice"};
 				Class<?> cls = Config.url.class;
 				for (int i=0; i<fields.length; i++) {
 					cls.getField(fields[i]).set(cls, url.getString(fields[i]));

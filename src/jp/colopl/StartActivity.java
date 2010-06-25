@@ -22,7 +22,7 @@ public class StartActivity extends ColoplActivity {
 	 * @return 設定情報
 	 */
 	private JSONObject getSettings() {
-		String settings = Util.getContentsHttp(Config.url.settings, null);
+		String settings = HTTP.get(Config.url.settings, null);
 		if (settings != null) {
 			try {
 				return new JSONObject(settings);

@@ -107,7 +107,7 @@ public class SignInActivity extends ColoplActivity {
 		postData.add(new BasicNameValuePair("password", password));
 		postData.add(new BasicNameValuePair("encrypted", token.getEncryptedToken()));
 		postData.add(new BasicNameValuePair("tokenId",  token.getId()));
-		String contents = Util.httpPost(Config.url.signIn, postData);
+		String contents = HTTP.post(Config.url.signIn, postData);
 
 		// Platform認証: 結果取得
 		try {
