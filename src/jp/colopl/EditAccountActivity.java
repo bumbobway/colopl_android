@@ -6,7 +6,7 @@ import android.view.View;
 import android.view.View.OnClickListener;
 
 /**
- * 機種変更時にパスワードと秘密の質問を設定するActivity
+ * 機種変更時にパスワードと秘密の質問を設定、もしくはパスワードの再入力を行うActivity
  */
 public class EditAccountActivity extends ColoplActivity {
 	private String token;
