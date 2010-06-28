@@ -10,22 +10,22 @@
                 android:padding="10px"
                 android:background="#FFFFFF"
                 >
-    <TextView android:id="@+id/user_name_label" 
+    <TextView android:id="@+id/username_label" 
               android:layout_width="fill_parent" 
               android:layout_height="wrap_content" 
-              android:text="@string/user_name"
+              android:text="@string/username"
               android:textColor="@color/label"
               />
-    <EditText android:id="@+id/user_name" 
+    <EditText android:id="@+id/username" 
               android:layout_width="fill_parent" 
               android:layout_height="wrap_content" 
-              android:layout_below="@id/user_name_label"
+              android:layout_below="@id/username_label"
               android:layout_marginBottom="15dip" />
     <TextView android:id="@+id/password_label" 
               android:layout_width="fill_parent" 
               android:layout_height="wrap_content" 
               android:text="@string/password"
-              android:layout_below="@id/user_name"
+              android:layout_below="@id/username"
               android:textColor="@color/label"
               />
     <EditText android:id="@+id/password" 

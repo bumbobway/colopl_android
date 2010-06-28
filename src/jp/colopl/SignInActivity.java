@@ -29,7 +29,7 @@ public class SignInActivity extends ColoplActivity {
 		user = User.getInstance();
 
 		// ログインボタン押下時
-		final EditText username = (EditText)this.findViewById(R.id.user_name);
+		final EditText username = (EditText)this.findViewById(R.id.username);
 		final EditText password = (EditText)this.findViewById(R.id.password);
 		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {

@@ -18,7 +18,7 @@
     <string name="sign_out">ログアウト</string>
     <string name="change_device">機種変更</string>
     <string name="invalid_change_device_url">機種変更URLが不正です</string>
-    <string name="user_name">ユーザー名</string>
+    <string name="username">ユーザー名</string>
     <string name="password">パスワード</string>
     <string name="change_device_url">機種変更URL</string>
     <string name="signed_up">新規登録完了</string>
