@@ -42,7 +42,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 						postData.add(new BasicNameValuePair("id",     pid));
 
 						try {
-							JSONObject obj = new JSONObject(HTTP.post(Config.url.isValidTicket, postData));
+							JSONObject obj = new JSONObject(HTTP.post(url, postData));
 							if (obj == null) {
 								alert(getString(R.string.error), getString(R.string.server_connection_error));
 							} else if (!obj.getString("ticket").equals("valid")) {
