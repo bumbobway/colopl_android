@@ -24,8 +24,7 @@
     <string name="signed_up">新規登録完了</string>
     <string name="welcome_to_colopl">コロプラの世界へようこそ！</string>
     <string name="quit_app">アプリを終了</string>
-    <string name="username_cannot_be_empty">ユーザー名を入力して下さい</string>
-    <string name="password_cannot_be_empty">パスワードを入力して下さい</string>
+    <string name="cannot_be_empty">%sを入力して下さい</string>
     <string name="question">秘密の質問</string>
     <string name="answer">答え</string>
     <string name="password_confirmation">パスワードの確認</string>

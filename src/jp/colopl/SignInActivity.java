@@ -36,13 +36,12 @@ public class SignInActivity extends ColoplActivity {
 				String name = username.getText().toString();
 				String pass = password.getText().toString();
 
-				if (name.length() == 0) {           // ユーザー名が未入力
-					alert(getString(R.string.error), getString(R.string.username_cannot_be_empty));
-					return;
-				} else if (pass.length() == 0) {    // パスワードが未入力
-					alert(getString(R.string.error), getString(R.string.password_cannot_be_empty));
-					return;
-				} else if (setCookie(name, pass)) { // サーバーにログイン情報の送信
+				Validator validator = new Validator();
+				validator.validates_presence_of(SignInActivity.this, name, getString(R.string.username));
+				validator.validates_presence_of(SignInActivity.this, pass, getString(R.string.password));
+				if (validator.countErrors() > 0) {
+					alert(getString(R.string.error), validator.getErrorMessages());
+				} else {
 					try {
 						if (!user.setColony()) {
 							alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 2-1)");
