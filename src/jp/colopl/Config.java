@@ -9,8 +9,8 @@ public class Config {
 		// 設定情報を取得するURL
 		final public static String settings = "http://tomo.colopl.jp/s/c/smartphone/api/settings.json";
 		// サーバーから取得したURLをセット
-		public static String home, isValidCookie, getColony, signedIn, signInToken, signIn,
-			signUpToken, signUp, checkInToken, checkIn, isValidTicket, changeDevice;
+		public static String home, isValidCookie, getColony, signedIn, signInToken, signIn, signUpToken, signUp,
+			checkInToken, checkIn, isValidTicket, changeDeviceWithSettings, changeDeviceWithoutSettings;
 	}
 	// Cookie
 	public static class cookie {
@@ -41,7 +41,7 @@ public class Config {
 			if (url != null) {
 				String[] fields = {"home", "isValidCookie", "getColony", "signedIn", "signInToken",
 								   "signIn", "signUpToken", "signUp", "checkInToken", "checkIn",
-								   "isValidTicket", "changeDevice"};
+								   "isValidTicket", "changeDeviceWithSettings", "changeDeviceWithoutSettings"};
 				Class<?> cls = Config.url.class;
 				for (int i=0; i<fields.length; i++) {
 					cls.getField(fields[i]).set(cls, url.getString(fields[i]));
