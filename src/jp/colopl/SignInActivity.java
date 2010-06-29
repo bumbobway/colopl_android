@@ -21,7 +21,7 @@ public class SignInActivity extends ColoplActivity {
 
 	User user;
 
-	// 画面の作成時に実行
+	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);

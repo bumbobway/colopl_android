@@ -30,7 +30,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
 	private static final int MENU_ID_SIGNOUT = (Menu.FIRST + 3);
 
-	// 画面の作成時に実行
+	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
