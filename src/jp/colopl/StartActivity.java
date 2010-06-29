@@ -59,8 +59,10 @@ public class StartActivity extends ColoplActivity {
 		// ネットワークの接続確認
 		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
 		NetworkInfo net = con.getActiveNetworkInfo();
-		if (net == null || net.isConnected() == false) {
+		if (net == null) {
 			errorDialog(getString(R.string.network_error)+" (Code 4-1)"); return;
+		} else if (net.isConnected() == false) {
+			errorDialog(getString(R.string.network_error)+" (Code 4-2)"); return;
 		}
 
 		// 設定情報の取得
@@ -77,7 +79,7 @@ public class StartActivity extends ColoplActivity {
 		// 設定取得失敗
 		if (settings == null || !Config.setConfig(settings)) {
 			setContentView(R.layout.webview);
-			String errorCode = (settings == null) ? " (Code 4-2)" : " (Code 4-3)";
+			String errorCode = (settings == null) ? " (Code 4-3)" : " (Code 4-4)";
 			errorDialog(getString(R.string.server_connection_error)+errorCode);
 			return;
 		}
