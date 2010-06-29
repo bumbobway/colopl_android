@@ -2,14 +2,25 @@ package jp.colopl;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.DialogInterface;
+import android.os.Bundle;
+import android.view.View;
 import android.view.Window;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 abstract class ColoplActivity extends Activity {
+
+	// 画面作成時に実行
+	@Override
+	public void onCreate(Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		requestWindowFeature(Window.FEATURE_CUSTOM_TITLE);
+	}
 
 	/**
 	 * 共通のタイトルバーと共に、引数のlayout resourceを表示
@@ -18,7 +29,6 @@ abstract class ColoplActivity extends Activity {
 	 */
 	@Override
 	public void setContentView(int layoutResID) {
-		requestWindowFeature(Window.FEATURE_CUSTOM_TITLE);
 		getWindow().setContentView(layoutResID);
 		getWindow().setFeatureInt(Window.FEATURE_CUSTOM_TITLE, R.layout.title);
 	}
@@ -82,5 +92,15 @@ abstract class ColoplActivity extends Activity {
 		cookieManager.setCookie(domain, cookieString); 
 		CookieSyncManager.createInstance(this);
 		CookieSyncManager.getInstance().sync();
+	}
+
+	/**
+	 * ソフトウェアキーボードを画面から取り除く
+	 * 
+	 * @param  view キーボードを取り除くview
+	 */
+	public void hideSoftInput(View view) {
+		InputMethodManager im = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+		im.hideSoftInputFromWindow(view.getWindowToken(), 0);
 	}
 }
