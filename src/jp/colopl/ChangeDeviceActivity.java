@@ -7,7 +7,6 @@ import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONException;
 import org.json.JSONObject;
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -18,8 +17,10 @@ import android.widget.EditText;
  * 機種変更Activity
  */
 public class ChangeDeviceActivity extends ColoplActivity {
+	private String ticket;
+	private String platformId;
 
-	// 画面の作成時に実行
+	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
@@ -27,20 +28,22 @@ public class ChangeDeviceActivity extends ColoplActivity {
 
 		// 送信ボタン押下時
 		final EditText input = (EditText)this.findViewById(R.id.url);
+		// TODO: @tmp
+		input.setText("http://tomo.colopl.jp/c/c/smartphone/api/isValidTicket.json?t=xtU-x9Pn-ZbVW7wyHzAfl-5a1ae9errPYctsRdCHMUl4dRJJqye8kNzhocE37PCg&p=1000");
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String url = input.getText().toString();
-				if (!url.startsWith(Config.url.changeDevice)) {
+				if (!url.startsWith(Config.url.isValidTicket)) {
 					alert(getString(R.string.error), getString(R.string.invalid_change_device_url));
 				} else {
-					String ticket = getParameter(url, "t");
-					String pid    = getParameter(url, "p");
-					if (ticket == null || pid == null) {
+					ticket     = getParameter(url, "t");
+					platformId = getParameter(url, "p");
+					if (ticket == null || platformId == null) {
 						alert(getString(R.string.error), getString(R.string.invalid_change_device_url));
 					} else {
 						List<NameValuePair> postData = new ArrayList<NameValuePair>(2);
 						postData.add(new BasicNameValuePair("ticket", ticket));
-						postData.add(new BasicNameValuePair("id",     pid));
+						postData.add(new BasicNameValuePair("id", platformId));
 
 						try {
 							JSONObject obj = new JSONObject(HTTP.post(url, postData));
@@ -49,11 +52,11 @@ public class ChangeDeviceActivity extends ColoplActivity {
 							} else if (!obj.getString("ticket").equals("valid")) {
 								alert(getString(R.string.error), getString(R.string.invalid_change_device_url));
 							} else {
-								Intent intent = new Intent(ChangeDeviceActivity.this, EditAccountActivity.class);
-								intent.putExtra("token",    obj.getString("token"));
-								intent.putExtra("tokenId",  obj.getString("id"));
-								intent.putExtra("password", obj.getString("password"));
-								startActivity(intent);
+								if (obj.getString("password").equals("set")) {
+									confirmPassword();
+								} else {
+									editAccountSettings();
+								}
 							}
 						} catch(JSONException e) {
 							alert(getString(R.string.error), getString(R.string.server_connection_error));
@@ -63,7 +66,67 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			}
 		});
 	}
-	
+
+	// パスワードの確認
+	private void confirmPassword() {
+		setContentView(R.layout.confirm_password);
+		final EditText _password = (EditText)this.findViewById(R.id.password);
+		
+		// 送信ボタン押下時
+		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
+			public void onClick(View v) {
+				String password = _password.getText().toString();
+				Validator validator = new Validator();
+				validator.validates_presence_of(ChangeDeviceActivity.this, password, getString(R.string.password));
+				if (validator.countErrors() > 0) {
+					alert(getString(R.string.error), validator.getErrorMessages());
+				} else {
+
+				}
+			}
+		});
+	}
+
+	// ユーザー名、アカウント、秘密の質問の設定
+	private void editAccountSettings() {
+		setContentView(R.layout.edit_account);
+		final EditText _username = (EditText)this.findViewById(R.id.username);
+		final EditText _password = (EditText)this.findViewById(R.id.password);
+		final EditText _question = (EditText)this.findViewById(R.id.question);
+		final EditText _answer   = (EditText)this.findViewById(R.id.answer);
+
+		// 送信ボタン押下時
+		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
+			public void onClick(View v) {
+				String username = _username.getText().toString();
+				String password = _password.getText().toString();
+				String question = _question.getText().toString();
+				String answer   =   _answer.getText().toString();
+
+				Validator validator = new Validator();
+				validator.validates_presence_of(ChangeDeviceActivity.this, username, getString(R.string.username));
+				validator.validates_presence_of(ChangeDeviceActivity.this, password, getString(R.string.password));
+				validator.validates_presence_of(ChangeDeviceActivity.this, question, getString(R.string.question));
+				validator.validates_presence_of(ChangeDeviceActivity.this, answer,   getString(R.string.answer));
+
+//				if (validator.countErrors() > 0) {
+//					alert(getString(R.string.error), validator.getErrorMessages());
+//				} else {
+					List<NameValuePair> postData = new ArrayList<NameValuePair>(6);
+					postData.add(new BasicNameValuePair("ticket",   ticket));
+					postData.add(new BasicNameValuePair("id",       platformId));
+					postData.add(new BasicNameValuePair("username", username));
+					postData.add(new BasicNameValuePair("password", password));
+					postData.add(new BasicNameValuePair("question", question));
+					postData.add(new BasicNameValuePair("answer",   answer));
+					String content = HTTP.post(Config.url.changeDeviceWithSettings, postData);
+					alert("content", content);
+					// TODO: post結果に応じて処理
+					//				}
+			}
+		});
+	}
+
 	/**
 	 * 引数のURLからnameに該当するパラメーターの値を返す
 	 *   
