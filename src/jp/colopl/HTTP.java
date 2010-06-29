@@ -26,7 +26,7 @@ public class HTTP {
 	 */
 	private static String getStreamContents(InputStream in) {
 		try {
-			byte content[] = new byte[1024];
+			byte content[] = new byte[4096];
 			in.read(content);
 			in.close();
 			return new String(content);
