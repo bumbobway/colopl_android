@@ -53,8 +53,8 @@ public class StartActivity extends ColoplActivity {
 	}
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-		super.onCreate(savedInstanceState);
+    public void onResume() {
+		super.onResume();
 
 		// ネットワークの接続確認
 		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
