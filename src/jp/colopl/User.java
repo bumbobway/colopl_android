@@ -134,10 +134,10 @@ public class User {
 		}
 
 		try {
-			JSONObject obj = new JSONObject(contents);
-			if (obj != null && obj.getString("result").equals("ok")) {
-				int id = obj.getInt("id");
-				String uid = obj.getString("uid");
+			JSONObject json = new JSONObject(contents);
+			if (json != null && json.getString("result").equals("ok")) {
+				int id = json.getInt("id");
+				String uid = json.getString("uid");
 				if (id != 0 && uid != null) {
 					this.setId(id);
 					this.setUid(uid);

@@ -116,16 +116,16 @@ public class SignInActivity extends ColoplActivity {
 
 		// Platform認証: 結果取得
 		try {
-			JSONObject obj = new JSONObject(contents);
-			if (obj != null && obj.getString("result").equals("ok")) {
-				String cookie = obj.getString("token");
+			JSONObject json = new JSONObject(contents);
+			if (json != null && json.getString("result").equals("ok")) {
+				String cookie = json.getString("token");
 				if (token != null) {
 					return cookie;
 				} else {
 					alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 2-4)");
 				}
 			} else {
-				alert(getString(R.string.error), obj.getString("msg"));
+				alert(getString(R.string.error), json.getString("msg"));
 			}
 		} catch(JSONException e) {
 			alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 2-5)");

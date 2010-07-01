@@ -46,13 +46,13 @@ public class ChangeDeviceActivity extends ColoplActivity {
 						postData.add(new BasicNameValuePair("id", platformId));
 
 						try {
-							JSONObject obj = new JSONObject(HTTP.post(url, postData));
-							if (obj == null) {
+							JSONObject json = new JSONObject(HTTP.post(url, postData));
+							if (json == null) {
 								alert(getString(R.string.error), getString(R.string.server_connection_error));
-							} else if (!obj.getString("ticket").equals("valid")) {
+							} else if (!json.getString("ticket").equals("valid")) {
 								alert(getString(R.string.error), getString(R.string.invalid_change_device_url));
 							} else {
-								if (obj.getString("password").equals("set")) {
+								if (json.getString("password").equals("set")) {
 									confirmPassword();
 								} else {
 									editAccountSettings();
