@@ -25,7 +25,12 @@
     <string name="welcome_to_colopl">コロプラの世界へようこそ！</string>
     <string name="quit_app">アプリを終了</string>
     <string name="cannot_be_empty">%sを入力して下さい</string>
+    <string name="is_invalid_format">%sのフォーマットが不正です</string>
+    <string name="is_too_short">%sを%d文字以上で入力して下さい</string>
+    <string name="is_too_long">%sを%d文字以内で入力して下さい</string>
+    <string name="confirmation_does_not_match">%sの値が一致しません</string>
+    <string name="must_be_alnum">%sを英数字で入力して下さい</string>
     <string name="question">秘密の質問</string>
     <string name="answer">答え</string>
-    <string name="password_confirmation">パスワードの確認</string>
+    <string name="password_confirm">パスワードの確認</string>
 </resources>
