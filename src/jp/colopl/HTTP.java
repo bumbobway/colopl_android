@@ -1,6 +1,10 @@
 package jp.colopl;
 
+import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.List;
@@ -26,11 +30,14 @@ public class HTTP {
 	 */
 	private static String getStreamContents(InputStream in) {
 		try {
-			byte content[] = new byte[4096];
-			in.read(content);
-			in.close();
-			return new String(content);
-		} catch (Exception e) {
+			BufferedReader reader = new BufferedReader(new InputStreamReader(in, "UTF-8"));
+			StringBuilder builder = new StringBuilder();
+			for (String line = null; (line = reader.readLine()) != null;) {
+				builder.append(line).append("\n");
+			}
+			return builder.toString();
+		} catch(UnsupportedEncodingException e) { // ignore
+		} catch(IOException e) { // ignore
 		}
 		return null;
 	}
