@@ -8,6 +8,7 @@ import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONException;
 import org.json.JSONObject;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.EditText;
@@ -75,8 +76,8 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String password = _password.getText().toString();
-				Validator validator = new Validator();
-				validator.validates_presence_of(ChangeDeviceActivity.this, password, getString(R.string.password));
+				Validator validator = new Validator(ChangeDeviceActivity.this);
+				validator.validates_presence_of(password, getString(R.string.password));
 				if (validator.countErrors() > 0) {
 					alert(getString(R.string.error), validator.getErrorMessages());
 				} else {
@@ -89,28 +90,38 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	// ユーザー名、アカウント、秘密の質問の設定
 	private void editAccountSettings() {
 		setContentView(R.layout.edit_account);
-		final EditText _username = (EditText)this.findViewById(R.id.username);
-		final EditText _password = (EditText)this.findViewById(R.id.password);
-		final EditText _question = (EditText)this.findViewById(R.id.question);
-		final EditText _answer   = (EditText)this.findViewById(R.id.answer);
+		final EditText _username  = (EditText)this.findViewById(R.id.username);
+		final EditText _password  = (EditText)this.findViewById(R.id.password);
+		final EditText _password2 = (EditText)this.findViewById(R.id.password_confirm);
+		final EditText _question  = (EditText)this.findViewById(R.id.question);
+		final EditText _answer    = (EditText)this.findViewById(R.id.answer);
 
 		// 送信ボタン押下時
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				String username = _username.getText().toString();
-				String password = _password.getText().toString();
-				String question = _question.getText().toString();
-				String answer   =   _answer.getText().toString();
+				String username  = _username.getText().toString();
+				String password  = _password.getText().toString();
+				String password2 = _password2.getText().toString();
+				String question  = _question.getText().toString();
+				String answer    =   _answer.getText().toString();
 
-				Validator validator = new Validator();
-				validator.validates_presence_of(ChangeDeviceActivity.this, username, getString(R.string.username));
-				validator.validates_presence_of(ChangeDeviceActivity.this, password, getString(R.string.password));
-				validator.validates_presence_of(ChangeDeviceActivity.this, question, getString(R.string.question));
-				validator.validates_presence_of(ChangeDeviceActivity.this, answer,   getString(R.string.answer));
+				Validator validator = new Validator(ChangeDeviceActivity.this);
+				validator.validates_presence_of(username,  getString(R.string.username));
+				validator.validates_presence_of(password,  getString(R.string.password));
+				validator.validates_presence_of(password2, getString(R.string.password_confirm));
+				validator.validates_presence_of(question,  getString(R.string.question));
+				validator.validates_presence_of(answer,    getString(R.string.answer));
+				validator.validates_format_of(username, Validator.ALNUM, getString(R.string.username));
+				validator.validates_format_of(password, Validator.ALNUM, getString(R.string.password));
+				validator.validates_length_of(username, 5, 16, getString(R.string.username));
+				validator.validates_length_of(password, 5, 16, getString(R.string.password));
+				validator.validates_max_length_of(question, 64, getString(R.string.question));
+				validator.validates_max_length_of(answer,   64, getString(R.string.answer));
+				validator.validates_confirmation_of(password, password2, getString(R.string.password));
 
-//				if (validator.countErrors() > 0) {
-//					alert(getString(R.string.error), validator.getErrorMessages());
-//				} else {
+				if (validator.countErrors() > 0) {
+					alert(getString(R.string.error), validator.getErrorMessages());
+				} else {
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(6);
 					postData.add(new BasicNameValuePair("ticket",   ticket));
 					postData.add(new BasicNameValuePair("id",       platformId));
@@ -118,10 +129,32 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					postData.add(new BasicNameValuePair("password", password));
 					postData.add(new BasicNameValuePair("question", question));
 					postData.add(new BasicNameValuePair("answer",   answer));
-					String content = HTTP.post(Config.url.changeDeviceWithSettings, postData);
-					alert("content", content);
-					// TODO: post結果に応じて処理
-					//				}
+
+					Boolean succeed = false;
+					String errorMsgs = "";
+					try {
+						String contents = HTTP.post(Config.url.changeDeviceWithSettings, postData);
+						Log.d("contents", contents);
+						JSONObject json = new JSONObject(contents);
+						succeed  = json.getString("result").equals("ok");
+						if (!succeed) {
+							String msgs = json.getString("msgs");
+							for (String m : msgs.substring(1, msgs.length()-1).split(",")) {
+								m = m.trim();
+								errorMsgs += m.substring(1, m.length()-1)+"\n";
+							}
+						}
+					} catch(JSONException e) {
+						Log.d("JSONException", e.getMessage());
+					}
+
+					if (succeed != true) {
+						if (errorMsgs == null) { errorMsgs = getString(R.string.system_error_occurred); }
+						alert(getString(R.string.error), errorMsgs);
+					} else {
+						alert("結果", "OK!");
+					}
+				}
 			}
 		});
 	}

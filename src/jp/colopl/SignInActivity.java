@@ -36,9 +36,9 @@ public class SignInActivity extends ColoplActivity {
 				String name = username.getText().toString();
 				String pass = password.getText().toString();
 
-				Validator validator = new Validator();
-				validator.validates_presence_of(SignInActivity.this, name, getString(R.string.username));
-				validator.validates_presence_of(SignInActivity.this, pass, getString(R.string.password));
+				Validator validator = new Validator(SignInActivity.this);
+				validator.validates_presence_of(name, getString(R.string.username));
+				validator.validates_presence_of(pass, getString(R.string.password));
 				if (validator.countErrors() > 0) {
 					alert(getString(R.string.error), validator.getErrorMessages());
 				} else {
