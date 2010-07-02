@@ -27,8 +27,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
 	private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
-	private static final int MENU_ID_BUILD   = (Menu.FIRST + 2);
-	private static final int MENU_ID_SIGNOUT = (Menu.FIRST + 3);
+	private static final int MENU_ID_SIGNOUT = (Menu.FIRST + 2);
 
 	// 画面作成時に実行
 	@Override
@@ -42,7 +41,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
 		menu.add(Menu.NONE, MENU_ID_CHECKIN, Menu.NONE, R.string.check_in).setIcon(android.R.drawable.ic_menu_myplaces);
-		menu.add(Menu.NONE, MENU_ID_BUILD,   Menu.NONE, R.string.build   ).setIcon(android.R.drawable.ic_menu_mapmode);
 		menu.add(Menu.NONE, MENU_ID_SIGNOUT, Menu.NONE, R.string.sign_out).setIcon(android.R.drawable.ic_menu_revert);
 		return super.onCreateOptionsMenu(menu); 
 	}
@@ -53,10 +51,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		switch (item.getItemId()) {
 			case MENU_ID_CHECKIN:
 				requestLocationUpdates(null);
-				return true;
-
-			case MENU_ID_BUILD:
-				alert("施設を建造", "実装中です"); // @tmp
 				return true;
 
 			case MENU_ID_SIGNOUT:
