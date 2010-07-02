@@ -60,36 +60,6 @@ public class SignInActivity extends ColoplActivity {
 	}
 
 	/**
-	 * validなcookieをセットして、結果を返す
-	 * 
-	 * @param  username ユーザー名
-	 * @param  password パスワード
-	 * @return 結果
-	 */
-	private boolean setCookie(String username, String password) {
-		if (user.getCookie() != null) {
-			try {
-				JSONObject obj = new JSONObject(HTTP.get(Config.url.isValidCookie, null));
-				if (obj != null && obj.getString("result").equals("ok")) {
-					return true; // 既にvalidなcookieがセット済み
-				}
-			} catch(JSONException e) {
-			}
-		}
-
-		String cookie = getCookie(username, password);
-		// 失敗
-		if (cookie == null) {
-			return false;
-		// 成功
-		} else {
-			user.setCookie(cookie);
-			super.setCookie(Config.cookie.domain, Config.cookie.name, cookie);
-			return true;
-		}
-	}
-
-	/**
 	 * 引数のusernameとpasswordでPlatform認証を行い、成功時にログインクッキーの値を返す
 	 * 
 	 * @param  username ユーザー名
