@@ -135,6 +135,6 @@ public class Validator {
 
 		String msgs = "";
 		for (String m : errorMessages) msgs += m+joiner;
-		return msgs;
+		return msgs.trim();
 	}
 }

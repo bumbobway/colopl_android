@@ -95,7 +95,7 @@ public class SignInActivity extends ColoplActivity {
 					toast(getString(R.string.server_connection_error));
 				}
 			} else {
-				toast(json.getString("msg"));
+				toast(json.getString("msg").trim());
 			}
 		} catch(JSONException e) {
 			toast(getString(R.string.system_error_occurred));
