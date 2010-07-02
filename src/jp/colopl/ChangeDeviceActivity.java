@@ -187,8 +187,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		}
 
 		if (succeed != true) {
-			if (errorMsgs == null) { errorMsgs = getString(R.string.system_error_occurred); }
-			toast(errorMsgs);
+			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) :  errorMsgs);
 		} else {
 			User user = User.getInstance();
 			user.setCookie(cookie);
