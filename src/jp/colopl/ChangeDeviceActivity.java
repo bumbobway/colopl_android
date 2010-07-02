@@ -7,8 +7,8 @@ import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONException;
 import org.json.JSONObject;
+import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.EditText;
@@ -29,17 +29,17 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		// 送信ボタン押下時
 		final EditText input = (EditText)this.findViewById(R.id.url);
 		// TODO: @tmp
-		input.setText("http://tomo.colopl.jp/c/c/smartphone/api/isValidTicket.json?t=xtU-x9Pn-ZbVW7wyHzAfl-5a1ae9errPYctsRdCHMUl4dRJJqye8kNzhocE37PCg&p=1000");
+		input.setText("http://tomo.colopl.jp/c/c/smartphone/api/isValidTicket.json?t=7MPmA9HeleR1UcG2ISjWMGnh862DDp4eUBjpicngeQqVGfFbosgc7uCtxcq1XGJw&p=1017");
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String url = input.getText().toString();
 				if (!url.startsWith(Config.url.isValidTicket)) {
-					alert(getString(R.string.error), getString(R.string.invalid_change_device_url));
+					alert(getString(R.string.error), getString(R.string.invalid_change_device_url)+" (Code 0-1)");
 				} else {
 					ticket     = getParameter(url, "t");
 					platformId = getParameter(url, "p");
 					if (ticket == null || platformId == null) {
-						alert(getString(R.string.error), getString(R.string.invalid_change_device_url));
+						alert(getString(R.string.error), getString(R.string.invalid_change_device_url)+" (Code 0-2)");
 					} else {
 						List<NameValuePair> postData = new ArrayList<NameValuePair>(2);
 						postData.add(new BasicNameValuePair("ticket", ticket));
@@ -48,9 +48,9 @@ public class ChangeDeviceActivity extends ColoplActivity {
 						try {
 							JSONObject json = new JSONObject(HTTP.post(url, postData));
 							if (json == null) {
-								alert(getString(R.string.error), getString(R.string.server_connection_error));
+								alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 0-3)");
 							} else if (!json.getString("ticket").equals("valid")) {
-								alert(getString(R.string.error), getString(R.string.invalid_change_device_url));
+								alert(getString(R.string.error), getString(R.string.invalid_change_device_url)+" (Code 0-4)");
 							} else {
 								if (json.getString("password").equals("set")) {
 									confirmPassword();
@@ -59,7 +59,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 								}
 							}
 						} catch(JSONException e) {
-							alert(getString(R.string.error), getString(R.string.server_connection_error));
+							alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 0-5)");
 						}
 					}
 				}
@@ -79,7 +79,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				Validator validator = new Validator(ChangeDeviceActivity.this);
 				validator.validates_presence_of(password, getString(R.string.password));
 				if (validator.countErrors() > 0) {
-					alert(getString(R.string.error), validator.getErrorMessages());
+					alert(getString(R.string.error), validator.getErrorMessages()+" (Code 0-6)");
 				} else {
 
 				}
@@ -120,7 +120,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				validator.validates_confirmation_of(password, password2, getString(R.string.password));
 
 				if (validator.countErrors() > 0) {
-					alert(getString(R.string.error), validator.getErrorMessages());
+					alert(getString(R.string.error), validator.getErrorMessages()+" (Code 0-7)");
 				} else {
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(6);
 					postData.add(new BasicNameValuePair("ticket",   ticket));
@@ -132,11 +132,12 @@ public class ChangeDeviceActivity extends ColoplActivity {
 
 					Boolean succeed = false;
 					String errorMsgs = "";
+					String cookie = null;
 					try {
 						String contents = HTTP.post(Config.url.changeDeviceWithSettings, postData);
-						Log.d("contents", contents);
 						JSONObject json = new JSONObject(contents);
-						succeed  = json.getString("result").equals("ok");
+						cookie   =  json.getString("cookie");
+						succeed  = (json.getString("result").equals("ok") && cookie != null);
 						if (!succeed) {
 							String msgs = json.getString("msgs");
 							for (String m : msgs.substring(1, msgs.length()-1).split(",")) {
@@ -145,14 +146,28 @@ public class ChangeDeviceActivity extends ColoplActivity {
 							}
 						}
 					} catch(JSONException e) {
-						Log.d("JSONException", e.getMessage());
+						// ignore
 					}
 
 					if (succeed != true) {
-						if (errorMsgs == null) { errorMsgs = getString(R.string.system_error_occurred); }
+						if (errorMsgs == null) { errorMsgs = getString(R.string.system_error_occurred)+" (Code 0-8)"; }
 						alert(getString(R.string.error), errorMsgs);
 					} else {
-						alert("結果", "OK!");
+						User user = User.getInstance();
+						user.setCookie(cookie);
+						try {
+							if (!user.setColony()) {
+								alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 0-9)");
+							} else {
+								alert(getString(R.string.signed_up), getString(R.string.welcome_to_colopl)+" (Code 0-10)");
+								finish();
+								Intent intent = new Intent(ChangeDeviceActivity.this, MainActivity.class);
+								intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
+								startActivity(intent); 
+							}
+						} catch (ServerException e) {
+							alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 0-11)");
+						}
 					}
 				}
 			}

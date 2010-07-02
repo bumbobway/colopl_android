@@ -10,6 +10,7 @@ import android.view.View.OnClickListener;
  */
 public class AuthActivity extends ColoplActivity {
 
+	// 画面作成時
 	@Override
     public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
@@ -34,5 +35,16 @@ public class AuthActivity extends ColoplActivity {
 				startActivity(new Intent(AuthActivity.this, ChangeDeviceActivity.class));
 			}
 		});
+	}
+
+	// 戻って来た場合
+	@Override
+	public void onResume() {
+		// 既にログイン済みの場合は終了
+		if (User.getInstance().isSignedIn()) {
+			finish();
+		}
+
+		super.onResume();
 	}
 }

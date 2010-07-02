@@ -2,13 +2,13 @@ package jp.colopl;
 
 import org.json.JSONException;
 import org.json.JSONObject;
-
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
+import android.os.Bundle;
 
 /**
  * アプリ起動時に実行するActivity
@@ -52,8 +52,8 @@ public class StartActivity extends ColoplActivity {
 	}
 
     @Override
-    public void onResume() {
-		super.onResume();
+	public void onCreate(Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
 
 		// ネットワークの接続確認
 		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
