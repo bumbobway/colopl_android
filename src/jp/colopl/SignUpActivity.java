@@ -17,21 +17,6 @@ public class SignUpActivity extends ColoplActivity {
 
 	// 新規登録完了時の処理をアプリから管理するwebViewClient
 	private class webViewClient extends WebViewClient {
-		// サーバーエラーダイアログを表示
-		private void displayServerErrorDialog(String errorCode) {
-			new AlertDialog.Builder(SignUpActivity.this)
-				.setTitle(getString(R.string.error))
-				.setMessage(getString(R.string.server_connection_error)+errorCode)
-				.setCancelable(true)
-				.setNeutralButton(android.R.string.ok,
-				  new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface dialog, int whichButton){
-						finish();
-					}
-				}
-			).show();
-		}
-
 		// ログイン
 		private void signIn(String cookie) {
 			try {
@@ -39,7 +24,7 @@ public class SignUpActivity extends ColoplActivity {
 				user.setCookie(cookie);
 				if (!user.setColony()) {
 					// システムエラー
-					alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 3-1)");
+					toast(getString(R.string.system_error_occurred));
 				} else {
 					// ログイン完了
 					new AlertDialog.Builder(SignUpActivity.this)
@@ -58,7 +43,7 @@ public class SignUpActivity extends ColoplActivity {
 				}
 			// ログイン失敗
 			} catch(ServerException e) {
-				displayServerErrorDialog(" (Code 3-2)");
+				toast(getString(R.string.server_connection_error));
 			}
 		}
 
@@ -70,7 +55,7 @@ public class SignUpActivity extends ColoplActivity {
 			if (url.startsWith(topUrl)) {
 				String cookie = getCookie(Config.cookie.domain, Config.cookie.name);
 				if (cookie == null) {
-					displayServerErrorDialog(" (Code 3-3)");
+					toast(getString(R.string.server_connection_error));
 				} else {
 					signIn(cookie);
 				}
@@ -89,7 +74,7 @@ public class SignUpActivity extends ColoplActivity {
 		// ワンタイム・トークンの取得
 		Token token = new Token(Config.url.signUpToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
-			alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 3-4)");
+			toast(getString(R.string.server_connection_error));
 			return;
 		}
 

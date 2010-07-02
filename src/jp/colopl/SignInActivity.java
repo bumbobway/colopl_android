@@ -40,11 +40,11 @@ public class SignInActivity extends ColoplActivity {
 				validator.validates_presence_of(name, getString(R.string.username));
 				validator.validates_presence_of(pass, getString(R.string.password));
 				if (validator.countErrors() > 0) {
-					alert(getString(R.string.error), validator.getErrorMessages());
+					toast(validator.getErrorMessages());
 				} else {
 					try {
 						if (!user.setColony()) {
-							alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 2-1)");
+							toast(getString(R.string.system_error_occurred));
 						} else {
 							Intent intent = new Intent(SignInActivity.this, MainActivity.class);
 							intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
@@ -52,7 +52,7 @@ public class SignInActivity extends ColoplActivity {
 							finish();
 						}
 					} catch (ServerException e) {
-						alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 2-2)");
+						toast(getString(R.string.server_connection_error));
 					}
 				}
 			}
@@ -70,7 +70,7 @@ public class SignInActivity extends ColoplActivity {
 		// Platform認証: ワンタイム・トークンの取得
 		Token token = new Token(Config.url.signInToken);
 		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
-			alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 2-3)");
+			toast(getString(R.string.server_connection_error));
 			return null;
 		}
 
@@ -92,13 +92,13 @@ public class SignInActivity extends ColoplActivity {
 				if (token != null) {
 					return cookie;
 				} else {
-					alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 2-4)");
+					toast(getString(R.string.server_connection_error));
 				}
 			} else {
-				alert(getString(R.string.error), json.getString("msg"));
+				toast(json.getString("msg"));
 			}
 		} catch(JSONException e) {
-			alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 2-5)");
+			toast(getString(R.string.system_error_occurred));
 		}
 		return null;
 	}

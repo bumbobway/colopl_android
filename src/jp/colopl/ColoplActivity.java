@@ -12,6 +12,7 @@ import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 abstract class ColoplActivity extends Activity {
 
@@ -47,10 +48,19 @@ abstract class ColoplActivity extends Activity {
 	}
 
 	/**
+	 * Toastの表示
+	 * 
+	 * @param message メッセージ
+	 */
+	public void toast(String message) {
+		Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+	}
+
+	/**
 	 * Alert dialogの表示
 	 * 
-	 * @param title	  アラートのタイトル
-	 * @param message アラートのメッセージ
+	 * @param title	  タイトル
+	 * @param message メッセージ
 	 */
 	public void alert(String title, String message) {
 		new AlertDialog.Builder(this)

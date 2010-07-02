@@ -111,7 +111,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		// 位置登録の為のワンタイム・トークン取得
 		Token token = new Token(Config.url.checkInToken);
 		if (token.getToken() == null) { // 取得失敗
-			alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 1-1)");
+			toast(getString(R.string.server_connection_error));
 			removeLocationUpdates();
 			return;
 		}
@@ -128,7 +128,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		try {
 			encryptedJson = Crypto.getHexString(Crypto.encryptAes(json));
 		} catch(Exception e) {
-			alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 1-2)");
+			toast(getString(R.string.system_error_occurred));
 			removeLocationUpdates();
 			return;
 		}
@@ -149,7 +149,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		final String message = (succeed ? "成功" : "失敗"); // @tmp
 		handler.post(new Runnable() {
 			public void run() {
-				alert("登録結果:", message); // @tmp
+				toast("登録結果:"+message); // @tmp
 			}
 		});
 

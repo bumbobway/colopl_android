@@ -33,12 +33,12 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			public void onClick(View v) {
 				String url = input.getText().toString();
 				if (!url.startsWith(Config.url.isValidTicket)) {
-					alert(getString(R.string.error), getString(R.string.invalid_change_device_url)+" (Code 0-1)");
+					toast(getString(R.string.invalid_change_device_url));
 				} else {
 					ticket     = getParameter(url, "t");
 					platformId = getParameter(url, "p");
 					if (ticket == null || platformId == null) {
-						alert(getString(R.string.error), getString(R.string.invalid_change_device_url)+" (Code 0-2)");
+						toast(getString(R.string.invalid_change_device_url));
 					} else {
 						List<NameValuePair> postData = new ArrayList<NameValuePair>(2);
 						postData.add(new BasicNameValuePair("ticket", ticket));
@@ -47,9 +47,9 @@ public class ChangeDeviceActivity extends ColoplActivity {
 						try {
 							JSONObject json = new JSONObject(HTTP.post(url, postData));
 							if (json == null) {
-								alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 0-3)");
+								toast(getString(R.string.server_connection_error));
 							} else if (!json.getString("ticket").equals("valid")) {
-								alert(getString(R.string.error), getString(R.string.invalid_change_device_url)+" (Code 0-4)");
+								toast(getString(R.string.invalid_change_device_url));
 							} else {
 								if (json.getString("password").equals("set")) {
 									confirmPassword();
@@ -58,7 +58,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 								}
 							}
 						} catch(JSONException e) {
-							alert(getString(R.string.error), getString(R.string.server_connection_error)+" (Code 0-5)");
+							toast(getString(R.string.server_connection_error));
 						}
 					}
 				}
@@ -82,7 +82,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				validator.validates_length_of(password, 5, 16, getString(R.string.password));
 
 				if (validator.countErrors() > 0) {
-					alert(getString(R.string.error), validator.getErrorMessages()+" (Code 0-6)");
+					toast(validator.getErrorMessages());
 				} else {
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(3);
 					postData.add(new BasicNameValuePair("ticket",   ticket));
@@ -127,7 +127,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				validator.validates_confirmation_of(password, password2, getString(R.string.password));
 
 				if (validator.countErrors() > 0) {
-					alert(getString(R.string.error), validator.getErrorMessages()+" (Code 0-7)");
+					toast(validator.getErrorMessages());
 				} else {
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(6);
 					postData.add(new BasicNameValuePair("ticket",   ticket));
@@ -187,23 +187,23 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		}
 
 		if (succeed != true) {
-			if (errorMsgs == null) { errorMsgs = getString(R.string.system_error_occurred)+" (Code 0-8)"; }
-			alert(getString(R.string.error), errorMsgs);
+			if (errorMsgs == null) { errorMsgs = getString(R.string.system_error_occurred); }
+			toast(errorMsgs);
 		} else {
 			User user = User.getInstance();
 			user.setCookie(cookie);
 			try {
 				if (!user.setColony()) {
-					alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 0-9)");
+					toast(getString(R.string.system_error_occurred));
 				} else {
-					alert(getString(R.string.signed_up), getString(R.string.welcome_to_colopl)+" (Code 0-10)");
+					toast(getString(R.string.welcome_to_colopl));
 					finish();
 					Intent intent = new Intent(ChangeDeviceActivity.this, MainActivity.class);
 					intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
 					startActivity(intent); 
 				}
 			} catch (ServerException e) {
-				alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 0-11)");
+				toast(getString(R.string.system_error_occurred));
 			}
 		}
 	}
