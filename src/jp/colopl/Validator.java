@@ -45,7 +45,7 @@ public class Validator {
 
 		int errorCode = R.string.cannot_be_empty;
 		if (format.equals(ALNUM)) {
-			format = "[a-zA-Z0-9]";
+			format = "^[a-zA-Z0-9]+$";
 			errorCode = R.string.must_be_alnum;
 		}
 
