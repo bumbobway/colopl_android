@@ -29,7 +29,6 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		// 送信ボタン押下時
 		final EditText input = (EditText)this.findViewById(R.id.url);
 		// TODO: @tmp
-		input.setText("http://tomo.colopl.jp/c/c/smartphone/api/isValidTicket.json?t=7MPmA9HeleR1UcG2ISjWMGnh862DDp4eUBjpicngeQqVGfFbosgc7uCtxcq1XGJw&p=1017");
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String url = input.getText().toString();
@@ -76,12 +75,20 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String password = _password.getText().toString();
+
 				Validator validator = new Validator(ChangeDeviceActivity.this);
 				validator.validates_presence_of(password, getString(R.string.password));
+				validator.validates_format_of(password, Validator.ALNUM, getString(R.string.password));
+				validator.validates_length_of(password, 5, 16, getString(R.string.password));
+
 				if (validator.countErrors() > 0) {
 					alert(getString(R.string.error), validator.getErrorMessages()+" (Code 0-6)");
 				} else {
-
+					List<NameValuePair> postData = new ArrayList<NameValuePair>(3);
+					postData.add(new BasicNameValuePair("ticket",   ticket));
+					postData.add(new BasicNameValuePair("id",       platformId));
+					postData.add(new BasicNameValuePair("password", password));
+					handleServerResponse(HTTP.post(Config.url.changeDeviceWithoutSettings, postData));
 				}
 			}
 		});
@@ -129,46 +136,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					postData.add(new BasicNameValuePair("password", password));
 					postData.add(new BasicNameValuePair("question", question));
 					postData.add(new BasicNameValuePair("answer",   answer));
-
-					Boolean succeed = false;
-					String errorMsgs = "";
-					String cookie = null;
-					try {
-						String contents = HTTP.post(Config.url.changeDeviceWithSettings, postData);
-						JSONObject json = new JSONObject(contents);
-						cookie   =  json.getString("cookie");
-						succeed  = (json.getString("result").equals("ok") && cookie != null);
-						if (!succeed) {
-							String msgs = json.getString("msgs");
-							for (String m : msgs.substring(1, msgs.length()-1).split(",")) {
-								m = m.trim();
-								errorMsgs += m.substring(1, m.length()-1)+"\n";
-							}
-						}
-					} catch(JSONException e) {
-						// ignore
-					}
-
-					if (succeed != true) {
-						if (errorMsgs == null) { errorMsgs = getString(R.string.system_error_occurred)+" (Code 0-8)"; }
-						alert(getString(R.string.error), errorMsgs);
-					} else {
-						User user = User.getInstance();
-						user.setCookie(cookie);
-						try {
-							if (!user.setColony()) {
-								alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 0-9)");
-							} else {
-								alert(getString(R.string.signed_up), getString(R.string.welcome_to_colopl)+" (Code 0-10)");
-								finish();
-								Intent intent = new Intent(ChangeDeviceActivity.this, MainActivity.class);
-								intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
-								startActivity(intent); 
-							}
-						} catch (ServerException e) {
-							alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 0-11)");
-						}
-					}
+					handleServerResponse(HTTP.post(Config.url.changeDeviceWithSettings, postData));
 				}
 			}
 		});
@@ -192,5 +160,51 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		} catch (Exception e) {
 		}
 		return null;
+	}
+
+	/**
+	 * 機種変更リクエストをサーバーに送信後、リスポンスに応じた処理を行う
+	 *   
+	 * @param response サーバーリスポンス
+	 */
+	public void handleServerResponse(String response) {
+		Boolean succeed = false;
+		String errorMsgs = "";
+		String cookie = null;
+		try {
+			JSONObject json = new JSONObject(response);
+			cookie   =  json.getString("cookie");
+			succeed  = (json.getString("result").equals("ok") && cookie != null);
+			if (!succeed) {
+				String msgs = json.getString("msgs");
+				for (String m : msgs.substring(1, msgs.length()-1).split(",")) {
+					m = m.trim();
+					errorMsgs += m.substring(1, m.length()-1)+"\n";
+				}
+			}
+		} catch(JSONException e) {
+			// ignore
+		}
+
+		if (succeed != true) {
+			if (errorMsgs == null) { errorMsgs = getString(R.string.system_error_occurred)+" (Code 0-8)"; }
+			alert(getString(R.string.error), errorMsgs);
+		} else {
+			User user = User.getInstance();
+			user.setCookie(cookie);
+			try {
+				if (!user.setColony()) {
+					alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 0-9)");
+				} else {
+					alert(getString(R.string.signed_up), getString(R.string.welcome_to_colopl)+" (Code 0-10)");
+					finish();
+					Intent intent = new Intent(ChangeDeviceActivity.this, MainActivity.class);
+					intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
+					startActivity(intent); 
+				}
+			} catch (ServerException e) {
+				alert(getString(R.string.error), getString(R.string.system_error_occurred)+" (Code 0-11)");
+			}
+		}
 	}
 }
