@@ -20,6 +20,17 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	private String ticket;
 	private String platformId;
 
+	// フィールドの初期化
+	private Boolean init() {
+		try {
+			ticket     = Crypto.getHexString(Crypto.encryptAes(ticket));
+			platformId = Crypto.getHexString(Crypto.encryptAes(platformId));
+			return true;
+		} catch(Exception e) {}
+
+		return false;
+	}
+
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -37,8 +48,12 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				} else {
 					ticket     = getParameter(url, "t");
 					platformId = getParameter(url, "p");
+
 					if (ticket == null || platformId == null) {
 						toast(getString(R.string.invalid_change_device_url));
+					} else if (!init()) {
+						toast(getString(R.string.system_error_occurred));
+						return;
 					} else {
 						List<NameValuePair> postData = new ArrayList<NameValuePair>(2);
 						postData.add(new BasicNameValuePair("ticket", ticket));
