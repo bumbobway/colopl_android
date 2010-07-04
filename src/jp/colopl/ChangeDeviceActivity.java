@@ -23,8 +23,8 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	// フィールドの初期化
 	private Boolean init() {
 		try {
-			ticket     = Crypto.getHexString(Crypto.encryptAes(ticket));
-			platformId = Crypto.getHexString(Crypto.encryptAes(platformId));
+			ticket     = HexString.valueOf(Crypto.encrypt(ticket));
+			platformId = HexString.valueOf(Crypto.encrypt(platformId));
 			return true;
 		} catch(Exception e) {}
 
