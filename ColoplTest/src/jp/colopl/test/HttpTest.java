@@ -16,28 +16,32 @@ import junit.framework.TestCase;
 	public ModelAndView get(@RequestParam(required = false) final String param1,
 			@RequestParam(required = false) final String param2, @RequestParam(required = false) final String param3) {
 		final ModelAndView mav = new ModelAndView();
-		mav.addObject("param1", param1);
-		mav.addObject("param2", param2);
-		mav.addObject("param3", param3);
-		mav.setViewName("smartphone/api/params");
+		mav.addObject("val", param1 + "<>" + param2 + "<>" + param3);
+		mav.setViewName("smartphone/api/test");
 		return mav;
 	}
 
-	@RequestMapping(value = "/smartphone/api/test/http/post", method = RequestMethod.GET)
+	@RequestMapping(value = "/smartphone/api/test/http/post", method = RequestMethod.POST)
 	public ModelAndView post(@RequestParam(required = false) final String param1,
 			@RequestParam(required = false) final String param2, @RequestParam(required = false) final String param3) {
 		final ModelAndView mav = new ModelAndView();
-		mav.addObject("param1", param1);
-		mav.addObject("param2", param2);
-		mav.addObject("param3", param3);
-		mav.setViewName("smartphone/api/params");
+		mav.addObject("val", param1 + "<>" + param2 + "<>" + param3);
+		mav.setViewName("smartphone/api/test");
+		return mav;
+	}
+
+	@RequestMapping(value = "/smartphone/api/test/http/cookie", method = RequestMethod.GET)
+	public ModelAndView cookie1(final HttpServletRequest request) {
+		final ModelAndView mav = new ModelAndView();
+		mav.addObject("val", WebUtil.getCookieValue(request, "test"));
+		mav.setViewName("smartphone/api/test");
 		return mav;
 	}
 </code>
 
-2. /path/to/colopl/colopl/web/src/main/webapp/WEB-INF/jsps/smartphone/api/params.jspを作成
+2. /path/to/colopl/colopl/web/src/main/webapp/WEB-INF/jsps/smartphone/api/test.jspを作成
 <code>
-${param1}<>${param2}<>${param3}
+${val}
 </code>
 
 */
@@ -51,9 +55,9 @@ public class HttpTest extends TestCase {
 	}
 
 	public void testGet() {
-		assertEqualsHttpGet("/s/c/smartphone/api/test/http/get", "<><>");
-		assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1", "value1<><>");
-		assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1&param2=value2", "value1<>value2<>");
+		assertEqualsHttpGet("/s/c/smartphone/api/test/http/get", "null<>null<>null");
+		assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1", "value1<>null<>null");
+		assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1&param2=value2", "value1<>value2<>null");
 		assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1&param2=value2&param3=value3", "value1<>value2<>value3");
 	}
 
@@ -65,21 +69,31 @@ public class HttpTest extends TestCase {
 	public void testPost() {
 		List<NameValuePair> postData;
 
-		assertEqualsHttpPost(new ArrayList<NameValuePair>(0), "<><>");
+		assertEqualsHttpPost(new ArrayList<NameValuePair>(0), "null<>null<>null");
 
 		postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("param1", "value1"));
-		assertEqualsHttpPost(postData, "value1<><>");
+		assertEqualsHttpPost(postData, "value1<>null<>null");
 
 		postData = new ArrayList<NameValuePair>(2);
 		postData.add(new BasicNameValuePair("param1", "value1"));
 		postData.add(new BasicNameValuePair("param2", "value2"));
-		assertEqualsHttpPost(postData, "value1<>value2<>");
+		assertEqualsHttpPost(postData, "value1<>value2<>null");
 
 		postData = new ArrayList<NameValuePair>(3);
 		postData.add(new BasicNameValuePair("param1", "value1"));
 		postData.add(new BasicNameValuePair("param2", "value2"));
 		postData.add(new BasicNameValuePair("param3", "value3"));
 		assertEqualsHttpPost(postData, "value1<>value2<>value3");
+	}
+
+	private void assertEqualsCookie(String cookie) {
+		String response = HTTP.get(host+"/s/c/smartphone/api/test/http/cookie", "test="+cookie);
+		assertEquals((response == null) ? null : response.trim(), cookie);
+	}
+
+	public void testCookie() {
+		assertEqualsCookie("foo");
+		assertEqualsCookie("bar");
 	}
 }
