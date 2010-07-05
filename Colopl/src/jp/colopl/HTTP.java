@@ -36,8 +36,10 @@ public class HTTP {
 				builder.append(line).append("\n");
 			}
 			return builder.toString();
-		} catch(UnsupportedEncodingException e) { // ignore
-		} catch(IOException e) { // ignore
+		} catch(UnsupportedEncodingException e) {
+			// ignore
+		} catch(IOException e) {
+			// ignore
 		}
 		return null;
 	}
@@ -57,12 +59,15 @@ public class HTTP {
 			http.setUseCaches(false);
 			http.setConnectTimeout(Config.httpTimeout.connect);
 			http.setReadTimeout(Config.httpTimeout.read);
-			if (cookie != null) { http.setRequestProperty("Cookie", cookie); }
+			if (cookie != null) {
+				http.setRequestProperty("Cookie", cookie);
+			}
 			http.connect();
 			String content = getStreamContents(http.getInputStream());
 			http.disconnect();
 			return content;
 		} catch(Exception e) {
+			// ignore
 		}
 		return null;
 	}
@@ -92,6 +97,7 @@ public class HTTP {
 				}
 			}
 		} catch (Exception e) {
+			// ignore
 		}
 		return null;
 	}
