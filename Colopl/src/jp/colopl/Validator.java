@@ -26,7 +26,7 @@ public class Validator {
 	 * @param label   表示ラベル
 	 */
 	public void validates_presence_of(String value, String label) {
-		if (value.length() == 0) {
+		if (value == null || value.length() == 0) {
 			errorMessages.add(String.format(context.getString(R.string.cannot_be_empty), label));
 		}
 	}
