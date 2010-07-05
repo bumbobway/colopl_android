@@ -10,7 +10,7 @@ import junit.framework.TestCase;
 /*
 ■ このテストを実行する方法
 
-1. /path/to/colopl/colopl/web/src/main/java/jp/colopl/smartphone/web/ApiController.javaに下記のコードを追加
+(1) /path/to/colopl/colopl/web/src/main/java/jp/colopl/smartphone/web/ApiController.javaに下記のコードを追加
 <code>
 	@RequestMapping(value = "/smartphone/api/test/http/get", method = RequestMethod.GET)
 	public ModelAndView get(@RequestParam(required = false) final String param1,
@@ -39,10 +39,10 @@ import junit.framework.TestCase;
 	}
 </code>
 
-2. /path/to/colopl/colopl/web/src/main/webapp/WEB-INF/jsps/smartphone/api/test.jspを作成
+(2) /path/to/colopl/colopl/web/src/main/webapp/WEB-INF/jsps/smartphone/api/test.jspを作成
 <code>${val}</code>
 
-3. s/runThisTests = false/runThisTests = true/
+(3) s/runThisTests = false/runThisTests = true/
 
 */
 
@@ -50,21 +50,21 @@ public class HttpTest extends TestCase {
 	final Boolean runThisTests = false;
 	final private String host  = "http://tomo.colopl.jp";
 
-	private void assertEqualsHttpGet(String url, String value) {
+	private void assertGetContentsEquals(String url, String value) {
 		String response = HTTP.get(host+url, null);
 		assertEquals((response == null) ? null : response.trim(), value);
 	}
 
 	public void testGet() {
 		if (runThisTests) {
-			assertEqualsHttpGet("/s/c/smartphone/api/test/http/get", "null<>null<>null");
-			assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1", "value1<>null<>null");
-			assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1&param2=value2", "value1<>value2<>null");
-			assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1&param2=value2&param3=value3", "value1<>value2<>value3");
+			assertGetContentsEquals("/s/c/smartphone/api/test/http/get", "null<>null<>null");
+			assertGetContentsEquals("/s/c/smartphone/api/test/http/get?param1=value1", "value1<>null<>null");
+			assertGetContentsEquals("/s/c/smartphone/api/test/http/get?param1=value1&param2=value2", "value1<>value2<>null");
+			assertGetContentsEquals("/s/c/smartphone/api/test/http/get?param1=value1&param2=value2&param3=value3", "value1<>value2<>value3");
 		}
 	}
 
-	private void assertEqualsHttpPost(List<NameValuePair> postData, String value) {
+	private void assertPostContentsEquals(List<NameValuePair> postData, String value) {
 		String response = HTTP.post(host+"/s/c/smartphone/api/test/http/post", postData);
 		assertEquals((response == null) ? null : response.trim(), value);
 	}
@@ -73,22 +73,22 @@ public class HttpTest extends TestCase {
 		if (runThisTests) {
 			List<NameValuePair> postData;
 
-			assertEqualsHttpPost(new ArrayList<NameValuePair>(0), "null<>null<>null");
+			assertPostContentsEquals(new ArrayList<NameValuePair>(0), "null<>null<>null");
 
 			postData = new ArrayList<NameValuePair>(1);
 			postData.add(new BasicNameValuePair("param1", "value1"));
-			assertEqualsHttpPost(postData, "value1<>null<>null");
+			assertPostContentsEquals(postData, "value1<>null<>null");
 
 			postData = new ArrayList<NameValuePair>(2);
 			postData.add(new BasicNameValuePair("param1", "value1"));
 			postData.add(new BasicNameValuePair("param2", "value2"));
-			assertEqualsHttpPost(postData, "value1<>value2<>null");
+			assertPostContentsEquals(postData, "value1<>value2<>null");
 
 			postData = new ArrayList<NameValuePair>(3);
 			postData.add(new BasicNameValuePair("param1", "value1"));
 			postData.add(new BasicNameValuePair("param2", "value2"));
 			postData.add(new BasicNameValuePair("param3", "value3"));
-			assertEqualsHttpPost(postData, "value1<>value2<>value3");
+			assertPostContentsEquals(postData, "value1<>value2<>value3");
 		}
 	}
 
