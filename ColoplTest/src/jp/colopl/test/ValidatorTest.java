@@ -4,7 +4,6 @@ import jp.colopl.StartActivity;
 import jp.colopl.Validator;
 import android.app.Activity;
 import android.test.ActivityInstrumentationTestCase2;
-import android.util.Log;
 
 public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivity> {
 	String label, errorMsg;
@@ -18,12 +17,12 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 	@Override
 	public void setUp() throws Exception {
 		super.setUp();
-		this.activity = this.getActivity();
+		if (this.activity == null) {
+			this.activity = this.getActivity();
+		}
 	}
 
-	public void testValidator() {
-
-		// validates_presence_of
+	public void testPresence() {
 		label = "presence1";
 		validator = new Validator(activity);
 		validator.validates_presence_of(null, label);
@@ -39,9 +38,9 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 		validator = new Validator(activity);
 		validator.validates_presence_of("not null", label);
 		assertEquals(validator.getErrorMessages(), null);
+	}
 
-
-		// validates_format_of
+	public void testFormat() {
 		label = "format1";
 		validator = new Validator(activity);
 		validator.validates_format_of("alphabetonly", "^[a-z]+$", label);
@@ -58,9 +57,9 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 		validator.validates_format_of("BIG", "^[a-z]+$", label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_invalid_format), label);
 		assertEquals(validator.getErrorMessages(), errorMsg);
+	}
 
-
-		// validates_format_of alnum
+	public void testFormatAlnum() {
 		label = "alnum1";
 		validator = new Validator(activity);
 		validator.validates_format_of("alphaBetonly", Validator.ALNUM, label);
@@ -98,9 +97,9 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 		validator.validates_format_of("alN3!4um", Validator.ALNUM, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.must_be_alnum), label);
 		assertEquals(validator.getErrorMessages(), errorMsg);
+	}
 
-
-		// validates_max_length_of
+	public void testMaxLength() {
 		label = "max1";
 		validator = new Validator(activity);
 		validator.validates_max_length_of("123", 3, label);
@@ -111,9 +110,9 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 		validator.validates_max_length_of("1234", 3, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_long), label, 3);
 		assertEquals(validator.getErrorMessages(), errorMsg);
+	}
 
-
-		// validates_min_length_of
+	public void testMinLength() {
 		label = "min1";
 		validator = new Validator(activity);
 		validator.validates_min_length_of("123", 3, label);
@@ -124,9 +123,9 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 		validator.validates_min_length_of("12", 3, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_short), label, 3);
 		assertEquals(validator.getErrorMessages(), errorMsg);
+	}
 
-
-		// validates_length_of
+	public void testLength() {
 		label = "length1";
 		validator = new Validator(activity);
 		validator.validates_length_of("12345", 3, 5, label);
@@ -143,9 +142,9 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 		validator.validates_length_of("123456", 3, 5, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_long), label, 5);
 		assertEquals(validator.getErrorMessages(), errorMsg);
+	}
 
-
-		// validates_confirmation_of
+	public void testConfirmation() {
 		label = "confirmation1";
 		validator = new Validator(activity);
 		validator.validates_confirmation_of("value", "value", label);
@@ -156,9 +155,9 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 		validator.validates_confirmation_of("value1", "value2", label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.confirmation_does_not_match), label);
 		assertEquals(validator.getErrorMessages(), errorMsg);
+	}
 
-
-		// countErrors
+	public void testCountErrors() {
 		label = "countErrors1";
 		validator = new Validator(activity);
 		assertEquals(validator.countErrors(), 0);
@@ -171,10 +170,14 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 
 		validator.validates_presence_of(null, label);
 		assertEquals(validator.countErrors(), 3);
+	}
 
-
-		// getErrorMessages
+	public void testGetErrorMessages() {
 		validator = new Validator(activity);
+
+		label = "no error";
+		validator.validates_presence_of("not null", label);
+		assertEquals(validator.getErrorMessages(), null);
 
 		label = "presence";
 		validator.validates_presence_of(null, label);
