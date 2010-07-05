@@ -21,7 +21,7 @@ rm -f ~/Documents/workspace/colopl/colopl/web/src/main/webapp/WEB-INF/jsps/smart
 */
 
 public class AllTests extends TestSuite {
-	final public static Boolean runHttpTests = true;
+	final public static Boolean runHttpTests = false;
 
     public static Test suite() {
         return new TestSuiteBuilder(AllTests.class).includeAllPackagesUnderHere().build();
