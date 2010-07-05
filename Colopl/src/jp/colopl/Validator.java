@@ -22,7 +22,6 @@ public class Validator {
 	/**
 	 * 未入力validation
 	 * 
-	 * @param context コンテキスト
 	 * @param value   値
 	 * @param label   表示ラベル
 	 */
@@ -35,7 +34,6 @@ public class Validator {
 	/**
 	 * format validation
 	 *
-	 * @param context コンテキスト
 	 * @param value   値
 	 * @param regexp  フォーマット（正規表現）
 	 * @param label   表示ラベル
@@ -57,7 +55,6 @@ public class Validator {
 	/**
 	 * 最大文字数のvalidation
 	 *
-	 * @param context コンテキスト
 	 * @param value   値
 	 * @param max     最大文字数
 	 * @param label   表示ラベル
@@ -71,7 +68,6 @@ public class Validator {
 	/**
 	 * 最小文字数のvalidation
 	 *
-	 * @param context コンテキスト
 	 * @param value   値
 	 * @param min     最小文字数
 	 * @param label   表示ラベル
@@ -85,7 +81,6 @@ public class Validator {
 	/**
 	 * 最小＆最大文字数のvalidation
 	 *
-	 * @param context コンテキスト
 	 * @param value   値
 	 * @param min     最小文字数
 	 * @param max     最大文字数
@@ -105,7 +100,6 @@ public class Validator {
 	/**
 	 * 入力値が確認用のものと一致するかを検証
 	 *
-	 * @param context コンテキスト
 	 * @param value   値
 	 * @param confirm 
 	 * @param label   表示ラベル
