@@ -9,7 +9,7 @@ public class Validator {
 	private ArrayList<String> errorMessages;
 	private String joiner = "\n";
 	private Context context;
-	final static String ALNUM = "alnum";
+	public final static String ALNUM = "alnum";
 
 	/**
 	 * Constructor
