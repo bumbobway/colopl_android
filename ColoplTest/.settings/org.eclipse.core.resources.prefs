@@ -1,7 +1,9 @@
-#Mon Jul 05 16:53:24 JST 2010
+#Mon Jul 05 23:43:56 JST 2010
 eclipse.preferences.version=1
 encoding//src/jp/colopl/test/AllTests.java=UTF-8
 encoding//src/jp/colopl/test/CryptoTest.java=UTF-8
 encoding//src/jp/colopl/test/HexStringTest.java=UTF-8
 encoding//src/jp/colopl/test/HttpTest.java=UTF-8
+encoding//src/jp/colopl/test/TokenTest.java=UTF-8
 encoding//src/jp/colopl/test/ValidatorTest.java=UTF-8
+encoding/<project>=UTF-8
