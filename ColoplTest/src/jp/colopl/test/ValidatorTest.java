@@ -55,7 +55,7 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 		validator.validates_format_of("BIG", "[a-z]", label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_invalid_format), label);
 		assertEquals(validator.getErrorMessages(), errorMsg);
-		
+
 		assertEquals(true, false);
 	}
 
