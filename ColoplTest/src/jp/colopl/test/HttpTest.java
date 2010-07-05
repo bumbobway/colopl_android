@@ -40,13 +40,14 @@ import junit.framework.TestCase;
 </code>
 
 2. /path/to/colopl/colopl/web/src/main/webapp/WEB-INF/jsps/smartphone/api/test.jspを作成
-<code>
-${val}
-</code>
+<code>${val}</code>
+
+3. s/runThisTests = false/runThisTests = true/
 
 */
 
 public class HttpTest extends TestCase {
+	final Boolean runThisTests = false;
 	final private String host  = "http://tomo.colopl.jp";
 
 	private void assertEqualsHttpGet(String url, String value) {
@@ -55,10 +56,12 @@ public class HttpTest extends TestCase {
 	}
 
 	public void testGet() {
-		assertEqualsHttpGet("/s/c/smartphone/api/test/http/get", "null<>null<>null");
-		assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1", "value1<>null<>null");
-		assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1&param2=value2", "value1<>value2<>null");
-		assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1&param2=value2&param3=value3", "value1<>value2<>value3");
+		if (runThisTests) {
+			assertEqualsHttpGet("/s/c/smartphone/api/test/http/get", "null<>null<>null");
+			assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1", "value1<>null<>null");
+			assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1&param2=value2", "value1<>value2<>null");
+			assertEqualsHttpGet("/s/c/smartphone/api/test/http/get?param1=value1&param2=value2&param3=value3", "value1<>value2<>value3");
+		}
 	}
 
 	private void assertEqualsHttpPost(List<NameValuePair> postData, String value) {
@@ -67,24 +70,26 @@ public class HttpTest extends TestCase {
 	}
 
 	public void testPost() {
-		List<NameValuePair> postData;
+		if (runThisTests) {
+			List<NameValuePair> postData;
 
-		assertEqualsHttpPost(new ArrayList<NameValuePair>(0), "null<>null<>null");
+			assertEqualsHttpPost(new ArrayList<NameValuePair>(0), "null<>null<>null");
 
-		postData = new ArrayList<NameValuePair>(1);
-		postData.add(new BasicNameValuePair("param1", "value1"));
-		assertEqualsHttpPost(postData, "value1<>null<>null");
+			postData = new ArrayList<NameValuePair>(1);
+			postData.add(new BasicNameValuePair("param1", "value1"));
+			assertEqualsHttpPost(postData, "value1<>null<>null");
 
-		postData = new ArrayList<NameValuePair>(2);
-		postData.add(new BasicNameValuePair("param1", "value1"));
-		postData.add(new BasicNameValuePair("param2", "value2"));
-		assertEqualsHttpPost(postData, "value1<>value2<>null");
+			postData = new ArrayList<NameValuePair>(2);
+			postData.add(new BasicNameValuePair("param1", "value1"));
+			postData.add(new BasicNameValuePair("param2", "value2"));
+			assertEqualsHttpPost(postData, "value1<>value2<>null");
 
-		postData = new ArrayList<NameValuePair>(3);
-		postData.add(new BasicNameValuePair("param1", "value1"));
-		postData.add(new BasicNameValuePair("param2", "value2"));
-		postData.add(new BasicNameValuePair("param3", "value3"));
-		assertEqualsHttpPost(postData, "value1<>value2<>value3");
+			postData = new ArrayList<NameValuePair>(3);
+			postData.add(new BasicNameValuePair("param1", "value1"));
+			postData.add(new BasicNameValuePair("param2", "value2"));
+			postData.add(new BasicNameValuePair("param3", "value3"));
+			assertEqualsHttpPost(postData, "value1<>value2<>value3");
+		}
 	}
 
 	private void assertEqualsCookie(String cookie) {
@@ -93,7 +98,9 @@ public class HttpTest extends TestCase {
 	}
 
 	public void testCookie() {
-		assertEqualsCookie("foo");
-		assertEqualsCookie("bar");
+		if (runThisTests) {
+			assertEqualsCookie("foo");
+			assertEqualsCookie("bar");
+		}
 	}
 }
