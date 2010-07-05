@@ -41,7 +41,7 @@ public class Validator {
 	public void validates_format_of(String value, String format, String label) {
 		if (value.length() == 0) return;
 
-		int errorCode = R.string.cannot_be_empty;
+		int errorCode = R.string.is_invalid_format;
 		if (format.equals(ALNUM)) {
 			format = "^[a-zA-Z0-9]+$";
 			errorCode = R.string.must_be_alnum;
