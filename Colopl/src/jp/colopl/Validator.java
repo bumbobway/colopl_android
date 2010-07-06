@@ -39,7 +39,7 @@ public class Validator {
 	 * @param label   表示ラベル
 	 */
 	public void validates_format_of(String value, String format, String label) {
-		if (value.length() == 0) return;
+		if (value == null || value.length() == 0) return;
 
 		int errorCode = R.string.is_invalid_format;
 		if (format.equals(ALNUM)) {
@@ -60,6 +60,7 @@ public class Validator {
 	 * @param label   表示ラベル
 	 */
 	public void validates_max_length_of(String value, int max, String label) {
+		if (value == null) return;
 		if (value.length() != 0 && value.length() > max) {
 			errorMessages.add(String.format(context.getString(R.string.is_too_long), label, max));
 		}
@@ -73,6 +74,7 @@ public class Validator {
 	 * @param label   表示ラベル
 	 */
 	public void validates_min_length_of(String value, int min, String label) {
+		if (value == null) return;
 		if (value.length() != 0 && value.length() < min) {
 			errorMessages.add(String.format(context.getString(R.string.is_too_short), label, min));
 		}
@@ -87,7 +89,7 @@ public class Validator {
 	 * @param label   表示ラベル
 	 */
 	public void validates_length_of(String value, int min, int max, String label) {
-		if (value.length() == 0) return;
+		if (value == null || value.length() == 0) return;
 
 		if (value.length() > max) {
 			errorMessages.add(String.format(context.getString(R.string.is_too_long), label, max));
@@ -95,7 +97,6 @@ public class Validator {
 			errorMessages.add(String.format(context.getString(R.string.is_too_short), label, min));
 		}
 	}
-
 
 	/**
 	 * 入力値が確認用のものと一致するかを検証
@@ -108,6 +109,28 @@ public class Validator {
 		if (!value.equals(confirm)) {
 			errorMessages.add(String.format(context.getString(R.string.confirmation_does_not_match), label));
 		}
+	}
+
+	/**
+	 * Colopl platform username validations
+	 *
+	 * @param username ユーザー名
+	 */
+	public void validates_username(String username) {
+		this.validates_presence_of(username, context.getString(R.string.username));
+		this.validates_format_of(username, Validator.ALNUM, context.getString(R.string.username));
+		this.validates_length_of(username, 5, 16, context.getString(R.string.username));
+	}
+
+	/**
+	 * Colopl platform password validations
+	 *
+	 * @param password パスワード
+	 */
+	public void validates_password(String password) {
+		this.validates_presence_of(password, context.getString(R.string.password));
+		this.validates_format_of(password, Validator.ALNUM, context.getString(R.string.password));
+		this.validates_length_of(password, 5, 16, context.getString(R.string.password));
 	}
 
 	/**

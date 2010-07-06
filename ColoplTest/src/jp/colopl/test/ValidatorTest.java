@@ -187,5 +187,70 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 		validator.validates_max_length_of("1234", 3, label);
 		String errorMsg3 = String.format(activity.getString(jp.colopl.R.string.is_too_long), label, 3);
 		assertEquals(errorMsg1+"\n"+errorMsg2+"\n"+errorMsg3, validator.getErrorMessages());
+
+
+		// validates_username
+		String username = activity.getString(jp.colopl.R.string.username);
+
+		label = "username1";
+		validator = new Validator(activity);
+		validator.validates_username("shouldbeok");
+		assertEquals(null, validator.getErrorMessages());
+
+		label = "username2";
+		validator = new Validator(activity);
+		validator.validates_username(null);
+		errorMsg = String.format(activity.getString(jp.colopl.R.string.cannot_be_empty), username);
+		assertEquals(errorMsg, validator.getErrorMessages());
+
+		label = "username3";
+		validator = new Validator(activity);
+		validator.validates_username("invalid_format");
+		errorMsg = String.format(activity.getString(jp.colopl.R.string.must_be_alnum), username);
+		assertEquals(errorMsg, validator.getErrorMessages());
+
+		label = "username4";
+		validator = new Validator(activity);
+		validator.validates_username("s");
+		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_short), username, 5);
+		assertEquals(errorMsg, validator.getErrorMessages());
+
+		label = "username5";
+		validator = new Validator(activity);
+		validator.validates_username("tooooooooooolongpassword");
+		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_long), username, 16);
+		assertEquals(errorMsg, validator.getErrorMessages());
+
+		// validates_password
+		String password = activity.getString(jp.colopl.R.string.password);
+
+		label = "password1";
+		validator = new Validator(activity);
+		validator.validates_password("shouldbeok");
+		assertEquals(null, validator.getErrorMessages());
+
+		label = "password2";
+		validator = new Validator(activity);
+		validator.validates_password(null);
+		errorMsg = String.format(activity.getString(jp.colopl.R.string.cannot_be_empty), password);
+		assertEquals(errorMsg, validator.getErrorMessages());
+
+		label = "password3";
+		validator = new Validator(activity);
+		validator.validates_password("invalid_format");
+		errorMsg = String.format(activity.getString(jp.colopl.R.string.must_be_alnum), password);
+		assertEquals(errorMsg, validator.getErrorMessages());
+
+		label = "password4";
+		validator = new Validator(activity);
+		validator.validates_password("s");
+		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_short), password, 5);
+		assertEquals(errorMsg, validator.getErrorMessages());
+
+		label = "password5";
+		validator = new Validator(activity);
+		validator.validates_password("tooooooooooolongpassword");
+		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_long), password, 16);
+		assertEquals(errorMsg, validator.getErrorMessages());
 	}
 }
