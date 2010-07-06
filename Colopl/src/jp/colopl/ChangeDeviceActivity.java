@@ -91,10 +91,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				String password = _password.getText().toString();
 
 				Validator validator = new Validator(ChangeDeviceActivity.this);
-				validator.validates_presence_of(password, getString(R.string.password));
-				validator.validates_format_of(password, Validator.ALNUM, getString(R.string.password));
-				validator.validates_length_of(password, 5, 16, getString(R.string.password));
-
+				validator.validates_password(password);
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
@@ -106,6 +103,27 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				}
 			}
 		});
+	}
+
+	/**
+	 * アカウント設定フォーム用のValidatorを返す
+	 * 
+	 * @param username  ユーザー名
+	 * @param password  パスワード
+	 * @param password2 パスワード（確認）
+	 * @param question  秘密の質問
+	 * @param answer    答え
+	 */
+	public Validator getValidator(String username, String password, String password2, String question, String answer) {
+		Validator validator = new Validator(this);
+		validator.validates_username(username);
+		validator.validates_password(password);
+		validator.validates_presence_of(question,  getString(R.string.question));
+		validator.validates_presence_of(answer,    getString(R.string.answer));
+		validator.validates_max_length_of(question, 64, getString(R.string.question));
+		validator.validates_max_length_of(answer,   64, getString(R.string.answer));
+		validator.validates_confirmation_of(password, password2, getString(R.string.password));
+		return validator;
 	}
 
 	// ユーザー名、アカウント、秘密の質問の設定
@@ -126,20 +144,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				String question  = _question.getText().toString();
 				String answer    =   _answer.getText().toString();
 
-				Validator validator = new Validator(ChangeDeviceActivity.this);
-				validator.validates_presence_of(username,  getString(R.string.username));
-				validator.validates_presence_of(password,  getString(R.string.password));
-				validator.validates_presence_of(password2, getString(R.string.password_confirm));
-				validator.validates_presence_of(question,  getString(R.string.question));
-				validator.validates_presence_of(answer,    getString(R.string.answer));
-				validator.validates_format_of(username, Validator.ALNUM, getString(R.string.username));
-				validator.validates_format_of(password, Validator.ALNUM, getString(R.string.password));
-				validator.validates_length_of(username, 5, 16, getString(R.string.username));
-				validator.validates_length_of(password, 5, 16, getString(R.string.password));
-				validator.validates_max_length_of(question, 64, getString(R.string.question));
-				validator.validates_max_length_of(answer,   64, getString(R.string.answer));
-				validator.validates_confirmation_of(password, password2, getString(R.string.password));
-
+				Validator validator = getValidator(username, password, password2, question, answer);
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
