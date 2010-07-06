@@ -37,11 +37,11 @@ public class AuthActivity extends ColoplActivity {
 		});
 	}
 
-	// 戻って来た場合
 	@Override
 	public void onResume() {
-		// 既にログイン済みの場合は終了
+		// 戻って来た場合
 		if (User.getInstance().isSignedIn()) {
+			// 既にログイン済みの場合はActivity終了
 			finish();
 		}
 
