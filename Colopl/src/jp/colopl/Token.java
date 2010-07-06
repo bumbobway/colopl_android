@@ -19,6 +19,8 @@ public class Token {
 
 	/**
 	 * Constructor
+	 * 
+	 * @param url tokenを取得するURL
      */
 	public Token(String url) {
 		for (int i=0; i<this.tryTimes; i++) {
