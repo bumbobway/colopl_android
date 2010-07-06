@@ -21,10 +21,10 @@ public class Token {
 	 * Constructor
      */
 	public Token(String url) {
-		for (int i=1; i<=this.tryTimes; i++) {
+		for (int i=0; i<this.tryTimes; i++) {
 			String contents = HTTP.get(url, null);
 			if (contents == null) {
-				if (i != this.tryTimes) { try { Thread.sleep(500); } catch (Exception e) {} }
+				if (i != this.tryTimes-1) { try { Thread.sleep(500); } catch (Exception e) {} }
 			} else {
 				try { // JSONのParse
 					JSONObject json = new JSONObject(contents);

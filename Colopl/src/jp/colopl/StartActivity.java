@@ -3,6 +3,7 @@ package jp.colopl;
 import org.json.JSONException;
 import org.json.JSONObject;
 import android.app.AlertDialog;
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -54,30 +55,44 @@ public class StartActivity extends ColoplActivity {
     @Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		setContentView(R.layout.webview);
 
-		// ネットワークの接続確認
+		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、５秒待つ）
+		NetworkInfo net;
+		ProgressDialog dialog = null;
 		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
-		NetworkInfo net = con.getActiveNetworkInfo();
-		if (net == null || net.isConnected() == false) {
-			errorDialog(getString(R.string.network_error)); return;
+		int times = 5;
+		for (int i=0; i<times; i++) {
+			net = con.getActiveNetworkInfo();
+			if (net != null && net.isConnected()) {
+				if (dialog != null) dialog.dismiss();
+				break;
+			} else if (i == 0) {
+				dialog = new ProgressDialog(this);
+				dialog.setIndeterminate(true);
+				dialog.setMessage(getString(R.string.waiting_for_network));
+				dialog.show();
+			} else if (i == times-1) {
+				errorDialog(getString(R.string.network_error));
+				return;
+			}
+			try { Thread.sleep(1000); } catch(Exception e) {} 
 		}
 
-		// 設定情報の取得
+		// サーバーから設定情報の取得
 		JSONObject settings = null;
-		for (int i=1; i<=3; i++) {
+		times = 3;
+		for (int i=0; i<times; i++) {
 			settings = getSettings();
 			if (settings == null) {
-				if (i != 3) { try { Thread.sleep(500); } catch (Exception e) {} }
+				if (i != times-1) try { Thread.sleep(500); } catch(Exception e) {} 
 			} else {
+				if (!Config.setConfig(settings)) {
+					errorDialog(getString(R.string.server_connection_error));
+					return;
+				}
 				break;
 			}
-		}
-
-		// 設定取得失敗
-		if (settings == null || !Config.setConfig(settings)) {
-			setContentView(R.layout.webview);
-			errorDialog(getString(R.string.server_connection_error));
-			return;
 		}
 
 		// クッキーのセット（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
