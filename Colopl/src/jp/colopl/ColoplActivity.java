@@ -57,7 +57,7 @@ abstract class ColoplActivity extends Activity {
 	}
 
 	/**
-	 * Alert dialogの表示
+	 * Alertダイアログの表示
 	 * 
 	 * @param title	  タイトル
 	 * @param message メッセージ
