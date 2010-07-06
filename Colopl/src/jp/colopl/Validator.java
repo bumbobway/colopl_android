@@ -4,11 +4,18 @@ import java.util.ArrayList;
 import java.util.regex.Pattern;
 import android.content.Context;
 
-// Form validation class
+/**
+ * Validation class
+ */
 public class Validator {
+
+	/* エラーメッセージ */
 	private ArrayList<String> errorMessages;
+	/* エラーメッセージ連結文字列 */
 	private String joiner = "\n";
+	/* R.string.xxx を取得するContext */
 	private Context context;
+	/* Format validation定数: alnum */
 	public final static String ALNUM = "alnum";
 
 	/**
@@ -102,7 +109,7 @@ public class Validator {
 	 * 入力値が確認用のものと一致するかを検証
 	 *
 	 * @param value   値
-	 * @param confirm 値（確認）
+	 * @param confirm 値（確認用）
 	 * @param label   表示ラベル
 	 */
 	public void validates_confirmation_of(String value, String confirm, String label) {
