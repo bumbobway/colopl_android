@@ -146,10 +146,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 
 		// 登録結果の表示
-		final String message = (succeed ? "成功" : "失敗"); // @tmp
+		final String message = (succeed ? "成功" : "失敗");
 		handler.post(new Runnable() {
 			public void run() {
-				toast("登録結果:"+message); // @tmp
+				toast("登録結果:"+message); // TODO
 			}
 		});
 
