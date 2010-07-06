@@ -9,6 +9,7 @@ import org.json.JSONException;
 
 public class User {
 
+	private Context context;
 	/* Singleton User */
 	private static User user;
 	/* SharedPreferences */
@@ -35,9 +36,10 @@ public class User {
 	/**
 	 * Constructor
      */
-	public User (Context context) {
-		preferences = context.getSharedPreferences("user", Context.MODE_PRIVATE);
-		this.editor = preferences.edit();
+	private User (Context context) {
+		this.context = context;
+		this.preferences = context.getSharedPreferences("user", Context.MODE_PRIVATE);
+		this.editor = this.preferences.edit();
 	}
 
 	/**
@@ -115,7 +117,7 @@ public class User {
 	/**
 	 * サインアウト
 	 */
-	public void signOut(Context context) {
+	public void signOut() {
 		this.editor.clear();
 		this.editor.commit();
 		CookieSyncManager.createInstance(context);

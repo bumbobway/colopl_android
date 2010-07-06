@@ -15,7 +15,7 @@ public class AuthActivity extends ColoplActivity {
     public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.authentication);
-		User.getInstance().signOut(this);
+		User.getInstance().signOut();
 
 		// ログインボタン押下時
 		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {

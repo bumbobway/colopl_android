@@ -55,7 +55,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 			case MENU_ID_SIGNOUT:
 				User user = User.getInstance();
-				user.signOut(MainActivity.this);
+				user.signOut();
 				startActivity(new Intent(MainActivity.this, AuthActivity.class));
 				finish();
 				return true;
