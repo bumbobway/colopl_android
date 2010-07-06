@@ -8,15 +8,13 @@ import jp.colopl.HTTP;
 import junit.framework.TestCase;
 
 public class HttpTest extends TestCase {
-	final private String host  = "http://tomo.colopl.jp";
-
 	private void assertGetContentsEquals(String expected, String url) {
-		String response = HTTP.get(host+url, null);
+		String response = HTTP.get(Config.host+url, null);
 		assertEquals(expected, (response == null) ? null : response.trim());
 	}
 
 	public void testGet() {
-		if (AllTests.runHttpTests) {
+		if (Config.runHttpTests) {
 			assertGetContentsEquals("null<>null<>null", "/s/c/smartphone/api/test/http/get");
 			assertGetContentsEquals("value1<>null<>null", "/s/c/smartphone/api/test/http/get?param1=value1");
 			assertGetContentsEquals("value1<>value2<>null", "/s/c/smartphone/api/test/http/get?param1=value1&param2=value2");
@@ -25,12 +23,12 @@ public class HttpTest extends TestCase {
 	}
 
 	private void assertPostContentsEquals(String expected, List<NameValuePair> postData) {
-		String response = HTTP.post(host+"/s/c/smartphone/api/test/http/post", postData);
+		String response = HTTP.post(Config.host+"/s/c/smartphone/api/test/http/post", postData);
 		assertEquals(expected, (response == null) ? null : response.trim());
 	}
 
 	public void testPost() {
-		if (AllTests.runHttpTests) {
+		if (Config.runHttpTests) {
 			List<NameValuePair> postData;
 
 			assertPostContentsEquals("null<>null<>null", new ArrayList<NameValuePair>(0));
@@ -53,12 +51,12 @@ public class HttpTest extends TestCase {
 	}
 
 	private void assertEqualsCookie(String cookie) {
-		String response = HTTP.get(host+"/s/c/smartphone/api/test/http/cookie", "test="+cookie);
+		String response = HTTP.get(Config.host+"/s/c/smartphone/api/test/http/cookie", "test="+cookie);
 		assertEquals(cookie, (response == null) ? null : response.trim());
 	}
 
 	public void testCookie() {
-		if (AllTests.runHttpTests) {
+		if (Config.runHttpTests) {
 			assertEqualsCookie("foo");
 			assertEqualsCookie("bar");
 		}

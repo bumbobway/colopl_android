@@ -11,7 +11,8 @@ import android.test.suitebuilder.TestSuiteBuilder;
 (1) cp ../../../../assets/TestController.java ~/Documents/workspace/colopl/colopl/web/src/main/java/jp/colopl/smartphone/web/
 (2) cp ../../../../assets/*.jsp ~/Documents/workspace/colopl/colopl/web/src/main/webapp/WEB-INF/jsps/smartphone/api/
 (3) jp.colopl.colopl.webモジュールのRefresh
-(4) AllTests.runHttpTestsの値をtrueに変更
+(4) Config.runHttpTestsの値をtrueに変更し、Config.hostの値をローカルのHost URLに変更
+(5) EclipseでAllTests.javaを右クリックし、Run as -> Android JUnit Testでテスト実行
 
 ■ Cleaning up
 rm -f ~/Documents/workspace/colopl/colopl/web/src/main/java/jp/colopl/smartphone/web//TestController.java
@@ -21,8 +22,6 @@ rm -f ~/Documents/workspace/colopl/colopl/web/src/main/webapp/WEB-INF/jsps/smart
 */
 
 public class AllTests extends TestSuite {
-	final public static Boolean runHttpTests = false;
-
     public static Test suite() {
         return new TestSuiteBuilder(AllTests.class).includeAllPackagesUnderHere().build();
     }
