@@ -17,136 +17,136 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 	public void testValidator() {
 		this.activity = this.getActivity();
 
-		// validates_presence_of
+		// validatesPresenceOf
 		label = "presence1";
 		validator = new Validator(activity);
-		validator.validates_presence_of(null, label);
+		validator.validatesPresenceOf(null, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.cannot_be_empty), label);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		label = "presence2";
 		validator = new Validator(activity);
-		validator.validates_presence_of("", label);
+		validator.validatesPresenceOf("", label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.cannot_be_empty), label);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		validator = new Validator(activity);
-		validator.validates_presence_of("not null", label);
+		validator.validatesPresenceOf("not null", label);
 		assertEquals(null, validator.getErrorMessages());
 
 
-		// validates_format_of
+		// validatesFormatOf
 		label = "format1";
 		validator = new Validator(activity);
-		validator.validates_format_of("alphabetonly", "^[a-z]+$", label);
+		validator.validatesFormatOf("alphabetonly", "^[a-z]+$", label);
 		assertEquals(null, validator.getErrorMessages());
 
 		label = "format2";
 		validator = new Validator(activity);
-		validator.validates_format_of("2numberadded", "^[a-z]+$", label);
+		validator.validatesFormatOf("2numberadded", "^[a-z]+$", label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_invalid_format), label);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		label = "format3";
 		validator = new Validator(activity);
-		validator.validates_format_of("BIG", "^[a-z]+$", label);
+		validator.validatesFormatOf("BIG", "^[a-z]+$", label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_invalid_format), label);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
-		// validates_format_of alnum
+		// validatesFormatOf alnum
 		label = "alnum1";
 		validator = new Validator(activity);
-		validator.validates_format_of("alphaBetonly", Validator.ALNUM, label);
+		validator.validatesFormatOf("alphaBetonly", Validator.ALNUM, label);
 		assertEquals(null, validator.getErrorMessages());
 
 		label = "alnum2";
 		validator = new Validator(activity);
-		validator.validates_format_of("12alNum34", Validator.ALNUM, label);
+		validator.validatesFormatOf("12alNum34", Validator.ALNUM, label);
 		assertEquals(null, validator.getErrorMessages());
 
 		label = "alnum3";
 		validator = new Validator(activity);
-		validator.validates_format_of("12alN34um56", Validator.ALNUM, label);
+		validator.validatesFormatOf("12alN34um56", Validator.ALNUM, label);
 		assertEquals(null, validator.getErrorMessages());
 
 		label = "alnum4";
 		validator = new Validator(activity);
-		validator.validates_format_of("alN34um", Validator.ALNUM, label);
+		validator.validatesFormatOf("alN34um", Validator.ALNUM, label);
 		assertEquals(null, validator.getErrorMessages());
 
 		label = "alnum5";
 		validator = new Validator(activity);
-		validator.validates_format_of("@alN34um", Validator.ALNUM, label);
+		validator.validatesFormatOf("@alN34um", Validator.ALNUM, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.must_be_alnum), label);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		label = "alnum6";
 		validator = new Validator(activity);
-		validator.validates_format_of("alN34um?", Validator.ALNUM, label);
+		validator.validatesFormatOf("alN34um?", Validator.ALNUM, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.must_be_alnum), label);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		label = "alnum7";
 		validator = new Validator(activity);
-		validator.validates_format_of("alN3!4um", Validator.ALNUM, label);
+		validator.validatesFormatOf("alN3!4um", Validator.ALNUM, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.must_be_alnum), label);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 
-		// validates_max_length_of
+		// validatesMaxLengthOf
 		label = "max1";
 		validator = new Validator(activity);
-		validator.validates_max_length_of("123", 3, label);
+		validator.validatesMaxLengthOf("123", 3, label);
 		assertEquals(null, validator.getErrorMessages());
 
 		label = "max2";
 		validator = new Validator(activity);
-		validator.validates_max_length_of("1234", 3, label);
+		validator.validatesMaxLengthOf("1234", 3, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_long), label, 3);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 
-		// validates_min_length_of
+		// validatesMinLengthOf
 		label = "min1";
 		validator = new Validator(activity);
-		validator.validates_min_length_of("123", 3, label);
+		validator.validatesMinLengthOf("123", 3, label);
 		assertEquals(null, validator.getErrorMessages());
 
 		label = "min2";
 		validator = new Validator(activity);
-		validator.validates_min_length_of("12", 3, label);
+		validator.validatesMinLengthOf("12", 3, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_short), label, 3);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 
-		// validates_length_of
+		// validatesLengthOf
 		label = "length1";
 		validator = new Validator(activity);
-		validator.validates_length_of("12345", 3, 5, label);
+		validator.validatesLengthOf("12345", 3, 5, label);
 		assertEquals(null, validator.getErrorMessages());
 
 		label = "length2";
 		validator = new Validator(activity);
-		validator.validates_length_of("12", 3, 5, label);
+		validator.validatesLengthOf("12", 3, 5, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_short), label, 3);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		label = "length3";
 		validator = new Validator(activity);
-		validator.validates_length_of("123456", 3, 5, label);
+		validator.validatesLengthOf("123456", 3, 5, label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_long), label, 5);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 
-		// validates_confirmation_of
+		// validatesConfirmationOf
 		label = "confirmation1";
 		validator = new Validator(activity);
-		validator.validates_confirmation_of("value", "value", label);
+		validator.validatesConfirmationOf("value", "value", label);
 		assertEquals(null, validator.getErrorMessages());
 
 		label = "confirmation2";
 		validator = new Validator(activity);
-		validator.validates_confirmation_of("value1", "value2", label);
+		validator.validatesConfirmationOf("value1", "value2", label);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.confirmation_does_not_match), label);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
@@ -156,13 +156,13 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 		validator = new Validator(activity);
 		assertEquals(0, validator.countErrors());
 
-		validator.validates_presence_of(null, label);
+		validator.validatesPresenceOf(null, label);
 		assertEquals(1, validator.countErrors());
 
-		validator.validates_presence_of(null, label);
+		validator.validatesPresenceOf(null, label);
 		assertEquals(2, validator.countErrors());
 
-		validator.validates_presence_of(null, label);
+		validator.validatesPresenceOf(null, label);
 		assertEquals(3, validator.countErrors());
 
 
@@ -170,76 +170,76 @@ public class ValidatorTest extends ActivityInstrumentationTestCase2<StartActivit
 		validator = new Validator(activity);
 
 		label = "no error";
-		validator.validates_presence_of("not null", label);
+		validator.validatesPresenceOf("not null", label);
 		assertEquals(null, validator.getErrorMessages());
 
 		label = "presence";
-		validator.validates_presence_of(null, label);
+		validator.validatesPresenceOf(null, label);
 		String errorMsg1 = String.format(activity.getString(jp.colopl.R.string.cannot_be_empty), label);
 		assertEquals(errorMsg1, validator.getErrorMessages());
 
 		label = "alnum";
-		validator.validates_format_of("@alN34um", Validator.ALNUM, label);
+		validator.validatesFormatOf("@alN34um", Validator.ALNUM, label);
 		String errorMsg2 = String.format(activity.getString(jp.colopl.R.string.must_be_alnum), label);
 		assertEquals(errorMsg1+"\n"+errorMsg2, validator.getErrorMessages());
 
 		label = "max";
-		validator.validates_max_length_of("1234", 3, label);
+		validator.validatesMaxLengthOf("1234", 3, label);
 		String errorMsg3 = String.format(activity.getString(jp.colopl.R.string.is_too_long), label, 3);
 		assertEquals(errorMsg1+"\n"+errorMsg2+"\n"+errorMsg3, validator.getErrorMessages());
 
 
-		// validates_username
+		// validatesUsername
 		String username = activity.getString(jp.colopl.R.string.username);
 
 		validator = new Validator(activity);
-		validator.validates_username("shouldbeok");
+		validator.validatesUsername("shouldbeok");
 		assertEquals(null, validator.getErrorMessages());
 
 		validator = new Validator(activity);
-		validator.validates_username(null);
+		validator.validatesUsername(null);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.cannot_be_empty), username);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		validator = new Validator(activity);
-		validator.validates_username("invalid_format");
+		validator.validatesUsername("invalid_format");
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.must_be_alnum), username);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		validator = new Validator(activity);
-		validator.validates_username("s");
+		validator.validatesUsername("s");
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_short), username, 5);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		validator = new Validator(activity);
-		validator.validates_username("tooooooooooolongpassword");
+		validator.validatesUsername("tooooooooooolongpassword");
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_long), username, 16);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
-		// validates_password
+		// validatesPassword
 		String password = activity.getString(jp.colopl.R.string.password);
 
 		validator = new Validator(activity);
-		validator.validates_password("shouldbeok");
+		validator.validatesPassword("shouldbeok");
 		assertEquals(null, validator.getErrorMessages());
 
 		validator = new Validator(activity);
-		validator.validates_password(null);
+		validator.validatesPassword(null);
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.cannot_be_empty), password);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		validator = new Validator(activity);
-		validator.validates_password("invalid_format");
+		validator.validatesPassword("invalid_format");
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.must_be_alnum), password);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		validator = new Validator(activity);
-		validator.validates_password("s");
+		validator.validatesPassword("s");
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_short), password, 5);
 		assertEquals(errorMsg, validator.getErrorMessages());
 
 		validator = new Validator(activity);
-		validator.validates_password("tooooooooooolongpassword");
+		validator.validatesPassword("tooooooooooolongpassword");
 		errorMsg = String.format(activity.getString(jp.colopl.R.string.is_too_long), password, 16);
 		assertEquals(errorMsg, validator.getErrorMessages());
 	}

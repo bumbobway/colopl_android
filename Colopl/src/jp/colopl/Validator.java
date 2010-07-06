@@ -32,7 +32,7 @@ public class Validator {
 	 * @param value   値
 	 * @param label   表示ラベル
 	 */
-	public void validates_presence_of(String value, String label) {
+	public void validatesPresenceOf(String value, String label) {
 		if (value == null || value.length() == 0) {
 			errorMessages.add(String.format(context.getString(R.string.cannot_be_empty), label));
 		}
@@ -45,7 +45,7 @@ public class Validator {
 	 * @param format  フォーマット
 	 * @param label   表示ラベル
 	 */
-	public void validates_format_of(String value, String format, String label) {
+	public void validatesFormatOf(String value, String format, String label) {
 		if (value == null || value.length() == 0) return;
 
 		int errorCode = R.string.is_invalid_format;
@@ -66,7 +66,7 @@ public class Validator {
 	 * @param max     最大文字数
 	 * @param label   表示ラベル
 	 */
-	public void validates_max_length_of(String value, int max, String label) {
+	public void validatesMaxLengthOf(String value, int max, String label) {
 		if (value == null) return;
 		if (value.length() != 0 && value.length() > max) {
 			errorMessages.add(String.format(context.getString(R.string.is_too_long), label, max));
@@ -80,7 +80,7 @@ public class Validator {
 	 * @param min     最小文字数
 	 * @param label   表示ラベル
 	 */
-	public void validates_min_length_of(String value, int min, String label) {
+	public void validatesMinLengthOf(String value, int min, String label) {
 		if (value == null) return;
 		if (value.length() != 0 && value.length() < min) {
 			errorMessages.add(String.format(context.getString(R.string.is_too_short), label, min));
@@ -95,7 +95,7 @@ public class Validator {
 	 * @param max     最大文字数
 	 * @param label   表示ラベル
 	 */
-	public void validates_length_of(String value, int min, int max, String label) {
+	public void validatesLengthOf(String value, int min, int max, String label) {
 		if (value == null || value.length() == 0) return;
 
 		if (value.length() > max) {
@@ -112,7 +112,7 @@ public class Validator {
 	 * @param confirm 値（確認用）
 	 * @param label   表示ラベル
 	 */
-	public void validates_confirmation_of(String value, String confirm, String label) {
+	public void validatesConfirmationOf(String value, String confirm, String label) {
 		if (!value.equals(confirm)) {
 			errorMessages.add(String.format(context.getString(R.string.confirmation_does_not_match), label));
 		}
@@ -123,10 +123,10 @@ public class Validator {
 	 *
 	 * @param username ユーザー名
 	 */
-	public void validates_username(String username) {
-		this.validates_presence_of(username, context.getString(R.string.username));
-		this.validates_format_of(username, Validator.ALNUM, context.getString(R.string.username));
-		this.validates_length_of(username, 5, 16, context.getString(R.string.username));
+	public void validatesUsername(String username) {
+		this.validatesPresenceOf(username, context.getString(R.string.username));
+		this.validatesFormatOf(username, Validator.ALNUM, context.getString(R.string.username));
+		this.validatesLengthOf(username, 5, 16, context.getString(R.string.username));
 	}
 
 	/**
@@ -134,10 +134,10 @@ public class Validator {
 	 *
 	 * @param password パスワード
 	 */
-	public void validates_password(String password) {
-		this.validates_presence_of(password, context.getString(R.string.password));
-		this.validates_format_of(password, Validator.ALNUM, context.getString(R.string.password));
-		this.validates_length_of(password, 5, 16, context.getString(R.string.password));
+	public void validatesPassword(String password) {
+		this.validatesPresenceOf(password, context.getString(R.string.password));
+		this.validatesFormatOf(password, Validator.ALNUM, context.getString(R.string.password));
+		this.validatesLengthOf(password, 5, 16, context.getString(R.string.password));
 	}
 
 	/**

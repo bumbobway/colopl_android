@@ -91,7 +91,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				String password = _password.getText().toString();
 
 				Validator validator = new Validator(ChangeDeviceActivity.this);
-				validator.validates_password(password);
+				validator.validatesPassword(password);
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
@@ -116,13 +116,13 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	 */
 	public Validator getValidator(String username, String password, String password2, String question, String answer) {
 		Validator validator = new Validator(this);
-		validator.validates_username(username);
-		validator.validates_password(password);
-		validator.validates_presence_of(question,  getString(R.string.question));
-		validator.validates_presence_of(answer,    getString(R.string.answer));
-		validator.validates_max_length_of(question, 64, getString(R.string.question));
-		validator.validates_max_length_of(answer,   64, getString(R.string.answer));
-		validator.validates_confirmation_of(password, password2, getString(R.string.password));
+		validator.validatesUsername(username);
+		validator.validatesPassword(password);
+		validator.validatesPresenceOf(question,  getString(R.string.question));
+		validator.validatesPresenceOf(answer,    getString(R.string.answer));
+		validator.validatesMaxLengthOf(question, 64, getString(R.string.question));
+		validator.validatesMaxLengthOf(answer,   64, getString(R.string.answer));
+		validator.validatesConfirmationOf(password, password2, getString(R.string.password));
 		return validator;
 	}
 

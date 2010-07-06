@@ -37,8 +37,8 @@ public class SignInActivity extends ColoplActivity {
 				String pass = password.getText().toString();
 
 				Validator validator = new Validator(SignInActivity.this);
-				validator.validates_username(name);
-				validator.validates_password(pass);
+				validator.validatesUsername(name);
+				validator.validatesPassword(pass);
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
