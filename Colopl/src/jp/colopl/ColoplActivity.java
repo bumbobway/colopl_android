@@ -78,6 +78,7 @@ abstract class ColoplActivity extends Activity {
 	 * 
 	 * @param url  クッキードメインURL
 	 * @param name クッキー名
+	 * @return クッキーの値
 	 */
 	public String getCookie(String url, String name) {
 		CookieManager cookieManager = CookieManager.getInstance();
