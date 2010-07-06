@@ -12,8 +12,30 @@ import android.webkit.WebViewClient;
  */
 public class SignUpActivity extends ColoplActivity {
 
-	// コロプラトップページのURL
+	/* コロプラトップページのURL */
 	private String topUrl;
+
+	// 画面の作成時に実行
+	@Override
+	public void onCreate(Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		topUrl = Config.url.home.split("\\?")[0];
+
+		// ワンタイム・トークンの取得
+		Token token = new Token(Config.url.signUpToken);
+		if (token.getId() == null || token.getEncryptedToken() == null) {
+			toast(getString(R.string.server_connection_error));
+			return;
+		}
+
+		// 新規登録画面を表示
+		setContentView(R.layout.webview);
+		WebView webView = (WebView)findViewById(R.id.webview);
+		webView.clearCache(true);
+		webView.setWebViewClient(new webViewClient());
+		webView.getSettings().setJavaScriptEnabled(true);
+		webView.loadUrl(Config.url.signUp+"?tokenId="+token.getId()+"&token="+token.getEncryptedToken());
+	}
 
 	// 新規登録完了時の処理をアプリから管理するwebViewClient
 	private class webViewClient extends WebViewClient {
@@ -63,27 +85,5 @@ public class SignUpActivity extends ColoplActivity {
 			}
 			return false;
 		}
-	}
-
-	// 画面の作成時に実行
-	@Override
-	public void onCreate(Bundle savedInstanceState) {
-		super.onCreate(savedInstanceState);
-		topUrl = Config.url.home.split("\\?")[0];
-
-		// ワンタイム・トークンの取得
-		Token token = new Token(Config.url.signUpToken);
-		if (token.getId() == null || token.getEncryptedToken() == null) { // 取得失敗
-			toast(getString(R.string.server_connection_error));
-			return;
-		}
-
-		// 新規登録画面を表示
-		setContentView(R.layout.webview);
-		WebView webView = (WebView)findViewById(R.id.webview);
-		webView.clearCache(true);
-		webView.setWebViewClient(new webViewClient());
-		webView.getSettings().setJavaScriptEnabled(true);
-		webView.loadUrl(Config.url.signUp+"?tokenId="+token.getId()+"&token="+token.getEncryptedToken());
 	}
 }
