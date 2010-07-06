@@ -10,7 +10,7 @@ import org.json.JSONException;
 public class User {
 
 	private Context context;
-	/* Singleton User */
+	/* Singleton User Instance */
 	private static User user;
 	/* SharedPreferences */
 	private SharedPreferences preferences;
@@ -19,6 +19,8 @@ public class User {
 
 	/**
 	 * Singleton Userインスタンスの生成
+	 * 
+	 * @param context コンテキスト
 	 */
 	public static void createInstance(Context context) {
 		user = new User(context);
@@ -27,7 +29,7 @@ public class User {
 	/**
 	 * Singleton Userインスタンスの取得
 	 * 
-     * @return User
+	 * @return User
 	 */
 	public static User getInstance() {
 		return user;
@@ -35,7 +37,9 @@ public class User {
 
 	/**
 	 * Constructor
-     */
+	 * 
+	 * @param context コンテキスト
+	 */
 	private User (Context context) {
 		this.context = context;
 		this.preferences = context.getSharedPreferences("user", Context.MODE_PRIVATE);
@@ -115,7 +119,7 @@ public class User {
 	}
 
 	/**
-	 * サインアウト
+	 * サインアウトの実行
 	 */
 	public void signOut() {
 		this.editor.clear();
@@ -127,6 +131,8 @@ public class User {
 
 	/**
 	 * コロニーのセット
+	 * 
+	 * @return true:成功 / false:失敗
 	 */
 	public boolean setColony() throws ServerException {
 		String cookie = Config.cookie.name+"="+this.getCookie();
