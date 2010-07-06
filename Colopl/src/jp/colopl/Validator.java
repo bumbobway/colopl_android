@@ -35,7 +35,7 @@ public class Validator {
 	 * format validation
 	 *
 	 * @param value   値
-	 * @param regexp  フォーマット（正規表現）
+	 * @param format  フォーマット
 	 * @param label   表示ラベル
 	 */
 	public void validates_format_of(String value, String format, String label) {
@@ -102,7 +102,7 @@ public class Validator {
 	 * 入力値が確認用のものと一致するかを検証
 	 *
 	 * @param value   値
-	 * @param confirm 
+	 * @param confirm 値（確認）
 	 * @param label   表示ラベル
 	 */
 	public void validates_confirmation_of(String value, String confirm, String label) {

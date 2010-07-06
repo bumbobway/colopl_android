@@ -48,6 +48,7 @@ public class HTTP {
 	 * URLからHTTP経由でコンテンツを取得
 	 * 
 	 * @param stringURL 文字列URL
+	 * @param cookie クッキー
 	 * @return コンテンツ
 	 */
 	public static String get(String stringURL, String cookie) {
