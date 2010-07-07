@@ -40,10 +40,10 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			}
 		});
 
-		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、５秒待つ）
+		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、6秒待つ）
 		NetworkInfo net;
 		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
-		int times = 5;
+		int times = 6;
 		for (int i=0; i<times; i++) {
 			net = con.getActiveNetworkInfo();
 			if (net != null && net.isConnected()) {
