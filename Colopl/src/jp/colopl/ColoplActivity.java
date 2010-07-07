@@ -44,7 +44,7 @@ abstract class ColoplActivity extends Activity {
 		WebView webView = (WebView)findViewById(R.id.webview);
 		webView.setWebViewClient(new WebViewClient());
 		webView.getSettings().setJavaScriptEnabled(true);
-		webView.loadUrl(url);
+		webView.loadUrl(Config.addUrlParameters(url));
 	}
 
 	/**

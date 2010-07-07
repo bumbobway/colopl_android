@@ -23,10 +23,13 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	// フィールドの初期化
 	private Boolean init() {
 		try {
-			ticket     = HexString.valueOf(Crypto.encrypt(ticket));
-			platformId = HexString.valueOf(Crypto.encrypt(platformId));
+			Crypto crypto = Crypto.getInstance();
+			ticket = crypto.encrypt(ticket);
+			platformId = crypto.encrypt(platformId);
 			return true;
-		} catch(Exception e) {}
+		} catch(Exception e) {
+			// ignore
+		}
 
 		return false;
 	}
@@ -177,6 +180,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				}
 			}
 		} catch (Exception e) {
+			// ignore
 		}
 		return null;
 	}

@@ -53,7 +53,7 @@ public class HTTP {
 	 */
 	public static String get(String stringURL, String cookie) {
 		try {
-			URL url = new URL(stringURL);
+			URL url = new URL(Config.addUrlParameters(stringURL));
 			HttpURLConnection http = (HttpURLConnection)url.openConnection();
 			http.setRequestProperty("User-Agent", "Android");
 			http.setRequestMethod("GET");
@@ -86,7 +86,7 @@ public class HTTP {
 		HttpConnectionParams.setConnectionTimeout(httpParams, Config.httpTimeout.connect);
 		HttpConnectionParams.setSoTimeout(httpParams, Config.httpTimeout.read);
 		HttpProtocolParams.setUserAgent(httpParams, "Android");
-		HttpPost httppost = new HttpPost(url);
+		HttpPost httppost = new HttpPost(Config.addUrlParameters(url));
 
 		try {
 			httppost.setEntity(new UrlEncodedFormEntity(postData));

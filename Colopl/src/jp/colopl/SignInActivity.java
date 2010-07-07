@@ -67,21 +67,12 @@ public class SignInActivity extends ColoplActivity {
 	 * @return ログインクッキーの値
 	 */
 	public String getCookie(String username, String password) {
-		// ワンタイム・トークンの取得
-		Token token = new Token(Config.url.signInToken);
-		if (token.getId() == null || token.getEncryptedToken() == null) {
-			toast(getString(R.string.server_connection_error));
-			return null;
-		}
-
 		// ログイン情報をpost
 		CookieSyncManager.createInstance(this);
 		CookieManager.getInstance().removeAllCookie();
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(4);
 		postData.add(new BasicNameValuePair("username", username));
 		postData.add(new BasicNameValuePair("password", password));
-		postData.add(new BasicNameValuePair("encrypted", token.getEncryptedToken()));
-		postData.add(new BasicNameValuePair("tokenId",  token.getId()));
 		String contents = HTTP.post(Config.url.signIn, postData);
 
 		// 認証結果取得
@@ -89,7 +80,7 @@ public class SignInActivity extends ColoplActivity {
 			JSONObject json = new JSONObject(contents);
 			if (json != null && json.getString("result").equals("ok")) {
 				String cookie = json.getString("token");
-				if (token != null) {
+				if (cookie != null) {
 					return cookie;
 				} else {
 					toast(getString(R.string.server_connection_error));

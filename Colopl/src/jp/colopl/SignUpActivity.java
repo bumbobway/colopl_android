@@ -21,20 +21,13 @@ public class SignUpActivity extends ColoplActivity {
 		super.onCreate(savedInstanceState);
 		topUrl = Config.url.home.split("\\?")[0];
 
-		// ワンタイム・トークンの取得
-		Token token = new Token(Config.url.signUpToken);
-		if (token.getId() == null || token.getEncryptedToken() == null) {
-			toast(getString(R.string.server_connection_error));
-			return;
-		}
-
 		// 新規登録画面を表示
 		setContentView(R.layout.webview);
 		WebView webView = (WebView)findViewById(R.id.webview);
 		webView.clearCache(true);
 		webView.setWebViewClient(new webViewClient());
 		webView.getSettings().setJavaScriptEnabled(true);
-		webView.loadUrl(Config.url.signUp+"?tokenId="+token.getId()+"&token="+token.getEncryptedToken());
+		webView.loadUrl(Config.addUrlParameters(Config.url.signUp));
 	}
 
 	// 新規登録完了時の処理をアプリから管理するwebViewClient

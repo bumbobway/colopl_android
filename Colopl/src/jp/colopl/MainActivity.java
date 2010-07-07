@@ -108,25 +108,16 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		float accuracy = location.getAccuracy();
 		if (accuracy > 3000) return;
 
-		// 位置登録の為のワンタイム・トークン取得
-		Token token = new Token(Config.url.checkInToken);
-		if (token.getToken() == null) { // 取得失敗
-			toast(getString(R.string.server_connection_error));
-			removeLocationUpdates();
-			return;
-		}
-
 		// 位置登録の為のJSON文字列生成
 		String json =
 			"{\"latitude\":\""+String.valueOf(location.getLatitude())+"\", "+
 			 "\"longitude\":\""+String.valueOf(location.getLongitude())+"\", "+
-			 "\"accuracy\":\""+String.valueOf(accuracy)+"\", "+
-			 "\"token\":\""+token.getToken()+"\"}";
+			 "\"accuracy\":\""+String.valueOf(accuracy)+"\", "+"\"}";
 
 		// JSON文字列をAESで暗号化
 		String encryptedJson = null;
 		try {
-			encryptedJson = HexString.valueOf(Crypto.encrypt(json));
+			encryptedJson = Crypto.getInstance().encrypt(json);
 		} catch(Exception e) {
 			toast(getString(R.string.system_error_occurred));
 			removeLocationUpdates();

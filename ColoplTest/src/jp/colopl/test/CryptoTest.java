@@ -1,23 +1,22 @@
 package jp.colopl.test;
 
-import java.util.ArrayList;
 import jp.colopl.Crypto;
 import junit.framework.TestCase;
 
 public class CryptoTest extends TestCase {
-    public void testCrypto() throws Exception {
-		ArrayList<String> test = new ArrayList<String>();
-		test.add("1234567890");
-		test.add("１２３４５６７８９０");
-		test.add("漢字");
-		test.add("カタカナ");
-		test.add("ひらがな");
-		test.add("abcdefghijklmnopqrstuvwxyz");
-		test.add("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
-		test.add("~!@#$%^&*()_+{}|:\"'<>?/.,';\\][=-");
+	private void _assertEquals(String s) throws Exception {
+		Crypto crypto = Crypto.getInstance();
+		assertEquals(s, crypto.decrypt(crypto.encrypt(s)));
+	}
 
-		for (String s : test) {
-			assertEquals(s, Crypto.decrypt(Crypto.encrypt(s)));
-		}
-    }
+	public void testCrypto() throws Exception {
+		_assertEquals("1234567890");
+		_assertEquals("１２３４５６７８９０");
+		_assertEquals("漢字");
+		_assertEquals("カタカナ");
+		_assertEquals("ひらがな");
+		_assertEquals("abcdefghijklmnopqrstuvwxyz");
+		_assertEquals("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+		_assertEquals("~!@#$%^&*()_+{}|:\"'<>?/.,';\\][=-");
+	}
 }
