@@ -10,70 +10,67 @@ import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Bundle;
+import android.os.Handler;
 
 /**
  * アプリ起動時に実行するActivity
  */
-public class StartActivity extends ColoplActivity {
-
-	/**
-	 * サーバーから設定情報の取得
-	 * 
-	 * @return 設定情報
-	 */
-	private JSONObject getSettings() {
-		String settings = HTTP.get(Config.url.settings, null);
-		if (settings != null) {
-			try {
-				return new JSONObject(settings);
-			} catch(JSONException e) {
-				// ignore
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * AlertDialogでエラーメッセージを表示し、確認ボタン押下時にアプリを終了
-	 * 
-	 * @param msg エラーメッセージ
-	 */
-	private void errorDialog(String msg) {
-		new AlertDialog.Builder(this)
-			.setTitle(getString(R.string.error))
-			.setMessage(msg)
-			.setCancelable(true)
-			.setNeutralButton(R.string.quit_app,
-			  new DialogInterface.OnClickListener() {
-				public void onClick(DialogInterface dialog, int whichButton){
-					finish();
-				}
-			}
-		).show();
-	}
+public class StartActivity extends ColoplActivity implements Runnable {
+	ProgressDialog dialog;
+	private Handler handler = new Handler();
 
     @Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.webview);
 
+		Thread thread = new Thread(this);
+		thread.start();
+	}
+
+	public void run() {
+		// プログレスバーの表示
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				dialog = new ProgressDialog(StartActivity.this);
+				dialog.setIndeterminate(true);
+				dialog.setMessage(getString(R.string.waiting_for_network));
+				dialog.show();
+			}
+		});
+
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、５秒待つ）
 		NetworkInfo net;
-		ProgressDialog dialog = null;
 		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
 		int times = 5;
 		for (int i=0; i<times; i++) {
 			net = con.getActiveNetworkInfo();
 			if (net != null && net.isConnected()) {
-				if (dialog != null) dialog.dismiss();
 				break;
-			} else if (i == 0) {
-				dialog = new ProgressDialog(this);
-				dialog.setIndeterminate(true);
-				dialog.setMessage(getString(R.string.waiting_for_network));
-				dialog.show();
 			} else if (i == times-1) {
-				errorDialog(getString(R.string.network_error));
+				handler.post(new Runnable() {
+					@Override
+					public void run() {
+						new AlertDialog.Builder(StartActivity.this)
+							.setTitle(getString(R.string.error))
+							.setMessage(getString(R.string.network_error))
+							.setCancelable(true)
+							.setNeutralButton(R.string.retry,
+							  new DialogInterface.OnClickListener() {
+								public void onClick(DialogInterface dialog, int whichButton){
+									StartActivity.this.run();
+								}
+							})
+							.setNegativeButton(R.string.quit_app,
+							  new DialogInterface.OnClickListener() {
+								public void onClick(DialogInterface dialog, int whichButton){
+									finish();
+								}
+							}
+						).show();
+					}
+				});
 				return;
 			}
 			try { Thread.sleep(1000); } catch(Exception e) {} 
@@ -84,15 +81,28 @@ public class StartActivity extends ColoplActivity {
 		times = 3;
 		for (int i=0; i<times; i++) {
 			settings = getSettings();
-			if (settings == null) {
-				if (i != times-1) try { Thread.sleep(500); } catch(Exception e) {} 
-			} else {
-				if (!Config.setConfig(settings)) {
-					errorDialog(getString(R.string.server_connection_error));
-					return;
-				}
+			if (settings != null && Config.setConfig(settings)) {
 				break;
+			} else if (i == times-1) {
+				handler.post(new Runnable() {
+					@Override
+					public void run() {
+						new AlertDialog.Builder(StartActivity.this)
+							.setTitle(getString(R.string.error))
+							.setMessage(getString(R.string.server_connection_error))
+							.setCancelable(true)
+							.setNeutralButton(R.string.quit_app,
+							  new DialogInterface.OnClickListener() {
+								public void onClick(DialogInterface dialog, int whichButton){
+									finish();
+								}
+							}
+						).show();
+					}
+				});
+				return;
 			}
+			try { Thread.sleep(500); } catch(Exception e) {}
 		}
 
 		// クッキーのセット（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
@@ -115,5 +125,22 @@ public class StartActivity extends ColoplActivity {
 		}
 
 		finish();
+	}
+
+	/**
+	 * サーバーから設定情報の取得
+	 * 
+	 * @return 設定情報
+	 */
+	private JSONObject getSettings() {
+		String settings = HTTP.get(Config.url.settings, null);
+		if (settings != null) {
+			try {
+				return new JSONObject(settings);
+			} catch(JSONException e) {
+				// ignore
+			}
+		}
+		return null;
 	}
 }
