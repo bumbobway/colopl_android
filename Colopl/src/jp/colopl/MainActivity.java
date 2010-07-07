@@ -23,7 +23,7 @@ import android.view.MenuItem;
  * webViewでコロプラを表示するメインActivity
  */
 public class MainActivity extends ColoplActivity implements LocationListener {
-	private Handler handler;
+	private Handler handler = new Handler();
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
 	private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
@@ -148,6 +148,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		// 登録結果の表示
 		final String message = (succeed ? "成功" : "失敗");
 		handler.post(new Runnable() {
+			@Override
 			public void run() {
 				toast("登録結果:"+message); // TODO
 			}
