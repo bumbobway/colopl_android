@@ -24,7 +24,6 @@
     <string name="password">パスワード</string>
     <string name="change_device_url">機種変更URL</string>
     <string name="signed_up">新規登録完了</string>
-    <string name="welcome_to_colopl">コロプラの世界へようこそ！</string>
     <string name="quit_app">アプリを終了</string>
     <string name="cannot_be_empty">%sを入力して下さい</string>
     <string name="is_invalid_format">%sのフォーマットが不正です</string>

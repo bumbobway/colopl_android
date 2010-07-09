@@ -201,7 +201,6 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				if (!user.setColony()) {
 					toast(getString(R.string.system_error_occurred));
 				} else {
-					toast(getString(R.string.welcome_to_colopl));
 					finish();
 					Intent intent = new Intent(ChangeDeviceActivity.this, MainActivity.class);
 					intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));

@@ -42,19 +42,10 @@ public class SignUpActivity extends ColoplActivity {
 					toast(getString(R.string.system_error_occurred));
 				} else {
 					// ログイン完了
-					new AlertDialog.Builder(SignUpActivity.this)
-						.setTitle(getString(R.string.signed_up))
-						.setMessage(getString(R.string.welcome_to_colopl))
-						.setCancelable(true)
-						.setNeutralButton(android.R.string.ok,
-						  new DialogInterface.OnClickListener() {
-							public void onClick(DialogInterface dialog, int whichButton){
-								Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
-								intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
-								startActivity(intent); 
-							}
-						}
-					).show();
+					finish();
+					Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
+					intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
+					startActivity(intent); 
 				}
 			// ログイン失敗
 			} catch(ServerException e) {
