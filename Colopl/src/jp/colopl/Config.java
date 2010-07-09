@@ -61,12 +61,12 @@ public class Config {
 	}
 
 	/**
-	 * URLにコロプラサーバーでアプリ認証を行う為のパラメーターを付与する
+	 * URLにTokenパラメーターを付与したものを返す
 	 * 
 	 * @param url URL
-	 * @return パラメーターを付与したURL
+	 * @return Tokenパラメーターを付与したURL
 	 */
-	public static String addUrlParameters(String url) {
+	public static String addTokenParameter(String url) {
 		String time = "";
 		try {
 			time = String.valueOf(System.currentTimeMillis()-Config.time.diff);
@@ -74,6 +74,6 @@ public class Config {
 		} catch(Exception e) {
 			// unexpected
 		}
-		return url += ((url.indexOf("?") == -1) ? "?" : "&") + "smartphoneRequest=" + time;
+		return url += ((url.indexOf("?") == -1) ? "?" : "&") + "androidRequestToken=" + time;
 	}
 }

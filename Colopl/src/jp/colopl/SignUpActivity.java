@@ -27,7 +27,7 @@ public class SignUpActivity extends ColoplActivity {
 		webView.clearCache(true);
 		webView.setWebViewClient(new webViewClient());
 		webView.getSettings().setJavaScriptEnabled(true);
-		webView.loadUrl(Config.addUrlParameters(Config.url.signUp));
+		webView.loadUrl(Config.addTokenParameter(Config.url.signUp));
 	}
 
 	// 新規登録完了時の処理をアプリから管理するwebViewClient
