@@ -107,9 +107,19 @@ abstract class ColoplActivity extends Activity {
 	}
 
 	/**
+	 * viewにソフトウェアキーボードを表示
+	 * 
+	 * @param  view
+	 */
+	public void showSoftInput(View view) {
+		InputMethodManager im = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+		im.showSoftInput(view, 0);
+	}
+
+	/**
 	 * ソフトウェアキーボードを画面から取り除く
 	 * 
-	 * @param  view キーボードを取り除くview
+	 * @param  view
 	 */
 	public void hideSoftInput(View view) {
 		InputMethodManager im = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
