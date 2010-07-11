@@ -44,7 +44,15 @@ abstract class ColoplActivity extends Activity {
 		WebView webView = (WebView)findViewById(R.id.webview);
 		webView.setWebViewClient(new WebViewClient());
 		webView.getSettings().setJavaScriptEnabled(true);
-		webView.loadUrl(Config.addTokenParameter(url));
+        webView.setWebViewClient(new WebViewClient(){
+			@Override
+			public void onLoadResource(WebView wv, String url){
+				// request tokenをクッキーにセット
+				setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+			}
+        });
+
+		webView.loadUrl(Config.token.add(url));
 	}
 
 	/**
