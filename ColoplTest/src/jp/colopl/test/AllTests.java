@@ -16,7 +16,7 @@ import android.test.suitebuilder.TestSuiteBuilder;
 
 ■ Cleaning up
 rm -f ~/Documents/workspace/colopl/colopl/web/src/main/java/jp/colopl/smartphone/web//TestController.java
-rm -f ~/Documents/workspace/colopl/colopl/web/src/main/webapp/WEB-INF/jsps/smartphone/api/http.jsp
+rm -f ~/Documents/workspace/colopl/colopl/web/src/main/webapp/WEB-INF/jsps/smartphone/api/test.jsp
 */
 
 public class AllTests extends TestSuite {
