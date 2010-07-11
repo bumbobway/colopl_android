@@ -16,7 +16,7 @@ import android.os.Handler;
  * アプリ起動時に実行するActivity
  */
 public class StartActivity extends ColoplActivity implements Runnable {
-	ProgressDialog dialog;
+	ProgressDialog progressDialog;
 	private Handler handler = new Handler();
 
     @Override
@@ -33,10 +33,10 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		handler.post(new Runnable() {
 			@Override
 			public void run() {
-				dialog = new ProgressDialog(StartActivity.this);
-				dialog.setIndeterminate(true);
-				dialog.setMessage(getString(R.string.waiting_for_network));
-				dialog.show();
+				progressDialog = new ProgressDialog(StartActivity.this);
+				progressDialog.setIndeterminate(true);
+				progressDialog.setMessage(getString(R.string.waiting_for_network));
+				progressDialog.show();
 			}
 		});
 
@@ -116,6 +116,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		// 認証
 		boolean signedIn = false;
 		try { signedIn = cookie != null && user.setColony(); } catch(Exception e) {}
+		dismissProgressDialog();
 		if (signedIn) { // ログイン済み
 			Intent intent = new Intent(StartActivity.this, MainActivity.class);
 			intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
@@ -142,5 +143,19 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Progress dialogを消す
+	 */
+	private void dismissProgressDialog() {
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				if (progressDialog != null && progressDialog.isShowing()) {
+					progressDialog.dismiss();
+				}
+			}
+		});
 	}
 }
