@@ -7,23 +7,24 @@ import junit.framework.TestCase;
 public class ConfigTest extends TestCase {
 
 	private String json =
-        "{ \"cookie\":{ \"name\": \"pt\", \"domain\": \"http://tomo.colopl.jp/\" },"
-          +" \"url\": { \"home\": \"http://tomo.colopl.jp/s/top.do?id=%d&uid=%s\","
-                     +" \"isValidCookie\": \"http://tomo.colopl.jp/c/c/smartphone/api/isValidCookie.json\","
-                     +" \"getColony\": \"http://tomo.colopl.jp/s/c/smartphone/api/getColony.json\","
-                     +" \"signedIn\": \"http://tomo.colopl.jp/s/c/smartphone/api/signedIn.json\","
-                     +" \"signIn\": \"http://tomo.colopl.jp/c/c/smartphone/api/signIn.json\","
-                     +" \"signUp\": \"http://tomo.colopl.jp/c/c/signup\","
-                     +" \"checkIn\": \"http://tomo.colopl.jp/s/c/colonies/%d,%s/smartphone/api/checkIn.json\","
-                     +" \"isValidTicket\": \"http://tomo.colopl.jp/c/c/smartphone/api/isValidTicket.json\","
-                     +" \"changeDeviceWithSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithSettings.json\","
-                     +" \"changeDeviceWithoutSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithoutSettings.json\""
-         +" } }";
+        "{   \"time\": \"1278841435687\","
+         +"\"cookie\": { \"name\": \"pt\","
+                       +"\"domain\": \"http://tomo.colopl.jp/\" },"
+            +"\"url\": { \"home\": \"http://tomo.colopl.jp/s/top.do?id=%d&uid=%s\","
+                       +"\"isValidCookie\": \"http://tomo.colopl.jp/c/c/smartphone/api/isValidCookie.json\","
+                       +"\"getColony\": \"http://tomo.colopl.jp/s/c/smartphone/api/getColony.json\","
+                       +"\"signedIn\": \"http://tomo.colopl.jp/s/c/smartphone/api/signedIn.json\","
+                       +"\"signIn\": \"http://tomo.colopl.jp/c/c/smartphone/api/signIn.json\","
+                       +"\"signUp\": \"http://tomo.colopl.jp/c/c/signup\","
+                       +"\"checkIn\": \"http://tomo.colopl.jp/s/c/colonies/%d,%s/smartphone/api/checkIn.json\","
+                       +"\"isValidTicket\": \"http://tomo.colopl.jp/c/c/smartphone/api/isValidTicket.json\","
+                       +"\"changeDeviceWithSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithSettings.json\","
+                       +"\"changeDeviceWithoutSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithoutSettings.json\" }}";
 
 	public void testConfig() throws Exception {
 		assertTrue(jp.colopl.Config.setConfig(new JSONObject(json)));
-		assertEquals("pt", jp.colopl.Config.cookie.name);
-		assertEquals("http://tomo.colopl.jp/", jp.colopl.Config.cookie.domain);
+		assertEquals("pt",                                                                        jp.colopl.Config.cookie.name);
+		assertEquals("http://tomo.colopl.jp/",                                                    jp.colopl.Config.cookie.domain);
 		assertEquals("http://tomo.colopl.jp/s/top.do?id=%d&uid=%s",                               jp.colopl.Config.url.home);
 		assertEquals("http://tomo.colopl.jp/c/c/smartphone/api/isValidCookie.json",               jp.colopl.Config.url.isValidCookie);
 		assertEquals("http://tomo.colopl.jp/s/c/smartphone/api/getColony.json",                   jp.colopl.Config.url.getColony);
