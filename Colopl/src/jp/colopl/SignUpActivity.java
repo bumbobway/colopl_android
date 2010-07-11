@@ -1,7 +1,5 @@
 package jp.colopl;
 
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.webkit.WebView;
@@ -27,7 +25,7 @@ public class SignUpActivity extends ColoplActivity {
 		webView.clearCache(true);
 		webView.setWebViewClient(new webViewClient());
 		webView.getSettings().setJavaScriptEnabled(true);
-		webView.loadUrl(Config.addTokenParameter(Config.url.signUp));
+		webView.loadUrl(Config.token.add(Config.url.signUp));
 	}
 
 	// 新規登録完了時の処理をアプリから管理するwebViewClient

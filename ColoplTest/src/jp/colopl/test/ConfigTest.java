@@ -22,7 +22,7 @@ public class ConfigTest extends TestCase {
                        +"\"changeDeviceWithoutSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithoutSettings.json\" }}";
 
 	public void testConfig() throws Exception {
-		assertTrue(jp.colopl.Config.setConfig(new JSONObject(json)));
+		assertTrue(jp.colopl.Config.set(new JSONObject(json)));
 		assertEquals("pt",                                                                        jp.colopl.Config.cookie.name);
 		assertEquals("http://tomo.colopl.jp/",                                                    jp.colopl.Config.cookie.domain);
 		assertEquals("http://tomo.colopl.jp/s/top.do?id=%d&uid=%s",                               jp.colopl.Config.url.home);

@@ -82,7 +82,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		times = 3;
 		for (int i=0; i<times; i++) {
 			settings = getSettings();
-			if (settings != null && Config.setConfig(settings)) {
+			if (settings != null && Config.set(settings)) {
 				break;
 			} else if (i == times-1) {
 				dismissProgressDialog();

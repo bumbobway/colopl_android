@@ -28,13 +28,32 @@ public class Config {
 		// サーバーとの時差
 		public static Long diff = 0L;
 	}
+	// Request token
+	public static class token {
+		// Request tokenのパラメーター名
+		public static String name = "androidRequestToken";
+
+		// Request tokenの生成
+		public static String generate() {
+			try {
+				return Crypto.encrypt(String.valueOf(System.currentTimeMillis()-Config.time.diff));
+			} catch(Exception e) {
+				return null;
+			}
+		}
+
+		// 引数のURLにTokenパラメーターを付与したものを返す
+		public static String add(String url) {
+			return url += ((url.indexOf("?") == -1) ? "?" : "&")+Config.token.name+"="+Config.token.generate();
+		}
+	}
 
 	/**
 	 * 引数の設定情報をフィールドにセット
 	 * 
 	 * @param サーバーから取得したJSONObject形式の設定情報
 	 */
-	public static boolean setConfig(JSONObject settings) {
+	public static boolean set(JSONObject settings) {
 		try {
 			Long time = Long.parseLong(settings.getString("time"));
 			if (time < 1278509264436L) return false;
@@ -58,22 +77,5 @@ public class Config {
 			return false;
 		}
 		return true;
-	}
-
-	/**
-	 * URLにTokenパラメーターを付与したものを返す
-	 * 
-	 * @param url URL
-	 * @return Tokenパラメーターを付与したURL
-	 */
-	public static String addTokenParameter(String url) {
-		String time = "";
-		try {
-			time = String.valueOf(System.currentTimeMillis()-Config.time.diff);
-			time = Crypto.encrypt(time);
-		} catch(Exception e) {
-			// unexpected
-		}
-		return url += ((url.indexOf("?") == -1) ? "?" : "&") + "androidRequestToken=" + time;
 	}
 }
