@@ -49,6 +49,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			if (net != null && net.isConnected()) {
 				break;
 			} else if (i == times-1) {
+				dismissProgressDialog();
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
@@ -84,6 +85,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			if (settings != null && Config.setConfig(settings)) {
 				break;
 			} else if (i == times-1) {
+				dismissProgressDialog();
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
