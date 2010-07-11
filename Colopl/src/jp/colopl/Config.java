@@ -70,7 +70,7 @@ public class Config {
 		String time = "";
 		try {
 			time = String.valueOf(System.currentTimeMillis()-Config.time.diff);
-			time = Crypto.getInstance().encrypt(time);
+			time = Crypto.encrypt(time);
 		} catch(Exception e) {
 			// unexpected
 		}

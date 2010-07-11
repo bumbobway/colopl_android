@@ -5,8 +5,7 @@ import junit.framework.TestCase;
 
 public class CryptoTest extends TestCase {
 	private void _assertEquals(String s) throws Exception {
-		Crypto crypto = Crypto.getInstance();
-		assertEquals(s, crypto.decrypt(crypto.encrypt(s)));
+		assertEquals(s, Crypto.decrypt(Crypto.encrypt(s)));
 	}
 
 	public void testCrypto() throws Exception {

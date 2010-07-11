@@ -117,7 +117,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		// JSON文字列をAESで暗号化
 		String encryptedJson = null;
 		try {
-			encryptedJson = Crypto.getInstance().encrypt(json);
+			encryptedJson = Crypto.encrypt(json);
 		} catch(Exception e) {
 			toast(getString(R.string.system_error_occurred));
 			removeLocationUpdates();

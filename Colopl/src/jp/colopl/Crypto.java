@@ -1,125 +1,68 @@
 package jp.colopl;
 
-import java.io.UnsupportedEncodingException;
-import java.security.Key;
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
 
 public class Crypto {
 
-	/**
-	 * Singleton instance
-	 */
-	private static Crypto instance;
+	/* 暗号アルゴリズム */
+	private final static String algorithm = "AES";
+
+	/* 暗号化キー ※サーバーと共通の為、変更不可 */
+	private final static String key = "0lqGTyfyK9I2kv5.YWnSYvcywHLbZbzJ";
 
 	/**
-	 * algorithm
-	 */
-	private String algorithm = "AES";
-
-	/**
-	 * key
-	 */
-	private Key key;
-
-	/**
-	 * secretKey
-	 */
-	private String secretKey = "0lqGTyfyK9I2kv5.YWnSYvcywHLbZbzJ";
-
-	/**
-	 * stringEncoding
-	 */
-	private String stringEncoding = "UTF-8";
-
-	/**
-	 * Crypto object singleton instanceの取得
+	 * 引数の文字列を暗号化
 	 * 
-	 * @return Crypto object singleton instance
-	 * 
+	 * @param text 暗号化したい文字列
+	 * @return 暗号化された文字列
 	 */
-	public static Crypto getInstance() {
-		if (instance == null) {
-			instance = new Crypto();
-			try {
-				instance.init();
-			} catch (UnsupportedEncodingException e) {
-				// unexpected
-			}
+	public static String encrypt(String text) throws Exception {
+		SecretKeySpec sksSpec = new SecretKeySpec(key.getBytes(), algorithm);
+		Cipher cipher = Cipher.getInstance(algorithm);
+		cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, sksSpec);
+		return getHexString(cipher.doFinal(text.getBytes()));
+	}
+
+	/**
+	 * 引数の暗号データを復元
+	 * 
+	 * @param encrypted 復元したい暗号データ
+	 * @return 復元された暗号データ
+	 */
+	public static String decrypt(String encrypted) throws Exception {
+		SecretKeySpec sksSpec = new SecretKeySpec(key.getBytes(), algorithm);
+		Cipher cipher = Cipher.getInstance(algorithm);
+		cipher.init(Cipher.DECRYPT_MODE, sksSpec);
+		return new String(cipher.doFinal(getByteArray(encrypted)), "UTF-8");
+	}
+
+	/**
+	 * 引数のバイト列を16進数の文字列に変換
+	 * 
+	 * @param byte 変換したいバイト列
+	 * @return 変換された16進数の文字列
+	 */
+	private static String getHexString(byte[] b) throws Exception {
+		String result = "";
+		for (int i=0; i<b.length; i++) {
+			result += Integer.toString((b[i] & 0xff) + 0x100, 16).substring(1);
 		}
-		return instance;
-	}
-
-	public String decrypt(final String input) throws Exception {
-		return new String(this.decryptAsBytes(input), this.stringEncoding);
-	}
-
-	public byte[] decryptAsBytes(final String input) throws Exception {
-			final byte[] base = Base64.decode(input.getBytes(this.stringEncoding));
-		return this.doCipher(base, Cipher.DECRYPT_MODE);
-	}
-
-	public String encrypt(final byte[] input) throws Exception {
-		final byte[] base = this.doCipher(input, Cipher.ENCRYPT_MODE);
-		return new String(Base64.encodeBytes(base));
-	}
-
-	public String encrypt(final String input) throws Exception {
-		return this.encrypt(input.getBytes(this.stringEncoding));
+		return result;
 	}
 
 	/**
-	 * init
+	 * 引数の16進数の文字列をバイト列に変換
 	 * 
-	 * @throws UnsupportedEncodingException 
+	 * @param text 変換したい16進数の文字列
+	 * @return 変換されたバイト列
 	 */
-	public void init() throws UnsupportedEncodingException {
-		this.key = new SecretKeySpec(this.secretKey.getBytes(this.stringEncoding), this.algorithm);
-	}
-
-	/**
-	 * setAlgorithm
-	 * 
-	 * @param algorithm
-	 *            algorithm
-	 */
-	public void setAlgorithm(final String algorithm) {
-		this.algorithm = algorithm;
-	}
-
-	/**
-	 * setSecretKey
-	 * 
-	 * @param secretKey
-	 *            secretKey
-	 */
-	public void setSecretKey(final String secretKey) {
-		this.secretKey = secretKey;
-	}
-
-	/**
-	 * setStringEncoding
-	 * 
-	 * @param stringEncoding
-	 *            stringEncoding
-	 */
-	public void setStringEncoding(final String stringEncoding) {
-		this.stringEncoding = stringEncoding;
-	}
-
-	/**
-	 * doCipher
-	 * 
-	 * @param input
-	 *            input
-	 * @param mode
-	 *            mode
-	 * @return output
-	 * @throws Exception 
-	 */
-	protected byte[] doCipher(final byte[] input, final int mode) throws Exception {
-		final Cipher cipher = Cipher.getInstance(this.algorithm);
-		cipher.init(mode, this.key);
-		return cipher.doFinal(input);
+	private static byte[] getByteArray(String s) {
+	    int len = s.length();
+	    byte[] data = new byte[len / 2];
+	    for (int i = 0; i < len; i += 2) {
+	    	data[i/2] = (byte)((Character.digit(s.charAt(i), 16) << 4) + Character.digit(s.charAt(i+1), 16));
+	    }
+	    return data;
 	}
 }
