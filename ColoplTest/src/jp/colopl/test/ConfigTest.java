@@ -10,16 +10,17 @@ public class ConfigTest extends TestCase {
         "{   \"time\": \"1278841435687\","
          +"\"cookie\": { \"name\": \"pt\","
                        +"\"domain\": \"http://tomo.colopl.jp/\" },"
-            +"\"url\": { \"home\": \"http://tomo.colopl.jp/s/top.do?id=%d&uid=%s\","
-                       +"\"isValidCookie\": \"http://tomo.colopl.jp/c/c/smartphone/api/isValidCookie.json\","
-                       +"\"getColony\": \"http://tomo.colopl.jp/s/c/smartphone/api/getColony.json\","
-                       +"\"signedIn\": \"http://tomo.colopl.jp/s/c/smartphone/api/signedIn.json\","
-                       +"\"signIn\": \"http://tomo.colopl.jp/c/c/smartphone/api/signIn.json\","
-                       +"\"signUp\": \"http://tomo.colopl.jp/c/c/signup\","
-                       +"\"checkIn\": \"http://tomo.colopl.jp/s/c/colonies/%d,%s/smartphone/api/checkIn.json\","
-                       +"\"isValidTicket\": \"http://tomo.colopl.jp/c/c/smartphone/api/isValidTicket.json\","
-                       +"\"changeDeviceWithSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithSettings.json\","
-                       +"\"changeDeviceWithoutSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithoutSettings.json\" }}";
+            +"\"url\": { \"host\": \"http://tomo.colopl.jp\","
+                       +"\"home\": \"/s/top.do?id=%d&uid=%s\","
+                       +"\"isValidCookie\": \"/c/c/smartphone/api/isValidCookie.json\","
+                       +"\"getColony\": \"/s/c/smartphone/api/getColony.json\","
+                       +"\"signedIn\": \"/s/c/smartphone/api/signedIn.json\","
+                       +"\"signIn\": \"/c/c/smartphone/api/signIn.json\","
+                       +"\"signUp\": \"/c/c/signup\","
+                       +"\"checkIn\": \"/s/c/colonies/%d,%s/smartphone/api/checkIn.json\","
+                       +"\"isValidTicket\": \"/c/c/smartphone/api/isValidTicket.json\","
+                       +"\"changeDeviceWithSettings\": \"/c/c/smartphone/api/changeDeviceWithSettings.json\","
+                       +"\"changeDeviceWithoutSettings\": \"/c/c/smartphone/api/changeDeviceWithoutSettings.json\" }}";
 
 	public void testConfig() throws Exception {
 		assertTrue(jp.colopl.Config.set(new JSONObject(json)));
