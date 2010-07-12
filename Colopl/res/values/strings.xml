@@ -34,4 +34,5 @@
     <string name="question">秘密の質問</string>
     <string name="answer">答え</string>
     <string name="password_confirm">パスワードの確認</string>
+    <string name="captcha_value">画像内の数値(8桁)を入力</string>
 </resources>
