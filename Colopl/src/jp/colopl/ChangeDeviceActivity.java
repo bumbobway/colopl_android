@@ -31,7 +31,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String url = input.getText().toString();
-				if (!url.startsWith(Config.url.isValidTicket)) {
+				if (!url.startsWith(Config.url.changeDeviceStartsWith)) {
 					toast(getString(R.string.invalid_change_device_url));
 				} else {
 					ticket     = getParameter(url, "t");
@@ -45,7 +45,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 						postData.add(new BasicNameValuePair("id", platformId));
 
 						try {
-							JSONObject json = new JSONObject(HTTP.post(url, postData));
+							JSONObject json = new JSONObject(HTTP.post(Config.url.isValidTicket, postData));
 							if (json == null) {
 								toast(getString(R.string.server_connection_error));
 							} else if (!json.getString("ticket").equals("valid")) {
@@ -179,20 +179,22 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		String cookie = null;
 		try {
 			JSONObject json = new JSONObject(response);
-			cookie   =  json.getString("cookie");
-			succeed  = (json.getString("result").equals("ok") && cookie != null);
+			succeed = (json.getString("result").equals("ok") && json.getString("cookie") != null);
 			if (!succeed) {
 				String msgs = json.getString("msgs");
 				for (String m : msgs.substring(1, msgs.length()-1).split(",")) {
 					m = m.trim();
 					errorMsgs += m.substring(1, m.length()-1)+"\n";
 				}
+			} else {
+				cookie = json.getString("cookie");
 			}
 		} catch(Exception e) {
 			// ignore
 		}
 
 		if (succeed != true) {
+			toast(getString(R.string.system_error_occurred));
 			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) :  errorMsgs.trim());
 		} else {
 			User user = User.getInstance();
