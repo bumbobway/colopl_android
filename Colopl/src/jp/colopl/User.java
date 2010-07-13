@@ -70,18 +70,18 @@ public class User {
 	}
 
 	/**
-	 * ユーザーID取得
+	 * コロニーID取得
 	 * 
-	 * @return ユーザーID
+	 * @return コロニーID
 	 */
 	public int getId() {
 		return preferences.getInt("id", -1);
 	}
 
 	/**
-	 * ユーザーUID取得
+	 * ユーザーID取得
 	 * 
-	 * @return ユーザーUID
+	 * @return ユーザーID
 	 */
 	public String getUid() {
 		return preferences.getString("uid", null);
