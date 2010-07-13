@@ -75,6 +75,7 @@ public class SignUpActivity extends ColoplActivity {
 
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
+				hideSoftInput(_captcha);
 				String username  = _username.getText().toString();
 				String password  = _password.getText().toString();
 				String password2 = _password2.getText().toString();
