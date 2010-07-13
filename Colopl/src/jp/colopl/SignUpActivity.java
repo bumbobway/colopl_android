@@ -1,49 +1,71 @@
 package jp.colopl;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.MalformedURLException;
-import java.net.URL;
-
-import android.content.Context;
-import android.graphics.drawable.Drawable;
+import android.content.Intent;
 import android.os.Bundle;
-import android.widget.ImageView;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 /**
  * 新規登録Activity
  */
 public class SignUpActivity extends ColoplActivity {
 
+	/* コロプラトップページのURL */
+	private String topUrl;
+
 	// 画面の作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		setContentView(R.layout.sign_up);
+		topUrl = Config.url.home.split("\\?")[0];
 
-		String[] path = Config.url.captcha.split("\\/");
-		Drawable image = ImageOperations(this, Config.url.captcha, path[path.length-1]);
-		ImageView imgView = (ImageView)findViewById(R.id.captcha_image);
-		imgView.setImageDrawable(image);
+		// 新規登録画面を表示
+		setContentView(R.layout.webview);
+		WebView webView = (WebView)findViewById(R.id.webview);
+		webView.clearCache(true);
+		webView.setWebViewClient(new webViewClient());
+		webView.getSettings().setJavaScriptEnabled(true);
+		webView.loadUrl(Config.token.add(Config.url.signUp));
 	}
 
-	private Drawable ImageOperations(Context ctx, String url, String saveFilename) {
-		try {
-			InputStream is = (InputStream) this.fetch(url);
-			Drawable d = Drawable.createFromStream(is, "src");
-			return d;
-		} catch (MalformedURLException e) {
-			e.printStackTrace();
-			return null;
-		} catch (IOException e) {
-			e.printStackTrace();
-			return null;
+	// 新規登録完了時の処理をアプリから管理するwebViewClient
+	private class webViewClient extends WebViewClient {
+		// ログイン
+		private void signIn(String cookie) {
+			try {
+				final User user = User.getInstance();
+				user.setCookie(cookie);
+				if (!user.setColony()) {
+					// システムエラー
+					toast(getString(R.string.system_error_occurred));
+				} else {
+					// ログイン完了
+					finish();
+					Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
+					intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
+					startActivity(intent); 
+				}
+			// ログイン失敗
+			} catch(ServerException e) {
+				toast(getString(R.string.server_connection_error));
+			}
 		}
-	}
 
-	public Object fetch(String address) throws MalformedURLException,IOException {
-		URL url = new URL(address);
-		Object content = url.getContent();
-		return content;
+		// webViewのページ読み込みをOverride
+		// NOTE: このメソッドは、ユーザーが能動的にページ移動した場合にのみ実行されます。
+        //       WebView.loadUrl()や、フォームの送信、リダイレクト等では実行されません
+		@Override
+		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
+			if (url.startsWith(topUrl)) {
+				String cookie = getCookie(Config.cookie.domain, Config.cookie.name);
+				if (cookie == null) {
+					toast(getString(R.string.server_connection_error));
+				} else {
+					signIn(cookie);
+				}
+				return true;
+			}
+			return false;
+		}
 	}
 }

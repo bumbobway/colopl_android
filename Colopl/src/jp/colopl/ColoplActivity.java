@@ -108,7 +108,7 @@ abstract class ColoplActivity extends Activity {
 	 */
 	public void setCookie(String domain, String name, String value) {
 		CookieManager cookieManager = CookieManager.getInstance();
-		String cookieString = name+"="+value+"; domain="+domain;
+		String cookieString = name+"="+value+"; path=/;";
 		cookieManager.setCookie(domain, cookieString); 
 		CookieSyncManager.createInstance(this);
 		CookieSyncManager.getInstance().sync();
