@@ -154,7 +154,7 @@ public class User {
 			} else {
 				return false; // Platformにログインしていない
 			}
-		} catch(JSONException e) {
+		} catch(Exception e) {
 			throw new ServerException();
 		}
 		return false;

@@ -120,7 +120,7 @@ public class SignUpActivity extends ColoplActivity {
 				user.setSid(sid);
 				setCookie(Config.cookie.domain, Config.cookie.name, sid);
 			}
-		} catch(JSONException e) {
+		} catch(Exception e) {
 			succeed = false;
 		}
 

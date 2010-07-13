@@ -133,7 +133,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			if (obj != null) {
 				succeed = obj.getString("result").equals("ok");
 			}
-		} catch(JSONException e) {
+		} catch(Exception e) {
 		}
 
 		// 登録結果の表示

@@ -140,7 +140,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		if (settings != null) {
 			try {
 				return new JSONObject(settings);
-			} catch(JSONException e) {
+			} catch(Exception e) {
 				// ignore
 			}
 		}

@@ -57,7 +57,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 									editAccountSettings();
 								}
 							}
-						} catch(JSONException e) {
+						} catch(Exception e) {
 							toast(getString(R.string.server_connection_error));
 						}
 					}
@@ -188,7 +188,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					errorMsgs += m.substring(1, m.length()-1)+"\n";
 				}
 			}
-		} catch(JSONException e) {
+		} catch(Exception e) {
 			// ignore
 		}
 
