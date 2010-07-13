@@ -47,7 +47,7 @@ public class SignInActivity extends ColoplActivity {
 						} else {
 							finish();
 							Intent intent = new Intent(SignInActivity.this, MainActivity.class);
-							intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
+							intent.putExtra("url", user.addParameters(Config.url.top));
 							startActivity(intent); 
 						}
 					} catch (ServerException e) {

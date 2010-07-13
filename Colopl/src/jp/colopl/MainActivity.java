@@ -12,17 +12,29 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.webkit.WebView;
 
 /**
  * webViewでコロプラを表示するメインActivity
  */
 public class MainActivity extends ColoplActivity implements LocationListener {
+	private User user;
 	private Handler handler = new Handler();
+	private WebView webView;
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
-	private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
-	private static final int MENU_ID_SIGNOUT = (Menu.FIRST + 2);
-	private User user;
+
+	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
+	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
+	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 3);
+	private static final int MENU_ID_HOOD		= (Menu.FIRST + 4);
+	private static final int MENU_ID_SPECIAL	= (Menu.FIRST + 5);
+	private static final int MENU_ID_SETTINGS	= (Menu.FIRST + 6);
+	private static final int MENU_ID_MARKET		= (Menu.FIRST + 7);
+	private static final int MENU_ID_BOARD		= (Menu.FIRST + 8);
+	private static final int MENU_ID_LINK		= (Menu.FIRST + 9);
+	private static final int MENU_ID_HELP		= (Menu.FIRST + 10);
+	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 11);
 
 	// 画面作成時に実行
 	@Override
@@ -31,13 +43,23 @@ public class MainActivity extends ColoplActivity implements LocationListener {
         Intent intent = getIntent();
 		user = User.getInstance();
 		setWebView(intent.getStringExtra("url"));
+		webView = (WebView)findViewById(R.id.webview);
 	}
 
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-		menu.add(Menu.NONE, MENU_ID_CHECKIN, Menu.NONE, R.string.check_in).setIcon(android.R.drawable.ic_menu_myplaces);
-		menu.add(Menu.NONE, MENU_ID_SIGNOUT, Menu.NONE, R.string.sign_out).setIcon(android.R.drawable.ic_menu_revert);
+		menu.add(Menu.NONE, MENU_ID_TOP,      Menu.NONE, R.string.top     ).setIcon(android.R.drawable.btn_star_big_off);
+		menu.add(Menu.NONE, MENU_ID_MAIN,     Menu.NONE, R.string.main    ).setIcon(android.R.drawable.ic_dialog_map);
+		menu.add(Menu.NONE, MENU_ID_CHECK_IN, Menu.NONE, R.string.check_in).setIcon(android.R.drawable.ic_menu_myplaces);
+		menu.add(Menu.NONE, MENU_ID_HOOD,     Menu.NONE, R.string.hood    ).setIcon(android.R.drawable.ic_menu_crop);
+		menu.add(Menu.NONE, MENU_ID_SPECIAL,  Menu.NONE, R.string.special ).setIcon(android.R.drawable.ic_menu_gallery);
+		menu.add(Menu.NONE, MENU_ID_SETTINGS, Menu.NONE, R.string.settings);
+		menu.add(Menu.NONE, MENU_ID_MARKET,   Menu.NONE, R.string.market  );
+		menu.add(Menu.NONE, MENU_ID_BOARD,    Menu.NONE, R.string.board   );
+		menu.add(Menu.NONE, MENU_ID_LINK,     Menu.NONE, R.string.link    );
+		menu.add(Menu.NONE, MENU_ID_HELP,     Menu.NONE, R.string.help    );
+		menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
 		return super.onCreateOptionsMenu(menu); 
 	}
 
@@ -45,11 +67,37 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
 		switch (item.getItemId()) {
-			case MENU_ID_CHECKIN:
+			case MENU_ID_TOP:
+				webView.loadUrl(user.addParameters(Config.url.top));
+				return true;
+			case MENU_ID_MAIN:
+				webView.loadUrl(user.addParameters(Config.url.main));
+				return true;
+			case MENU_ID_CHECK_IN:
 				requestLocationUpdates(null);
 				return true;
-
-			case MENU_ID_SIGNOUT:
+			case MENU_ID_HOOD:
+				webView.loadUrl(user.addParameters(Config.url.hood));
+				return true;
+			case MENU_ID_SPECIAL:
+				webView.loadUrl(user.addParameters(Config.url.special));
+				return true;
+			case MENU_ID_SETTINGS:
+				webView.loadUrl(user.addParameters(Config.url.setting));
+				return true;
+			case MENU_ID_MARKET:
+				webView.loadUrl(user.addParameters(Config.url.market));
+				return true;
+			case MENU_ID_BOARD:
+				webView.loadUrl(user.addParameters(Config.url.board));
+				return true;
+			case MENU_ID_LINK:
+				webView.loadUrl(user.addParameters(Config.url.link));
+				return true;
+			case MENU_ID_HELP:
+				webView.loadUrl(user.addParameters(Config.url.help));
+				return true;
+			case MENU_ID_SIGN_OUT:
 				user.signOut();
 				finish();
 				startActivity(new Intent(MainActivity.this, AuthActivity.class));
@@ -125,10 +173,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
-						finish();
-						Intent intent = new Intent(MainActivity.this, MainActivity.class);
-						intent.putExtra("url", response.trim());
-						startActivity(intent); 
+						webView.loadUrl(response.trim());
 					}
 				});
 			} else {

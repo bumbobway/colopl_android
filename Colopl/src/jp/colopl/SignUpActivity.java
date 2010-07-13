@@ -22,9 +22,6 @@ import android.widget.ImageView;
  */
 public class SignUpActivity extends ColoplActivity {
 
-	/* コロプラトップページのURL */
-	private String topUrl;
-
 	/**
 	 * 新規登録フォーム用のValidatorを返す
 	 * 
@@ -52,7 +49,6 @@ public class SignUpActivity extends ColoplActivity {
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		topUrl = Config.url.home.split("\\?")[0];
 		setContentView(R.layout.sign_up);
 
 		// キャプチャ画像
@@ -151,7 +147,7 @@ public class SignUpActivity extends ColoplActivity {
 					// ログイン完了
 					finish();
 					Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
-					intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
+					intent.putExtra("url", user.addParameters(Config.url.top));
 					startActivity(intent); 
 				}
 			// ログイン失敗
@@ -165,7 +161,7 @@ public class SignUpActivity extends ColoplActivity {
         //       WebView.loadUrl()や、フォームの送信、リダイレクト等では実行されません
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
-			if (url.startsWith(topUrl)) {
+			if (url.startsWith(Config.url.top)) {
 				String cookie = getCookie(Config.cookie.domain, Config.cookie.name);
 				if (cookie == null) {
 					toast(getString(R.string.server_connection_error));

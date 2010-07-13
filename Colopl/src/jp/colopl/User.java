@@ -158,4 +158,15 @@ public class User {
 		}
 		return false;
 	}
+
+	/**
+	 * 引数のURLにidとuid等のユーザー情報パラメーターを付与したものを返す
+	 * 
+	 * @param URL 
+	 * @return ユーザー情報パラメーターを付与したURL
+	 */
+	public String addParameters(String url) {
+		return url += ((url.indexOf("?") == -1) ? "?" : "&")
+			+"id="+String.valueOf(getId())+"&uid="+String.valueOf(getUid());
+	}
 }

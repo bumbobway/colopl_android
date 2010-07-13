@@ -120,7 +120,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		dismissProgressDialog();
 		if (signedIn) { // ログイン済み
 			Intent intent = new Intent(StartActivity.this, MainActivity.class);
-			intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
+			intent.putExtra("url", user.addParameters(Config.url.top));
 			startActivity(intent); 
 		} else {        // ログインしていない
 			startActivity(new Intent(this, AuthActivity.class));

@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="top">トップ</string>
+    <string name="main">メイン</string>
+    <string name="check_in">位置登録</string>
+    <string name="hood">ご近所様</string>
+    <string name="special">特集</string>
+    <string name="settings">各種設定</string>
+    <string name="market">アイテム市場</string>
+    <string name="board">掲示板</string>
+    <string name="link">リンク</string>
+    <string name="help">ヘルプ</string>
+    <string name="sign_out">ログアウト</string>
     <string name="submit">送信</string>
     <string name="cancel">キャンセル</string>
     <string name="app_name">コロニーな生活☆PLUS</string>
-    <string name="check_in">位置登録</string>
     <string name="build">建設</string>
     <string name="error">エラー</string>
     <string name="retry">再試行</string>
@@ -17,7 +27,6 @@
     <string name="use_wifi">WIFIを利用</string>
     <string name="sign_in">ログイン</string>
     <string name="sign_up">新規登録</string>
-    <string name="sign_out">ログアウト</string>
     <string name="change_device">機種変更</string>
     <string name="invalid_change_device_url">機種変更URLが不正です</string>
     <string name="username">ユーザー名</string>
