@@ -52,9 +52,9 @@ public class User {
 	 * @return ユーザーが認証済みかどうか
      */
 	public boolean isSignedIn () {
-		if (preferences.getInt   ("id",       -1) ==   -1
-		||	preferences.getString("uid",    null) == null
-        ||  preferences.getString("cookie", null) == null
+		if (preferences.getInt   ("id",    -1) ==   -1
+		||	preferences.getString("uid", null) == null
+        ||  preferences.getString("sid", null) == null
 		) {
 			return false;
 		}
@@ -62,12 +62,12 @@ public class User {
 	}
 
 	/**
-	 * cookie session id取得
+	 * Session idの取得
 	 * 
-	 * @return cookie session id
+	 * @return session id
 	 */
-	public String getCookie() {
-		return preferences.getString("cookie", null);
+	public String getSid() {
+		return preferences.getString("sid", null);
 	}
 
 	/**
@@ -89,12 +89,12 @@ public class User {
 	}
 
 	/**
-	 * cookie session idのセット
+	 * session idのセット
 	 * 
-	 * @param cookie session id
+	 * @param session id
 	 */
-	public void setCookie(String cookie) {
-		this.editor.putString("cookie", cookie);
+	public void setSid(String sid) {
+		this.editor.putString("sid", sid);
 		this.editor.commit();
 	}
 
@@ -135,7 +135,7 @@ public class User {
 	 * @return true:成功 / false:失敗
 	 */
 	public boolean setColony() throws ServerException {
-		String cookie = Config.cookie.name+"="+this.getCookie();
+		String cookie = Config.cookie.name+"="+this.getSid();
 		String contents = HTTP.get(Config.url.getColony, cookie);
 		if (contents == null) {
 			throw new ServerException();

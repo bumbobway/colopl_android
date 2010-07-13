@@ -17,14 +17,14 @@ public class UserTest extends ActivityInstrumentationTestCase2<StartActivity> {
 		// ログアウト確認
 		user.signOut();
 		assertEquals(false, user.isSignedIn());
-		assertEquals(null, user.getCookie());
+		assertEquals(null, user.getSid());
 		assertEquals(-1, user.getId());
 		assertEquals(null, user.getUid());
 
 		// ログイン確認（サーバー側の処理は除く）
 		String cookieValue = "cookieValue";
-		user.setCookie(cookieValue);
-		assertEquals(cookieValue, user.getCookie());
+		user.setSid(cookieValue);
+		assertEquals(cookieValue, user.getSid());
 		int id = 3;
 		user.setId(id);
 		assertEquals(id, user.getId());
@@ -35,7 +35,7 @@ public class UserTest extends ActivityInstrumentationTestCase2<StartActivity> {
 		// 再度ログイン確認
 		user.signOut();
 		assertEquals(false, user.isSignedIn());
-		assertEquals(null, user.getCookie());
+		assertEquals(null, user.getSid());
 		assertEquals(-1, user.getId());
 		assertEquals(null, user.getUid());
 	}

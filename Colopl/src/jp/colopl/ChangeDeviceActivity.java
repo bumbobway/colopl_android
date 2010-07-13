@@ -196,7 +196,8 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) :  errorMsgs.trim());
 		} else {
 			User user = User.getInstance();
-			user.setCookie(cookie);
+			user.setSid(cookie);
+			setCookie(Config.cookie.domain, Config.cookie.name, cookie);
 			try {
 				if (!user.setColony()) {
 					toast(getString(R.string.system_error_occurred));
