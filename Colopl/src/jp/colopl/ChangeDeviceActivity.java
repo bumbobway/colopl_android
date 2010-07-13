@@ -193,7 +193,6 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		}
 
 		if (succeed != true) {
-			toast(getString(R.string.system_error_occurred));
 			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) :  errorMsgs.trim());
 		} else {
 			User user = User.getInstance();

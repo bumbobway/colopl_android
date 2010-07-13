@@ -45,10 +45,10 @@ public class SignInActivity extends ColoplActivity {
 						if (!setCookie(name, pass) || !user.setColony()) {
 							toast(getString(R.string.system_error_occurred));
 						} else {
+							finish();
 							Intent intent = new Intent(SignInActivity.this, MainActivity.class);
 							intent.putExtra("url", String.format(Config.url.home, user.getId(), user.getUid()));
 							startActivity(intent); 
-							finish();
 						}
 					} catch (ServerException e) {
 						toast(getString(R.string.server_connection_error));

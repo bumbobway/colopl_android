@@ -1,10 +1,5 @@
 package jp.colopl;
 
-import java.util.ArrayList;
-import java.util.List;
-import org.apache.http.NameValuePair;
-import org.apache.http.message.BasicNameValuePair;
-import org.json.JSONObject;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -27,12 +22,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private LocationManager locationManager;
 	private static final int MENU_ID_CHECKIN = (Menu.FIRST + 1);
 	private static final int MENU_ID_SIGNOUT = (Menu.FIRST + 2);
+	private User user;
 
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
         Intent intent = getIntent();
+		user = User.getInstance();
 		setWebView(intent.getStringExtra("url"));
 	}
 
@@ -53,7 +50,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				return true;
 
 			case MENU_ID_SIGNOUT:
-				User user = User.getInstance();
 				user.signOut();
 				finish();
 				startActivity(new Intent(MainActivity.this, AuthActivity.class));
@@ -107,45 +103,40 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		float accuracy = location.getAccuracy();
 		if (accuracy > 3000) return;
 
-		// 位置登録の為のJSON文字列生成
-		String json =
-			"{\"latitude\":\""+String.valueOf(location.getLatitude())+"\", "+
-			 "\"longitude\":\""+String.valueOf(location.getLongitude())+"\", "+
-			 "\"accuracy\":\""+String.valueOf(accuracy)+"\", "+"\"}";
-
-		// JSON文字列をAESで暗号化
-		String encryptedJson = null;
-		try {
-			encryptedJson = Crypto.encrypt(json);
-		} catch(Exception e) {
-			toast(getString(R.string.system_error_occurred));
-			removeLocationUpdates();
-			return;
-		}
-
-		// サーバーに位置データをPOSTして結果を取得
-		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
-		postData.add(new BasicNameValuePair("location", encryptedJson));
-		Boolean succeed = false;
-		try {
-			JSONObject obj = new JSONObject(HTTP.post(Config.url.checkIn, postData));
-			if (obj != null) {
-				succeed = obj.getString("result").equals("ok");
-			}
-		} catch(Exception e) {
-		}
-
-		// 登録結果の表示
-		final String message = (succeed ? "成功" : "失敗");
-		handler.post(new Runnable() {
-			@Override
-			public void run() {
-				toast("登録結果:"+message); // TODO
-			}
-		});
-
 		// 位置情報のアップデートを中止
 		removeLocationUpdates();
+
+		String json =
+			"[{ \"coords\":{ \"accuracy\":"+String.valueOf(accuracy)
+			+", \"altitude\":"+String.valueOf(location.getAltitude())
+			+", \"altitudeAccuracy\":null"
+			+", \"heading\":"+String.valueOf(location.getBearing())
+			+", \"latitude\":"+String.valueOf(location.getLatitude())
+			+", \"longitude\":"+String.valueOf(location.getLongitude())
+			+", \"speed\":"+String.valueOf(location.getSpeed())
+			+" }, \"timestamp\":"+String.valueOf(location.getTime())+"}]";
+
+		try {
+			json = Crypto.encrypt(json);
+			String cookie = Config.cookie.name+"="+user.getSid();
+			String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid())+"&location="+json;
+			final String response = HTTP.get(Config.url.checkIn+param, cookie);
+			if (response.startsWith("http")) {
+				handler.post(new Runnable() {
+					@Override
+					public void run() {
+						finish();
+						Intent intent = new Intent(MainActivity.this, MainActivity.class);
+						intent.putExtra("url", response.trim());
+						startActivity(intent); 
+					}
+				});
+			} else {
+				toast(getString(R.string.system_error_occurred));
+			}
+		} catch(Exception e) {
+			toast(getString(R.string.system_error_occurred));
+		}
 	}
 
 	// LocationListenerの実装に必要なメソッド
