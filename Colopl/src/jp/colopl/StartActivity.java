@@ -1,6 +1,5 @@
 package jp.colopl;
 
-import org.json.JSONException;
 import org.json.JSONObject;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;

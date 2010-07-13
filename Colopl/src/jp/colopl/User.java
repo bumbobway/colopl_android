@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
 import org.json.JSONObject;
-import org.json.JSONException;
 
 public class User {
 
