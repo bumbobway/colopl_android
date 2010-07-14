@@ -156,18 +156,14 @@ public class SignUpActivity extends ColoplActivity {
 			}
 		}
 
-		// webViewのページ読み込みをOverride
+		// webViewのページ読み込みをOverrideして、アプリの認証処理を実行
 		// NOTE: このメソッドは、ユーザーが能動的にページ移動した場合にのみ実行されます。
         //       WebView.loadUrl()や、フォームの送信、リダイレクト等では実行されません
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
-			if (url.startsWith(Config.url.top)) {
-				String cookie = getCookie(Config.cookie.domain, Config.cookie.name);
-				if (cookie == null) {
-					toast(getString(R.string.server_connection_error_occurred));
-				} else {
-					signIn(cookie);
-				}
+			String cookie = getCookie(Config.cookie.domain, Config.cookie.name);
+			if (cookie != null) {
+				signIn(cookie);
 				return true;
 			}
 			return false;
