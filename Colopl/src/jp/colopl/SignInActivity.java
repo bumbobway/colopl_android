@@ -42,7 +42,7 @@ public class SignInActivity extends ColoplActivity {
 					toast(validator.getErrorMessages());
 				} else {
 					try {
-						if (!setCookie(name, pass) || !user.setColony()) {
+						if (!setValidSid(name, pass) || !user.setColony()) {
 							toast(getString(R.string.system_error_occurred));
 						} else {
 							finish();
@@ -59,30 +59,20 @@ public class SignInActivity extends ColoplActivity {
 	}
 
 	/**
-	 * validなcookieをセットして、結果を返す
+	 * validなSession IDをセットして、認証結果を返す
 	 * 
 	 * @param  username ユーザー名
 	 * @param  password パスワード
 	 * @return 結果
 	 */
-	private boolean setCookie(String username, String password) {
-		try {
-			String content = HTTP.get(Config.url.isValidCookie, null);
-			JSONObject obj = new JSONObject(content);
-			if (obj != null && obj.getString("result").equals("ok")) {
-				return true; // 既にvalidなcookieがセット済み
-			}
-		} catch(Exception e) {
-		}
-
+	private boolean setValidSid(String username, String password) {
 		String sid = this.getSid(username, password);
-		// 失敗
+
 		if (sid == null) {
 			return false;
-		// 成功
 		} else {
 			user.setSid(sid);
-			super.setCookie(Config.cookie.domain, Config.session.name, sid);
+			setCookie(Config.cookie.domain, Config.session.name, sid);
 			return true;
 		}
 	}
