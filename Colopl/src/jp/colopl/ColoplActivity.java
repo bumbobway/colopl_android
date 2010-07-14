@@ -14,6 +14,9 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+/**
+ * アプリ共通の抽象化Activityクラス (全てのActivityで継承)
+ */
 abstract class ColoplActivity extends Activity {
 
 	// 画面作成時に実行
