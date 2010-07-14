@@ -145,6 +145,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	}
 
 	// 現在位置取得時に実行
+    @Override
 	public void onLocationChanged(Location location) {
 		// 3km以上の精度は有効とみなさない
 		float accuracy = location.getAccuracy();
@@ -181,9 +182,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	}
 
 	// LocationListenerの実装に必要なメソッド
-	public void onProviderDisabled(String provider) {}
-	public void onProviderEnabled(String provider) {}
-	public void onStatusChanged(String provider, int status, Bundle extras) {}
+	@Override public void onProviderDisabled(String provider) {}
+	@Override public void onProviderEnabled(String provider) {}
+	@Override public void onStatusChanged(String provider, int status, Bundle extras) {}
 
 	// Location listeningを中止
 	private void removeLocationUpdates() {
