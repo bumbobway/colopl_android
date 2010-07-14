@@ -27,6 +27,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		thread.start();
 	}
 
+	@Override
 	public void run() {
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、5秒待つ）
 		NetworkInfo net;
