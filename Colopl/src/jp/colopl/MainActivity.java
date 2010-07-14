@@ -202,6 +202,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
 			if (webView.canGoBack()) {
 				webView.goBack();
+			} else {
+				finish();
 			}
 			return true;
 		}
