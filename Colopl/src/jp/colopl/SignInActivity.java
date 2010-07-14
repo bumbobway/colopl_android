@@ -75,26 +75,26 @@ public class SignInActivity extends ColoplActivity {
 		} catch(Exception e) {
 		}
 
-		String cookie = this.getCookie(username, password);
+		String sid = this.getSid(username, password);
 		// 失敗
-		if (cookie == null) {
+		if (sid == null) {
 			return false;
 		// 成功
 		} else {
-			user.setSid(cookie);
-			super.setCookie(Config.cookie.domain, Config.session.name, cookie);
+			user.setSid(sid);
+			super.setCookie(Config.cookie.domain, Config.session.name, sid);
 			return true;
 		}
 	}
 
 	/**
-	 * 引数のusernameとpasswordでPlatform認証を行い、成功時にログインクッキーの値を返す
+	 * 引数のusernameとpasswordでPlatform認証を行い、成功時にSession IDを返す
 	 * 
 	 * @param  username ユーザー名
 	 * @param  password パスワード
-	 * @return ログインクッキーの値
+	 * @return Session ID
 	 */
-	public String getCookie(String username, String password) {
+	public String getSid(String username, String password) {
 		// ログイン情報をpost
 		CookieSyncManager.createInstance(this);
 		CookieManager.getInstance().removeAllCookie();
@@ -107,9 +107,9 @@ public class SignInActivity extends ColoplActivity {
 		try {
 			JSONObject json = new JSONObject(contents);
 			if (json != null && json.getString("result").equals("ok")) {
-				String cookie = json.getString("token");
-				if (cookie != null) {
-					return cookie;
+				String sid = json.getString("token");
+				if (sid != null) {
+					return sid;
 				} else {
 					toast(getString(R.string.server_connection_error_occurred));
 				}

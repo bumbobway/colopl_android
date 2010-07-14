@@ -136,10 +136,10 @@ public class SignUpActivity extends ColoplActivity {
 	// コロニー作成完了時の処理をアプリから監視するwebViewClient
 	private class webViewClient extends WebViewClient {
 		// ログイン
-		private void signIn(String cookie) {
+		private void signIn(String sid) {
 			try {
 				final User user = User.getInstance();
-				user.setSid(cookie);
+				user.setSid(sid);
 				if (!user.setColony()) {
 					// システムエラー
 					toast(getString(R.string.system_error_occurred));
@@ -161,9 +161,9 @@ public class SignUpActivity extends ColoplActivity {
         //       WebView.loadUrl()や、フォームの送信、リダイレクト等では実行されません
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
-			String cookie = getCookie(Config.cookie.domain, Config.session.name);
-			if (cookie != null) {
-				signIn(cookie);
+			String sid = getCookie(Config.cookie.domain, Config.session.name);
+			if (sid != null) {
+				signIn(sid);
 				return true;
 			}
 			return false;

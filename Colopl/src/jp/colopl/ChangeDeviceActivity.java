@@ -175,10 +175,10 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	public void handleServerResponse(String response) {
 		Boolean succeed = false;
 		String errorMsgs = "";
-		String cookie = null;
+		String sid = null;
 		try {
 			JSONObject json = new JSONObject(response);
-			succeed = (json.getString("result").equals("ok") && json.getString("cookie") != null);
+			succeed = (json.getString("result").equals("ok") && json.getString("sid") != null);
 			if (!succeed) {
 				// 整形前(msgs): ["msg1", "msg2", "msg3"]
 				// 整形後(errorMsgs): "msg1\nmsg2\nmsg3\n"
@@ -188,7 +188,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					errorMsgs += m.substring(1, m.length()-1)+"\n";
 				}
 			} else {
-				cookie = json.getString("cookie");
+				sid = json.getString("sid");
 			}
 		} catch(Exception e) {
 			// ignore
@@ -198,8 +198,8 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) :  errorMsgs.trim());
 		} else {
 			User user = User.getInstance();
-			user.setSid(cookie);
-			setCookie(Config.cookie.domain, Config.session.name, cookie);
+			user.setSid(sid);
+			setCookie(Config.cookie.domain, Config.session.name, sid);
 			try {
 				if (!user.setColony()) {
 					toast(getString(R.string.system_error_occurred));
