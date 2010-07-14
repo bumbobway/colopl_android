@@ -46,7 +46,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 						try {
 							JSONObject json = new JSONObject(HTTP.post(Config.url.isValidTicket, postData));
 							if (json == null) {
-								toast(getString(R.string.server_connection_error));
+								toast(getString(R.string.server_connection_error_occurred));
 							} else if (!json.getString("ticket").equals("valid")) {
 								toast(getString(R.string.invalid_change_device_url));
 							} else {
@@ -57,7 +57,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 								}
 							}
 						} catch(Exception e) {
-							toast(getString(R.string.server_connection_error));
+							toast(getString(R.string.server_connection_error_occurred));
 						}
 					}
 				}

@@ -84,8 +84,8 @@ public class StartActivity extends ColoplActivity implements Runnable {
 					@Override
 					public void run() {
 						new AlertDialog.Builder(StartActivity.this)
-							.setTitle(getString(R.string.error))
-							.setMessage(getString(R.string.server_connection_error))
+							.setTitle(getString(R.string.server_connection_error))
+							.setMessage(getString(R.string.server_connection_error_occurred))
 							.setCancelable(true)
 							.setNeutralButton(R.string.quit_app,
 							  new DialogInterface.OnClickListener() {

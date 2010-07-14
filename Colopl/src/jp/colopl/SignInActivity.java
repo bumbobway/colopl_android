@@ -51,7 +51,7 @@ public class SignInActivity extends ColoplActivity {
 							startActivity(intent); 
 						}
 					} catch (ServerException e) {
-						toast(getString(R.string.server_connection_error));
+						toast(getString(R.string.server_connection_error_occurred));
 					}
 				}
 			}
@@ -111,7 +111,7 @@ public class SignInActivity extends ColoplActivity {
 				if (cookie != null) {
 					return cookie;
 				} else {
-					toast(getString(R.string.server_connection_error));
+					toast(getString(R.string.server_connection_error_occurred));
 				}
 			} else {
 				toast(json.getString("msg").trim());

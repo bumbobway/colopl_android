@@ -152,7 +152,7 @@ public class SignUpActivity extends ColoplActivity {
 				}
 			// ログイン失敗
 			} catch(ServerException e) {
-				toast(getString(R.string.server_connection_error));
+				toast(getString(R.string.server_connection_error_occurred));
 			}
 		}
 
@@ -164,7 +164,7 @@ public class SignUpActivity extends ColoplActivity {
 			if (url.startsWith(Config.url.top)) {
 				String cookie = getCookie(Config.cookie.domain, Config.cookie.name);
 				if (cookie == null) {
-					toast(getString(R.string.server_connection_error));
+					toast(getString(R.string.server_connection_error_occurred));
 				} else {
 					signIn(cookie);
 				}
