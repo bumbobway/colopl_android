@@ -46,6 +46,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 							.setTitle(getString(R.string.network_error))
 							.setMessage(getString(R.string.network_error_occurred))
 							.setCancelable(true)
+							// 再試行
 							.setNeutralButton(R.string.retry,
 							  new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface dialog, int whichButton){
@@ -58,6 +59,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 									thread.start();
 								}
 							})
+							// アプリ終了
 							.setNegativeButton(R.string.quit_app,
 							  new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface dialog, int whichButton){
@@ -69,7 +71,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				});
 				return;
 			}
-			try { Thread.sleep(1000); } catch(Exception e) {} 
+			try { Thread.sleep(1000); } catch(Exception e) {}
 		}
 
 		// サーバーから設定情報の取得
