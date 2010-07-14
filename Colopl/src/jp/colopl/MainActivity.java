@@ -73,7 +73,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				webView.loadUrl(user.addParameters(Config.url.main));
 				return true;
 			case MENU_ID_CHECK_IN:
-				requestLocationUpdates(null);
+				if (MainActivity.this.isEmulator()) {
+					toast(getString(R.string.emulator_is_not_allowed));
+				} else {
+					requestLocationUpdates(null);
+				}
 				return true;
 			case MENU_ID_HOOD:
 				webView.loadUrl(user.addParameters(Config.url.hood));

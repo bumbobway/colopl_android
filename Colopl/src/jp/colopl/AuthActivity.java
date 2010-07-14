@@ -26,13 +26,21 @@ public class AuthActivity extends ColoplActivity {
 		// 新規登録ボタン押下時
 		this.findViewById(R.id.signUp).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				startActivity(new Intent(AuthActivity.this, SignUpActivity.class));
+				if (AuthActivity.this.isEmulator()) {
+					toast(getString(R.string.emulator_is_not_allowed));
+				} else {
+					startActivity(new Intent(AuthActivity.this, SignUpActivity.class));
+				}
 			}
 		});
 		// 機種変更ボタン押下時
 		this.findViewById(R.id.changeDevice).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				startActivity(new Intent(AuthActivity.this, ChangeDeviceActivity.class));
+				if (AuthActivity.this.isEmulator()) {
+					toast(getString(R.string.emulator_is_not_allowed));
+				} else {
+					startActivity(new Intent(AuthActivity.this, ChangeDeviceActivity.class));
+				}
 			}
 		});
 	}

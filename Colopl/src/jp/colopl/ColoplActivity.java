@@ -122,4 +122,14 @@ abstract class ColoplActivity extends Activity {
 		InputMethodManager im = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
 		im.hideSoftInputFromWindow(view.getWindowToken(), 0);
 	}
+
+	/**
+	 * デバイスがエミュレーターかどうかを判定
+	 * 
+	 * @return returns true if the current device is an emulator
+	 */
+	public boolean isEmulator() {
+		 // TODO: implement
+		 return false;
+	}
 }
