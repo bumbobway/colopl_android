@@ -153,7 +153,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public void onLocationChanged(Location location) {
 		// 3km以上の精度は有効とみなさない
 		float accuracy = location.getAccuracy();
-		if (accuracy > 3000) return;
+		if (accuracy > Config.location.accuracy) return;
 
 		// 位置情報のアップデートを中止
 		removeLocationUpdates();
@@ -172,7 +172,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		// 位置登録実行
 		try {
 			json = Crypto.encrypt(json);
-			String cookie = Config.cookie.name+"="+user.getSid();
+			String cookie = Config.session.name+"="+user.getSid();
 			String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid())+"&location="+json;
 			final String response = HTTP.get(Config.url.checkIn+param, cookie);
 			if (response.startsWith("http")) {

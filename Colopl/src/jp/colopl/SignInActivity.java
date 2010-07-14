@@ -82,7 +82,7 @@ public class SignInActivity extends ColoplActivity {
 		// 成功
 		} else {
 			user.setSid(cookie);
-			super.setCookie(Config.cookie.domain, Config.cookie.name, cookie);
+			super.setCookie(Config.cookie.domain, Config.session.name, cookie);
 			return true;
 		}
 	}

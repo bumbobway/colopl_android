@@ -114,7 +114,7 @@ public class SignUpActivity extends ColoplActivity {
 				String sid = json.getString("token");
 				User user = User.getInstance();
 				user.setSid(sid);
-				setCookie(Config.cookie.domain, Config.cookie.name, sid);
+				setCookie(Config.cookie.domain, Config.session.name, sid);
 			}
 		} catch(Exception e) {
 			succeed = false;
@@ -161,7 +161,7 @@ public class SignUpActivity extends ColoplActivity {
         //       WebView.loadUrl()や、フォームの送信、リダイレクト等では実行されません
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
-			String cookie = getCookie(Config.cookie.domain, Config.cookie.name);
+			String cookie = getCookie(Config.cookie.domain, Config.session.name);
 			if (cookie != null) {
 				signIn(cookie);
 				return true;

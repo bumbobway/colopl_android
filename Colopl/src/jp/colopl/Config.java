@@ -13,10 +13,20 @@ public class Config {
 			isValidCookie, getColony, signedIn, signIn, signUp, captcha, checkIn, isValidTicket,
 			changeDeviceStartsWith, changeDeviceWithSettings, changeDeviceWithoutSettings;
 	}
+	// Session
+	public static class session {
+		// セッションキーの名前
+		public static String name;
+	}
 	// Cookie
 	public static class cookie {
-		// サーバーから取得したCookie情報をセット
-		public static String name, domain;
+		// クッキーを有効にするドメイン
+		public static String domain;
+	}
+	// Location
+	public static class location {
+		// 許容する位置情報の精度
+		public static int accuracy;
 	}
 	// HTTPタイムアウト (ミリ秒)
 	public static class httpTimeout {
@@ -32,7 +42,7 @@ public class Config {
 	// Request token
 	public static class token {
 		// Request tokenのパラメーター名
-		public static String name = "androidRequestToken";
+		public static String name;
 
 		// Request tokenの生成
 		public static String generate() {
@@ -60,11 +70,12 @@ public class Config {
 			if (time < 1278509264436L) return false;
 			Config.time.diff = System.currentTimeMillis()-time;
 
-			JSONObject cookie = settings.getJSONObject("cookie");
-			if (cookie != null) {
-				Config.cookie.name   = cookie.getString("name");
-				Config.cookie.domain = cookie.getString("domain");
-			}
+			Config.location.accuracy = Integer.valueOf(settings.getJSONObject("location").getString("accuracy"));
+			if (Config.location.accuracy == 0) return false;
+
+			Config.session.name  = settings.getJSONObject("session").getString("name");
+			Config.token.name    = settings.getJSONObject("token").getString("name");
+			Config.cookie.domain = settings.getJSONObject("cookie").getString("domain");
 			JSONObject url = settings.getJSONObject("url");
 			if (url != null) {
 				String[] fields = {

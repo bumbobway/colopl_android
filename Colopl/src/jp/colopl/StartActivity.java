@@ -109,7 +109,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		User user = User.getInstance();
 		String cookie = user.getSid();
 		if (cookie != null) {
-			setCookie(Config.cookie.domain, Config.cookie.name, cookie);
+			setCookie(Config.cookie.domain, Config.session.name, cookie);
 		}
 
 		// 認証
