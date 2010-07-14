@@ -4,16 +4,16 @@
       android:versionCode="1"
       android:versionName="1.0">
     <application android:icon="@drawable/icon" android:label="@string/app_name" android:debuggable="true">
-        <activity android:name=".StartActivity" android:label="@string/app_name" android:clearTaskOnLaunch="true">
+        <activity android:name=".StartActivity" android:label="@string/app_name" android:clearTaskOnLaunch="true" android:configChanges="orientation">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".AuthActivity" />
-        <activity android:name=".SignUpActivity" />
-        <activity android:name=".SignInActivity" />
-        <activity android:name=".ChangeDeviceActivity" />
+        <activity android:name=".AuthActivity" android:configChanges="orientation" />
+        <activity android:name=".SignUpActivity" android:configChanges="orientation" />
+        <activity android:name=".SignInActivity" android:configChanges="orientation" />
+        <activity android:name=".ChangeDeviceActivity" android:configChanges="orientation" />
         <activity android:name=".MainActivity" android:configChanges="orientation" />
     </application>
     <uses-permission android:name="android.permission.INTERNET" />
