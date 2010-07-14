@@ -155,6 +155,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		// 位置情報のアップデートを中止
 		removeLocationUpdates();
 
+		// 位置情報
 		String json =
 			"[{ \"coords\":{ \"accuracy\":"+String.valueOf(accuracy)
 			+", \"altitude\":"+String.valueOf(location.getAltitude())
@@ -165,6 +166,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			+", \"speed\":"+String.valueOf(location.getSpeed())
 			+" }, \"timestamp\":"+String.valueOf(location.getTime())+"}]";
 
+		// 位置登録実行
 		try {
 			json = Crypto.encrypt(json);
 			String cookie = Config.cookie.name+"="+user.getSid();
