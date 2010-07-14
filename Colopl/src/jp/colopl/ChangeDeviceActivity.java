@@ -180,6 +180,8 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			JSONObject json = new JSONObject(response);
 			succeed = (json.getString("result").equals("ok") && json.getString("cookie") != null);
 			if (!succeed) {
+				// 整形前(msgs): ["msg1", "msg2", "msg3"]
+				// 整形後(errorMsgs): "msg1\nmsg2\nmsg3\n"
 				String msgs = json.getString("msgs");
 				for (String m : msgs.substring(1, msgs.length()-1).split(",")) {
 					m = m.trim();
