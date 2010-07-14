@@ -20,18 +20,7 @@ abstract class ColoplActivity extends Activity {
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		requestWindowFeature(Window.FEATURE_CUSTOM_TITLE);
-	}
-
-	/**
-	 * 共通のタイトルバーと共に、引数のlayout resourceを表示
-	 * 
-	 * @param layoutResID Resource ID to be inflated.
-	 */
-	@Override
-	public void setContentView(int layoutResID) {
-		getWindow().setContentView(layoutResID);
-		getWindow().setFeatureInt(Window.FEATURE_CUSTOM_TITLE, R.layout.title);
+		requestWindowFeature(Window.FEATURE_NO_TITLE);
 	}
 
 	/**
