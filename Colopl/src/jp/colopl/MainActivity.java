@@ -94,7 +94,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				webView.loadUrl(user.addParameters(Config.url.link));
 				return true;
 			case MENU_ID_HELP:
-				webView.loadUrl(user.addParameters(Config.url.help));
+				webView.loadUrl(String.format(Config.url.help, user.getId(), user.getUid()));
 				return true;
 			case MENU_ID_SIGN_OUT:
 				user.signOut();
