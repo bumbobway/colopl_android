@@ -2,7 +2,6 @@ package jp.colopl;
 
 import org.json.JSONObject;
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -15,30 +14,18 @@ import android.os.Handler;
  * アプリ起動時に実行するActivity
  */
 public class StartActivity extends ColoplActivity implements Runnable {
-	ProgressDialog progressDialog;
 	private Handler handler = new Handler();
 
     @Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		setContentView(R.layout.webview);
+		setContentView(R.layout.start);
 
 		Thread thread = new Thread(this);
 		thread.start();
 	}
 
 	public void run() {
-		// プログレスバーの表示
-		handler.post(new Runnable() {
-			@Override
-			public void run() {
-				progressDialog = new ProgressDialog(StartActivity.this);
-				progressDialog.setIndeterminate(true);
-				progressDialog.setMessage(getString(R.string.waiting_for_network));
-				progressDialog.show();
-			}
-		});
-
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、6秒待つ）
 		NetworkInfo net;
 		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -48,7 +35,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			if (net != null && net.isConnected()) {
 				break;
 			} else if (i == times-1) {
-				dismissProgressDialog();
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
@@ -84,7 +70,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			if (settings != null && Config.set(settings)) {
 				break;
 			} else if (i == times-1) {
-				dismissProgressDialog();
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
@@ -117,7 +102,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		// 認証
 		boolean signedIn = false;
 		try { signedIn = cookie != null && user.setColony(); } catch(Exception e) {}
-		dismissProgressDialog();
 		if (signedIn) { // ログイン済み
 			Intent intent = new Intent(StartActivity.this, MainActivity.class);
 			intent.putExtra("url", user.addParameters(Config.url.top));
@@ -144,19 +128,5 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			}
 		}
 		return null;
-	}
-
-	/**
-	 * Progress dialogを消す
-	 */
-	private void dismissProgressDialog() {
-		handler.post(new Runnable() {
-			@Override
-			public void run() {
-				if (progressDialog != null && progressDialog.isShowing()) {
-					progressDialog.dismiss();
-				}
-			}
-		});
 	}
 }
