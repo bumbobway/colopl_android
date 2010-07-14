@@ -9,7 +9,6 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
-import android.os.Handler;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -20,7 +19,6 @@ import android.webkit.WebView;
  */
 public class MainActivity extends ColoplActivity implements LocationListener {
 	private User user;
-	private Handler handler = new Handler();
 	private WebView webView;
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
@@ -173,12 +171,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid())+"&location="+json;
 			final String response = HTTP.get(Config.url.checkIn+param, cookie);
 			if (response.startsWith("http")) {
-				handler.post(new Runnable() {
-					@Override
-					public void run() {
-						webView.loadUrl(response.trim());
-					}
-				});
+				webView.loadUrl(response.trim());
 			} else {
 				toast(getString(R.string.system_error_occurred));
 			}
