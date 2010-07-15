@@ -35,33 +35,29 @@
     <LinearLayout android:orientation="vertical"
                   android:layout_below="@id/header"
                   android:layout_above="@id/footer"
+                  android:layout_margin="15dip"
+                  android:padding="15dip"
+                  android:background="@drawable/border"
                   android:layout_width="fill_parent"
                   android:layout_height="wrap_content"
-                  android:background="@drawable/border"
-                  android:layout_margin="20dip" >
+                  >
       <Button android:id="@+id/signIn"
               android:text="@string/sign_in"
               android:layout_width="fill_parent"
               android:layout_height="wrap_content"
-              android:layout_marginTop="20dip"
-              android:layout_marginLeft="8dip"
-              android:layout_marginRight="8dip"
+              android:layout_marginTop="10dip"
               />
       <Button android:id="@+id/signUp"
               android:text="@string/sign_up"
               android:layout_width="fill_parent"
               android:layout_height="wrap_content"
-              android:layout_marginTop="8dip"
-              android:layout_marginLeft="8dip"
-              android:layout_marginRight="8dip"
+              android:layout_marginTop="10dip"
               />
       <Button android:id="@+id/changeDevice"
               android:text="@string/change_device"
               android:layout_width="fill_parent"
               android:layout_height="wrap_content"
-              android:layout_marginTop="8dip"
-              android:layout_marginLeft="8dip"
-              android:layout_marginRight="8dip"
+              android:layout_marginTop="10dip"
               />
     </LinearLayout>
 </RelativeLayout>
