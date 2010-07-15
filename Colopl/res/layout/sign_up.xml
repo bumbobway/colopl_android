@@ -1,120 +1,161 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-            android:orientation="vertical"
-            android:layout_width="fill_parent"
-            android:layout_height="fill_parent"
-            android:background="@color/background" >
-<RelativeLayout android:orientation="vertical"
-                android:layout_width="fill_parent"
-                android:layout_height="fill_parent"
-                android:background="@color/background" >
-<LinearLayout android:id="@+id/header"
-              android:layout_width="fill_parent"
-              android:layout_height="wrap_content"
-              android:layout_alignParentTop="true" >
-  <ImageView android:src="@drawable/header"
-             android:layout_width="fill_parent"
-             android:layout_height="85dip"
-             android:layout_alignParentTop="true" />
-</LinearLayout>
-<RelativeLayout android:id="@+id/main"
-                android:layout_below="@id/header"
-                android:layout_width="fill_parent" 
-                android:layout_height="wrap_content"
-                android:background="@drawable/border"
-                android:layout_margin="15dip"
-                android:padding="15px"
-                >
-    <TextView android:id="@+id/username_label" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:text="@string/username"
-              android:textColor="@color/label" />
-    <EditText android:id="@+id/username" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:layout_below="@id/username_label"
-              android:layout_marginBottom="10dip" />
-    <TextView android:id="@+id/password_label" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:text="@string/password"
-              android:layout_below="@id/username"
-              android:textColor="@color/label" />
-    <EditText android:id="@+id/password" 
-              android:inputType="textPassword" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:layout_below="@id/password_label"
-              android:layout_marginBottom="10dip" />
-    <TextView android:id="@+id/password_confirm_label" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:text="@string/password_confirm"
-              android:layout_below="@id/password"
-              android:textColor="@color/label" />
-    <EditText android:id="@+id/password_confirm" 
-              android:inputType="textPassword" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:layout_below="@id/password_confirm_label"
-              android:layout_marginBottom="10dip" />
-    <TextView android:id="@+id/question_label" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:text="@string/question"
-              android:layout_below="@id/password_confirm"
-              android:textColor="@color/label" />
-    <EditText android:id="@+id/question" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:layout_below="@id/question_label"
-              android:layout_marginBottom="10dip" />
-    <TextView android:id="@+id/answer_label" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:text="@string/answer"
-              android:layout_below="@id/question"
-              android:textColor="@color/label" />
-    <EditText android:id="@+id/answer" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:layout_below="@id/answer_label"
-              android:layout_marginBottom="10dip" />
-    <TextView android:id="@+id/captcha_label" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:text="@string/captcha_value"
-              android:layout_below="@id/answer"
-              android:textColor="@color/label" />
-    <EditText android:id="@+id/captcha" 
-              android:layout_width="fill_parent" 
-              android:layout_height="wrap_content" 
-              android:layout_below="@id/captcha_label"
-              android:layout_marginBottom="10dip" />
-    <ImageView android:id="@+id/captcha_image" 
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/captcha"
-        android:layout_marginBottom="10dip" />
-    <Button android:id="@+id/submit" 
-            android:layout_width="100dip" 
-            android:layout_height="wrap_content"
-            android:layout_below="@id/captcha_image"
-            android:layout_alignParentRight="true"
-            android:text="@string/submit" />
-</RelativeLayout>
-<LinearLayout android:id="@+id/footer"
-              android:layout_below="@id/main"
-              android:background="@color/background"
-              android:layout_width="fill_parent"
-              android:layout_height="wrap_content"
-              android:layout_alignParentBottom="true"
-              android:layout_marginTop="5dip" >
-  <ImageView android:src="@drawable/footer"
-             android:layout_width="fill_parent"
-             android:layout_height="21px"
-             android:text="footer text" />
-</LinearLayout>
-</RelativeLayout>
+<ScrollView
+   xmlns:android="http://schemas.android.com/apk/res/android"
+   android:orientation="vertical"
+   android:layout_width="fill_parent"
+   android:layout_height="fill_parent"
+   android:background="@color/background"
+   >
+  <RelativeLayout
+     android:orientation="vertical"
+     android:layout_width="fill_parent"
+     android:layout_height="fill_parent"
+     android:background="@color/background"
+     >
+    <LinearLayout
+       android:id="@+id/header"
+       android:layout_width="fill_parent"
+       android:layout_height="wrap_content"
+       android:layout_alignParentTop="true"
+       >
+      <ImageView
+         android:src="@drawable/header"
+         android:layout_width="fill_parent"
+         android:layout_height="85dip"
+         android:layout_alignParentTop="true"
+         />
+    </LinearLayout>
+    <RelativeLayout
+       android:id="@+id/main"
+       android:layout_below="@id/header"
+       android:layout_width="fill_parent" 
+       android:layout_height="wrap_content"
+       android:background="@drawable/border"
+       android:layout_margin="15dip"
+       android:padding="15px"
+       >
+      <TextView
+         android:id="@+id/username_label" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:text="@string/username"
+         android:textColor="@color/label"
+         />
+      <EditText
+         android:id="@+id/username" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:layout_below="@id/username_label"
+         android:layout_marginBottom="10dip"
+         />
+      <TextView
+         android:id="@+id/password_label" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:text="@string/password"
+         android:layout_below="@id/username"
+         android:textColor="@color/label"
+         />
+      <EditText
+         android:id="@+id/password" 
+         android:inputType="textPassword" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:layout_below="@id/password_label"
+         android:layout_marginBottom="10dip"
+         />
+      <TextView
+         android:id="@+id/password_confirm_label" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:text="@string/password_confirm"
+         android:layout_below="@id/password"
+         android:textColor="@color/label"
+         />
+      <EditText
+         android:id="@+id/password_confirm" 
+         android:inputType="textPassword" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:layout_below="@id/password_confirm_label"
+         android:layout_marginBottom="10dip"
+         />
+      <TextView
+         android:id="@+id/question_label" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:text="@string/question"
+         android:layout_below="@id/password_confirm"
+         android:textColor="@color/label"
+         />
+      <EditText
+         android:id="@+id/question" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:layout_below="@id/question_label"
+         android:layout_marginBottom="10dip"
+         />
+      <TextView
+         android:id="@+id/answer_label" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:text="@string/answer"
+         android:layout_below="@id/question"
+         android:textColor="@color/label"
+         />
+      <EditText
+         android:id="@+id/answer" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:layout_below="@id/answer_label"
+         android:layout_marginBottom="10dip"
+         />
+      <TextView
+         android:id="@+id/captcha_label" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:text="@string/captcha_value"
+         android:layout_below="@id/answer"
+         android:textColor="@color/label"
+         />
+      <EditText
+         android:id="@+id/captcha" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:layout_below="@id/captcha_label"
+         android:layout_marginBottom="10dip"
+         />
+      <ImageView
+         android:id="@+id/captcha_image" 
+         android:layout_width="fill_parent"
+         android:layout_height="wrap_content"
+         android:layout_below="@id/captcha"
+         android:layout_marginBottom="10dip"
+         />
+      <Button
+         android:id="@+id/submit" 
+         android:layout_width="100dip" 
+         android:layout_height="wrap_content"
+         android:layout_below="@id/captcha_image"
+         android:layout_alignParentRight="true"
+         android:text="@string/submit"
+         />
+    </RelativeLayout>
+    <LinearLayout
+       android:id="@+id/footer"
+       android:layout_below="@id/main"
+       android:background="@color/background"
+       android:layout_width="fill_parent"
+       android:layout_height="wrap_content"
+       android:layout_alignParentBottom="true"
+       android:layout_marginTop="5dip"
+       >
+      <ImageView
+         android:src="@drawable/footer"
+         android:layout_width="fill_parent"
+         android:layout_height="21px"
+         android:text="footer text"
+         />
+    </LinearLayout>
+  </RelativeLayout>
 </ScrollView>
