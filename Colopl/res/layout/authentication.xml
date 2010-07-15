@@ -1,46 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-            android:orientation="vertical"
-            android:layout_width="fill_parent"
-            android:layout_height="fill_parent"
-            android:background="@color/background" >
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:orientation="vertical"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+      android:orientation="vertical"
+      android:layout_width="fill_parent"
+      android:layout_height="fill_parent"
+      android:background="@color/background"
+    >
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+    >
+    <ImageView android:src="@drawable/header"
+        android:layout_width="fill_parent"
+        android:layout_height="85dip"
+        android:layout_alignParentTop="true"
+    />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/footer"
+        android:background="@color/background"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+    >
+    <ImageView android:src="@drawable/footer"
+        android:layout_width="fill_parent"
+        android:layout_height="21px"
+        android:text="footer text"
+    />
+    </LinearLayout>
+
+    <LinearLayout android:orientation="vertical"
+                  android:layout_below="@id/header"
+                  android:layout_above="@id/footer"
+                  android:layout_width="fill_parent"
+                  android:layout_height="fill_parent"
+                  android:background="@color/background" >
+      <Button android:id="@+id/signIn"
+              android:text="@string/sign_in"
               android:layout_width="fill_parent"
-              android:layout_height="fill_parent"
-              android:background="@color/background" >
-  <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                android:layout_width="fill_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="30dip"
-                android:layout_marginBottom="30dip"
-                android:gravity="center" >
-    <ImageView android:layout_width="wrap_content"
-               android:layout_height="wrap_content"
-               android:src="@drawable/header"/>
-  </LinearLayout>
-  <Button android:id="@+id/signIn"
-          android:text="@string/sign_in"
-          android:layout_width="fill_parent"
-          android:layout_height="wrap_content"
-          android:layout_marginLeft="8dip"
-          android:layout_marginRight="8dip"
-          />
-  <Button android:id="@+id/signUp"
-          android:text="@string/sign_up"
-          android:layout_width="fill_parent"
-          android:layout_height="wrap_content"
-          android:layout_marginTop="6dip"
-          android:layout_marginLeft="8dip"
-          android:layout_marginRight="8dip"
-          />
-  <Button android:id="@+id/changeDevice"
-          android:text="@string/change_device"
-          android:layout_width="fill_parent"
-          android:layout_height="wrap_content"
-          android:layout_marginTop="6dip"
-          android:layout_marginLeft="8dip"
-          android:layout_marginRight="8dip"
-          />
-</LinearLayout>
-</ScrollView>
+              android:layout_height="wrap_content"
+              android:layout_marginLeft="8dip"
+              android:layout_marginRight="8dip"
+              />
+      <Button android:id="@+id/signUp"
+              android:text="@string/sign_up"
+              android:layout_width="fill_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="6dip"
+              android:layout_marginLeft="8dip"
+              android:layout_marginRight="8dip"
+              />
+      <Button android:id="@+id/changeDevice"
+              android:text="@string/change_device"
+              android:layout_width="fill_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="6dip"
+              android:layout_marginLeft="8dip"
+              android:layout_marginRight="8dip"
+              />
+    </LinearLayout>
+</RelativeLayout>
