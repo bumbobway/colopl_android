@@ -39,7 +39,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-        Intent intent = getIntent();
+		Intent intent = getIntent();
 		user = User.getInstance();
 		setWebView(intent.getStringExtra("url"));
 		webView = (WebView)findViewById(R.id.webview);
@@ -48,16 +48,16 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-		menu.add(Menu.NONE, MENU_ID_TOP,      Menu.NONE, R.string.top     ).setIcon(android.R.drawable.btn_star_big_off);
-		menu.add(Menu.NONE, MENU_ID_MAIN,     Menu.NONE, R.string.main    ).setIcon(android.R.drawable.ic_dialog_map);
+		menu.add(Menu.NONE, MENU_ID_TOP,	  Menu.NONE, R.string.top	  ).setIcon(android.R.drawable.btn_star_big_off);
+		menu.add(Menu.NONE, MENU_ID_MAIN,	  Menu.NONE, R.string.main	  ).setIcon(android.R.drawable.ic_dialog_map);
 		menu.add(Menu.NONE, MENU_ID_CHECK_IN, Menu.NONE, R.string.check_in).setIcon(android.R.drawable.ic_menu_myplaces);
-		menu.add(Menu.NONE, MENU_ID_HOOD,     Menu.NONE, R.string.hood    ).setIcon(android.R.drawable.ic_menu_crop);
+		menu.add(Menu.NONE, MENU_ID_HOOD,	  Menu.NONE, R.string.hood	  ).setIcon(android.R.drawable.ic_menu_crop);
 		menu.add(Menu.NONE, MENU_ID_SPECIAL,  Menu.NONE, R.string.special ).setIcon(android.R.drawable.ic_menu_gallery);
 		menu.add(Menu.NONE, MENU_ID_SETTINGS, Menu.NONE, R.string.settings);
-		menu.add(Menu.NONE, MENU_ID_MARKET,   Menu.NONE, R.string.market  );
-		menu.add(Menu.NONE, MENU_ID_BOARD,    Menu.NONE, R.string.board   );
-		menu.add(Menu.NONE, MENU_ID_LINK,     Menu.NONE, R.string.link    );
-		menu.add(Menu.NONE, MENU_ID_HELP,     Menu.NONE, R.string.help    );
+		menu.add(Menu.NONE, MENU_ID_MARKET,	  Menu.NONE, R.string.market  );
+		menu.add(Menu.NONE, MENU_ID_BOARD,	  Menu.NONE, R.string.board	  );
+		menu.add(Menu.NONE, MENU_ID_LINK,	  Menu.NONE, R.string.link	  );
+		menu.add(Menu.NONE, MENU_ID_HELP,	  Menu.NONE, R.string.help	  );
 		menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
 		return super.onCreateOptionsMenu(menu); 
 	}
@@ -149,7 +149,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	}
 
 	// 現在位置取得時に実行
-    @Override
+	@Override
 	public void onLocationChanged(Location location) {
 		// 3km以上の精度は有効とみなさない
 		float accuracy = location.getAccuracy();
@@ -203,7 +203,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// 戻るボタン押下時
 	@Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK) {
+		if (keyCode == KeyEvent.KEYCODE_BACK) {
 			if (webView.canGoBack()) {
 				webView.goBack();
 			} else {
