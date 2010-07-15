@@ -1,53 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout
+<ScrollView
    xmlns:android="http://schemas.android.com/apk/res/android"
    android:orientation="vertical"
    android:layout_width="fill_parent"
    android:layout_height="fill_parent"
    android:background="@color/background"
    >
-  <LinearLayout
-     android:id="@+id/header"
-     android:layout_width="fill_parent"
-     android:layout_height="wrap_content"
-     android:layout_alignParentTop="true"
-     >
-    <ImageView
-       android:src="@drawable/header"
-       android:layout_width="fill_parent"
-       android:layout_height="85dip"
-       android:layout_alignParentTop="true"
-       />
-  </LinearLayout>
-
-  <LinearLayout
-     android:id="@+id/footer"
-     android:background="@color/background"
-     android:layout_width="fill_parent"
-     android:layout_height="wrap_content"
-     android:layout_alignParentBottom="true"
-     >
-    <ImageView
-       android:src="@drawable/footer"
-       android:layout_width="fill_parent"
-       android:layout_height="21px"
-       android:text="footer text"
-       />
-  </LinearLayout>
-
-  <ScrollView
+  <RelativeLayout
      android:orientation="vertical"
      android:layout_width="fill_parent"
      android:layout_height="fill_parent"
-     android:layout_below="@id/header"
-     android:layout_above="@id/footer"
-     android:layout_margin="15dip"
      android:background="@color/background"
+     android:layout_marginBottom="5dip"
      >
+    <LinearLayout
+       android:id="@+id/header"
+       android:layout_width="fill_parent"
+       android:layout_height="wrap_content"
+       android:layout_alignParentTop="true"
+       >
+      <ImageView
+         android:src="@drawable/header"
+         android:layout_width="fill_parent"
+         android:layout_height="85dip"
+         android:layout_alignParentTop="true"
+         />
+    </LinearLayout>
+
     <RelativeLayout
+       android:id="@+id/main"
+       android:layout_below="@id/header"
        android:layout_width="fill_parent" 
        android:layout_height="wrap_content"
        android:background="@drawable/border"
+       android:layout_margin="15dip"
        android:padding="15px"
        >
       <TextView
@@ -91,5 +77,22 @@
          android:layout_marginBottom="10dip"
          />
     </RelativeLayout>
-  </ScrollView>
-</RelativeLayout>
+
+    <LinearLayout
+       android:id="@+id/footer"
+       android:layout_below="@id/main"
+       android:background="@color/background"
+       android:layout_width="fill_parent"
+       android:layout_height="wrap_content"
+       android:layout_alignParentBottom="true"
+       android:layout_marginTop="5dip"
+       >
+      <ImageView
+         android:src="@drawable/footer"
+         android:layout_width="fill_parent"
+         android:layout_height="21px"
+         android:text="footer text"
+         />
+    </LinearLayout>
+  </RelativeLayout>
+</ScrollView>
