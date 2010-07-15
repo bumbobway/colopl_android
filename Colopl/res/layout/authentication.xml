@@ -11,9 +11,9 @@
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
     >
-    <ImageView android:src="@drawable/header"
+    <ImageView android:src="@drawable/home_header"
         android:layout_width="fill_parent"
-        android:layout_height="85dip"
+        android:layout_height="180px"
         android:layout_alignParentTop="true"
     />
     </LinearLayout>
@@ -25,9 +25,9 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
     >
-    <ImageView android:src="@drawable/footer"
+    <ImageView android:src="@drawable/home_footer"
         android:layout_width="fill_parent"
-        android:layout_height="21px"
+        android:layout_height="130px"
         android:text="footer text"
     />
     </LinearLayout>
