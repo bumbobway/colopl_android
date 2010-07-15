@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+            android:orientation="vertical"
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent">
+<RelativeLayout 
       android:orientation="vertical"
       android:layout_width="fill_parent"
       android:layout_height="fill_parent"
@@ -18,23 +22,9 @@
     />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/footer"
-        android:background="@color/background"
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-    >
-    <ImageView android:src="@drawable/home_footer"
-        android:layout_width="fill_parent"
-        android:layout_height="130px"
-        android:text="footer text"
-    />
-    </LinearLayout>
-
-    <LinearLayout android:orientation="vertical"
+    <LinearLayout android:id="@+id/main"
                   android:layout_below="@id/header"
-                  android:layout_above="@id/footer"
+                  android:orientation="vertical"
                   android:layout_margin="15dip"
                   android:padding="15dip"
                   android:background="@drawable/border"
@@ -60,4 +50,21 @@
               android:layout_marginTop="10dip"
               />
     </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/footer"
+        android:layout_below="@id/main"
+        android:background="@color/background"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+    >
+    <ImageView android:src="@drawable/home_footer"
+        android:layout_width="fill_parent"
+        android:layout_height="130px"
+        android:text="footer text"
+    />
+    </LinearLayout>
+
 </RelativeLayout>
+</ScrollView>
