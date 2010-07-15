@@ -36,12 +36,14 @@
                   android:layout_below="@id/header"
                   android:layout_above="@id/footer"
                   android:layout_width="fill_parent"
-                  android:layout_height="fill_parent"
-                  android:background="@color/background" >
+                  android:layout_height="wrap_content"
+                  android:background="@drawable/border"
+                  android:layout_margin="20dip" >
       <Button android:id="@+id/signIn"
               android:text="@string/sign_in"
               android:layout_width="fill_parent"
               android:layout_height="wrap_content"
+              android:layout_marginTop="20dip"
               android:layout_marginLeft="8dip"
               android:layout_marginRight="8dip"
               />
@@ -49,7 +51,7 @@
               android:text="@string/sign_up"
               android:layout_width="fill_parent"
               android:layout_height="wrap_content"
-              android:layout_marginTop="6dip"
+              android:layout_marginTop="8dip"
               android:layout_marginLeft="8dip"
               android:layout_marginRight="8dip"
               />
@@ -57,7 +59,7 @@
               android:text="@string/change_device"
               android:layout_width="fill_parent"
               android:layout_height="wrap_content"
-              android:layout_marginTop="6dip"
+              android:layout_marginTop="8dip"
               android:layout_marginLeft="8dip"
               android:layout_marginRight="8dip"
               />
