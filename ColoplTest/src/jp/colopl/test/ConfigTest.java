@@ -29,6 +29,7 @@ public class ConfigTest extends TestCase {
 		            +"\"signUp\": \"http://tomo.colopl.jp/c/c/smartphone/api/signUp.json\","
 		            +"\"captcha\": \"http://tomo.colopl.jp/c/c/signup/captchaImage.jpeg\","
 		            +"\"checkIn\": \"http://tomo.colopl.jp/s/locateDo.do\","
+		            +"\"checkInLink\": \"http://tomo.colopl.jp/s/locate.do\","
 		            +"\"isValidTicket\": \"http://tomo.colopl.jp/c/c/smartphone/api/isValidTicket.json\","
 		            +"\"changeDeviceStartsWith\": \"http://tomo.colopl.jp/s/c/changeDevice\","
 		            +"\"changeDeviceWithSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithSettings.json\","
@@ -57,6 +58,7 @@ public class ConfigTest extends TestCase {
 		assertEquals("http://tomo.colopl.jp/c/c/smartphone/api/signUp.json", jp.colopl.Config.url.signUp);
 		assertEquals("http://tomo.colopl.jp/c/c/signup/captchaImage.jpeg", jp.colopl.Config.url.captcha);
 		assertEquals("http://tomo.colopl.jp/s/locateDo.do", jp.colopl.Config.url.checkIn);
+		assertEquals("http://tomo.colopl.jp/s/locate.do", jp.colopl.Config.url.checkInLink);
 		assertEquals("http://tomo.colopl.jp/c/c/smartphone/api/isValidTicket.json", jp.colopl.Config.url.isValidTicket);
 		assertEquals("http://tomo.colopl.jp/s/c/changeDevice", jp.colopl.Config.url.changeDeviceStartsWith);
 		assertEquals("http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithSettings.json", jp.colopl.Config.url.changeDeviceWithSettings);

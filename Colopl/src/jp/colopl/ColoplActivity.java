@@ -10,8 +10,6 @@ import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 /**
@@ -24,25 +22,6 @@ abstract class ColoplActivity extends Activity {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		requestWindowFeature(Window.FEATURE_NO_TITLE);
-	}
-
-	/**
-	 * 引数のURLをwebViewで表示
-	 * 
-	 * @param 表示するURL
-	 */
-	public void setWebView(String url) {
-		this.setContentView(R.layout.webview);
-		WebView webView = (WebView)findViewById(R.id.webview);
-		webView.getSettings().setJavaScriptEnabled(true);
-        webView.setWebViewClient(new WebViewClient(){
-			@Override
-			public void onLoadResource(WebView wv, String url){
-				// request tokenをクッキーにセット
-				setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
-			}
-        });
-		webView.loadUrl(Config.token.add(url));
 	}
 
 	/**

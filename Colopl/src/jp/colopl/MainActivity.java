@@ -13,6 +13,7 @@ import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 /**
  * webViewでコロプラを表示するメインActivity
@@ -41,8 +42,32 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		super.onCreate(savedInstanceState);
 		Intent intent = getIntent();
 		user = User.getInstance();
-		setWebView(intent.getStringExtra("url"));
+
+		this.setContentView(R.layout.webview);
 		webView = (WebView)findViewById(R.id.webview);
+		webView.getSettings().setJavaScriptEnabled(true);
+        webView.setWebViewClient(new WebViewClient(){
+			@Override
+			public void onLoadResource(WebView wv, String url){
+				// request tokenをクッキーにセット
+				setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+			}
+
+			@Override
+			public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
+				// 位置登録のwebリンクを押下した場合
+				if (url.startsWith(Config.url.checkInLink)) {
+					if (MainActivity.this.isEmulator()) {
+						toast(getString(R.string.emulator_is_not_allowed));
+					} else {
+						requestLocationUpdates(null);
+					}
+					return true;
+				}
+				return false;
+			}
+        });
+		webView.loadUrl(Config.token.add(intent.getStringExtra("url")));
 	}
 
 	// メニューボタン押下時に実行
