@@ -2,4 +2,5 @@
 <resources>   
     <color name="background">#FFFFFF</color>
     <color name="label">#6E6E6E</color>
+    <color name="titleBackground">#FF9933</color>
 </resources>

@@ -12,6 +12,8 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.Window;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -36,37 +38,48 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private static final int MENU_ID_HELP		= (Menu.FIRST + 10);
 	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 11);
 
+	private class webViewClient extends WebViewClient {
+		@Override
+		public void onLoadResource(WebView wv, String url){
+			// request tokenをクッキーにセット
+			setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+		}
+
+		@Override
+		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
+			// 位置登録のwebリンクを押下した場合
+			if (url.startsWith(Config.url.checkInLink)) {
+				if (MainActivity.this.isEmulator()) {
+					toast(getString(R.string.emulator_is_not_allowed));
+				} else {
+					requestLocationUpdates(null);
+				}
+				return true;
+			}
+			return false;
+		}
+	}
+
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		setTitle(getString(R.string.app_name_long));
 		Intent intent = getIntent();
 		user = User.getInstance();
 
-		this.setContentView(R.layout.webview);
+		getWindow().requestFeature(Window.FEATURE_PROGRESS);
+		setContentView(R.layout.webview);
+		getWindow().setFeatureInt(Window.FEATURE_PROGRESS, Window.PROGRESS_VISIBILITY_ON); 
+
 		webView = (WebView)findViewById(R.id.webview);
 		webView.getSettings().setJavaScriptEnabled(true);
-        webView.setWebViewClient(new WebViewClient(){
-			@Override
-			public void onLoadResource(WebView wv, String url){
-				// request tokenをクッキーにセット
-				setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+        webView.setWebViewClient(new webViewClient());
+		webView.setWebChromeClient(new WebChromeClient() {
+			public void onProgressChanged(WebView view, int progress) {
+				MainActivity.this.setProgress(progress * 100);
 			}
-
-			@Override
-			public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
-				// 位置登録のwebリンクを押下した場合
-				if (url.startsWith(Config.url.checkInLink)) {
-					if (MainActivity.this.isEmulator()) {
-						toast(getString(R.string.emulator_is_not_allowed));
-					} else {
-						requestLocationUpdates(null);
-					}
-					return true;
-				}
-				return false;
-			}
-        });
+		});
 		webView.loadUrl(Config.token.add(intent.getStringExtra("url")));
 	}
 

@@ -4,9 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.os.Bundle;
 import android.view.View;
-import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
@@ -16,13 +14,6 @@ import android.widget.Toast;
  * アプリ共通の抽象化Activityクラス (全てのActivityで継承)
  */
 abstract class ColoplActivity extends Activity {
-
-	// 画面作成時に実行
-	@Override
-	public void onCreate(Bundle savedInstanceState) {
-		super.onCreate(savedInstanceState);
-		requestWindowFeature(Window.FEATURE_NO_TITLE);
-	}
 
 	/**
 	 * Toastの表示
