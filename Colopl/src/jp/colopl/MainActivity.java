@@ -4,6 +4,7 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.location.Criteria;
 import android.location.Location;
 import android.location.LocationListener;
@@ -46,7 +47,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 
 		@Override
-		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
+		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {	
 			// 位置登録のwebリンクを押下した場合
 			if (url.startsWith(Config.url.checkInLink)) {
 				if (MainActivity.this.isEmulator()) {
@@ -74,7 +75,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 		webView = (WebView)findViewById(R.id.webview);
 		webView.getSettings().setJavaScriptEnabled(true);
-        webView.setWebViewClient(new webViewClient());
+		webView.setWebViewClient(new webViewClient());
 		webView.setWebChromeClient(new WebChromeClient() {
 			public void onProgressChanged(WebView view, int progress) {
 				MainActivity.this.setProgress(progress * 100);
