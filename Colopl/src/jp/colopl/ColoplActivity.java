@@ -34,7 +34,6 @@ abstract class ColoplActivity extends Activity {
 	public void setWebView(String url) {
 		this.setContentView(R.layout.webview);
 		WebView webView = (WebView)findViewById(R.id.webview);
-		webView.setWebViewClient(new WebViewClient());
 		webView.getSettings().setJavaScriptEnabled(true);
         webView.setWebViewClient(new WebViewClient(){
 			@Override
@@ -43,7 +42,6 @@ abstract class ColoplActivity extends Activity {
 				setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
 			}
         });
-
 		webView.loadUrl(Config.token.add(url));
 	}
 
