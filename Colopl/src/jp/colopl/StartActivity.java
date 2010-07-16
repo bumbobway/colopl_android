@@ -5,6 +5,9 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageManager.NameNotFoundException;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Bundle;
@@ -83,25 +86,24 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				break;
 			} else if (i == times-1) {
 				dismissProgressDialog();
-				handler.post(new Runnable() {
-					@Override
-					public void run() {
-						new AlertDialog.Builder(StartActivity.this)
-							.setTitle(getString(R.string.server_connection_error))
-							.setMessage(getString(R.string.server_connection_error_occurred))
-							.setCancelable(true)
-							.setNeutralButton(R.string.quit_app,
-							  new DialogInterface.OnClickListener() {
-								public void onClick(DialogInterface dialog, int whichButton){
-									finish();
-								}
-							}
-						).show();
-					}
-				});
+				finishAfterAlert(getString(R.string.server_connection_error),
+								 getString(R.string.server_connection_error_occurred));
 				return;
 			}
 			try { Thread.sleep(500); } catch(Exception e) {}
+		}
+
+		// バージョンチェック
+		try {
+			String packegeName = getPackageName();
+			PackageInfo packageInfo = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA);
+			if (Config.minimumVersion > packageInfo.versionCode) {
+				finishAfterAlert(getString(R.string.version_error), getString(R.string.version_error_occurred));
+				return;
+			}
+		} catch (NameNotFoundException e) {
+			finishAfterAlert(getString(R.string.error), getString(R.string.system_error_occurred));
+			return;
 		}
 
 		// クッキーのセット（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
@@ -142,6 +144,31 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * AlertDialogを表示して、「アプリ終了」ボタン押下時にアプリを終了
+	 * 
+	 * @param title タイトル
+	 * @param message メッセージ
+	 */
+	private void finishAfterAlert(final String title, final String message) {
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				new AlertDialog.Builder(StartActivity.this)
+					.setTitle(title)
+					.setMessage(message)
+					.setCancelable(true)
+					.setNeutralButton(R.string.quit_app,
+					  new DialogInterface.OnClickListener() {
+						public void onClick(DialogInterface dialog, int whichButton){
+							finish();
+						}
+					}
+				).show();
+			}
+		});
 	}
 
 	/**

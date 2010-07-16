@@ -4,6 +4,8 @@ import org.json.JSONObject;
 
 // 設定保持クラス
 public class Config {
+	// アプリが動作する最低限のバージョン
+	public static int minimumVersion;
 	// URL
 	public static class url {
 		// 設定情報を取得するURL
@@ -72,6 +74,9 @@ public class Config {
 
 			Config.location.accuracy = Integer.valueOf(settings.getJSONObject("location").getString("accuracy"));
 			if (Config.location.accuracy == 0) return false;
+
+			Config.minimumVersion = Integer.valueOf(settings.getString("minimumVersion"));
+			if (Config.minimumVersion == 0)  return false;
 
 			Config.session.name  = settings.getJSONObject("session").getString("name");
 			Config.token.name    = settings.getJSONObject("token").getString("name");

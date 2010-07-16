@@ -8,6 +8,7 @@ public class ConfigTest extends TestCase {
 
 	private String json =
 		"{ \"time\": \"1279106622422\","
+		  +"\"minimumVersion\": \"1\","
 		  +"\"session\": { \"name\": \"pt\" },"
 		  +"\"cookie\": { \"domain\": \"tomo.colopl.jp\" },"
 		  +"\"token\": { \"name\": \"androidRequestToken\" },"
@@ -35,6 +36,7 @@ public class ConfigTest extends TestCase {
 
 	public void testConfig() throws Exception {
 		assertTrue(jp.colopl.Config.set(new JSONObject(json)));
+		assertEquals(1,                     jp.colopl.Config.minimumVersion   );
 		assertEquals("pt",                  jp.colopl.Config.session.name     );
 		assertEquals("tomo.colopl.jp",      jp.colopl.Config.cookie.domain    );
 		assertEquals("androidRequestToken", jp.colopl.Config.token.name	      );
