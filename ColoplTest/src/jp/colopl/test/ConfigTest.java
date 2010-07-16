@@ -12,27 +12,26 @@ public class ConfigTest extends TestCase {
 		  +"\"cookie\": { \"domain\": \"tomo.colopl.jp\" },"
 		  +"\"token\": { \"name\": \"androidRequestToken\" },"
 		  +"\"location\": { \"accuracy\": \"3000\" },"
-		  +"\"url\": { \"top\": \"/s/top.do\","
-		            +"\"main\": \"/s/main.do\","
-		            +"\"hood\": \"/s/near.do\","
-		            +"\"special\": \"/s/tokusyuTop.do\","
-		            +"\"setting\": \"/s/set.do\","
-		            +"\"market\": \"/s/marketTop.do\","
-		            +"\"board\": \"/s/boardTop.do\","
-		            +"\"link\": \"/s/link.do\","
-		            +"\"help\": \"/s/c/colonies/%d,%s/info/help\","
-		            +"\"host\": \"http://tomo.colopl.jp\","
-		            +"\"join\": \"/s/join.do\","
-		            +"\"getColony\": \"/s/c/smartphone/api/getColony.json\","
-		            +"\"signedIn\": \"/s/c/smartphone/api/signedIn.json\","
-		            +"\"signIn\": \"/c/c/smartphone/api/signIn.json\","
-		            +"\"signUp\": \"/c/c/smartphone/api/signUp.json\","
-		            +"\"captcha\": \"/c/c/signup/captchaImage.jpeg\","
-		            +"\"checkIn\": \"/s/locateDo.do\","
-		            +"\"isValidTicket\": \"/c/c/smartphone/api/isValidTicket.json\","
-		            +"\"changeDeviceStartsWith\": \"/s/c/changeDevice\","
-		            +"\"changeDeviceWithSettings\": \"/c/c/smartphone/api/changeDeviceWithSettings.json\","
-		            +"\"changeDeviceWithoutSettings\": \"/c/c/smartphone/api/changeDeviceWithoutSettings.json\" } }";
+		  +"\"url\": { \"top\": \"http://tomo.colopl.jp/s/top.do\","
+		            +"\"main\": \"http://tomo.colopl.jp/s/main.do\","
+		            +"\"hood\": \"http://tomo.colopl.jp/s/near.do\","
+		            +"\"special\": \"http://tomo.colopl.jp/s/tokusyuTop.do\","
+		            +"\"setting\": \"http://tomo.colopl.jp/s/set.do\","
+		            +"\"market\": \"http://tomo.colopl.jp/s/marketTop.do\","
+		            +"\"board\": \"http://tomo.colopl.jp/s/boardTop.do\","
+		            +"\"link\": \"http://tomo.colopl.jp/s/link.do\","
+		            +"\"help\": \"http://tomo.colopl.jp/s/c/colonies/%d,%s/info/help\","
+		            +"\"join\": \"http://tomo.colopl.jp/s/join.do\","
+		            +"\"getColony\": \"http://tomo.colopl.jp/s/c/smartphone/api/getColony.json\","
+		            +"\"signedIn\": \"http://tomo.colopl.jp/s/c/smartphone/api/signedIn.json\","
+		            +"\"signIn\": \"http://tomo.colopl.jp/c/c/smartphone/api/signIn.json\","
+		            +"\"signUp\": \"http://tomo.colopl.jp/c/c/smartphone/api/signUp.json\","
+		            +"\"captcha\": \"http://tomo.colopl.jp/c/c/signup/captchaImage.jpeg\","
+		            +"\"checkIn\": \"http://tomo.colopl.jp/s/locateDo.do\","
+		            +"\"isValidTicket\": \"http://tomo.colopl.jp/c/c/smartphone/api/isValidTicket.json\","
+		            +"\"changeDeviceStartsWith\": \"http://tomo.colopl.jp/s/c/changeDevice\","
+		            +"\"changeDeviceWithSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithSettings.json\","
+		            +"\"changeDeviceWithoutSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithoutSettings.json\" } }";
 
 	public void testConfig() throws Exception {
 		assertTrue(jp.colopl.Config.set(new JSONObject(json)));
@@ -49,7 +48,6 @@ public class ConfigTest extends TestCase {
 		assertEquals("http://tomo.colopl.jp/s/boardTop.do", jp.colopl.Config.url.board);
 		assertEquals("http://tomo.colopl.jp/s/link.do", jp.colopl.Config.url.link);
 		assertEquals("http://tomo.colopl.jp/s/c/colonies/%d,%s/info/help", jp.colopl.Config.url.help);
-		assertEquals("http://tomo.colopl.jphttp://tomo.colopl.jp", jp.colopl.Config.url.host);
 		assertEquals("http://tomo.colopl.jp/s/join.do", jp.colopl.Config.url.join);
 		assertEquals("http://tomo.colopl.jp/s/c/smartphone/api/getColony.json", jp.colopl.Config.url.getColony);
 		assertEquals("http://tomo.colopl.jp/s/c/smartphone/api/signedIn.json", jp.colopl.Config.url.signedIn);
