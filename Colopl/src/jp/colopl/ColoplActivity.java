@@ -9,6 +9,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
 import android.widget.Toast;
+import android.os.Build;
 
 /**
  * アプリ共通の抽象化Activityクラス (全てのActivityで継承)
@@ -100,8 +101,7 @@ abstract class ColoplActivity extends Activity {
 	 * @return returns true if the current device is an emulator
 	 */
 	public boolean isEmulator() {
-		 // TODO: implement
-		 return false;
+		return (Build.PRODUCT.equals("sdk") || Build.PRODUCT.equals("google_sdk"));
 	}
 
 	/**
