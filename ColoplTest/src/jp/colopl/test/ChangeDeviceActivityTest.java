@@ -83,4 +83,14 @@ public class ChangeDeviceActivityTest extends ActivityInstrumentationTestCase2<C
 						  activity.getString(jp.colopl.R.string.password));
 		assertEquals(errorMsg, validator.getErrorMessages());
 	}
+
+	// ColoplActivityのgetMessages()のテスト
+	public void testGetMessages() {
+		assertEquals(null, this.getActivity().getMessages(""));
+		assertEquals(null, this.getActivity().getMessages("[]"));
+		assertEquals(null, this.getActivity().getMessages("[\"\"]"));
+		assertEquals("msg1", this.getActivity().getMessages("[\"msg1\"]"));
+		assertEquals("msg1\nmsg2", this.getActivity().getMessages("[\"msg1\", \"msg2\"]"));
+		assertEquals("msg1\nmsg2\nmsg3", this.getActivity().getMessages("[\"msg1\", \"msg2\", \"msg3\"]"));
+	}
 }

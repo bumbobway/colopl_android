@@ -105,11 +105,7 @@ public class SignUpActivity extends ColoplActivity {
 			JSONObject json = new JSONObject(response);
 			succeed = (json.getString("result").equals("ok") && json.getString("token") != null);
 			if (!succeed) {
-				String msgs = json.getString("msgs");
-				for (String m : msgs.substring(1, msgs.length()-1).split(",")) {
-					m = m.trim();
-					errorMsgs += m.substring(1, m.length()-1)+"\n";
-				}
+				errorMsgs = getMessages(json.getString("msgs"));
 			} else {
 				String sid = json.getString("token");
 				User user = User.getInstance();
@@ -121,7 +117,7 @@ public class SignUpActivity extends ColoplActivity {
 		}
 
 		if (succeed != true) {
-			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) :  errorMsgs.trim());
+			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) : errorMsgs);
 		} else {
 			// コロニー作成
 			setContentView(R.layout.webview);
