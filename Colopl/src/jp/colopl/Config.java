@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import java.util.Date;
 import org.json.JSONObject;
 
 // 設定保持クラス
