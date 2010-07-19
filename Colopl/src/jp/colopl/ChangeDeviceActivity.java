@@ -198,14 +198,21 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				if (!user.setColony()) {
 					toast(getString(R.string.system_error_occurred));
 				} else {
-					finish();
 					Intent intent = new Intent(ChangeDeviceActivity.this, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
-					startActivity(intent); 
+					startActivityForResult(intent, 0); 
 				}
 			} catch (ServerException e) {
 				toast(getString(R.string.system_error_occurred));
 			}
+		}
+	}
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (resultCode == RESULT_OK) {
+			setResult(RESULT_OK, new Intent());
+			finish();
 		}
 	}
 }

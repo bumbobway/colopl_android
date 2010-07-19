@@ -47,10 +47,9 @@ public class SignInActivity extends ColoplActivity {
 						} else if (!user.setColony()) {
 							toast(getString(R.string.system_error_occurred));
 						} else {
-							finish();
 							Intent intent = new Intent(SignInActivity.this, MainActivity.class);
 							intent.putExtra("url", user.addParameters(Config.url.top));
-							startActivity(intent); 
+							startActivityForResult(intent, 0); 
 						}
 					} catch (ServerException e) {
 						toast(getString(R.string.server_connection_error_occurred));
@@ -112,5 +111,13 @@ public class SignInActivity extends ColoplActivity {
 			toast(getString(R.string.system_error_occurred));
 		}
 		return null;
+	}
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (resultCode == RESULT_OK) {
+			setResult(RESULT_OK, new Intent());
+			finish();
+		}
 	}
 }

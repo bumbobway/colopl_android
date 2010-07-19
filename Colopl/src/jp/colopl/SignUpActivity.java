@@ -141,10 +141,9 @@ public class SignUpActivity extends ColoplActivity {
 					toast(getString(R.string.system_error_occurred));
 				} else {
 					// ログイン完了
-					finish();
 					Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
-					startActivity(intent); 
+					startActivityForResult(intent, 0); 
 				}
 			// ログイン失敗
 			} catch(ServerException e) {
@@ -163,6 +162,14 @@ public class SignUpActivity extends ColoplActivity {
 				return true;
 			}
 			return false;
+		}
+	}
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (resultCode == RESULT_OK) {
+			setResult(RESULT_OK, new Intent());
+			finish();
 		}
 	}
 }

@@ -20,7 +20,7 @@ public class AuthActivity extends ColoplActivity {
 		// ログインボタン押下時
 		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				startActivity(new Intent(AuthActivity.this, SignInActivity.class));
+				startActivityForResult(new Intent(AuthActivity.this, SignInActivity.class), 0);
 			}
 		});
 		// 新規登録ボタン押下時
@@ -29,7 +29,7 @@ public class AuthActivity extends ColoplActivity {
 				if (AuthActivity.this.isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
-					startActivity(new Intent(AuthActivity.this, SignUpActivity.class));
+					startActivityForResult(new Intent(AuthActivity.this, SignUpActivity.class), 0);
 				}
 			}
 		});
@@ -39,20 +39,16 @@ public class AuthActivity extends ColoplActivity {
 				if (AuthActivity.this.isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
-					startActivity(new Intent(AuthActivity.this, ChangeDeviceActivity.class));
+					startActivityForResult(new Intent(AuthActivity.this, ChangeDeviceActivity.class), 0);
 				}
 			}
 		});
 	}
 
-	@Override
-	public void onResume() {
-		// 戻って来た場合
-		if (User.getInstance().isSignedIn()) {
-			// 既にログイン済みの場合はActivity終了
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (resultCode == RESULT_OK) {
 			finish();
 		}
-
-		super.onResume();
 	}
 }
