@@ -20,6 +20,7 @@ import android.app.ProgressDialog;
 public class StartActivity extends ColoplActivity implements Runnable {
 	private Handler handler = new Handler();
 	private ProgressDialog progressDialog;
+	private int versionCode;
 
     @Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -96,8 +97,8 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		// バージョンチェック
 		try {
 			String packegeName = getPackageName();
-			PackageInfo packageInfo = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA);
-			if (Config.minimumVersion > packageInfo.versionCode) {
+			versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
+			if (Config.minimumVersion > versionCode) {
 				finishAfterAlert(getString(R.string.version_error), getString(R.string.version_error_occurred));
 				return;
 			}
@@ -135,7 +136,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	 * @return 設定情報
 	 */
 	private JSONObject getSettings() {
-		String settings = HTTP.get(Config.url.settings, null);
+		String settings = HTTP.get(Config.url.settings+"?ver="+versionCode, null);
 		if (settings != null) {
 			try {
 				return new JSONObject(settings);
