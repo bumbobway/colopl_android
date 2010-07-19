@@ -259,4 +259,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 		return super.onKeyDown(keyCode, event);
 	}
+
+	@Override
+	public void onStop() {
+		super.onStop();
+		removeLocationUpdates();
+	}
 }
