@@ -42,7 +42,9 @@ public class SignInActivity extends ColoplActivity {
 					toast(validator.getErrorMessages());
 				} else {
 					try {
-						if (!setValidSid(name, pass) || !user.setColony()) {
+						if (!setValidSid(name, pass)) {
+							// do nothing
+						} else if (!user.setColony()) {
 							toast(getString(R.string.system_error_occurred));
 						} else {
 							finish();
