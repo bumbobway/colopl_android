@@ -245,10 +245,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 	}
 
-	// 戻るボタン押下時
 	@Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
 		if (keyCode == KeyEvent.KEYCODE_BACK) {
+			// 戻るボタン押下時
 			if (webView.canGoBack()) {
 				webView.goBack();
 			} else {
