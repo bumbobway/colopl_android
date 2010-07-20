@@ -16,6 +16,14 @@ import android.os.Build;
  */
 abstract class ColoplActivity extends Activity {
 
+	@Override
+	public void onResume() {
+		super.onResume();
+		// resume時にrequest timeを指定しないと、アイドル状態からの
+		// 復帰時にrequest timeがexpireすることがある
+		setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+	}
+
 	/**
 	 * Toastの表示
 	 * 

@@ -50,13 +50,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private static final int MENU_ID_HELP		= (Menu.FIRST + 10);
 	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 11);
 
-	@Override
-	public void onResume() {
-		super.onResume();
-		// resume時にrequest timeを指定しないと、アイドル状態からの復帰時にrequest timeがexpireする
-		setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
-	}
-
 	private class webViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url){
