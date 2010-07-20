@@ -44,7 +44,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 						postData.add(new BasicNameValuePair("id", platformId));
 
 						try {
-							JSONObject json = new JSONObject(HTTP.post(Config.url.isValidTicket, postData));
+							JSONObject json = new JSONObject(HTTP.post(Config.url.isValidTicket, postData, null));
 							if (json == null) {
 								toast(getString(R.string.server_connection_error_occurred));
 							} else if (!json.getString("ticket").equals("valid")) {
@@ -84,7 +84,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					postData.add(new BasicNameValuePair("ticket",   ticket));
 					postData.add(new BasicNameValuePair("id",       platformId));
 					postData.add(new BasicNameValuePair("password", password));
-					handleServerResponse(HTTP.post(Config.url.changeDeviceWithoutSettings, postData));
+					handleServerResponse(HTTP.post(Config.url.changeDeviceWithoutSettings, postData, null));
 				}
 			}
 		});
@@ -140,7 +140,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					postData.add(new BasicNameValuePair("password", password));
 					postData.add(new BasicNameValuePair("question", question));
 					postData.add(new BasicNameValuePair("answer",   answer));
-					handleServerResponse(HTTP.post(Config.url.changeDeviceWithSettings, postData));
+					handleServerResponse(HTTP.post(Config.url.changeDeviceWithSettings, postData, null));
 				}
 			}
 		});

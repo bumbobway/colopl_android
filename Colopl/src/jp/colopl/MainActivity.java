@@ -1,5 +1,11 @@
 package jp.colopl;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.http.NameValuePair;
+import org.apache.http.message.BasicNameValuePair;
+
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -218,8 +224,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		try {
 			json = Crypto.encrypt(json);
 			String cookie = Config.session.name+"="+user.getSid();
-			String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid())+"&location="+json;
-			final String response = HTTP.get(Config.url.checkIn+param, cookie);
+			List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+			postData.add(new BasicNameValuePair("location", json));
+			String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid());
+			final String response = HTTP.post(Config.url.checkIn+param, postData, cookie);
 			if (response.startsWith("http")) {
 				webView.loadUrl(response.trim());
 			} else {

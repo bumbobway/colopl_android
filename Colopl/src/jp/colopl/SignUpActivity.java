@@ -87,7 +87,7 @@ public class SignUpActivity extends ColoplActivity {
 					postData.add(new BasicNameValuePair("question", question));
 					postData.add(new BasicNameValuePair("answer",   answer));
 					postData.add(new BasicNameValuePair("captcha",  captcha));
-					handleServerResponse(HTTP.post(Config.url.signUp, postData));
+					handleServerResponse(HTTP.post(Config.url.signUp, postData, null));
 				}
 			}
 		});

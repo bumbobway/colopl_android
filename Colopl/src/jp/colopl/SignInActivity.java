@@ -92,7 +92,7 @@ public class SignInActivity extends ColoplActivity {
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(4);
 		postData.add(new BasicNameValuePair("username", username));
 		postData.add(new BasicNameValuePair("password", password));
-		String contents = HTTP.post(Config.url.signIn, postData);
+		String contents = HTTP.post(Config.url.signIn, postData, null);
 
 		// 認証結果取得
 		try {

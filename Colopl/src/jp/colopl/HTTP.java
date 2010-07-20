@@ -80,17 +80,20 @@ public class HTTP {
 	 * @param postData 送信データ
 	 * @return リスポンスコンテンツ
 	 */
-	public static String post(String url, List<NameValuePair> postData) {
+	public static String post(String url, List<NameValuePair> postData, String cookie) {
 		HttpClient httpclient = new DefaultHttpClient();
 		HttpParams httpParams = httpclient.getParams();
 		HttpConnectionParams.setConnectionTimeout(httpParams, Config.httpTimeout.connect);
 		HttpConnectionParams.setSoTimeout(httpParams, Config.httpTimeout.read);
 		HttpProtocolParams.setUserAgent(httpParams, "Android");
-		HttpPost httppost = new HttpPost(Config.token.add(url));
+		HttpPost httpPost = new HttpPost(Config.token.add(url));
+		if (cookie != null) {
+			httpPost.setHeader("Cookie", cookie);
+		}
 
 		try {
-			httppost.setEntity(new UrlEncodedFormEntity(postData));
-			HttpResponse response = httpclient.execute(httppost);
+			httpPost.setEntity(new UrlEncodedFormEntity(postData));
+			HttpResponse response = httpclient.execute(httpPost);
 			if (response != null) {
 				HttpEntity entity = response.getEntity();
 				if (entity != null) {
