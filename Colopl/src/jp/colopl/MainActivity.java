@@ -175,8 +175,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		if (locationProvider == null) {
 			alert(getString(R.string.error), getString(R.string.cannot_access_location));
 
-		// 位置情報取得リクエスト
 		} else {
+			// ダイアログ表示
 			progressDialog = new ProgressDialog(this);
 			progressDialog.setIndeterminate(true);
 			int msg = locationProvider.equalsIgnoreCase("gps") ? R.string.checking_in_with_gps : R.string.checking_in_with_wifi;
@@ -195,6 +195,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				}
 			});
 			progressDialog.show();
+
+			// 位置取得開始
 			locationManager.requestLocationUpdates(locationProvider, 0, 0, this);
 		}
 	}
