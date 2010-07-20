@@ -13,6 +13,7 @@
     <string name="sign_out">ログアウト</string>
     <string name="submit">送信</string>
     <string name="cancel">キャンセル</string>
+    <string name="cont">続ける</string>
     <string name="app_name">コロプラ</string>
     <string name="app_name_long">コロニーな生活☆PLUS</string>
     <string name="build">建設</string>
@@ -20,6 +21,7 @@
     <string name="network_error">ネットワークエラー</string>
     <string name="retry">再試行</string>
     <string name="waiting_for_network">ネットワーク接続中...</string>
+    <string name="waiting_for_location">位置情報取得中...</string>
     <string name="network_error_occurred">ネットワークに接続できません。ワイアレス設定を変更するか、電波の良い場所で再度お試し下さい。</string>
     <string name="system_error_occurred">システムエラーが発生しました</string>
     <string name="server_connection_error">サーバー通信エラー</string>

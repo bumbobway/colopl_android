@@ -2,10 +2,13 @@ package jp.colopl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 
+import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -15,6 +18,7 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -31,6 +35,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private WebView webView;
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
+	private static Timer checkInTimer;
+	private Handler handler = new Handler();
 
 	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
 	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
@@ -127,6 +133,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				if (MainActivity.this.isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
+					removeLocationUpdates();
+					startCheckInTimer();
 					requestLocationUpdates(null);
 				}
 				return true;
@@ -224,7 +232,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			+", \"latitude\":"+String.valueOf(location.getLatitude())
 			+", \"longitude\":"+String.valueOf(location.getLongitude())
 			+", \"speed\":"+String.valueOf(location.getSpeed())
-			+" }, \"timestamp\":"+String.valueOf(location.getTime())+"}]";
+			+" }, \"timestamp\":"+String.valueOf(timestamp)+"}]";
 
 		// 位置登録実行
 		try {
@@ -257,6 +265,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
 		}
+		if (checkInTimer != null) {
+			checkInTimer.cancel();
+			checkInTimer = null;
+		}
 	}
 
 	@Override
@@ -278,5 +290,39 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public void onStop() {
 		super.onStop();
 		removeLocationUpdates();
+	}
+
+	private void startCheckInTimer() {
+		checkInTimer = new Timer();
+		checkInTimer.schedule(new CheckInTimeoutTask(), Config.checkIn.timeout);
+	}
+
+	private class CheckInTimeoutTask extends TimerTask {
+		public void run() {
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					new AlertDialog.Builder(MainActivity.this)
+						.setTitle(getString(R.string.waiting_for_location))
+						.setMessage(getString(R.string.long_time_to_get_location))
+						.setCancelable(true)
+						// 続ける
+						.setNeutralButton(R.string.cont,
+						  new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface dialog, int whichButton){
+								startCheckInTimer();
+							}
+						})
+						// キャンセル
+						.setNegativeButton(R.string.cancel,
+						  new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface dialog, int whichButton){
+								removeLocationUpdates();
+							}
+						}
+					).show();
+				}
+			});
+		}
 	}
 }
