@@ -29,7 +29,7 @@ public class TestController {
 		return mav;
 	}
 
-	@RequestMapping(value = "/smartphone/api/test/http/cookie", method = RequestMethod.GET)
+	@RequestMapping(value = "/smartphone/api/test/http/cookie")
 	public ModelAndView cookie(final HttpServletRequest request) {
 		final ModelAndView mav = new ModelAndView();
 		mav.addObject("val", WebUtil.getCookieValue(request, "test"));
