@@ -25,10 +25,17 @@ public class Config {
 		// クッキーを有効にするドメイン
 		public static String domain;
 	}
-	// Location
-	public static class location {
+	// validLocation
+	public static class validLocation {
 		// 許容する位置情報の精度
 		public static int accuracy;
+		// 許容するタイムスタンプの古さ
+		public static int timestamp;
+	}
+	// checkIn
+	public static class checkIn {
+		// 位置登録のタイムアウト時間
+		public static int timeout;
 	}
 	// HTTPタイムアウト (ミリ秒)
 	public static class httpTimeout {
@@ -72,8 +79,14 @@ public class Config {
 			if (time < 1278509264436L) return false;
 			Config.time.diff = System.currentTimeMillis()-time;
 
-			Config.location.accuracy = Integer.valueOf(settings.getJSONObject("location").getString("accuracy"));
-			if (Config.location.accuracy == 0) return false;
+			Config.validLocation.accuracy = Integer.valueOf(settings.getJSONObject("validLocation").getString("accuracy"));
+			if (Config.validLocation.accuracy == 0) return false;
+
+			Config.validLocation.timestamp = Integer.valueOf(settings.getJSONObject("validLocation").getString("timestamp"));
+			if (Config.validLocation.timestamp == 0) return false;
+
+			Config.checkIn.timeout = Integer.valueOf(settings.getJSONObject("checkIn").getString("timeout"));
+			if (Config.checkIn.timeout == 0) return false;
 
 			Config.minimumVersion = Integer.valueOf(settings.getString("minimumVersion"));
 			if (Config.minimumVersion == 0)  return false;

@@ -206,7 +206,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public void onLocationChanged(Location location) {
 		// 精度チェック
 		float accuracy = location.getAccuracy();
-		if (accuracy > Config.location.accuracy) return;
+		if (accuracy > Config.validLocation.accuracy) return;
+
+		// タイムスタンプチェック
+		float timestamp = location.getTime();
+		if ((System.currentTimeMillis() - timestamp) > Config.validLocation.timestamp) return;
 
 		// 位置情報のアップデートを中止
 		removeLocationUpdates();
