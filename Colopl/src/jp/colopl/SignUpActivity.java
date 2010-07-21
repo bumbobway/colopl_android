@@ -35,8 +35,8 @@ public class SignUpActivity extends ColoplActivity {
 			imgView.setImageDrawable(Drawable.createFromStream(stream, "src"));
 		} catch (Exception e) {
 			new AlertDialog.Builder(this)
-				.setTitle(getString(R.string.network_error))
-				.setMessage(getString(R.string.network_error_occurred))
+				.setTitle(getString(R.string.server_connection_error))
+				.setMessage(getString(R.string.server_connection_error_occurred))
 				.setCancelable(true)
 				.setNeutralButton(R.string.ok,
 				  new DialogInterface.OnClickListener() {
