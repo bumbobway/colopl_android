@@ -123,6 +123,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			intent.putExtra("url", user.addParameters(Config.url.top));
 			startActivity(intent); 
 		} else {        // ログインしていない
+			user.signOut(); // 念の為、不要なユーザー情報を全てクリア
 			startActivity(new Intent(this, AuthActivity.class));
 		}
 
