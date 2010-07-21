@@ -21,7 +21,9 @@ abstract class ColoplActivity extends Activity {
 		super.onResume();
 		// resume時にrequest timeを指定しないと、アイドル状態からの
 		// 復帰時にrequest timeがexpireすることがある
-		setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+		if (Config.cookie.domain != null) {
+			setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+		}
 	}
 
 	/**
