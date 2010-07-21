@@ -100,16 +100,14 @@ public class Config {
 			Config.token.name    = settings.getJSONObject("token").getString("name");
 			Config.cookie.domain = settings.getJSONObject("cookie").getString("domain");
 			JSONObject url = settings.getJSONObject("url");
-			if (url != null) {
-				String[] fields = {
-					"top", "main", "hood", "special", "setting", "market", "board", "link", "help", "join",
-					"getColony", "signedIn", "signIn", "signUp", "captcha", "checkIn", "checkInLink", "isValidTicket",
-					"changeDeviceStartsWith", "changeDeviceWithSettings", "changeDeviceWithoutSettings"
-				};
-				Class<?> cls = Config.url.class;
-				for (int i=0; i<fields.length; i++) {
-					cls.getField(fields[i]).set(cls, url.getString(fields[i]));
-				}
+			String[] fields = {
+				"top", "main", "hood", "special", "setting", "market", "board", "link", "help", "join",
+				"getColony", "signedIn", "signIn", "signUp", "captcha", "checkIn", "checkInLink", "isValidTicket",
+				"changeDeviceStartsWith", "changeDeviceWithSettings", "changeDeviceWithoutSettings"
+			};
+			Class<?> cls = Config.url.class;
+			for (int i=0; i<fields.length; i++) {
+				cls.getField(fields[i]).set(cls, url.getString(fields[i]));
 			}
 		} catch (Exception e) {
 			return false;
