@@ -36,6 +36,8 @@ public class Config {
 	public static class checkIn {
 		// 位置登録のタイムアウト時間
 		public static int timeout;
+		// 位置情報取得を待つ時間
+		public static int wait;
 	}
 	// HTTPタイムアウト (ミリ秒)
 	public static class httpTimeout {
@@ -87,6 +89,9 @@ public class Config {
 
 			Config.checkIn.timeout = Integer.valueOf(settings.getJSONObject("checkIn").getString("timeout"));
 			if (Config.checkIn.timeout == 0) return false;
+
+			Config.checkIn.wait = Integer.valueOf(settings.getJSONObject("checkIn").getString("wait"));
+			if (Config.checkIn.wait == 0) return false;
 
 			Config.minimumVersion = Integer.valueOf(settings.getString("minimumVersion"));
 			if (Config.minimumVersion == 0)  return false;

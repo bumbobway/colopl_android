@@ -13,7 +13,7 @@ public class ConfigTest extends TestCase {
 		  +"\"cookie\": { \"domain\": \"tomo.colopl.jp\" },"
 		  +"\"token\": { \"name\": \"androidRequestToken\" },"
 		  +"\"validLocation\": { \"accuracy\": \"3000\", \"timestamp\": \"30000\" },"
-		  +"\"checkIn\": { \"timeout\": \"15000\" },"
+		  +"\"checkIn\": { \"timeout\": \"15000\", \"wait\": \"5000\" },"
 		  +"\"url\": { \"top\": \"http://tomo.colopl.jp/s/top.do\","
 					+"\"main\": \"http://tomo.colopl.jp/s/main.do\","
 					+"\"hood\": \"http://tomo.colopl.jp/s/near.do\","
@@ -45,6 +45,7 @@ public class ConfigTest extends TestCase {
 		assertEquals(3000,					jp.colopl.Config.validLocation.accuracy);
 		assertEquals(30000,					jp.colopl.Config.validLocation.timestamp);
 		assertEquals(15000,					jp.colopl.Config.checkIn.timeout);
+		assertEquals(5000,					jp.colopl.Config.checkIn.wait);
 		assertEquals("http://tomo.colopl.jp/s/top.do", jp.colopl.Config.url.top);
 		assertEquals("http://tomo.colopl.jp/s/main.do", jp.colopl.Config.url.main);
 		assertEquals("http://tomo.colopl.jp/s/near.do", jp.colopl.Config.url.hood);

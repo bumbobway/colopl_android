@@ -4,11 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
-
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
-
-import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -35,8 +32,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private WebView webView;
 	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
-	private static Timer checkInTimer;
+	private static Timer sendLocationsTimer;
 	private Handler handler = new Handler();
+	private ArrayList<String> locations;
+	private long requestLocationUpdatesStarted;
 
 	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
 	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
@@ -64,6 +63,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				if (MainActivity.this.isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
+					locations = new ArrayList<String>();
 					requestLocationUpdates(null);
 				}
 				return true;
@@ -126,8 +126,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				if (MainActivity.this.isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
-					removeLocationUpdates();
-					startCheckInTimer();
+					locations = new ArrayList<String>();
 					requestLocationUpdates(null);
 				}
 				return true;
@@ -164,6 +163,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// 現在位置を取得
 	private void requestLocationUpdates(String locationProvider) {
 		locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+		removeLocationUpdates();
+		requestLocationUpdatesStarted = System.currentTimeMillis();
+		scheduleSendLocationsTimer();
 
 		// 利用する位置情報タイプが指定されていない場合、精度の高い方を優先的に利用
 		if (locationProvider == null) {
@@ -185,7 +187,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			if (locationProvider.equalsIgnoreCase("gps") && locationManager.isProviderEnabled("network")) {
 				progressDialog.setButton(getString(R.string.use_wifi), new DialogInterface.OnClickListener(){
 					public void onClick(DialogInterface dialog, int whichButton) {
-						removeLocationUpdates();
 						requestLocationUpdates("network");
 					}
 				});
@@ -210,22 +211,72 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		if (accuracy > Config.validLocation.accuracy) return;
 
 		// タイムスタンプチェック
-		float timestamp = location.getTime();
+		long timestamp = location.getTime();
 		if ((System.currentTimeMillis() - timestamp) > Config.validLocation.timestamp) return;
 
-		// 位置情報のアップデートを中止
-		removeLocationUpdates();
-
 		// 位置情報
-		String json =
-			"[{ \"coords\":{ \"accuracy\":"+String.valueOf(accuracy)
+		String loc = 
+			"{ \"coords\":{ \"accuracy\":"+String.valueOf(accuracy)
 			+", \"altitude\":"+String.valueOf(location.getAltitude())
 			+", \"altitudeAccuracy\":null"
 			+", \"heading\":"+String.valueOf(location.getBearing())
 			+", \"latitude\":"+String.valueOf(location.getLatitude())
 			+", \"longitude\":"+String.valueOf(location.getLongitude())
 			+", \"speed\":"+String.valueOf(location.getSpeed())
-			+" }, \"timestamp\":"+String.valueOf(timestamp)+"}]";
+			+" }, \"timestamp\":"+String.valueOf(timestamp)+"}";
+		locations.add(loc);
+
+		if (locations.size() == 5
+		|| (locations.size() > 0 && (System.currentTimeMillis()-requestLocationUpdatesStarted) > Config.checkIn.wait)
+		) {
+			sendLocations();
+		}
+	}
+
+	// LocationListenerの実装に必要なメソッド
+	@Override public void onProviderDisabled(String provider) {}
+	@Override public void onProviderEnabled(String provider) {}
+	@Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+
+	// Location listeningを中止
+	private void removeLocationUpdates() {
+		if (locationManager != null) {
+			locationManager.removeUpdates(this);
+		}
+		if (progressDialog != null && progressDialog.isShowing()) {
+			progressDialog.dismiss();
+		}
+		if (sendLocationsTimer != null) {
+			sendLocationsTimer.cancel();
+			sendLocationsTimer = null;
+		}
+	}
+
+	// キー押下時
+	@Override
+	public boolean onKeyDown(int keyCode, KeyEvent event) {
+		if (keyCode == KeyEvent.KEYCODE_BACK) {
+			// 戻るボタン押下時
+			if (webView.canGoBack()) {
+				webView.goBack();
+			} else {
+				setResult(RESULT_OK, new Intent());
+				finish();       
+			}
+			return true;
+		}
+		return super.onKeyDown(keyCode, event);
+	}
+
+	// 位置情報をサーバーに送信
+	private void sendLocations() {
+		// 位置情報のアップデート中止
+		removeLocationUpdates();
+
+		// JSON形式の位置情報
+		String json = "";
+		for (String i : locations) json += i+",";
+		json = "["+json.substring(0, json.length()-1)+"]";
 
 		// 位置登録実行
 		try {
@@ -245,75 +296,21 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 	}
 
-	// LocationListenerの実装に必要なメソッド
-	@Override public void onProviderDisabled(String provider) {}
-	@Override public void onProviderEnabled(String provider) {}
-	@Override public void onStatusChanged(String provider, int status, Bundle extras) {}
-
-	// Location listeningを中止
-	private void removeLocationUpdates() {
-		if (locationManager != null) {
-			locationManager.removeUpdates(this);
-		}
-		if (progressDialog != null && progressDialog.isShowing()) {
-			progressDialog.dismiss();
-		}
-		if (checkInTimer != null) {
-			checkInTimer.cancel();
-			checkInTimer = null;
-		}
+	// 位置情報送信タイマーの開始
+	private void scheduleSendLocationsTimer() {
+		sendLocationsTimer = new Timer();
+		sendLocationsTimer.schedule(new SendLocationsTask(), Config.checkIn.wait);
 	}
 
-	@Override
-	public boolean onKeyDown(int keyCode, KeyEvent event) {
-		if (keyCode == KeyEvent.KEYCODE_BACK) {
-			// 戻るボタン押下時
-			if (webView.canGoBack()) {
-				webView.goBack();
-			} else {
-				setResult(RESULT_OK, new Intent());
-				finish();       
-			}
-			return true;
-		}
-		return super.onKeyDown(keyCode, event);
-	}
-
-	@Override
-	public void onStop() {
-		super.onStop();
-		removeLocationUpdates();
-	}
-
-	private void startCheckInTimer() {
-		checkInTimer = new Timer();
-		checkInTimer.schedule(new CheckInTimeoutTask(), Config.checkIn.timeout);
-	}
-
-	private class CheckInTimeoutTask extends TimerTask {
+	// 位置情報送信タスク
+	private class SendLocationsTask extends TimerTask {
 		public void run() {
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					new AlertDialog.Builder(MainActivity.this)
-						.setTitle(getString(R.string.waiting_for_location))
-						.setMessage(getString(R.string.long_time_to_get_location))
-						.setCancelable(true)
-						// 続ける
-						.setNeutralButton(R.string.cont,
-						  new DialogInterface.OnClickListener() {
-							public void onClick(DialogInterface dialog, int whichButton){
-								startCheckInTimer();
-							}
-						})
-						// キャンセル
-						.setNegativeButton(R.string.cancel,
-						  new DialogInterface.OnClickListener() {
-							public void onClick(DialogInterface dialog, int whichButton){
-								removeLocationUpdates();
-							}
-						}
-					).show();
+					if (locations.size() > 0) {
+						sendLocations();
+					}
 				}
 			});
 		}
