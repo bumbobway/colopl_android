@@ -1,0 +1,87 @@
+package jp.colopl;
+
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.Window;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+/**
+ * コロニー作成Activity
+ */
+public class CreateColonyActivity extends ColoplActivity {
+
+	@Override
+	public void onCreate(Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		setTitle(getString(R.string.app_name_long));
+
+		getWindow().requestFeature(Window.FEATURE_PROGRESS);
+		setContentView(R.layout.webview);
+		getWindow().setFeatureInt(Window.FEATURE_PROGRESS, Window.PROGRESS_VISIBILITY_ON); 
+
+		WebView webView = (WebView)findViewById(R.id.webview);
+		webView.getSettings().setJavaScriptEnabled(true);
+		webView.setWebViewClient(new webViewClient());
+		webView.setWebChromeClient(new WebChromeClient() {
+			public void onProgressChanged(WebView view, int progress) {
+				CreateColonyActivity.this.setProgress(progress * 100);
+			}
+		});
+		webView.loadUrl(Config.token.add(Config.url.join));
+	}
+
+	// コロニー作成完了時の処理をアプリから監視するwebViewClient
+	private class webViewClient extends WebViewClient {
+		// webViewのページ読み込みをOverrideして、アプリの認証処理を実行
+		// NOTE: このメソッドは、ユーザーが能動的にページ移動した場合にのみ実行されます。
+        //       WebView.loadUrl()や、フォームの送信、リダイレクト等では実行されません
+		@Override
+		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
+			String sid = getCookie(Config.cookie.domain, Config.session.name);
+			if (sid != null) {
+				signIn(sid);
+				return true;
+			}
+			return false;
+		}
+
+		// ログイン実行
+		private void signIn(String sid) {
+			try {
+				final User user = User.getInstance();
+				user.setSid(sid);
+				if (!user.setColony()) {
+					error(getString(R.string.error), getString(R.string.system_error_occurred));
+				} else {
+					// ログイン完了
+					Intent intent = new Intent(CreateColonyActivity.this, MainActivity.class);
+					intent.putExtra("url", user.addParameters(Config.url.top));
+					startActivityForResult(intent, 0); 
+				}
+			// ログイン失敗
+			} catch(ServerException e) {
+				error(getString(R.string.network_error),
+					  getString(R.string.network_error_occurred));
+			}
+		}
+
+		// エラーを表示してOKボタン押下時にActivityを終了
+		private void error(String title, String message) {
+			new AlertDialog.Builder(CreateColonyActivity.this)
+				.setTitle(title)
+				.setMessage(message)
+				.setCancelable(true)
+				.setNeutralButton(R.string.ok,
+				  new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface dialog, int whichButton){
+						finish();
+					}
+				}
+			).show();
+		}
+	}
+}

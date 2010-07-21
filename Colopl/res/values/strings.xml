@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ok">OK</string>
     <string name="top">トップ</string>
     <string name="main">メイン</string>
     <string name="check_in">位置登録</string>

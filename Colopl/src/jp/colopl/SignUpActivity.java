@@ -7,13 +7,13 @@ import java.util.List;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.ImageView;
 
@@ -21,29 +21,6 @@ import android.widget.ImageView;
  * 新規登録Activity
  */
 public class SignUpActivity extends ColoplActivity {
-
-	/**
-	 * 新規登録フォーム用のValidatorを返す
-	 * 
-	 * @param username  ユーザー名
-	 * @param password  パスワード
-	 * @param password2 パスワード（確認）
-	 * @param question  秘密の質問
-	 * @param answer    答え
-	 * @param captcha   キャプチャ画像の値
-	 */
-	public Validator getValidator(String username, String password, String password2, String question, String answer, String captcha) {
-		Validator validator = new Validator(this);
-		validator.validatesUsername(username);
-		validator.validatesPassword(password);
-		validator.validatesPresenceOf(question,  getString(R.string.question));
-		validator.validatesPresenceOf(answer,    getString(R.string.answer));
-		validator.validatesMaxLengthOf(question, 64, getString(R.string.question));
-		validator.validatesMaxLengthOf(answer,   64, getString(R.string.answer));
-		validator.validatesConfirmationOf(password, password2, getString(R.string.password));
-		validator.validatesPresenceOf(captcha,   getString(R.string.captcha_value));
-		return validator;
-	}
 
 	// 画面の作成時に実行
 	@Override
@@ -57,7 +34,17 @@ public class SignUpActivity extends ColoplActivity {
 			InputStream stream = (InputStream)new URL(Config.url.captcha).getContent();
 			imgView.setImageDrawable(Drawable.createFromStream(stream, "src"));
 		} catch (Exception e) {
-			toast(getString(R.string.system_error_occurred));
+			new AlertDialog.Builder(this)
+				.setTitle(getString(R.string.network_error))
+				.setMessage(getString(R.string.network_error_occurred))
+				.setCancelable(true)
+				.setNeutralButton(R.string.ok,
+				  new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface dialog, int whichButton){
+						finish();
+					}
+				}
+			).show();
 			return;
 		}
 
@@ -94,6 +81,29 @@ public class SignUpActivity extends ColoplActivity {
 	}
 
 	/**
+	 * 新規登録フォーム用のValidatorを返す
+	 * 
+	 * @param username  ユーザー名
+	 * @param password  パスワード
+	 * @param password2 パスワード（確認）
+	 * @param question  秘密の質問
+	 * @param answer    答え
+	 * @param captcha   キャプチャ画像の値
+	 */
+	public Validator getValidator(String username, String password, String password2, String question, String answer, String captcha) {
+		Validator validator = new Validator(this);
+		validator.validatesUsername(username);
+		validator.validatesPassword(password);
+		validator.validatesPresenceOf(question,  getString(R.string.question));
+		validator.validatesPresenceOf(answer,    getString(R.string.answer));
+		validator.validatesMaxLengthOf(question, 64, getString(R.string.question));
+		validator.validatesMaxLengthOf(answer,   64, getString(R.string.answer));
+		validator.validatesConfirmationOf(password, password2, getString(R.string.password));
+		validator.validatesPresenceOf(captcha,   getString(R.string.captcha_value));
+		return validator;
+	}
+
+	/**
 	 * 新規登録リクエストをサーバーに送信後、リスポンスに応じた処理を行う
 	 *   
 	 * @param response サーバーリスポンス
@@ -120,48 +130,7 @@ public class SignUpActivity extends ColoplActivity {
 			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) : errorMsgs);
 		} else {
 			// コロニー作成
-			setContentView(R.layout.webview);
-			WebView webView = (WebView)findViewById(R.id.webview);
-			webView.clearCache(true);
-			webView.setWebViewClient(new webViewClient());
-			webView.getSettings().setJavaScriptEnabled(true);
-			webView.loadUrl(Config.token.add(Config.url.join));
-		}
-	}
-
-	// コロニー作成完了時の処理をアプリから監視するwebViewClient
-	private class webViewClient extends WebViewClient {
-		// ログイン
-		private void signIn(String sid) {
-			try {
-				final User user = User.getInstance();
-				user.setSid(sid);
-				if (!user.setColony()) {
-					// システムエラー
-					toast(getString(R.string.system_error_occurred));
-				} else {
-					// ログイン完了
-					Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
-					intent.putExtra("url", user.addParameters(Config.url.top));
-					startActivityForResult(intent, 0); 
-				}
-			// ログイン失敗
-			} catch(ServerException e) {
-				toast(getString(R.string.server_connection_error_occurred));
-			}
-		}
-
-		// webViewのページ読み込みをOverrideして、アプリの認証処理を実行
-		// NOTE: このメソッドは、ユーザーが能動的にページ移動した場合にのみ実行されます。
-        //       WebView.loadUrl()や、フォームの送信、リダイレクト等では実行されません
-		@Override
-		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
-			String sid = getCookie(Config.cookie.domain, Config.session.name);
-			if (sid != null) {
-				signIn(sid);
-				return true;
-			}
-			return false;
+			startActivity(new Intent(SignUpActivity.this, CreateColonyActivity.class));
 		}
 	}
 
