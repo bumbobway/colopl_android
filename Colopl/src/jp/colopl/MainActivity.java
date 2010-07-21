@@ -260,8 +260,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			if (webView.canGoBack()) {
 				webView.goBack();
 			} else {
-				setResult(RESULT_OK, new Intent());
-				finish();       
+				finish();
 			}
 			return true;
 		}

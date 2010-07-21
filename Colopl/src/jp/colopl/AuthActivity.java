@@ -9,8 +9,6 @@ import android.view.View.OnClickListener;
  * コロプラ認証Activity （認証済みでない場合のみ実行）
  */
 public class AuthActivity extends ColoplActivity {
-
-	// 画面作成時
 	@Override
     public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
@@ -19,7 +17,8 @@ public class AuthActivity extends ColoplActivity {
 		// ログインボタン押下時
 		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				startActivityForResult(new Intent(AuthActivity.this, SignInActivity.class), 0);
+				Intent intent = new Intent(AuthActivity.this, SignInActivity.class);
+				startActivityForResult(intent, Config.ACTIVITY_ID_SIGN_IN);
 			}
 		});
 		// 新規登録ボタン押下時
@@ -28,7 +27,8 @@ public class AuthActivity extends ColoplActivity {
 				if (AuthActivity.this.isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
-					startActivityForResult(new Intent(AuthActivity.this, SignUpActivity.class), 0);
+					Intent intent = new Intent(AuthActivity.this, SignUpActivity.class);
+					startActivityForResult(intent, Config.ACTIVITY_ID_SIGN_UP);
 				}
 			}
 		});
@@ -38,7 +38,8 @@ public class AuthActivity extends ColoplActivity {
 				if (AuthActivity.this.isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
-					startActivityForResult(new Intent(AuthActivity.this, ChangeDeviceActivity.class), 0);
+					Intent intent = new Intent(AuthActivity.this, ChangeDeviceActivity.class);
+					startActivityForResult(intent, Config.ACTIVITY_ID_CHANGE_DEVICE);
 				}
 			}
 		});

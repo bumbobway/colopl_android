@@ -130,7 +130,8 @@ public class SignUpActivity extends ColoplActivity {
 			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) : errorMsgs);
 		} else {
 			// コロニー作成
-			startActivity(new Intent(SignUpActivity.this, CreateColonyActivity.class));
+			Intent intent = new Intent(SignUpActivity.this, CreateColonyActivity.class);
+			startActivityForResult(intent, Config.ACTIVITY_ID_CREATE_COLONY);
 		}
 	}
 

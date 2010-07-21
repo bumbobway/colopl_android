@@ -60,7 +60,9 @@ public class CreateColonyActivity extends ColoplActivity {
 					// ログイン完了
 					Intent intent = new Intent(CreateColonyActivity.this, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
-					startActivityForResult(intent, 0); 
+					startActivity(intent);
+					setResult(RESULT_OK, new Intent());
+					finish();
 				}
 			// ログイン失敗
 			} catch(ServerException e) {

@@ -4,6 +4,12 @@ import org.json.JSONObject;
 
 // 設定保持クラス
 public class Config {
+	// Activity ID
+	public static final int ACTIVITY_ID_SIGN_IN			= 1;
+	public static final int ACTIVITY_ID_SIGN_UP			= 2;
+	public static final int ACTIVITY_ID_CHANGE_DEVICE	= 3;
+	public static final int ACTIVITY_ID_CREATE_COLONY	= 4;
+
 	// アプリが動作する最低限のバージョン
 	public static int minimumVersion;
 	// URL
