@@ -18,6 +18,7 @@ import android.widget.EditText;
 public class ChangeDeviceActivity extends ColoplActivity {
 	private String ticket;
 	private String platformId;
+	private List<NameValuePair> postData;
 
 	// 画面作成時に実行
 	@Override
@@ -27,10 +28,11 @@ public class ChangeDeviceActivity extends ColoplActivity {
 
 		// 送信ボタン押下時
 		final EditText input = (EditText)this.findViewById(R.id.url);
+		input.setText("http://tomo.colopl.jp/s/c/changeDevice?t=nDc42rXKjBgTt6jGAdTbZ-gnnkjWqLugvwdOApGRQinLa8OCaWrXG7Hyxz8lC0H7&p=1103&guid=ON");
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String url = input.getText().toString();
-				if (!url.startsWith(Config.url.changeDeviceStartsWith)) {
+				if (url == null || !url.startsWith(Config.url.changeDeviceStartsWith)) {
 					toast(getString(R.string.invalid_change_device_url));
 				} else {
 					ticket     = getParameter(url, "t");
@@ -39,30 +41,49 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					if (ticket == null || platformId == null) {
 						toast(getString(R.string.invalid_change_device_url));
 					} else {
-						List<NameValuePair> postData = new ArrayList<NameValuePair>(2);
-						postData.add(new BasicNameValuePair("ticket", ticket));
-						postData.add(new BasicNameValuePair("id", platformId));
-
-						try {
-							JSONObject json = new JSONObject(HTTP.post(Config.url.isValidTicket, postData, null));
-							if (json == null) {
-								toast(getString(R.string.server_connection_error_occurred));
-							} else if (!json.getString("ticket").equals("valid")) {
-								toast(getString(R.string.invalid_change_device_url));
-							} else {
-								if (json.getString("password").equals("set")) {
-									confirmPassword();
-								} else {
-									editAccountSettings();
-								}
-							}
-						} catch(Exception e) {
-							toast(getString(R.string.server_connection_error_occurred));
-						}
+						showProgressDialog(getString(R.string.loading));
+						new Thread(new TicketValidationTask()).start();
 					}
 				}
 			}
 		});
+	}
+
+	/**
+	 * 機種変更チケットがvalidかどうかをサーバーに問い合わせるタスク
+	 */
+	private class TicketValidationTask implements Runnable {
+		public void run() {
+			List<NameValuePair> postData = new ArrayList<NameValuePair>(2);
+			postData.add(new BasicNameValuePair("ticket", ticket));
+			postData.add(new BasicNameValuePair("id", platformId));
+
+			try {
+				String response = HTTP.post(Config.url.isValidTicket, postData, null);
+				JSONObject json = new JSONObject(response);
+				if (json == null) {
+					toast(getString(R.string.server_connection_error_occurred));
+				} else if (!json.getString("ticket").equals("valid")) {
+					toast(getString(R.string.invalid_change_device_url));
+				} else {
+					final String password = json.getString("password"); 
+					handler.post(new Runnable() {
+						@Override
+						public void run() {
+							if (password.equals("set")) {
+								confirmPassword();
+							} else {
+								editAccountSettings();
+							}
+						}
+					});
+				}
+			} catch(Exception e) {
+				toast(getString(R.string.server_connection_error_occurred));
+			} finally {
+				dismissProgressDialog();
+			}
+		}
 	}
 
 	// パスワードの確認
@@ -80,11 +101,17 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
-					List<NameValuePair> postData = new ArrayList<NameValuePair>(3);
+					postData = new ArrayList<NameValuePair>(3);
 					postData.add(new BasicNameValuePair("ticket",   ticket));
 					postData.add(new BasicNameValuePair("id",       platformId));
 					postData.add(new BasicNameValuePair("password", password));
-					handleServerResponse(HTTP.post(Config.url.changeDeviceWithoutSettings, postData, null));
+					showProgressDialog(getString(R.string.loading));
+					new Thread(new Runnable() {
+						@Override
+						public void run() {
+							handleServerResponse(HTTP.post(Config.url.changeDeviceWithoutSettings, postData, null));
+						}
+					}).start();
 				}
 			}
 		});
@@ -133,14 +160,20 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
-					List<NameValuePair> postData = new ArrayList<NameValuePair>(6);
+					postData = new ArrayList<NameValuePair>(6);
 					postData.add(new BasicNameValuePair("ticket",   ticket));
 					postData.add(new BasicNameValuePair("id",       platformId));
 					postData.add(new BasicNameValuePair("username", username));
 					postData.add(new BasicNameValuePair("password", password));
 					postData.add(new BasicNameValuePair("question", question));
 					postData.add(new BasicNameValuePair("answer",   answer));
-					handleServerResponse(HTTP.post(Config.url.changeDeviceWithSettings, postData, null));
+					showProgressDialog(getString(R.string.loading));
+					new Thread(new Runnable() {
+						@Override
+						public void run() {
+							handleServerResponse(HTTP.post(Config.url.changeDeviceWithSettings, postData, null));
+						}
+					}).start();
 				}
 			}
 		});
@@ -186,6 +219,8 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			}
 		} catch(Exception e) {
 			// ignore
+		} finally {
+			dismissProgressDialog();
 		}
 
 		if (succeed != true) {
