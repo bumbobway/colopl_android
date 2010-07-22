@@ -37,31 +37,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				break;
 			} else if (i == times-1) {
 				dismissProgressDialog();
-				handler.post(new Runnable() {
-					@Override
-					public void run() {
-						new AlertDialog.Builder(StartActivity.this)
-							.setTitle(getString(R.string.network_error))
-							.setMessage(getString(R.string.network_error_occurred))
-							.setCancelable(true)
-							// 再試行
-							.setNeutralButton(R.string.retry,
-							  new DialogInterface.OnClickListener() {
-								public void onClick(DialogInterface dialog, int whichButton){
-									showProgressDialog(getString(R.string.waiting_for_network));
-									new Thread(StartActivity.this).start();
-								}
-							})
-							// アプリ終了
-							.setNegativeButton(R.string.quit_app,
-							  new DialogInterface.OnClickListener() {
-								public void onClick(DialogInterface dialog, int whichButton){
-									finish();
-								}
-							}
-						).show();
-					}
-				});
+				handler.post(new NetworkTimeoutTask());
 				return;
 			}
 			try { Thread.sleep(1000); } catch(Exception e) {}
@@ -118,6 +94,35 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		}
 
 		finish();
+	}
+
+	/**
+	 * ネットワークタイムアウトが発生した場合に実行するタスク
+	 */
+	private class NetworkTimeoutTask implements Runnable {
+		@Override
+		public void run() {
+			new AlertDialog.Builder(StartActivity.this)
+				.setTitle(getString(R.string.network_error))
+				.setMessage(getString(R.string.network_error_occurred))
+				.setCancelable(true)
+				// 再試行
+				.setNeutralButton(R.string.retry,
+				  new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface dialog, int whichButton){
+						showProgressDialog(getString(R.string.waiting_for_network));
+						new Thread(StartActivity.this).start();
+					}
+				})
+				// アプリ終了
+				.setNegativeButton(R.string.quit_app,
+				  new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface dialog, int whichButton){
+						finish();
+					}
+				}
+			).show();
+		}
 	}
 
 	/**
