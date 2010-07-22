@@ -36,8 +36,13 @@ abstract class ColoplActivity extends Activity {
 	 * 
 	 * @param message メッセージ
 	 */
-	public void toast(String message) {
-		Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+	public void toast(final String message) {
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				Toast.makeText(ColoplActivity.this, message, Toast.LENGTH_LONG).show();
+			}
+		});
 	}
 
 	/**
@@ -151,7 +156,7 @@ abstract class ColoplActivity extends Activity {
 	protected void showProgressDialog(String message) {
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);
-		progressDialog.setMessage(getString(R.string.loading));
+		progressDialog.setMessage(message);
 		progressDialog.show();
 	}
 

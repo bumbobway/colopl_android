@@ -41,24 +41,44 @@ public class SignInActivity extends ColoplActivity {
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
-					try {
-						if (!setValidSid(name, pass)) {
-							// do nothing
-						} else if (!user.setColony()) {
-							toast(getString(R.string.system_error_occurred));
-						} else {
-							Intent intent = new Intent(SignInActivity.this, MainActivity.class);
-							intent.putExtra("url", user.addParameters(Config.url.top));
-							startActivity(intent);
-							setResult(RESULT_OK, new Intent());
-							finish();
-						}
-					} catch (ServerException e) {
-						toast(getString(R.string.server_connection_error_occurred));
-					}
+					showProgressDialog(getString(R.string.logging_in));
+					Thread thread = new Thread(new SignInTask(name, pass));
+					thread.start();
 				}
 			}
 		});
+	}
+
+	/**
+	 * ログイン実行
+	 */
+	private class SignInTask implements Runnable {
+		private String username, password;
+
+		SignInTask(String username, String password) {
+			this.username = username;
+			this.password = password;
+		}
+
+		public void run() {
+			try {
+				if (!setValidSid(username, password)) {
+					// do nothing
+				} else if (!user.setColony()) {
+					toast(getString(R.string.system_error_occurred));
+				} else {
+					Intent intent = new Intent(SignInActivity.this, MainActivity.class);
+					intent.putExtra("url", user.addParameters(Config.url.top));
+					startActivity(intent);
+					setResult(RESULT_OK, new Intent());
+					finish();
+				}
+			} catch (ServerException e) {
+				toast(getString(R.string.server_connection_error_occurred));
+			} finally {
+				dismissProgressDialog();
+			}
+		}
 	}
 
 	/**
