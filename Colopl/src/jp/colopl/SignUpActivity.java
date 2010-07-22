@@ -56,7 +56,7 @@ public class SignUpActivity extends ColoplActivity {
 					postData.add(new BasicNameValuePair("question", question));
 					postData.add(new BasicNameValuePair("answer",   answer));
 					postData.add(new BasicNameValuePair("captcha",  captcha));
-					showProgressDialog(getString(R.string.loading));
+					showProgressDialog(getString(R.string.signing_up));
 					new Thread(new Runnable() {
 						@Override
 						public void run() {
