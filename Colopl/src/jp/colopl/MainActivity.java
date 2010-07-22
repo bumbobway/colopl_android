@@ -54,7 +54,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 
 		@Override
-		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {	
+		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {
 			// 位置登録のwebリンクを押下した場合
 			if (url.startsWith(Config.url.checkInLink)) {
 				if (MainActivity.this.isEmulator()) {

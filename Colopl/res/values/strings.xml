@@ -54,7 +54,6 @@
     <string name="version_error_occurred">インストールされているアプリケーションのバージョンが最新版ではありません。。お手数ですが、最新版にアップグレードしてからご利用下さい。</string>
     <string name="long_time_to_get_location">位置情報の取得に時間がかかっています</string>
     <string name="signing_in">認証中...</string>
-    <string name="signing_up">登録中...</string>
     <string name="loading">読み込み中...</string>
     <string name="loading_img">画像読み込み中...</string>
 </resources>
