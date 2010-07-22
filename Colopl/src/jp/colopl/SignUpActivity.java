@@ -22,6 +22,8 @@ import android.widget.ImageView;
  */
 public class SignUpActivity extends ColoplActivity {
 
+	private List<NameValuePair> postData;
+
 	// 画面の作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -48,19 +50,26 @@ public class SignUpActivity extends ColoplActivity {
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
-					List<NameValuePair> postData = new ArrayList<NameValuePair>(5);
+					postData = new ArrayList<NameValuePair>(5);
 					postData.add(new BasicNameValuePair("username", username));
 					postData.add(new BasicNameValuePair("password", password));
 					postData.add(new BasicNameValuePair("question", question));
 					postData.add(new BasicNameValuePair("answer",   answer));
 					postData.add(new BasicNameValuePair("captcha",  captcha));
-					handleServerResponse(HTTP.post(Config.url.signUp, postData, null));
+					showProgressDialog(getString(R.string.loading));
+					new Thread(new Runnable() {
+						@Override
+						public void run() {
+							handleServerResponse(HTTP.post(Config.url.signUp, postData, null));
+							dismissProgressDialog();
+						}
+					}).start();
 				}
 			}
 		});
 
 		// キャプチャ画像の読み込み
-		showProgressDialog(getString(R.string.loading));
+		showProgressDialog(getString(R.string.signing_up));
 		Thread thread = new Thread(new LoadCaptchaImageTask());
 		thread.start();
 	}
@@ -154,9 +163,14 @@ public class SignUpActivity extends ColoplActivity {
 			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) : errorMsgs);
 		} else {
 			// コロニー作成
-			startActivity(new Intent(SignUpActivity.this, CreateColonyActivity.class));
-			setResult(RESULT_OK, new Intent());
-			finish();
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					startActivity(new Intent(SignUpActivity.this, CreateColonyActivity.class));
+					setResult(RESULT_OK, new Intent());
+					finish();
+				}
+			});
 		}
 	}
 }

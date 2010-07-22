@@ -41,7 +41,7 @@ public class SignInActivity extends ColoplActivity {
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
-					showProgressDialog(getString(R.string.logging_in));
+					showProgressDialog(getString(R.string.signing_in));
 					Thread thread = new Thread(new SignInTask(name, pass));
 					thread.start();
 				}
