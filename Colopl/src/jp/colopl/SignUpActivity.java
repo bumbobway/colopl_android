@@ -28,26 +28,6 @@ public class SignUpActivity extends ColoplActivity {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.sign_up);
 
-		// キャプチャ画像
-		ImageView imgView = (ImageView)findViewById(R.id.captcha_image);
-		try {
-			InputStream stream = (InputStream)new URL(Config.url.captcha).getContent();
-			imgView.setImageDrawable(Drawable.createFromStream(stream, "src"));
-		} catch (Exception e) {
-			new AlertDialog.Builder(this)
-				.setTitle(getString(R.string.server_connection_error))
-				.setMessage(getString(R.string.server_connection_error_occurred))
-				.setCancelable(true)
-				.setNeutralButton(R.string.ok,
-				  new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface dialog, int whichButton){
-						finish();
-					}
-				}
-			).show();
-			return;
-		}
-
 		final EditText _username  = (EditText)this.findViewById(R.id.username);
 		final EditText _password  = (EditText)this.findViewById(R.id.password);
 		final EditText _password2 = (EditText)this.findViewById(R.id.password_confirm);
@@ -78,6 +58,50 @@ public class SignUpActivity extends ColoplActivity {
 				}
 			}
 		});
+
+		// キャプチャ画像の読み込み
+		showProgressDialog(getString(R.string.loading));
+		Thread thread = new Thread(new LoadCaptchaImageTask());
+		thread.start();
+	}
+
+	/**
+	 * キャプチャ画像の読み込み
+	 */
+	private class LoadCaptchaImageTask implements Runnable {
+		public void run() {
+			try {
+				InputStream stream = (InputStream)new URL(Config.url.captcha).getContent();
+				final Drawable drawable = Drawable.createFromStream(stream, "src");
+
+				handler.post(new Runnable() {
+					@Override
+					public void run() {
+						ImageView imgView = (ImageView)findViewById(R.id.captcha_image);
+						imgView.setImageDrawable(drawable);
+					}
+				});
+			} catch (Exception e) {
+				handler.post(new Runnable() {
+					@Override
+					public void run() {
+						new AlertDialog.Builder(SignUpActivity.this)
+							.setTitle(getString(R.string.server_connection_error))
+							.setMessage(getString(R.string.server_connection_error_occurred))
+							.setCancelable(true)
+							.setNeutralButton(R.string.ok,
+							  new DialogInterface.OnClickListener() {
+								public void onClick(DialogInterface dialog, int whichButton){
+									finish();
+								}
+							}
+						).show();
+					}
+				});
+			} finally {
+				dismissProgressDialog();
+			}
+		}
 	}
 
 	/**
