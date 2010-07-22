@@ -28,7 +28,6 @@ public class ChangeDeviceActivity extends ColoplActivity {
 
 		// 送信ボタン押下時
 		final EditText input = (EditText)this.findViewById(R.id.url);
-		input.setText("http://tomo.colopl.jp/s/c/changeDevice?t=nDc42rXKjBgTt6jGAdTbZ-gnnkjWqLugvwdOApGRQinLa8OCaWrXG7Hyxz8lC0H7&p=1103&guid=ON");
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String url = input.getText().toString();
