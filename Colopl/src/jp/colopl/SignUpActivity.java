@@ -23,6 +23,7 @@ import android.widget.ImageView;
 public class SignUpActivity extends ColoplActivity {
 
 	private List<NameValuePair> postData;
+	private EditText captchaText;
 
 	// 画面の作成時に実行
 	@Override
@@ -35,17 +36,17 @@ public class SignUpActivity extends ColoplActivity {
 		final EditText _password2 = (EditText)this.findViewById(R.id.password_confirm);
 		final EditText _question  = (EditText)this.findViewById(R.id.question);
 		final EditText _answer    = (EditText)this.findViewById(R.id.answer);
-		final EditText _captcha   = (EditText)this.findViewById(R.id.captcha);
+		captchaText = (EditText)this.findViewById(R.id.captcha);
 
 		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				hideSoftInput(_captcha);
+				hideSoftInput(captchaText);
 				String username  = _username.getText().toString();
 				String password  = _password.getText().toString();
 				String password2 = _password2.getText().toString();
 				String question  = _question.getText().toString();
 				String answer    = _answer.getText().toString();
-				String captcha   = _captcha.getText().toString();
+				String captcha   = captchaText.getText().toString();
 				Validator validator = getValidator(username, password, password2, question, answer, captcha);
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
@@ -61,7 +62,6 @@ public class SignUpActivity extends ColoplActivity {
 						@Override
 						public void run() {
 							handleServerResponse(HTTP.post(Config.url.signUp, postData, null));
-							dismissProgressDialog();
 						}
 					}).start();
 				}
@@ -70,8 +70,7 @@ public class SignUpActivity extends ColoplActivity {
 
 		// キャプチャ画像の読み込み
 		showProgressDialog(getString(R.string.loading_img));
-		Thread thread = new Thread(new LoadCaptchaImageTask());
-		thread.start();
+		new Thread(new LoadCaptchaImageTask()).start();
 	}
 
 	/**
@@ -160,9 +159,19 @@ public class SignUpActivity extends ColoplActivity {
 		}
 
 		if (succeed != true) {
+			Thread thread = new Thread(new LoadCaptchaImageTask());
+			thread.start();
+			try { thread.join(); } catch (InterruptedException e) { /* ignore */ }
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					captchaText.setText("");
+				}
+			});
 			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) : errorMsgs);
 		} else {
 			// コロニー作成
+			dismissProgressDialog();
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
