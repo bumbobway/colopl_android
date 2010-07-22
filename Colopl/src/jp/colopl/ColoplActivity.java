@@ -73,8 +73,9 @@ abstract class ColoplActivity extends Activity {
 		CookieManager cookieManager = CookieManager.getInstance();
 		String[] cookies = cookieManager.getCookie(url).split(";");
 		for (int i=0; i<cookies.length; i++) {
-			if (cookies[i].startsWith(name+"=")) {
-				return cookies[i].substring(name.length()+1).trim();
+			String cookie = cookies[i].trim();
+			if (cookie.startsWith(name+"=")) {
+				return cookie.substring(name.length()+1);
 			}
 		}
 		return null;
