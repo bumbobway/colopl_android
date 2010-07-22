@@ -69,7 +69,7 @@ public class SignUpActivity extends ColoplActivity {
 		});
 
 		// キャプチャ画像の読み込み
-		showProgressDialog(getString(R.string.signing_up));
+		showProgressDialog(getString(R.string.loading));
 		Thread thread = new Thread(new LoadCaptchaImageTask());
 		thread.start();
 	}

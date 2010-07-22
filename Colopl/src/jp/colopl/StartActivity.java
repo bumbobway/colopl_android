@@ -22,9 +22,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
-
-		Thread thread = new Thread(this);
-		thread.start();
+		new Thread(this).start();
 	}
 
 	@Override
@@ -51,8 +49,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 							  new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface dialog, int whichButton){
 									showProgressDialog(getString(R.string.waiting_for_network));
-									Thread thread = new Thread(StartActivity.this);
-									thread.start();
+									new Thread(StartActivity.this).start();
 								}
 							})
 							// アプリ終了
