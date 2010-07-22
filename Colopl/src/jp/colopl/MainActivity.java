@@ -15,7 +15,6 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
-import android.os.Handler;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -30,10 +29,8 @@ import android.webkit.WebViewClient;
 public class MainActivity extends ColoplActivity implements LocationListener {
 	private User user;
 	private WebView webView;
-	private ProgressDialog progressDialog;
 	private LocationManager locationManager;
 	private static Timer sendLocationsTimer;
-	private Handler handler = new Handler();
 	private ArrayList<String> locations;
 	private long requestLocationUpdatesStarted;
 

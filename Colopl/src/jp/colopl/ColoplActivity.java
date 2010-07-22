@@ -10,11 +10,16 @@ import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
 import android.widget.Toast;
 import android.os.Build;
+import android.os.Handler;
+import android.app.ProgressDialog;
 
 /**
  * アプリ共通の抽象化Activityクラス (全てのActivityで継承)
  */
 abstract class ColoplActivity extends Activity {
+
+	protected Handler handler = new Handler();
+	protected ProgressDialog progressDialog;
 
 	@Override
 	public void onResume() {
@@ -136,5 +141,31 @@ abstract class ColoplActivity extends Activity {
 			 messages += m.substring(1, m.length()-1)+"\n";
 		 }
 		 return messages.trim();
+	}
+
+	/**
+	 * Progress dialogの表示
+	 * 
+	 * @param メッセージ
+	 */
+	protected void showProgressDialog(String message) {
+		progressDialog = new ProgressDialog(this);
+		progressDialog.setIndeterminate(true);
+		progressDialog.setMessage(getString(R.string.loading));
+		progressDialog.show();
+	}
+
+	/**
+	 * Progress dialogを消す
+	 */
+	protected void dismissProgressDialog() {
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				if (progressDialog != null && progressDialog.isShowing()) {
+					progressDialog.dismiss();
+				}
+			}
+		});
 	}
 }

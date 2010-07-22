@@ -10,15 +10,12 @@ import android.content.pm.PackageManager.NameNotFoundException;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Bundle;
-import android.os.Handler;
-import android.app.ProgressDialog;
 
 /**
  * アプリ起動時に実行するActivity
  */
 public class StartActivity extends ColoplActivity implements Runnable {
-	private Handler handler = new Handler();
-	private ProgressDialog progressDialog;
+
 	private int versionCode;
 
     @Override
@@ -53,11 +50,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 							.setNeutralButton(R.string.retry,
 							  new DialogInterface.OnClickListener() {
 								public void onClick(DialogInterface dialog, int whichButton){
-									progressDialog = new ProgressDialog(StartActivity.this);
-									progressDialog.setIndeterminate(true);
-									progressDialog.setMessage(getString(R.string.waiting_for_network));
-									progressDialog.show();
-
+									showProgressDialog(getString(R.string.waiting_for_network));
 									Thread thread = new Thread(StartActivity.this);
 									thread.start();
 								}
@@ -168,20 +161,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 						}
 					}
 				).show();
-			}
-		});
-	}
-
-	/**
-	 * Progress dialogを消す
-	 */
-	private void dismissProgressDialog() {
-		handler.post(new Runnable() {
-			@Override
-			public void run() {
-				if (progressDialog != null && progressDialog.isShowing()) {
-					progressDialog.dismiss();
-				}
 			}
 		});
 	}
