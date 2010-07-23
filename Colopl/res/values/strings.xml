@@ -32,7 +32,7 @@
     <string name="use_wifi">WiFiを利用</string>
     <string name="sign_in">ログイン</string>
     <string name="sign_up">新規登録</string>
-    <string name="change_device">機種変更</string>
+    <string name="change_device">この端末に乗り換える</string>
     <string name="invalid_change_device_url">機種変更URLが不正です</string>
     <string name="username">ユーザー名</string>
     <string name="password">パスワード</string>
@@ -56,4 +56,5 @@
     <string name="signing_in">認証中...</string>
     <string name="loading">読み込み中...</string>
     <string name="loading_img">画像読み込み中...</string>
+    <string name="enter_your_username_and_password">設定しているユーザー名とパスワードを入力してください。</string>
 </resources>
