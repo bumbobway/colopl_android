@@ -220,8 +220,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			+", \"latitude\":"+String.valueOf(location.getLatitude())
 			+", \"longitude\":"+String.valueOf(location.getLongitude())
 			+", \"speed\":"+String.valueOf(location.getSpeed())
-			+" }, \"timestamp\":"+String.valueOf(timestamp)+"}";
-		locations.add(loc);
+			+" }, \"timestamp\":"+String.valueOf(timestamp)+"}"
+		);
 
 		if (locations.size() == 5
 		|| (locations.size() > 0 && (System.currentTimeMillis()-requestLocationUpdatesStarted) > Config.checkIn.wait)
