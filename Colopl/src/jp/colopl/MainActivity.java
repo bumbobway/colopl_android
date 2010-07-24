@@ -157,7 +157,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		return super.onOptionsItemSelected(item);
 	}
 
-	// 現在位置を取得
+	// 現在位置をリクエスト
 	private void requestLocationUpdates(String locationProvider) {
 		locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
 		removeLocationUpdates();
