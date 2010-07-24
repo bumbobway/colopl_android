@@ -211,8 +211,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		long timestamp = location.getTime();
 		if ((System.currentTimeMillis() - timestamp) > Config.validLocation.timestamp) return;
 
-		// 位置情報
-		String loc = 
+		// 位置情報追加
+		locations.add(
 			"{ \"coords\":{ \"accuracy\":"+String.valueOf(accuracy)
 			+", \"altitude\":"+String.valueOf(location.getAltitude())
 			+", \"altitudeAccuracy\":null"
