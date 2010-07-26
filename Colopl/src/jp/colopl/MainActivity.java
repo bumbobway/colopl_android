@@ -74,7 +74,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setTitle(getString(R.string.app_name_long));
-		setTitleColor(R.color.title);
 		Intent intent = getIntent();
 		user = User.getInstance();
 
