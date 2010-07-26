@@ -3,7 +3,6 @@ tmp/**
 .DS_Store
 *.tmp
 *.bak
-tmp/**/*
 *.swp
 *~.nib
 Thumbs.db
@@ -14,3 +13,5 @@ bin
 gen
 local.properties
 *.jar
+libs/**
+obj/**

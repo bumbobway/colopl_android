@@ -1,11 +1,12 @@
 package jp.colopl.test;
 
-import jp.colopl.Crypto;
 import junit.framework.TestCase;
 
 public class CryptoTest extends TestCase {
 	private void _assertEquals(String s) throws Exception {
-		assertEquals(s, Crypto.decrypt(Crypto.encrypt(s)));
+		assertEquals(s, jp.colopl.Crypto.decrypt(jp.colopl.Crypto.encrypt(s)));
+		assertEquals(jp.colopl.Crypto.encrypt(s), jp.colopl.test.Crypto.encrypt(s));
+		assertEquals(s, jp.colopl.test.Crypto.decrypt(jp.colopl.Crypto.encrypt(s)));
 	}
 
 	public void testCrypto() throws Exception {

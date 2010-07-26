@@ -8,8 +8,13 @@ public class Crypto {
 	/* 暗号アルゴリズム */
 	private final static String algorithm = "AES";
 
-	/* 暗号化キー ※サーバーと共通の為、変更不可 */
-	private final static String key = "0lqGTyfyK9I2kv5.YWnSYvcywHLbZbzJ";
+	/* Native暗号ライブラリ */
+	static {
+		System.loadLibrary("cryptograph");
+	}
+
+	/* SecretKeySpecの取得 */
+	public native static Object getKeySpec();
 
 	/**
 	 * 引数の文字列を暗号化
@@ -18,9 +23,8 @@ public class Crypto {
 	 * @return 暗号化された文字列
 	 */
 	public static String encrypt(String text) throws Exception {
-		SecretKeySpec sksSpec = new SecretKeySpec(key.getBytes(), algorithm);
 		Cipher cipher = Cipher.getInstance(algorithm);
-		cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, sksSpec);
+		cipher.init(Cipher.ENCRYPT_MODE, (SecretKeySpec)getKeySpec());
 		return getHexString(cipher.doFinal(text.getBytes()));
 	}
 
@@ -31,9 +35,8 @@ public class Crypto {
 	 * @return 復元された暗号データ
 	 */
 	public static String decrypt(String encrypted) throws Exception {
-		SecretKeySpec sksSpec = new SecretKeySpec(key.getBytes(), algorithm);
 		Cipher cipher = Cipher.getInstance(algorithm);
-		cipher.init(Cipher.DECRYPT_MODE, sksSpec);
+		cipher.init(Cipher.DECRYPT_MODE, (SecretKeySpec)getKeySpec());
 		return new String(cipher.doFinal(getByteArray(encrypted)), "UTF-8");
 	}
 
