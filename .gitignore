@@ -13,5 +13,5 @@ bin
 gen
 local.properties
 *.jar
-libs/**
-obj/**
+libs/**/*
+obj/**/*
