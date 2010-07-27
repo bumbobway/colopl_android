@@ -159,23 +159,15 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 	// 現在位置をリクエスト
 	private void requestLocationUpdates(String locationProvider) {
-		locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
 		removeLocationUpdates();
 		requestLocationUpdatesStarted = System.currentTimeMillis();
-		scheduleSendLocationsTimer();
 
-		// 利用する位置情報タイプが指定されていない場合、精度の高い方を優先的に利用
-		if (locationProvider == null) {
-			Criteria criteria = new Criteria();
-			criteria.setAccuracy(Criteria.ACCURACY_FINE);
-			locationProvider = locationManager.getBestProvider(criteria, true);
-		}
-
-		// GPSもWIFIも利用できない場合
+		locationProvider = _requestLocationUpdates(locationProvider);
 		if (locationProvider == null) {
 			alert(getString(R.string.error), getString(R.string.cannot_access_location));
-
 		} else {
+			scheduleSendLocationsTimer();
+
 			// ダイアログ表示
 			progressDialog = new ProgressDialog(this);
 			progressDialog.setIndeterminate(true);
@@ -194,10 +186,26 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				}
 			});
 			progressDialog.show();
-
-			// 位置取得開始
-			locationManager.requestLocationUpdates(locationProvider, 0, 0, this);
 		}
+	}
+
+	private String _requestLocationUpdates(String locationProvider) {
+		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
+
+		if (locationProvider == null) {
+			if (locationManager.isProviderEnabled("gps")) {
+				locationProvider = "gps"; // GPSを優先
+			} else if (locationManager.isProviderEnabled("network")) {
+				locationProvider = "network";
+			} else {
+				return null;
+			}
+		} else if (!locationProvider.equals("gps") && !locationProvider.equals("network")) {
+			return null;
+		}
+
+		locationManager.requestLocationUpdates(locationProvider, 0, 0, this);
+		return locationProvider;
 	}
 
 	// 現在位置取得時に実行
