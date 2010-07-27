@@ -260,12 +260,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		return super.onKeyDown(keyCode, event);
 	}
 
-	// 位置情報をサーバーに送信
-	private void sendLocations() {
-		// 位置情報のアップデート中止
-		removeLocationUpdates();
-
-		// JSON形式の位置情報
+	// TODO: ネイティブ化
+	private String getLocations() {
 		String json = "";
 		for (Location i : locations) {
 			json += "{ \"coords\":{ \"accuracy\":"+String.valueOf(i.getAccuracy())
@@ -278,13 +274,25 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				+" }, \"timestamp\":"+String.valueOf(i.getTime())+"},";
 		}
 		json = "["+json.substring(0, json.length()-1)+"]";
-
-		// 位置登録実行
 		try {
-			json = Crypto.encrypt(json);
+			return Crypto.encrypt(json);
+		} catch(Exception e) {
+			return null;
+		}
+	}
+
+	// 位置情報をサーバーに送信
+	private void sendLocations() {
+		// 位置情報のアップデート中止
+		removeLocationUpdates();
+
+		String locations = getLocations();
+		if (locations == null) {
+			toast(getString(R.string.system_error_occurred));
+		} else {
 			String cookie = Config.session.name+"="+user.getSid();
 			List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
-			postData.add(new BasicNameValuePair("location", json));
+			postData.add(new BasicNameValuePair("location", getLocations()));
 			String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid());
 			final String response = HTTP.post(Config.url.checkIn+param, postData, cookie);
 			if (response.startsWith("http")) {
@@ -292,8 +300,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			} else {
 				toast(getString(R.string.system_error_occurred));
 			}
-		} catch(Exception e) {
-			toast(getString(R.string.system_error_occurred));
 		}
 	}
 
