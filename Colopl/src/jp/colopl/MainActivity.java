@@ -10,7 +10,6 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.location.Criteria;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -31,7 +30,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private WebView webView;
 	private LocationManager locationManager;
 	private static Timer sendLocationsTimer;
-	private List<String> locations;
+	private List<Location> locations;
 	private long requestLocationUpdatesStarted;
 
 	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
@@ -60,7 +59,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				if (MainActivity.this.isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
-					locations = new ArrayList<String>();
+					locations = new ArrayList<Location>();
 					requestLocationUpdates(null);
 				}
 				return true;
@@ -123,7 +122,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				if (MainActivity.this.isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
-					locations = new ArrayList<String>();
+					locations = new ArrayList<Location>();
 					requestLocationUpdates(null);
 				}
 				return true;
@@ -189,6 +188,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 	}
 
+	// TODO: ネイティブ化
 	private String _requestLocationUpdates(String locationProvider) {
 		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
 
@@ -211,25 +211,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// 現在位置取得時に実行
 	@Override
 	public void onLocationChanged(Location location) {
-		// 精度チェック
 		float accuracy = location.getAccuracy();
 		if (accuracy > Config.validLocation.accuracy) return;
 
-		// タイムスタンプチェック
 		long timestamp = location.getTime();
 		if ((System.currentTimeMillis() - timestamp) > Config.validLocation.timestamp) return;
 
-		// 位置情報追加
-		locations.add(
-			"{ \"coords\":{ \"accuracy\":"+String.valueOf(accuracy)
-			+", \"altitude\":"+String.valueOf(location.getAltitude())
-			+", \"altitudeAccuracy\":null"
-			+", \"heading\":"+String.valueOf(location.getBearing())
-			+", \"latitude\":"+String.valueOf(location.getLatitude())
-			+", \"longitude\":"+String.valueOf(location.getLongitude())
-			+", \"speed\":"+String.valueOf(location.getSpeed())
-			+" }, \"timestamp\":"+String.valueOf(timestamp)+"}"
-		);
+		locations.add(location);
 
 		if (locations.size() == 5
 		|| (locations.size() > 0 && (System.currentTimeMillis()-requestLocationUpdatesStarted) > Config.checkIn.wait)
@@ -279,7 +267,16 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 		// JSON形式の位置情報
 		String json = "";
-		for (String i : locations) json += i+",";
+		for (Location i : locations) {
+			json += "{ \"coords\":{ \"accuracy\":"+String.valueOf(i.getAccuracy())
+				+", \"altitude\":"+String.valueOf(i.getAltitude())
+				+", \"altitudeAccuracy\":null"
+				+", \"heading\":"+String.valueOf(i.getBearing())
+				+", \"latitude\":"+String.valueOf(i.getLatitude())
+				+", \"longitude\":"+String.valueOf(i.getLongitude())
+				+", \"speed\":"+String.valueOf(i.getSpeed())
+				+" }, \"timestamp\":"+String.valueOf(i.getTime())+"},";
+		}
 		json = "["+json.substring(0, json.length()-1)+"]";
 
 		// 位置登録実行
