@@ -31,7 +31,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private WebView webView;
 	private LocationManager locationManager;
 	private static Timer sendLocationsTimer;
-	private ArrayList<String> locations;
+	private List<String> locations;
 	private long requestLocationUpdatesStarted;
 
 	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
@@ -179,9 +179,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			// ダイアログ表示
 			progressDialog = new ProgressDialog(this);
 			progressDialog.setIndeterminate(true);
-			int msg = locationProvider.equalsIgnoreCase("gps") ? R.string.checking_in_with_gps : R.string.checking_in_with_wifi;
+			int msg = locationProvider.equals("gps") ? R.string.checking_in_with_gps : R.string.checking_in_with_wifi;
 			progressDialog.setMessage(getString(msg));
-			if (locationProvider.equalsIgnoreCase("gps") && locationManager.isProviderEnabled("network")) {
+			if (locationProvider.equals("gps") && locationManager.isProviderEnabled("network")) {
 				progressDialog.setButton(getString(R.string.use_wifi), new DialogInterface.OnClickListener(){
 					public void onClick(DialogInterface dialog, int whichButton) {
 						requestLocationUpdates("network");
