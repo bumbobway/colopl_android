@@ -28,7 +28,7 @@
     <string name="server_connection_error_occurred">サーバーとの通信に失敗しました。お手数ですが、時間をあけて再度実行して下さい。</string>
     <string name="cannot_access_location">位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。</string>
     <string name="checking_in_with_gps">GPS位置情報登録中</string>
-    <string name="checking_in_with_wifi">WIFI位置情報登録中</string>
+    <string name="checking_in_with_wifi">WiFi位置情報登録中</string>
     <string name="use_wifi">WiFiを利用</string>
     <string name="sign_in">ログイン</string>
     <string name="sign_up">新規登録</string>
