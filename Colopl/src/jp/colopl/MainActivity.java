@@ -27,7 +27,7 @@ import android.webkit.WebViewClient;
 public class MainActivity extends ColoplActivity implements LocationListener {
 	private User user;
 	private WebView webView;
-	public LocationManager locationManager;
+	private LocationManager locationManager;
 	private static Timer sendLocationsTimer;
 	private List<Location> locations;
 	private long requestLocationUpdatesStarted;
