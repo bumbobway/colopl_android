@@ -7,7 +7,6 @@ import java.util.TimerTask;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import android.app.ProgressDialog;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.location.Location;
@@ -28,7 +27,7 @@ import android.webkit.WebViewClient;
 public class MainActivity extends ColoplActivity implements LocationListener {
 	private User user;
 	private WebView webView;
-	private LocationManager locationManager;
+	public LocationManager locationManager;
 	private static Timer sendLocationsTimer;
 	private List<Location> locations;
 	private long requestLocationUpdatesStarted;
@@ -44,6 +43,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private static final int MENU_ID_LINK		= (Menu.FIRST + 9);
 	private static final int MENU_ID_HELP		= (Menu.FIRST + 10);
 	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 11);
+
+	/* NativeLocationライブラリ */
+	static {
+		System.loadLibrary("location");
+	}
 
 	private class webViewClient extends WebViewClient {
 		@Override
@@ -159,54 +163,37 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// 現在位置をリクエスト
 	private void requestLocationUpdates(String locationProvider) {
 		removeLocationUpdates();
-		requestLocationUpdatesStarted = System.currentTimeMillis();
 
-		locationProvider = _requestLocationUpdates(locationProvider);
-		if (locationProvider == null) {
-			alert(getString(R.string.error), getString(R.string.cannot_access_location));
-		} else {
-			scheduleSendLocationsTimer();
+		locationProvider = updateLocation(locationProvider, 0, 0);
+ 		if (locationProvider == null) {
+ 			alert(getString(R.string.error), getString(R.string.cannot_access_location));
+ 		} else {
+ 			requestLocationUpdatesStarted = System.currentTimeMillis();
+ 			scheduleSendLocationsTimer();
 
-			// ダイアログ表示
-			progressDialog = new ProgressDialog(this);
-			progressDialog.setIndeterminate(true);
-			int msg = locationProvider.equals("gps") ? R.string.checking_in_with_gps : R.string.checking_in_with_wifi;
-			progressDialog.setMessage(getString(msg));
-			if (locationProvider.equals("gps") && locationManager.isProviderEnabled("network")) {
-				progressDialog.setButton(getString(R.string.use_wifi), new DialogInterface.OnClickListener(){
-					public void onClick(DialogInterface dialog, int whichButton) {
-						requestLocationUpdates("network");
-					}
-				});
-			}
-			progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
-				public void onClick(DialogInterface dialog, int whichButton) {
-					removeLocationUpdates();
-				}
-			});
-			progressDialog.show();
-		}
+ 			// ダイアログ表示
+ 			progressDialog = new ProgressDialog(this);
+ 			progressDialog.setIndeterminate(true);
+ 			int msg = locationProvider.equals("gps") ? R.string.checking_in_with_gps : R.string.checking_in_with_wifi;
+ 			progressDialog.setMessage(getString(msg));
+ 			if (locationProvider.equals("gps") && locationManager.isProviderEnabled("network")) {
+ 				progressDialog.setButton(getString(R.string.use_wifi), new DialogInterface.OnClickListener(){
+ 					public void onClick(DialogInterface dialog, int whichButton) {
+ 						requestLocationUpdates("network");
+ 					}
+ 				});
+ 			}
+ 			progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
+ 				public void onClick(DialogInterface dialog, int whichButton) {
+ 					removeLocationUpdates();
+ 				}
+ 			});
+ 			progressDialog.show();
+ 		}
 	}
 
-	// TODO: ネイティブ化
-	private String _requestLocationUpdates(String locationProvider) {
-		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
-
-		if (locationProvider == null) {
-			if (locationManager.isProviderEnabled("gps")) {
-				locationProvider = "gps"; // GPSを優先
-			} else if (locationManager.isProviderEnabled("network")) {
-				locationProvider = "network";
-			} else {
-				return null;
-			}
-		} else if (!locationProvider.equals("gps") && !locationProvider.equals("network")) {
-			return null;
-		}
-
-		locationManager.requestLocationUpdates(locationProvider, 0, 0, this);
-		return locationProvider;
-	}
+	// Location Updates開始
+	private native String updateLocation(String locationProvider, long minTime, float minDistance);
 
 	// 現在位置取得時に実行
 	@Override
