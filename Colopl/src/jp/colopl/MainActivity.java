@@ -247,26 +247,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		return super.onKeyDown(keyCode, event);
 	}
 
-	// TODO: ネイティブ化
-	private String getLocations() {
-		String json = "";
-		for (Location i : locations) {
-			json += "{ \"coords\":{ \"accuracy\":"+String.valueOf(i.getAccuracy())
-				+", \"altitude\":"+String.valueOf(i.getAltitude())
-				+", \"altitudeAccuracy\":null"
-				+", \"heading\":"+String.valueOf(i.getBearing())
-				+", \"latitude\":"+String.valueOf(i.getLatitude())
-				+", \"longitude\":"+String.valueOf(i.getLongitude())
-				+", \"speed\":"+String.valueOf(i.getSpeed())
-				+" }, \"timestamp\":"+String.valueOf(i.getTime())+"},";
-		}
-		json = "["+json.substring(0, json.length()-1)+"]";
-		try {
-			return Crypto.encrypt(json);
-		} catch(Exception e) {
-			return null;
-		}
-	}
+	// 送信するロケーションデータの取得
+	private native String getLocations();
 
 	// 位置情報をサーバーに送信
 	private void sendLocations() {
