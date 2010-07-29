@@ -81,7 +81,7 @@ public class SignUpActivity extends ColoplActivity {
 			try {
 				InputStream stream = (InputStream)new URL(Config.url.captcha).getContent();
 				final Drawable drawable = Drawable.createFromStream(stream, "src");
-
+				stream.close();
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
