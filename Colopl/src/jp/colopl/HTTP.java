@@ -28,11 +28,14 @@ public class HTTP {
 	 * @param in ストリーム
 	 * @return コンテンツ
 	 */
-	private static String getStreamContents(InputStream in) {
+	private static String getStreamContents(InputStream stream) {
+		InputStreamReader streamReader = null;
+		BufferedReader bufferReader = null;
 		try {
-			BufferedReader reader = new BufferedReader(new InputStreamReader(in, "UTF-8"));
+			streamReader = new InputStreamReader(stream, "UTF-8");
+			bufferReader = new BufferedReader(streamReader);
 			StringBuilder builder = new StringBuilder();
-			for (String line = null; (line = reader.readLine()) != null;) {
+			for (String line = null; (line = bufferReader.readLine()) != null;) {
 				builder.append(line).append("\n");
 			}
 			return builder.toString();
@@ -40,6 +43,10 @@ public class HTTP {
 			// ignore
 		} catch(IOException e) {
 			// ignore
+		} finally {
+			try { stream.close(); } catch(IOException e) {}
+			if (streamReader != null) try { streamReader.close(); } catch(IOException e) {}
+			if (bufferReader != null) try { bufferReader.close(); } catch(IOException e) {}
 		}
 		return null;
 	}
