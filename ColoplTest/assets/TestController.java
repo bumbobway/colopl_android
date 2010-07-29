@@ -36,4 +36,12 @@ public class TestController {
 		mav.setViewName("smartphone/api/test");
 		return mav;
 	}
+
+	@RequestMapping(value = "/smartphone/api/test/http/proto")
+	public ModelAndView test(final HttpServletRequest request) {
+		final ModelAndView mav = new ModelAndView();
+		mav.addObject("val",  request.getHeader("X-Forwarded-Proto"));
+		mav.setViewName("smartphone/api/test");
+		return mav;
+	}
 }
