@@ -62,7 +62,7 @@ public class SignInActivity extends ColoplActivity {
 		public void run() {
 			try {
 				if (!setValidSid(username, password)) {
-					// do nothing
+					// setValidSid()内でエラーメッセージの表示まで行う為、ここでは何もしない
 				} else if (!user.setColony()) {
 					toast(getString(R.string.system_error_occurred));
 				} else {
