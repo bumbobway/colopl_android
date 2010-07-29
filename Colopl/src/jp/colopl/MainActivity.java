@@ -108,7 +108,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		menu.add(Menu.NONE, MENU_ID_BOARD,	  Menu.NONE, R.string.board	  );
 		menu.add(Menu.NONE, MENU_ID_LINK,	  Menu.NONE, R.string.link	  );
 		menu.add(Menu.NONE, MENU_ID_HELP,	  Menu.NONE, R.string.help	  );
-		menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
+		//menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
 		return super.onCreateOptionsMenu(menu); 
 	}
 
