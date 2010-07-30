@@ -4,6 +4,8 @@ import org.json.JSONObject;
 
 // 設定保持クラス
 public class Config {
+	public static boolean debuggable = false;
+
 	// Activity ID
 	public static final int ACTIVITY_ID_SIGN_IN			= 1;
 	public static final int ACTIVITY_ID_SIGN_UP			= 2;

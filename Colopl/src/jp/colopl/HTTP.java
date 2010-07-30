@@ -62,6 +62,7 @@ public class HTTP {
 	 */
 	public static String get(String url, String cookie) {
 		try {
+			url = urlOf(url);
 			boolean isSSL = url.startsWith("https://");
 			URLConnection http = new URL(Config.token.add(url)).openConnection();
 			http.setRequestProperty("User-Agent", "Android");
@@ -95,7 +96,7 @@ public class HTTP {
 		HttpConnectionParams.setConnectionTimeout(httpParams, Config.httpTimeout.connect);
 		HttpConnectionParams.setSoTimeout(httpParams, Config.httpTimeout.read);
 		HttpProtocolParams.setUserAgent(httpParams, "Android");
-		HttpPost httpPost = new HttpPost(Config.token.add(url));
+		HttpPost httpPost = new HttpPost(Config.token.add(urlOf(url)));
 		if (cookie != null) {
 			httpPost.setHeader("Cookie", cookie);
 		}
@@ -113,5 +114,16 @@ public class HTTP {
 			// ignore
 		}
 		return null;
+	}
+
+	/**
+	 * デバッグモードの場合、httpsをhttpに変換したURLを返す
+	 * (証明書をチェックしない処理が正常に動作しなかった為。)
+	 * 
+	 * @param url
+	 * @return url
+	 */
+	private static String urlOf(String url) {
+		return (Config.debuggable && url.startsWith("https")) ? "http"+url.substring(5) : url;
 	}
 }
