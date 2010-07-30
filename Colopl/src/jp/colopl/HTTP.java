@@ -7,7 +7,9 @@ import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLConnection;
 import java.util.List;
+import javax.net.ssl.HttpsURLConnection;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
@@ -26,7 +28,7 @@ public class HTTP {
 	 * ストリームを読み込んで、切断し、取得コンテンツを返す
 	 * 
 	 * @param in ストリーム
-	 * @return コンテンツ
+	 * @return 取得コンテンツ
 	 */
 	private static String getStreamContents(InputStream stream) {
 		InputStreamReader streamReader = null;
@@ -54,16 +56,16 @@ public class HTTP {
 	/**
 	 * URLからHTTP経由でコンテンツを取得
 	 * 
-	 * @param stringURL 文字列URL
+	 * @param url 文字列URL
 	 * @param cookie クッキー
-	 * @return コンテンツ
+	 * @return 取得コンテンツ
 	 */
-	public static String get(String stringURL, String cookie) {
+	public static String get(String url, String cookie) {
 		try {
-			URL url = new URL(Config.token.add(stringURL));
-			HttpURLConnection http = (HttpURLConnection)url.openConnection();
+			boolean isSSL = url.startsWith("https://");
+			URLConnection http = new URL(Config.token.add(url)).openConnection();
 			http.setRequestProperty("User-Agent", "Android");
-			http.setRequestMethod("GET");
+			(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).setRequestMethod("GET");
 			http.setUseCaches(false);
 			http.setConnectTimeout(Config.httpTimeout.connect);
 			http.setReadTimeout(Config.httpTimeout.read);
@@ -72,7 +74,7 @@ public class HTTP {
 			}
 			http.connect();
 			String content = getStreamContents(http.getInputStream());
-			http.disconnect();
+			(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).disconnect();
 			return content;
 		} catch(Exception e) {
 			// ignore
@@ -81,11 +83,11 @@ public class HTTP {
 	}
 
 	/**
-	 * 引数のURLにHTTP POSTを行い、リスポンスコンテンツを返す
+	 * 引数のURLにHTTP POSTを行い、取得コンテンツを返す
 	 * 
 	 * @param url 文字列型のURL
 	 * @param postData 送信データ
-	 * @return リスポンスコンテンツ
+	 * @return 取得コンテンツ
 	 */
 	public static String post(String url, List<NameValuePair> postData, String cookie) {
 		HttpClient httpclient = new DefaultHttpClient();
