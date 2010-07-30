@@ -19,9 +19,9 @@ public class Config {
 		// 設定情報を取得するURL
 		final public static String settings = "http://tomo.colopl.jp/s/c/smartphone/api/settings.json";
 		// サーバーから取得したURLをセット
-		public static String top, main, hood, special, setting, market, board, link, help, join, getColony,
-			signedIn, signIn, signUp, captcha, checkIn, checkInLink, isValidTicket, changeDeviceStartsWith,
-			changeDeviceWithSettings, changeDeviceWithoutSettings;
+		public static String top, main, hood, special, setting, market, board, link, help, join,
+			getColony, 	signIn, signUp, captcha, checkIn, checkInLink, isValidTicket,
+			changeDeviceStartsWith, changeDeviceWithSettings, changeDeviceWithoutSettings;
 	}
 	// Session
 	public static class session {
@@ -110,7 +110,7 @@ public class Config {
 			JSONObject url = settings.getJSONObject("url");
 			String[] fields = {
 				"top", "main", "hood", "special", "setting", "market", "board", "link", "help", "join",
-				"getColony", "signedIn", "signIn", "signUp", "captcha", "checkIn", "checkInLink", "isValidTicket",
+				"getColony", "signIn", "signUp", "captcha", "checkIn", "checkInLink", "isValidTicket",
 				"changeDeviceStartsWith", "changeDeviceWithSettings", "changeDeviceWithoutSettings"
 			};
 			Class<?> cls = Config.url.class;
