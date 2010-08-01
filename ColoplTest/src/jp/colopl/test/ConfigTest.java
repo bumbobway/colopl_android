@@ -25,7 +25,6 @@ public class ConfigTest extends TestCase {
 					+"\"help\": \"http://tomo.colopl.jp/s/c/colonies/%d,%s/info/help\","
 					+"\"join\": \"http://tomo.colopl.jp/s/join.do\","
 					+"\"getColony\": \"http://tomo.colopl.jp/s/c/smartphone/api/getColony.json\","
-					+"\"signedIn\": \"http://tomo.colopl.jp/s/c/smartphone/api/signedIn.json\","
 					+"\"signIn\": \"http://tomo.colopl.jp/c/c/smartphone/api/signIn.json\","
 					+"\"signUp\": \"http://tomo.colopl.jp/c/c/smartphone/api/signUp.json\","
 					+"\"captcha\": \"http://tomo.colopl.jp/c/c/signup/captchaImage.jpeg\","
@@ -57,7 +56,6 @@ public class ConfigTest extends TestCase {
 		assertEquals("http://tomo.colopl.jp/s/c/colonies/%d,%s/info/help", jp.colopl.Config.url.help);
 		assertEquals("http://tomo.colopl.jp/s/join.do", jp.colopl.Config.url.join);
 		assertEquals("http://tomo.colopl.jp/s/c/smartphone/api/getColony.json", jp.colopl.Config.url.getColony);
-		assertEquals("http://tomo.colopl.jp/s/c/smartphone/api/signedIn.json", jp.colopl.Config.url.signedIn);
 		assertEquals("http://tomo.colopl.jp/c/c/smartphone/api/signIn.json", jp.colopl.Config.url.signIn);
 		assertEquals("http://tomo.colopl.jp/c/c/smartphone/api/signUp.json", jp.colopl.Config.url.signUp);
 		assertEquals("http://tomo.colopl.jp/c/c/signup/captchaImage.jpeg", jp.colopl.Config.url.captcha);
