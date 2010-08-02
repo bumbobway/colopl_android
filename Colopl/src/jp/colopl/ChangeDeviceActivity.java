@@ -6,6 +6,8 @@ import java.util.List;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
+
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -19,18 +21,21 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	private String ticket;
 	private String platformId;
 	private List<NameValuePair> postData;
+	private Context self;
 
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.change_device);
+		self = this.getApplicationContext();
 
 		// 送信ボタン押下時
-		final EditText input = (EditText)this.findViewById(R.id.url);
-		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
+		final EditText input = (EditText)findViewById(R.id.url);
+		findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String url = input.getText().toString();
+				url = "http://tomo.colopl.jp/s/c/changeDevice?t=zzEHruCtiiTIkJK4wYCPWj8TVyAdJI2qLK_fMwI8_pjHtHy1Ttd0rnnEoeC-nULj&p=1007&guid=ON";
 				if (url == null || !url.startsWith(Config.url.changeDeviceStartsWith)) {
 					toast(getString(R.string.invalid_change_device_url));
 				} else {
@@ -88,14 +93,14 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	// パスワードの確認
 	private void confirmPassword() {
 		setContentView(R.layout.confirm_password);
-		final EditText _password = (EditText)this.findViewById(R.id.password);
+		final EditText _password = (EditText)findViewById(R.id.password);
 		
 		// 送信ボタン押下時
-		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
+		findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String password = _password.getText().toString();
 
-				Validator validator = new Validator(ChangeDeviceActivity.this);
+				Validator validator = new Validator(self);
 				validator.validatesPassword(password);
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
@@ -126,7 +131,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	 * @param answer    答え
 	 */
 	public Validator getValidator(String username, String password, String password2, String question, String answer) {
-		Validator validator = new Validator(this);
+		Validator validator = new Validator(self);
 		validator.validatesUsername(username);
 		validator.validatesPassword(password);
 		validator.validatesPresenceOf(question,  getString(R.string.question));
@@ -140,14 +145,14 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	// ユーザー名、アカウント、秘密の質問の設定
 	private void editAccountSettings() {
 		setContentView(R.layout.edit_account);
-		final EditText _username  = (EditText)this.findViewById(R.id.username);
-		final EditText _password  = (EditText)this.findViewById(R.id.password);
-		final EditText _password2 = (EditText)this.findViewById(R.id.password_confirm);
-		final EditText _question  = (EditText)this.findViewById(R.id.question);
-		final EditText _answer    = (EditText)this.findViewById(R.id.answer);
+		final EditText _username  = (EditText)findViewById(R.id.username);
+		final EditText _password  = (EditText)findViewById(R.id.password);
+		final EditText _password2 = (EditText)findViewById(R.id.password_confirm);
+		final EditText _question  = (EditText)findViewById(R.id.question);
+		final EditText _answer    = (EditText)findViewById(R.id.answer);
 
 		// 送信ボタン押下時
-		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
+		findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String username  = _username.getText().toString();
 				String password  = _password.getText().toString();
@@ -232,7 +237,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				if (!user.setColony()) {
 					toast(getString(R.string.system_error_occurred));
 				} else {
-					Intent intent = new Intent(ChangeDeviceActivity.this, MainActivity.class);
+					Intent intent = new Intent(self, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
 					startActivity(intent); 
 					setResult(RESULT_OK, new Intent());
