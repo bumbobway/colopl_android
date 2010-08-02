@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -13,32 +14,33 @@ public class AuthActivity extends ColoplActivity {
     public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.authentication);
+		final Context self = this.getApplicationContext();
 
 		// ログインボタン押下時
-		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
+		findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				Intent intent = new Intent(AuthActivity.this, SignInActivity.class);
+				Intent intent = new Intent(self, SignInActivity.class);
 				startActivityForResult(intent, Config.ACTIVITY_ID_SIGN_IN);
 			}
 		});
 		// 新規登録ボタン押下時
-		this.findViewById(R.id.signUp).setOnClickListener(new OnClickListener() {
+		findViewById(R.id.signUp).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				if (AuthActivity.this.isEmulator()) {
+				if (isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
-					Intent intent = new Intent(AuthActivity.this, SignUpActivity.class);
+					Intent intent = new Intent(self, SignUpActivity.class);
 					startActivityForResult(intent, Config.ACTIVITY_ID_SIGN_UP);
 				}
 			}
 		});
 		// 機種変更ボタン押下時
-		this.findViewById(R.id.changeDevice).setOnClickListener(new OnClickListener() {
+		findViewById(R.id.changeDevice).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				if (AuthActivity.this.isEmulator()) {
+				if (isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
-					Intent intent = new Intent(AuthActivity.this, ChangeDeviceActivity.class);
+					Intent intent = new Intent(self, ChangeDeviceActivity.class);
 					startActivityForResult(intent, Config.ACTIVITY_ID_CHANGE_DEVICE);
 				}
 			}
