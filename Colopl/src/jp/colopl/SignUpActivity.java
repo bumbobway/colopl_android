@@ -8,6 +8,7 @@ import org.json.JSONObject;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -75,29 +76,35 @@ public class SignUpActivity extends ColoplActivity {
 	 */
 	private class LoadCaptchaImageTask implements Runnable {
 		public void run() {
-			handler.post(new Runnable() {
-				@Override
-				public void run() {
-					try {
+			try {
+				final Bitmap image = HTTP.image(Config.url.captcha);
+				handler.post(new Runnable() {
+					@Override
+					public void run() {
 						ImageView imgView = (ImageView)findViewById(R.id.captcha_image);
-						imgView.setImageBitmap(HTTP.image(Config.url.captcha));
-					} catch (Exception e) {
+						imgView.setImageBitmap(image);
+					}
+				});
+			} catch (Exception e) {
+				handler.post(new Runnable() {
+					@Override
+					public void run() {
 						new AlertDialog.Builder(SignUpActivity.this)
 							.setTitle(getString(R.string.server_connection_error))
 							.setMessage(getString(R.string.server_connection_error_occurred))
 							.setCancelable(true)
 							.setNeutralButton(R.string.ok,
-								new DialogInterface.OnClickListener() {
-									public void onClick(DialogInterface dialog, int whichButton){
-										finish();
-									}
+							  new DialogInterface.OnClickListener() {
+								public void onClick(DialogInterface dialog, int whichButton){
+									finish();
 								}
-							).show();
-					} finally {
-						dismissProgressDialog();
+							}
+						).show();
 					}
-				}
-			});
+				});
+			} finally {
+				dismissProgressDialog();
+			}
 		}
 	}
 
