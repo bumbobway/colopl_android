@@ -13,6 +13,7 @@ import android.webkit.WebViewClient;
  * コロニー作成Activity
  */
 public class CreateColonyActivity extends ColoplActivity {
+	private WebView webView;
 
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -23,7 +24,7 @@ public class CreateColonyActivity extends ColoplActivity {
 		setContentView(R.layout.webview);
 		getWindow().setFeatureInt(Window.FEATURE_PROGRESS, Window.PROGRESS_VISIBILITY_ON); 
 
-		WebView webView = (WebView)findViewById(R.id.webview);
+		webView = (WebView)findViewById(R.id.webview);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new webViewClient());
 		webView.setWebChromeClient(new WebChromeClient() {
