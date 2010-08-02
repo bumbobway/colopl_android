@@ -95,7 +95,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			public void onClick(View v) {
 				String password = _password.getText().toString();
 
-				Validator validator = new Validator(self);
+				Validator validator = new Validator(app);
 				validator.validatesPassword(password);
 				if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
@@ -126,7 +126,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	 * @param answer    答え
 	 */
 	public Validator getValidator(String username, String password, String password2, String question, String answer) {
-		Validator validator = new Validator(self);
+		Validator validator = new Validator(app);
 		validator.validatesUsername(username);
 		validator.validatesPassword(password);
 		validator.validatesPresenceOf(question,  getString(R.string.question));
@@ -232,7 +232,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				if (!user.setColony()) {
 					toast(getString(R.string.system_error_occurred));
 				} else {
-					Intent intent = new Intent(self, MainActivity.class);
+					Intent intent = new Intent(app, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
 					startActivity(intent); 
 					setResult(RESULT_OK, new Intent());

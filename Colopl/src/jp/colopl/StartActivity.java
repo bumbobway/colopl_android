@@ -73,7 +73,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		}
 
 		// クッキーのセット（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
-		User.createInstance(self);
+		User.createInstance(app);
 		User user = User.getInstance();
 		String cookie = user.getSid();
 		if (cookie != null) {
@@ -85,12 +85,12 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		try { signedIn = cookie != null && user.setColony(); } catch(Exception e) {}
 		dismissProgressDialog();
 		if (signedIn) { // ログイン済み
-			Intent intent = new Intent(self, MainActivity.class);
+			Intent intent = new Intent(app, MainActivity.class);
 			intent.putExtra("url", user.addParameters(Config.url.top));
 			startActivity(intent); 
 		} else {        // ログインしていない
 			user.signOut(); // 念の為、不要なユーザー情報を全てクリア
-			startActivity(new Intent(self, AuthActivity.class));
+			startActivity(new Intent(app, AuthActivity.class));
 		}
 
 		finish();

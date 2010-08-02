@@ -59,7 +59,7 @@ public class CreateColonyActivity extends ColoplActivity {
 					error(getString(R.string.error), getString(R.string.system_error_occurred));
 				} else {
 					// ログイン完了
-					Intent intent = new Intent(self, MainActivity.class);
+					Intent intent = new Intent(app, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
 					startActivity(intent);
 					finish();
@@ -73,7 +73,7 @@ public class CreateColonyActivity extends ColoplActivity {
 
 		// エラーを表示してOKボタン押下時にActivityを終了
 		private void error(String title, String message) {
-			new AlertDialog.Builder(self)
+			new AlertDialog.Builder(CreateColonyActivity.this)
 				.setTitle(title)
 				.setMessage(message)
 				.setCancelable(true)

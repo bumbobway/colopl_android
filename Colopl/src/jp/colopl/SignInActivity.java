@@ -35,7 +35,7 @@ public class SignInActivity extends ColoplActivity {
 				String name = username.getText().toString();
 				String pass = password.getText().toString();
 
-				Validator validator = new Validator(self);
+				Validator validator = new Validator(app);
 				validator.validatesUsername(name);
 				validator.validatesPassword(pass);
 				if (validator.countErrors() > 0) {
@@ -66,7 +66,7 @@ public class SignInActivity extends ColoplActivity {
 				} else if (!user.setColony()) {
 					toast(getString(R.string.system_error_occurred));
 				} else {
-					Intent intent = new Intent(self, MainActivity.class);
+					Intent intent = new Intent(app, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
 					startActivity(intent);
 					setResult(RESULT_OK, new Intent());
@@ -108,7 +108,7 @@ public class SignInActivity extends ColoplActivity {
 	 */
 	public String getSid(String username, String password) {
 		// ログイン情報をpost
-		CookieSyncManager.createInstance(self);
+		CookieSyncManager.createInstance(app);
 		CookieManager.getInstance().removeAllCookie();
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(4);
 		postData.add(new BasicNameValuePair("username", username));

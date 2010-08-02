@@ -154,7 +154,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			case MENU_ID_SIGN_OUT:
 				user.signOut();
 				finish();
-				startActivity(new Intent(self, AuthActivity.class));
+				startActivity(new Intent(app, AuthActivity.class));
 				return true;
 		}
 		return super.onOptionsItemSelected(item);

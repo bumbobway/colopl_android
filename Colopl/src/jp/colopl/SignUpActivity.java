@@ -89,7 +89,7 @@ public class SignUpActivity extends ColoplActivity {
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
-						new AlertDialog.Builder(self)
+						new AlertDialog.Builder(SignUpActivity.this)
 							.setTitle(getString(R.string.server_connection_error))
 							.setMessage(getString(R.string.server_connection_error_occurred))
 							.setCancelable(true)
@@ -119,7 +119,7 @@ public class SignUpActivity extends ColoplActivity {
 	 * @param captcha   キャプチャ画像の値
 	 */
 	public Validator getValidator(String username, String password, String password2, String question, String answer, String captcha) {
-		Validator validator = new Validator(self);
+		Validator validator = new Validator(app);
 		validator.validatesUsername(username);
 		validator.validatesPassword(password);
 		validator.validatesPresenceOf(question,  getString(R.string.question));
@@ -171,7 +171,7 @@ public class SignUpActivity extends ColoplActivity {
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					startActivity(new Intent(self, CreateColonyActivity.class));
+					startActivity(new Intent(app, CreateColonyActivity.class));
 					setResult(RESULT_OK, new Intent());
 					finish();
 				}

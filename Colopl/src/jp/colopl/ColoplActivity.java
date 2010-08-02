@@ -18,14 +18,14 @@ import android.app.ProgressDialog;
  * アプリ共通の抽象化Activityクラス (全てのActivityで継承)
  */
 abstract class ColoplActivity extends Activity {
-	protected Context self;
+	protected Context app;
 	protected Handler handler = new Handler();
 	protected ProgressDialog progressDialog;
 
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		self = this.getApplicationContext();
+		app = this.getApplicationContext();
 	}
 
 	@Override
@@ -47,7 +47,7 @@ abstract class ColoplActivity extends Activity {
 		handler.post(new Runnable() {
 			@Override
 			public void run() {
-				Toast.makeText(self, message, Toast.LENGTH_LONG).show();
+				Toast.makeText(app, message, Toast.LENGTH_LONG).show();
 			}
 		});
 	}
@@ -98,7 +98,7 @@ abstract class ColoplActivity extends Activity {
 	public void setCookie(String domain, String name, String value) {
 		CookieManager cookieManager = CookieManager.getInstance();
 		String cookieString = name+"="+value+"; path=/;";
-		CookieSyncManager.createInstance(self);
+		CookieSyncManager.createInstance(app);
 		cookieManager.setCookie(domain, cookieString); 
 		CookieSyncManager.getInstance().sync();
 	}
