@@ -85,4 +85,12 @@ public class CreateColonyActivity extends ColoplActivity {
 			).show();
 		}
 	}
+
+	@Override
+	protected void onDestroy() {
+		super.onDestroy();
+		webView.clearCache(true);
+		webView.destroy();
+		webView = null;
+	}
 }
