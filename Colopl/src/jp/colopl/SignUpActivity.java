@@ -22,6 +22,7 @@ public class SignUpActivity extends ColoplActivity {
 
 	private List<NameValuePair> postData;
 	private EditText captchaText;
+	private static Bitmap captchaImage;
 
 	// 画面の作成時に実行
 	@Override
@@ -77,12 +78,12 @@ public class SignUpActivity extends ColoplActivity {
 	private class LoadCaptchaImageTask implements Runnable {
 		public void run() {
 			try {
-				final Bitmap image = HTTP.image(Config.url.captcha);
+				captchaImage = HTTP.image(Config.url.captcha);
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
-						ImageView imgView = (ImageView)findViewById(R.id.captcha_image);
-						imgView.setImageBitmap(image);
+						ImageView imageView = (ImageView)findViewById(R.id.captcha_image);
+						imageView.setImageBitmap(captchaImage);
 					}
 				});
 			} catch (Exception e) {
