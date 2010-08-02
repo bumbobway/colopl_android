@@ -30,14 +30,14 @@ public class SignUpActivity extends ColoplActivity {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.sign_up);
 
-		final EditText _username  = (EditText)this.findViewById(R.id.username);
-		final EditText _password  = (EditText)this.findViewById(R.id.password);
-		final EditText _password2 = (EditText)this.findViewById(R.id.password_confirm);
-		final EditText _question  = (EditText)this.findViewById(R.id.question);
-		final EditText _answer    = (EditText)this.findViewById(R.id.answer);
-		captchaText = (EditText)this.findViewById(R.id.captcha);
+		final EditText _username  = (EditText)findViewById(R.id.username);
+		final EditText _password  = (EditText)findViewById(R.id.password);
+		final EditText _password2 = (EditText)findViewById(R.id.password_confirm);
+		final EditText _question  = (EditText)findViewById(R.id.question);
+		final EditText _answer    = (EditText)findViewById(R.id.answer);
+		captchaText = (EditText)findViewById(R.id.captcha);
 
-		this.findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
+		findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				hideSoftInput(captchaText);
 				String username  = _username.getText().toString();
@@ -90,7 +90,7 @@ public class SignUpActivity extends ColoplActivity {
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
-						new AlertDialog.Builder(SignUpActivity.this)
+						new AlertDialog.Builder(self)
 							.setTitle(getString(R.string.server_connection_error))
 							.setMessage(getString(R.string.server_connection_error_occurred))
 							.setCancelable(true)
@@ -120,7 +120,7 @@ public class SignUpActivity extends ColoplActivity {
 	 * @param captcha   キャプチャ画像の値
 	 */
 	public Validator getValidator(String username, String password, String password2, String question, String answer, String captcha) {
-		Validator validator = new Validator(this);
+		Validator validator = new Validator(self);
 		validator.validatesUsername(username);
 		validator.validatesPassword(password);
 		validator.validatesPresenceOf(question,  getString(R.string.question));
@@ -172,7 +172,7 @@ public class SignUpActivity extends ColoplActivity {
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					startActivity(new Intent(SignUpActivity.this, CreateColonyActivity.class));
+					startActivity(new Intent(self, CreateColonyActivity.class));
 					setResult(RESULT_OK, new Intent());
 					finish();
 				}
