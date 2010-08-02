@@ -6,8 +6,6 @@ import java.util.List;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
-
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -21,21 +19,18 @@ public class ChangeDeviceActivity extends ColoplActivity {
 	private String ticket;
 	private String platformId;
 	private List<NameValuePair> postData;
-	private Context self;
 
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.change_device);
-		self = this.getApplicationContext();
 
 		// 送信ボタン押下時
 		final EditText input = (EditText)findViewById(R.id.url);
 		findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String url = input.getText().toString();
-				url = "http://tomo.colopl.jp/s/c/changeDevice?t=zzEHruCtiiTIkJK4wYCPWj8TVyAdJI2qLK_fMwI8_pjHtHy1Ttd0rnnEoeC-nULj&p=1007&guid=ON";
 				if (url == null || !url.startsWith(Config.url.changeDeviceStartsWith)) {
 					toast(getString(R.string.invalid_change_device_url));
 				} else {
