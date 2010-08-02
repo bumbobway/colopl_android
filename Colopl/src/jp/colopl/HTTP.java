@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.List;
@@ -20,6 +21,8 @@ import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
 import org.apache.http.params.HttpProtocolParams;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 
 // HTTP utility class
 public class HTTP {
@@ -114,6 +117,26 @@ public class HTTP {
 			// ignore
 		}
 		return null;
+	}
+
+	/**
+	 * 引数のURLから画像データを読み込んで返す
+	 * 
+	 * @param url 画像URL
+	 * @return 画像Bitmapオブジェクト
+	 * @throws IOException 
+	 * @throws MalformedURLException 
+	 */
+	public static Bitmap image(String url) throws MalformedURLException, IOException {
+		InputStream stream = null;
+		try {
+			stream = new URL(url).openStream();
+			return BitmapFactory.decodeStream(stream);
+		} finally {
+			if (stream != null) {
+				try { stream.close(); } catch (IOException e) {}
+			}
+		}
 	}
 
 	/**

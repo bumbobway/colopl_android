@@ -1,7 +1,5 @@
 package jp.colopl;
 
-import java.io.InputStream;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.http.NameValuePair;
@@ -10,7 +8,6 @@ import org.json.JSONObject;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -78,37 +75,29 @@ public class SignUpActivity extends ColoplActivity {
 	 */
 	private class LoadCaptchaImageTask implements Runnable {
 		public void run() {
-			try {
-				InputStream stream = (InputStream)new URL(Config.url.captcha).getContent();
-				final Drawable drawable = Drawable.createFromStream(stream, "src");
-				stream.close();
-				handler.post(new Runnable() {
-					@Override
-					public void run() {
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					try {
 						ImageView imgView = (ImageView)findViewById(R.id.captcha_image);
-						imgView.setImageDrawable(drawable);
-					}
-				});
-			} catch (Exception e) {
-				handler.post(new Runnable() {
-					@Override
-					public void run() {
+						imgView.setImageBitmap(HTTP.image(Config.url.captcha));
+					} catch (Exception e) {
 						new AlertDialog.Builder(SignUpActivity.this)
 							.setTitle(getString(R.string.server_connection_error))
 							.setMessage(getString(R.string.server_connection_error_occurred))
 							.setCancelable(true)
 							.setNeutralButton(R.string.ok,
-							  new DialogInterface.OnClickListener() {
-								public void onClick(DialogInterface dialog, int whichButton){
-									finish();
+								new DialogInterface.OnClickListener() {
+									public void onClick(DialogInterface dialog, int whichButton){
+										finish();
+									}
 								}
-							}
-						).show();
+							).show();
+					} finally {
+						dismissProgressDialog();
 					}
-				});
-			} finally {
-				dismissProgressDialog();
-			}
+				}
+			});
 		}
 	}
 
