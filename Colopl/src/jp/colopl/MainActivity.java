@@ -60,7 +60,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {
 			// 位置登録のwebリンクを押下した場合
 			if (url.startsWith(Config.url.checkInLink)) {
-				if (MainActivity.this.isEmulator()) {
+				if (isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
 					locations = new ArrayList<Location>();
@@ -123,7 +123,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				webView.loadUrl(user.addParameters(Config.url.main));
 				return true;
 			case MENU_ID_CHECK_IN:
-				if (MainActivity.this.isEmulator()) {
+				if (isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {
 					locations = new ArrayList<Location>();

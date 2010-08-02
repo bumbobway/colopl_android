@@ -121,7 +121,7 @@ abstract class ColoplActivity extends Activity {
 	 * 
 	 * @return true if the current device is an emulator and false otherwise
 	 */
-	public boolean isEmulator() {
+	public static boolean isEmulator() {
 		return (Build.PRODUCT.equals("sdk") || Build.PRODUCT.equals("google_sdk"));
 	}
 
