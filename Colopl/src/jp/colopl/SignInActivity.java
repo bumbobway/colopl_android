@@ -28,14 +28,14 @@ public class SignInActivity extends ColoplActivity {
 		user = User.getInstance();
 
 		// ログインボタン押下時
-		final EditText username = (EditText)this.findViewById(R.id.username);
-		final EditText password = (EditText)this.findViewById(R.id.password);
-		this.findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
+		final EditText username = (EditText)findViewById(R.id.username);
+		final EditText password = (EditText)findViewById(R.id.password);
+		findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String name = username.getText().toString();
 				String pass = password.getText().toString();
 
-				Validator validator = new Validator(SignInActivity.this);
+				Validator validator = new Validator(self);
 				validator.validatesUsername(name);
 				validator.validatesPassword(pass);
 				if (validator.countErrors() > 0) {
@@ -66,7 +66,7 @@ public class SignInActivity extends ColoplActivity {
 				} else if (!user.setColony()) {
 					toast(getString(R.string.system_error_occurred));
 				} else {
-					Intent intent = new Intent(SignInActivity.this, MainActivity.class);
+					Intent intent = new Intent(self, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
 					startActivity(intent);
 					setResult(RESULT_OK, new Intent());
@@ -108,7 +108,7 @@ public class SignInActivity extends ColoplActivity {
 	 */
 	public String getSid(String username, String password) {
 		// ログイン情報をpost
-		CookieSyncManager.createInstance(this);
+		CookieSyncManager.createInstance(self);
 		CookieManager.getInstance().removeAllCookie();
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(4);
 		postData.add(new BasicNameValuePair("username", username));
