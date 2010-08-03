@@ -29,6 +29,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private WebView webView;
 	private LocationManager locationManager;
 	private static Timer sendLocationsTimer;
+	private static Timer updateTokenTimer;
 	private List<Location> locations;
 	private long requestLocationUpdatesStarted;
 
@@ -94,6 +95,16 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			}
 		});
 		webView.loadUrl(Config.token.add(intent.getStringExtra("url")));
+
+		// 指定時間毎にリクエストタイムを暗号化したものをクッキーにセット
+		updateTokenTimer = new Timer();
+		updateTokenTimer.schedule(
+			new TimerTask() {
+				public void run() {
+					setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+				}
+			}, 0, Config.token.update
+		);
 	}
 
 	// メニューボタン押下時に実行
@@ -301,7 +312,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		webView.destroy();
 		webView = null;
 		locationManager = null;
-		sendLocationsTimer = null;
+		if (sendLocationsTimer != null) {
+			sendLocationsTimer.cancel();
+			sendLocationsTimer = null;
+		}
+		if (updateTokenTimer != null) {
+			updateTokenTimer.cancel();
+			updateTokenTimer = null;
+		}
 		locations = null;
 	}
 }

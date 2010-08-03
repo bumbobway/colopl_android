@@ -62,7 +62,8 @@ public class Config {
 	public static class token {
 		// Request tokenのパラメーター名
 		public static String name;
-
+		// Tokenをアップデートする間隔
+		public static int update;
 		// Request tokenの生成
 		public static String generate() {
 			try {
@@ -103,6 +104,9 @@ public class Config {
 
 			Config.minimumVersion = Integer.valueOf(settings.getString("minimumVersion"));
 			if (Config.minimumVersion == 0)  return false;
+
+			Config.token.update = Integer.valueOf(settings.getJSONObject("token").getString("update"));
+			if (Config.token.update == 0)  return false;
 
 			Config.session.name  = settings.getJSONObject("session").getString("name");
 			Config.token.name    = settings.getJSONObject("token").getString("name");

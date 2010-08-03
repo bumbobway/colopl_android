@@ -11,7 +11,7 @@ public class ConfigTest extends TestCase {
 		  +"\"minimumVersion\": \"1\","
 		  +"\"session\": { \"name\": \"pt\" },"
 		  +"\"cookie\": { \"domain\": \"tomo.colopl.jp\" },"
-		  +"\"token\": { \"name\": \"androidRequestToken\" },"
+		  +"\"token\": { \"name\": \"androidRequestToken\", \"update\": \"60000\" },"
 		  +"\"validLocation\": { \"accuracy\": \"3000\", \"timestamp\": \"30000\" },"
 		  +"\"checkIn\": { \"timeout\": \"15000\", \"wait\": \"5000\" },"
 		  +"\"url\": { \"top\": \"http://tomo.colopl.jp/s/top.do\","
@@ -41,6 +41,7 @@ public class ConfigTest extends TestCase {
 		assertEquals("pt",					jp.colopl.Config.session.name	  );
 		assertEquals("tomo.colopl.jp",		jp.colopl.Config.cookie.domain	  );
 		assertEquals("androidRequestToken", jp.colopl.Config.token.name		  );
+		assertEquals(60000,					jp.colopl.Config.token.update	  );
 		assertEquals(3000,					jp.colopl.Config.validLocation.accuracy);
 		assertEquals(30000,					jp.colopl.Config.validLocation.timestamp);
 		assertEquals(15000,					jp.colopl.Config.checkIn.timeout);
