@@ -1,0 +1,9 @@
+# -*- coding: utf-8 -*-
+
+* ネイティブコードのビルド方法
+
+1. Android NDKのインストール
+http://developer.android.com/intl/ja/sdk/ndk/index.html
+
+2. cd $PROJECT && $NDK/ndk-build -B
+   (ndk-buildに-Bオプションを付与すると常にリビルド）
