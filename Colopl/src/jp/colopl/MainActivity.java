@@ -44,7 +44,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private static final int MENU_ID_HELP		= (Menu.FIRST + 10);
 	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 11);
 
-	/* NativeLocationライブラリ */
+	/* Native Locationライブラリ */
 	static {
 		System.loadLibrary("location");
 	}
@@ -52,7 +52,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private class webViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url){
-			// cookieにrequest timeを指定
+			// クッキーにリクエスト時間をセット
+			// （リクエスト時間を出来る限り最新に保つ念の為。）
 			setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
 		}
 

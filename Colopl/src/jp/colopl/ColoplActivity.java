@@ -31,8 +31,8 @@ abstract class ColoplActivity extends Activity {
 	@Override
 	public void onResume() {
 		super.onResume();
-		// resume時にrequest timeを指定しないと、アイドル状態からの
-		// 復帰時にrequest timeがexpireすることがある
+		// クッキーにリクエスト時間をセット
+		// （リクエスト時間を出来る限り最新に保つ念の為。）
 		if (Config.cookie.domain != null) {
 			setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
 		}
