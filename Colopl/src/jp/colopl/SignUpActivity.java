@@ -157,7 +157,7 @@ public class SignUpActivity extends ColoplActivity {
 		if (succeed != true) {
 			Thread thread = new Thread(new LoadCaptchaImageTask());
 			thread.start();
-			try { thread.join(); } catch (InterruptedException e) { /* ignore */ }
+			try { thread.join(); } catch (InterruptedException e) {}
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
