@@ -38,7 +38,9 @@ public class SignInActivity extends ColoplActivity {
 				Validator validator = new Validator(app);
 				validator.validatesUsername(name);
 				validator.validatesPassword(pass);
-				if (validator.countErrors() > 0) {
+				if (!networkIsConnected()) {
+					toast(getString(R.string.network_error_occurred));
+				} else if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
 					showProgressDialog(getString(R.string.signing_in));

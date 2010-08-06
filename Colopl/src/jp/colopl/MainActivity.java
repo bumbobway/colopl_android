@@ -176,6 +176,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private void requestLocationUpdates(String locationProvider) {
 		removeLocationUpdates();
 
+		if (!networkIsConnected()) {
+			toast(getString(R.string.network_error_occurred));
+			return;
+		}
+
 		locationProvider = updateLocation(locationProvider, 0, 0);
  		if (locationProvider == null) {
  			alert(getString(R.string.error), getString(R.string.cannot_access_location));

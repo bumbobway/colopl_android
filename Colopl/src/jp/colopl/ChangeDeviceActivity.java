@@ -37,7 +37,9 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					ticket     = getParameter(url, "t");
 					platformId = getParameter(url, "p");
 
-					if (ticket == null || platformId == null) {
+					if (!networkIsConnected()) {
+						toast(getString(R.string.network_error_occurred));
+					} else if (ticket == null || platformId == null) {
 						toast(getString(R.string.invalid_change_device_url));
 					} else {
 						showProgressDialog(getString(R.string.loading));
@@ -97,7 +99,9 @@ public class ChangeDeviceActivity extends ColoplActivity {
 
 				Validator validator = new Validator(app);
 				validator.validatesPassword(password);
-				if (validator.countErrors() > 0) {
+				if (!networkIsConnected()) {
+					toast(getString(R.string.network_error_occurred));
+				} else if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
 					postData = new ArrayList<NameValuePair>(3);
@@ -156,7 +160,9 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				String answer    =   _answer.getText().toString();
 
 				Validator validator = getValidator(username, password, password2, question, answer);
-				if (validator.countErrors() > 0) {
+				if (!networkIsConnected()) {
+					toast(getString(R.string.network_error_occurred));
+				} else if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
 					postData = new ArrayList<NameValuePair>(6);

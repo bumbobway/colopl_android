@@ -9,6 +9,8 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
 import android.widget.Toast;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -180,5 +182,16 @@ abstract class ColoplActivity extends Activity {
 				}
 			}
 		});
+	}
+
+	/**
+	 * ネットワークに接続されているかどうかをboolで返す
+	 * 
+	 * @return true if network is connected and false otherwise
+	 */
+	protected boolean networkIsConnected() {
+		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
+		NetworkInfo net = con.getActiveNetworkInfo();
+		return (net != null && net.isConnected());
 	}
 }

@@ -46,7 +46,9 @@ public class SignUpActivity extends ColoplActivity {
 				String answer    = _answer.getText().toString();
 				String captcha   = captchaText.getText().toString();
 				Validator validator = getValidator(username, password, password2, question, answer, captcha);
-				if (validator.countErrors() > 0) {
+				if (!networkIsConnected()) {
+					toast(getString(R.string.network_error_occurred));
+				} else if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
 					postData = new ArrayList<NameValuePair>(5);
@@ -66,9 +68,23 @@ public class SignUpActivity extends ColoplActivity {
 			}
 		});
 
-		// キャプチャ画像の読み込み
-		showProgressDialog(getString(R.string.loading_img));
-		new Thread(new LoadCaptchaImageTask()).start();
+		if (!networkIsConnected()) {
+			new AlertDialog.Builder(SignUpActivity.this)
+				.setTitle(getString(R.string.network_error))
+				.setMessage(getString(R.string.network_error_occurred))
+				.setCancelable(true)
+				.setNegativeButton(R.string.cancel,
+				  new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface dialog, int whichButton){
+						finish();
+					}
+				}
+			).show();
+		} else {
+			// キャプチャ画像の読み込み
+			showProgressDialog(getString(R.string.loading_img));
+			new Thread(new LoadCaptchaImageTask()).start();
+		}
 	}
 
 	/**

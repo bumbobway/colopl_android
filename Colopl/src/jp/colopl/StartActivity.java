@@ -2,13 +2,10 @@ package jp.colopl;
 
 import org.json.JSONObject;
 import android.app.AlertDialog;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
-import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
 import android.os.Bundle;
 
 /**
@@ -28,12 +25,9 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	@Override
 	public void run() {
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、5秒待つ）
-		NetworkInfo net;
-		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
 		int times = 5;
 		for (int i=0; i<times; i++) {
-			net = con.getActiveNetworkInfo();
-			if (net != null && net.isConnected()) {
+			if (networkIsConnected()) {
 				break;
 			} else if (i == times-1) {
 				dismissProgressDialog();
