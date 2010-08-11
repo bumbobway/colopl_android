@@ -22,3 +22,7 @@ http://developer.android.com/intl/ja/sdk/ndk/index.html
   必要があります）
 - MainActivityでコメントアウトしているログアウトリンクの表示を有効に
   すると、簡単にログアウトが出来て、動作確認がしやすくなります
+
+* テスト実行方法
+ColoplTest/src/jp/colopl/test/AllTests.java をAndroid JUnit Test
+として実行。手順詳細は上記ソースコードファイルをご覧下さい。
