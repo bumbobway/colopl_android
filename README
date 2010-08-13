@@ -17,9 +17,7 @@ http://developer.android.com/intl/ja/sdk/ndk/index.html
    側のAccessPermissionFilterのSSLチェックを無効にする必要があります）
 - Config.url.settingsのホスト名を"{$USER}.colopl.jp"等に変更する
 - エミュレーターで動作確認をする場合はColoplActivity.isEmulatorで
-  常にfalseを返すように修正する（エミュレーターで位置登録の動作確認を
-  するには、AndroidManifest.xmlでACCESS_MOCK_LOCATIONを許可する
-  必要があります）
+  常にfalseを返すように修正する
 - MainActivityでコメントアウトしているログアウトリンクの表示を有効に
   すると、簡単にログアウトが出来て、動作確認がしやすくなります
 
