@@ -176,6 +176,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private void requestLocationUpdates(String locationProvider) {
 		removeLocationUpdates();
 
+		if (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1) {
+			toast(getString(R.string.mock_location_not_allowed));
+			return;
+		}
+		
 		if (!networkIsConnected()) {
 			toast(getString(R.string.network_error_occurred));
 			return;

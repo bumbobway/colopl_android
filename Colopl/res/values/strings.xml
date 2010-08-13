@@ -64,4 +64,5 @@
     <string name="enter_change_device_url">取得した機種変更URLを入力して下さい。</string>
     <string name="enter_your_password">設定したパスワードを入力して下さい。</string>
     <string name="setup_your_account">コロプラをご利用いただくには、アカウント設定が必要です。</string>
+    <string name="mock_location_not_allowed">位置登録をするには、アプリケーション設定の「疑似ロケーションの許可」を無効にして下さい</string>
 </resources>
