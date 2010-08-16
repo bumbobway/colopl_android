@@ -14,6 +14,7 @@ import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.provider.Settings;
 import android.app.ProgressDialog;
 
 /**
@@ -193,5 +194,14 @@ abstract class ColoplActivity extends Activity {
 		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
 		NetworkInfo net = con.getActiveNetworkInfo();
 		return (net != null && net.isConnected());
+	}
+
+	/**
+	 * 疑似ロケーション許可設定が有効かどうかをboolで返す
+	 * 
+	 * @return 疑似ロケーション許可設定が有効かどうか
+	 */
+	public boolean allowMockLocation() {
+		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
 	}
 }

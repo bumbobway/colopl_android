@@ -13,7 +13,6 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -177,7 +176,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private void requestLocationUpdates(String locationProvider) {
 		removeLocationUpdates();
 
-		if (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1) {
+		if (allowMockLocation()) {
 			toast(getString(R.string.mock_location_not_allowed));
 			return;
 		}
@@ -221,6 +220,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// 現在位置取得時に実行
 	@Override
 	public void onLocationChanged(Location location) {
+		if (allowMockLocation()) return;
+
 		float accuracy = location.getAccuracy();
 		if (accuracy > Config.validLocation.accuracy) return;
 
