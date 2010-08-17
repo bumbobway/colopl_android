@@ -105,7 +105,7 @@ public class HTTP {
 		}
 
 		try {
-			httpPost.setEntity(new UrlEncodedFormEntity(postData));
+			httpPost.setEntity(new UrlEncodedFormEntity(postData, "UTF-8"));
 			HttpResponse response = httpclient.execute(httpPost);
 			if (response != null) {
 				HttpEntity entity = response.getEntity();
