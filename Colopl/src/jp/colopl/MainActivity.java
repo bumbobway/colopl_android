@@ -210,6 +210,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
  					removeLocationUpdates();
  				}
  			});
+			progressDialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
+				public void onCancel(DialogInterface dialog) {
+ 					removeLocationUpdates();
+				}
+			});
  			progressDialog.show();
  		}
 	}
