@@ -18,6 +18,7 @@ import org.apache.http.client.HttpClient;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.http.params.CoreProtocolPNames;
 import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
 import org.apache.http.params.HttpProtocolParams;
@@ -95,6 +96,7 @@ public class HTTP {
 	 */
 	public static String post(String url, List<NameValuePair> postData, String cookie) {
 		HttpClient httpclient = new DefaultHttpClient();
+		httpclient.getParams().setParameter(CoreProtocolPNames.USE_EXPECT_CONTINUE, false);
 		HttpParams httpParams = httpclient.getParams();
 		HttpConnectionParams.setConnectionTimeout(httpParams, Config.httpTimeout.connect);
 		HttpConnectionParams.setSoTimeout(httpParams, Config.httpTimeout.read);
