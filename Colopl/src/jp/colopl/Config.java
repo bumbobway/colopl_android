@@ -20,7 +20,7 @@ public class Config {
 		final public static String settings = "http://colopl.jp/s/c/smartphone/api/settings.json";
 		// サーバーから取得したURLをセット
 		public static String top, main, hood, special, setting, market, board, link, help, join,
-			getColony, 	signIn, signUp, captcha, checkIn, checkInLink, isValidTicket,
+			getColony, 	signIn, signUp, captcha, checkIn, checkInLink, isValidTicket, terms,
 			changeDeviceStartsWith, changeDeviceWithSettings, changeDeviceWithoutSettings;
 	}
 	// Session
@@ -115,7 +115,7 @@ public class Config {
 			String[] fields = {
 				"top", "main", "hood", "special", "setting", "market", "board", "link", "help", "join",
 				"getColony", "signIn", "signUp", "captcha", "checkIn", "checkInLink", "isValidTicket",
-				"changeDeviceStartsWith", "changeDeviceWithSettings", "changeDeviceWithoutSettings"
+				"terms", "changeDeviceStartsWith", "changeDeviceWithSettings", "changeDeviceWithoutSettings"
 			};
 			Class<?> cls = Config.url.class;
 			for (int i=0; i<fields.length; i++) {
