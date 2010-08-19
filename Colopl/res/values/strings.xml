@@ -65,4 +65,8 @@
     <string name="enter_your_password">設定したパスワードを入力して下さい。</string>
     <string name="setup_your_account">コロプラをご利用いただくには、アカウント設定が必要です。</string>
     <string name="mock_location_not_allowed">位置登録をするには、アプリケーション設定の「疑似ロケーションの許可」を無効にして下さい</string>
+    <string name="agree_terms">利用規約に同意する</string>
+    <string name="read_terms">利用規約を読む</string>
+    <string name="create_account">アカウント作成</string>
+    <string name="must_agree_terms">利用規約に同意しなければアカウントは作成できません</string>
 </resources>

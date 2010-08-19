@@ -15,6 +15,7 @@
         <activity android:name=".AuthActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
         <activity android:name=".SignUpActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
         <activity android:name=".SignInActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
+        <activity android:name=".TermsViewerActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
         <activity android:name=".CreateColonyActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
         <activity android:name=".ChangeDeviceActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
         <activity android:name=".MainActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />

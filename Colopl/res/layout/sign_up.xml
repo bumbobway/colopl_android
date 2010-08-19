@@ -151,14 +151,39 @@
          android:layout_below="@id/captcha"
          android:layout_marginBottom="10dip"
          />
-      <Button
-         android:id="@+id/submit" 
-         android:layout_width="100dip" 
-         android:layout_height="wrap_content"
+      <CheckBox
+         android:checked="true"
+         android:id="@+id/terms"
          android:layout_below="@id/captcha_image"
-         android:layout_alignParentRight="true"
-         android:text="@string/submit"
+         android:text="@string/agree_terms"
+         android:layout_width="fill_parent"
+         android:layout_height="wrap_content"
+         android:textColor="@color/label"
          />
+      <Button
+         android:id="@+id/read_terms" 
+         android:layout_below="@id/terms"
+         android:layout_width="fill_parent"
+         android:layout_height="wrap_content"
+         android:text="@string/read_terms"
+         android:background="@android:color/transparent"
+         android:textColor="@color/link"
+         android:layout_marginBottom="10dip"
+         />
+      <LinearLayout
+         android:layout_below="@id/read_terms"
+         android:layout_width="fill_parent"
+         android:layout_height="wrap_content"
+         android:gravity="center_horizontal"
+         >
+        <Button
+           android:id="@+id/submit" 
+           android:layout_width="wrap_content"
+           android:layout_height="wrap_content"
+           android:text="@string/create_account"
+           android:layout_gravity="center_horizontal"
+           />
+      </LinearLayout>
     </RelativeLayout>
     <LinearLayout
        android:id="@+id/footer"

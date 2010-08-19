@@ -12,6 +12,7 @@ import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 
@@ -34,7 +35,14 @@ public class SignUpActivity extends ColoplActivity {
 		final EditText _password2 = (EditText)findViewById(R.id.password_confirm);
 		final EditText _question  = (EditText)findViewById(R.id.question);
 		final EditText _answer    = (EditText)findViewById(R.id.answer);
+		final CheckBox agreeTerms = (CheckBox)findViewById(R.id.terms);
 		captchaText = (EditText)findViewById(R.id.captcha);
+
+		findViewById(R.id.read_terms).setOnClickListener(new OnClickListener() {
+			public void onClick(View v) {
+				startActivity(new Intent(app, TermsViewerActivity.class));
+			}
+		});
 
 		findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
@@ -50,6 +58,8 @@ public class SignUpActivity extends ColoplActivity {
 					toast(getString(R.string.network_error_occurred));
 				} else if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
+				} else if (!agreeTerms.isChecked()) {
+					toast(getString(R.string.must_agree_terms));
 				} else {
 					postData = new ArrayList<NameValuePair>(5);
 					postData.add(new BasicNameValuePair("username", username));
