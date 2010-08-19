@@ -148,7 +148,7 @@ public class HTTP {
 	 * @param url
 	 * @return url
 	 */
-	private static String urlOf(String url) {
+	public static String urlOf(String url) {
 		return (Config.debuggable && url.startsWith("https")) ? "http"+url.substring(5) : url;
 	}
 }

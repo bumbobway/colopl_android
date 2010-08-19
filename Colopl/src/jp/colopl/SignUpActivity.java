@@ -93,7 +93,7 @@ public class SignUpActivity extends ColoplActivity {
 	private class LoadCaptchaImageTask implements Runnable {
 		public void run() {
 			try {
-				final Bitmap captchaImage = HTTP.image(Config.url.captcha);
+				final Bitmap captchaImage = HTTP.image(HTTP.urlOf(Config.url.captcha));
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
