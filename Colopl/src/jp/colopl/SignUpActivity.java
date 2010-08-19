@@ -101,9 +101,19 @@ public class SignUpActivity extends ColoplActivity {
 	 * キャプチャ画像の読み込み
 	 */
 	private class LoadCaptchaImageTask implements Runnable {
+		Bitmap captchaImage;
 		public void run() {
 			try {
-				final Bitmap captchaImage = HTTP.image(HTTP.urlOf(Config.url.captcha));
+				int times = 3;
+				for (int i=0; i<times; i++) {
+					captchaImage = HTTP.image(HTTP.urlOf(Config.url.captcha));
+					if (captchaImage != null) break;
+					try { Thread.sleep(500); } catch(Exception e) {}
+				}
+				if (captchaImage == null) {
+					throw new Exception();
+				}
+
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
