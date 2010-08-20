@@ -12,6 +12,7 @@ import android.content.Intent;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.Menu;
@@ -60,8 +61,12 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {
-			// 位置登録のwebリンクを押下した場合
-			if (url.startsWith(Config.url.checkInLink)) {
+			if (url.startsWith("mailto:")) {
+				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
+				startActivity(intent);
+				return true;
+			} else if (url.startsWith(Config.url.checkInLink)) {
+				// 位置登録のwebリンクを押下した場合
 				if (isEmulator()) {
 					toast(getString(R.string.emulator_is_not_allowed));
 				} else {

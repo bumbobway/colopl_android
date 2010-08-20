@@ -3,6 +3,7 @@ package jp.colopl;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Window;
 import android.webkit.WebChromeClient;
@@ -45,6 +46,10 @@ public class CreateColonyActivity extends ColoplActivity {
 			String sid = getCookie(Config.cookie.domain, Config.session.name);
 			if (sid != null) {
 				signIn(sid);
+				return true;
+			} else if (url.startsWith("mailto:")) {
+				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
+				startActivity(intent);
 				return true;
 			}
 			return false;

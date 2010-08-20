@@ -1,5 +1,7 @@
 package jp.colopl;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.Window;
@@ -37,6 +39,16 @@ public class TermsViewerActivity extends ColoplActivity {
 		@Override
 		public void onLoadResource(WebView wv, String url){
 			setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+		}
+
+		@Override
+		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {
+			if (url.startsWith("mailto:")) {
+				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
+				startActivity(intent);
+				return true;
+			}
+			return false;
 		}
 	}
 
