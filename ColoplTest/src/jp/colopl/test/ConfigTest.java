@@ -33,7 +33,8 @@ public class ConfigTest extends TestCase {
 					+"\"isValidTicket\": \"http://tomo.colopl.jp/c/c/smartphone/api/isValidTicket.json\","
 					+"\"changeDeviceStartsWith\": \"http://tomo.colopl.jp/s/c/changeDevice\","
 					+"\"changeDeviceWithSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithSettings.json\","
-					+"\"changeDeviceWithoutSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithoutSettings.json\" } }";
+					+"\"changeDeviceWithoutSettings\": \"http://tomo.colopl.jp/c/c/smartphone/api/changeDeviceWithoutSettings.json\","
+					+"\"terms\": \"http://colopl.jp/s/infoNewKiyakuTop.do\" } }";
 
 	public void testConfig() throws Exception {
 		assertTrue(jp.colopl.Config.set(new JSONObject(json)));
