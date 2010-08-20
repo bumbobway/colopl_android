@@ -24,3 +24,9 @@ http://developer.android.com/intl/ja/sdk/ndk/index.html
 * テスト実行方法
 ColoplTest/src/jp/colopl/test/AllTests.java をAndroid JUnit Test
 として実行。手順詳細は上記ソースコードファイルをご覧下さい。
+
+* Android marketにアップロードする際の注意点
+- 2010/08/19時点では、android marketがmac上のfirefoxでは正常動作せず。safariだと動作しました
+- 署名キーは当レポジトリのルートディレクトリにあるkeystoreをご利用下さい
+ （パスワードは担当者に聞いて下さい。）
+
