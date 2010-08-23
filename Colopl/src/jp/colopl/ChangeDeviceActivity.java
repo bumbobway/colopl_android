@@ -18,6 +18,9 @@ import android.widget.EditText;
 public class ChangeDeviceActivity extends ColoplActivity {
 	private String ticket;
 	private String platformId;
+	private String username;
+	private String question;
+	private String answer;
 	private List<NameValuePair> postData;
 
 	// 画面作成時に実行
@@ -61,13 +64,16 @@ public class ChangeDeviceActivity extends ColoplActivity {
 
 			try {
 				String response = HTTP.post(Config.url.isValidTicket, postData, null);
-				JSONObject json = new JSONObject(response);
+				final JSONObject json = new JSONObject(response);
 				if (json == null) {
 					toast(getString(R.string.server_connection_error_occurred));
 				} else if (!json.getString("ticket").equals("valid")) {
 					toast(getString(R.string.invalid_change_device_url));
 				} else {
-					final String password = json.getString("password"); 
+					final String password = json.getString("password");
+					try { username = json.getString("username"); } catch(Exception e) {}
+					try { question = json.getString("question"); } catch(Exception e) {}
+					try { answer   = json.getString("answer");   } catch(Exception e) {}
 					handler.post(new Runnable() {
 						@Override
 						public void run() {
@@ -120,46 +126,52 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		});
 	}
 
-	/**
-	 * アカウント設定フォーム用のValidatorを返す
-	 * 
-	 * @param username  ユーザー名
-	 * @param password  パスワード
-	 * @param password2 パスワード（確認）
-	 * @param question  秘密の質問
-	 * @param answer    答え
-	 */
-	public Validator getValidator(String username, String password, String password2, String question, String answer) {
-		Validator validator = new Validator(app);
-		validator.validatesUsername(username);
-		validator.validatesPassword(password);
-		validator.validatesPresenceOf(question,  getString(R.string.question));
-		validator.validatesPresenceOf(answer,    getString(R.string.answer));
-		validator.validatesMaxLengthOf(question, 64, getString(R.string.question));
-		validator.validatesMaxLengthOf(answer,   64, getString(R.string.answer));
-		validator.validatesConfirmationOf(password, password2, getString(R.string.password));
-		return validator;
-	}
-
 	// ユーザー名、アカウント、秘密の質問の設定
 	private void editAccountSettings() {
+		final Boolean updateUsername = (username == null || username.indexOf(':') != -1);
+		final Boolean updateQuestion =
+			(question == null || answer == null || question.length() == 0 || answer.length() == 0);
+
 		setContentView(R.layout.edit_account);
-		final EditText _username  = (EditText)findViewById(R.id.username);
+		final EditText _username = (EditText)findViewById(R.id.username);
+		if (!updateUsername) _username.setText(username);
+		_username.setEnabled(updateUsername);
 		final EditText _password  = (EditText)findViewById(R.id.password);
 		final EditText _password2 = (EditText)findViewById(R.id.password_confirm);
 		final EditText _question  = (EditText)findViewById(R.id.question);
 		final EditText _answer    = (EditText)findViewById(R.id.answer);
+		int questionVisibility = updateQuestion ? View.VISIBLE : View.GONE;
+		findViewById(R.id.question_label).setVisibility(questionVisibility);
+		findViewById(R.id.answer_label).setVisibility(questionVisibility);
+		_question.setVisibility(questionVisibility);
+		_answer.setVisibility(questionVisibility);
 
 		// 送信ボタン押下時
 		findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				String username  = _username.getText().toString();
+				if (updateUsername) {
+					username = _username.getText().toString();
+				}
 				String password  = _password.getText().toString();
 				String password2 = _password2.getText().toString();
-				String question  = _question.getText().toString();
-				String answer    =   _answer.getText().toString();
+				if (updateQuestion) {
+					question = _question.getText().toString();
+					answer   =  _answer.getText().toString();
+				}
 
-				Validator validator = getValidator(username, password, password2, question, answer);
+				Validator validator = new Validator(app);
+				if (updateUsername) {
+					validator.validatesUsername(username);
+				}
+				validator.validatesPassword(password);
+				if (updateQuestion) {
+					validator.validatesPresenceOf(question,  getString(R.string.question));
+					validator.validatesPresenceOf(answer,    getString(R.string.answer));
+					validator.validatesMaxLengthOf(question, 64, getString(R.string.question));
+					validator.validatesMaxLengthOf(answer,   64, getString(R.string.answer));
+				}
+				validator.validatesConfirmationOf(password, password2, getString(R.string.password));
+
 				if (!networkIsConnected()) {
 					toast(getString(R.string.network_error_occurred));
 				} else if (validator.countErrors() > 0) {
