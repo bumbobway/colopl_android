@@ -164,12 +164,20 @@
          android:layout_width="fill_parent" 
          android:layout_height="wrap_content" 
          android:layout_below="@id/invite_code_label"
+         />
+      <TextView
+         android:id="@+id/invite_code_description" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:text="@string/enter_invite_code"
+         android:layout_below="@id/invite_code"
+         android:textColor="@color/warning"
          android:layout_marginBottom="10dip"
          />
       <CheckBox
          android:checked="true"
          android:id="@+id/accept_support"
-         android:layout_below="@id/invite_code"
+         android:layout_below="@id/invite_code_description"
          android:text="@string/accept_support"
          android:layout_width="fill_parent"
          android:layout_height="wrap_content"

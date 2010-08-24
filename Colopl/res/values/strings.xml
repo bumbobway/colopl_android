@@ -70,5 +70,6 @@
     <string name="create_account">アカウント作成</string>
     <string name="must_agree_terms">利用規約に同意しなければアカウントは作成できません</string>
     <string name="invite_code">友達招待コード</string>
+    <string name="enter_invite_code">友達招待コードをお持ちの方は入力して下さい。</string>
     <string name="accept_support">友達の支援を受ける</string>
 </resources>
