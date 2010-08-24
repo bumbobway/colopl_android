@@ -151,10 +151,34 @@
          android:layout_below="@id/captcha"
          android:layout_marginBottom="10dip"
          />
+      <TextView
+         android:id="@+id/invite_code_label" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:text="@string/invite_code"
+         android:layout_below="@id/captcha_image"
+         android:textColor="@color/label"
+         />
+      <EditText
+         android:id="@+id/invite_code" 
+         android:layout_width="fill_parent" 
+         android:layout_height="wrap_content" 
+         android:layout_below="@id/invite_code_label"
+         android:layout_marginBottom="10dip"
+         />
+      <CheckBox
+         android:checked="true"
+         android:id="@+id/accept_support"
+         android:layout_below="@id/invite_code"
+         android:text="@string/accept_support"
+         android:layout_width="fill_parent"
+         android:layout_height="wrap_content"
+         android:textColor="@color/label"
+         />
       <CheckBox
          android:checked="true"
          android:id="@+id/terms"
-         android:layout_below="@id/captcha_image"
+         android:layout_below="@id/accept_support"
          android:text="@string/agree_terms"
          android:layout_width="fill_parent"
          android:layout_height="wrap_content"

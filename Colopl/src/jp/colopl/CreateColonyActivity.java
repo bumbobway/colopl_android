@@ -33,7 +33,14 @@ public class CreateColonyActivity extends ColoplActivity {
 				CreateColonyActivity.this.setProgress(progress * 100);
 			}
 		});
-		webView.loadUrl(Config.token.add(Config.url.join));
+		Intent intent = getIntent();
+		String inviteCode = intent.getStringExtra("inviteCode");
+		String params = "&fc=0";
+		if (inviteCode != null && !inviteCode.equals("")) {
+			int acceptSupport = intent.getIntExtra("acceptSupport", 1);
+			params = "&fid="+inviteCode+"&link="+String.valueOf(acceptSupport)+"&fc=1";
+		}
+		webView.loadUrl(Config.token.add(Config.url.join)+params);
 	}
 
 	// コロニー作成完了時の処理をアプリから監視するwebViewClient

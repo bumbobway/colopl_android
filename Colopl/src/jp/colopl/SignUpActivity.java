@@ -23,6 +23,8 @@ public class SignUpActivity extends ColoplActivity {
 
 	private List<NameValuePair> postData;
 	private EditText captchaText;
+	private String inviteCode;
+	private int acceptSupport;
 
 	// 画面の作成時に実行
 	@Override
@@ -30,12 +32,14 @@ public class SignUpActivity extends ColoplActivity {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.sign_up);
 
-		final EditText _username  = (EditText)findViewById(R.id.username);
-		final EditText _password  = (EditText)findViewById(R.id.password);
-		final EditText _password2 = (EditText)findViewById(R.id.password_confirm);
-		final EditText _question  = (EditText)findViewById(R.id.question);
-		final EditText _answer    = (EditText)findViewById(R.id.answer);
-		final CheckBox agreeTerms = (CheckBox)findViewById(R.id.terms);
+		final EditText _username   = (EditText)findViewById(R.id.username);
+		final EditText _password   = (EditText)findViewById(R.id.password);
+		final EditText _password2  = (EditText)findViewById(R.id.password_confirm);
+		final EditText _question   = (EditText)findViewById(R.id.question);
+		final EditText _answer     = (EditText)findViewById(R.id.answer);
+		final EditText _inviteCode = (EditText)findViewById(R.id.invite_code);
+		final CheckBox _support    = (CheckBox)findViewById(R.id.accept_support);
+		final CheckBox agreeTerms  = (CheckBox)findViewById(R.id.terms);
 		captchaText = (EditText)findViewById(R.id.captcha);
 
 		findViewById(R.id.read_terms).setOnClickListener(new OnClickListener() {
@@ -61,6 +65,8 @@ public class SignUpActivity extends ColoplActivity {
 				} else if (!agreeTerms.isChecked()) {
 					toast(getString(R.string.must_agree_terms));
 				} else {
+					inviteCode = _inviteCode.getText().toString();
+					acceptSupport = (_support.isChecked()) ? 1 : 0;
 					postData = new ArrayList<NameValuePair>(5);
 					postData.add(new BasicNameValuePair("username", username));
 					postData.add(new BasicNameValuePair("password", password));
@@ -207,7 +213,10 @@ public class SignUpActivity extends ColoplActivity {
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					startActivity(new Intent(app, CreateColonyActivity.class));
+					Intent intent = new Intent(app, CreateColonyActivity.class);
+					intent.putExtra("inviteCode", inviteCode);
+					intent.putExtra("acceptSupport", acceptSupport);
+					startActivity(intent);
 					setResult(RESULT_OK, new Intent());
 					finish();
 				}
