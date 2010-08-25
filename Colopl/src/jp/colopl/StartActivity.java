@@ -66,17 +66,31 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			return;
 		}
 
-		// クッキーのセット（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
+		// 認証（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
 		User.createInstance(app);
 		User user = User.getInstance();
 		String cookie = user.getSid();
+		boolean signedIn = false;
 		if (cookie != null) {
 			setCookie(Config.cookie.domain, Config.session.name, cookie);
+			boolean exceptionOccurred = false;
+			for (int i=0; i<3; i++) {
+				try {
+					signedIn = user.setColony("time="+String.valueOf(i));
+					if (signedIn) break;
+					try { Thread.sleep(500); } catch(Exception e) {}
+				} catch(ServerException e) {
+					exceptionOccurred = true;
+				}
+			}
+			if (!signedIn && exceptionOccurred) {
+				finishAfterAlert(getString(R.string.server_connection_error),
+								 getString(R.string.server_connection_error_occurred));
+				return;
+			}
 		}
 
-		// 認証
-		boolean signedIn = false;
-		try { signedIn = cookie != null && user.setColony(); } catch(Exception e) {}
+		// 認証結果で分岐
 		dismissProgressDialog();
 		if (signedIn) { // ログイン済み
 			Intent intent = new Intent(app, MainActivity.class);

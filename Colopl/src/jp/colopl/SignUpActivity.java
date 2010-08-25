@@ -104,8 +104,7 @@ public class SignUpActivity extends ColoplActivity {
 		Bitmap captchaImage;
 		public void run() {
 			try {
-				int times = 3;
-				for (int i=0; i<times; i++) {
+				for (int i=0; i<3; i++) {
 					captchaImage = HTTP.image(HTTP.urlOf(Config.url.captcha));
 					if (captchaImage != null) break;
 					try { Thread.sleep(500); } catch(Exception e) {}

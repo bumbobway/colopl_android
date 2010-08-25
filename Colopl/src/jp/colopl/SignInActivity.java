@@ -65,7 +65,7 @@ public class SignInActivity extends ColoplActivity {
 			try {
 				if (!setValidSid(username, password)) {
 					// setValidSid()内でエラーメッセージの表示まで行う為、ここでは何もしない
-				} else if (!user.setColony()) {
+				} else if (!user.setColony(null)) {
 					toast(getString(R.string.system_error_occurred));
 				} else {
 					Intent intent = new Intent(app, MainActivity.class);
