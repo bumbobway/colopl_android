@@ -2,6 +2,8 @@ package jp.colopl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
+
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
@@ -25,6 +27,7 @@ public class SignUpActivity extends ColoplActivity {
 	private EditText captchaText;
 	private String inviteCode;
 	private int acceptSupport;
+	private Pattern inviteCodePattern = Pattern.compile("^[a-zA-Z0-9\\_\\.]+$");
 
 	// 画面の作成時に実行
 	@Override
@@ -57,6 +60,7 @@ public class SignUpActivity extends ColoplActivity {
 				String question  = _question.getText().toString();
 				String answer    = _answer.getText().toString();
 				String captcha   = captchaText.getText().toString();
+				inviteCode = _inviteCode.getText().toString();
 				Validator validator = getValidator(username, password, password2, question, answer, captcha);
 				if (!networkIsConnected()) {
 					toast(getString(R.string.network_error_occurred));
@@ -64,8 +68,9 @@ public class SignUpActivity extends ColoplActivity {
 					toast(validator.getErrorMessages());
 				} else if (!agreeTerms.isChecked()) {
 					toast(getString(R.string.must_agree_terms));
+				} else if (inviteCode != null && inviteCode.length() > 0 && !inviteCodePattern.matcher(inviteCode).matches()) {
+					toast(getString(R.string.invalid_invite_code));
 				} else {
-					inviteCode = _inviteCode.getText().toString();
 					acceptSupport = (_support.isChecked()) ? 1 : 0;
 					postData = new ArrayList<NameValuePair>(5);
 					postData.add(new BasicNameValuePair("username", username));
