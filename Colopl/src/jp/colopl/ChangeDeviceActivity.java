@@ -247,7 +247,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			user.setSid(sid);
 			setCookie(Config.cookie.domain, Config.session.name, sid);
 			try {
-				if (!user.setColony()) {
+				if (!user.setColony(null)) {
 					toast(getString(R.string.system_error_occurred));
 				} else {
 					Intent intent = new Intent(app, MainActivity.class);

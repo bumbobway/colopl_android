@@ -67,7 +67,7 @@ public class CreateColonyActivity extends ColoplActivity {
 			try {
 				final User user = User.getInstance();
 				user.setSid(sid);
-				if (!user.setColony()) {
+				if (!user.setColony(null)) {
 					error(getString(R.string.error), getString(R.string.system_error_occurred));
 				} else {
 					// ログイン完了
