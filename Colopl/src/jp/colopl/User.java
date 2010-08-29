@@ -46,21 +46,6 @@ public class User {
 	}
 
 	/**
-	 * ユーザーが認証済みかどうかをboolで返す
-	 * 
-	 * @return ユーザーが認証済みかどうか
-     */
-	public boolean isSignedIn () {
-		if (preferences.getInt   ("id",    -1) ==   -1
-		||	preferences.getString("uid", null) == null
-        ||  preferences.getString("sid", null) == null
-		) {
-			return false;
-		}
-		return true;
-	}
-
-	/**
 	 * Session idの取得
 	 * 
 	 * @return session id
