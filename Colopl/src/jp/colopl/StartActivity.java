@@ -2,8 +2,11 @@ package jp.colopl;
 
 import org.json.JSONObject;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.SharedPreferences.Editor;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Bundle;
@@ -19,7 +22,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
-		new Thread(this).start();
 	}
 
 	@Override
@@ -52,6 +54,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			}
 			try { Thread.sleep(500); } catch(Exception e) {}
 		}
+		saveConfig(settings);
 
 		// バージョンチェック
 		try {
@@ -174,4 +177,23 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			}
 		});
 	}
+	
+	/**
+	 * アプリ再開時に再読み込みするため、設定情報を端末内に保存する
+	 * @param settings JSON形式の設定情報
+	 */
+	public void saveConfig(JSONObject settings) {
+		SharedPreferences sp = app.getSharedPreferences("config", Context.MODE_PRIVATE);
+		Editor editor = sp.edit();
+		editor.putString("settings", settings.toString());
+		editor.commit();
+	}
+
+	@Override
+	protected void loadConfig() {
+		new Thread(this).start();
+	}
+	
+	
+
 }
