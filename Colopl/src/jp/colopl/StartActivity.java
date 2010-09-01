@@ -22,6 +22,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
+		new Thread(this).start();
 	}
 
 	@Override
@@ -190,10 +191,5 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	}
 
 	@Override
-	protected void loadConfig() {
-		new Thread(this).start();
-	}
-	
-	
-
+	protected void loadConfig() {}
 }
