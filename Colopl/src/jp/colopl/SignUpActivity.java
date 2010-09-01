@@ -27,7 +27,7 @@ public class SignUpActivity extends ColoplActivity {
 	private EditText captchaText;
 	private String inviteCode;
 	private int acceptSupport;
-	private Pattern inviteCodePattern = Pattern.compile("^[a-zA-Z0-9\\_\\.]+$");
+	private Pattern inviteCodePattern = Pattern.compile("^[a-zA-Z0-9\\-\\_\\.]+$");
 
 	// 画面の作成時に実行
 	@Override
