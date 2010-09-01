@@ -13,7 +13,7 @@ public class Config {
 	public static final int ACTIVITY_ID_CREATE_COLONY	= 4;
 	
 	// 設定の初期化が行われたか否か
-	public static boolean isConfigurated = false;
+	public static boolean isConfigured = false;
 	
 	// アプリが動作する最低限のバージョン
 	public static int minimumVersion;
@@ -125,7 +125,7 @@ public class Config {
 				cls.getField(fields[i]).set(cls, url.getString(fields[i]));
 			}
 			
-			isConfigurated = true;
+			isConfigured = true;
 			
 		} catch (Exception e) {
 			return false;

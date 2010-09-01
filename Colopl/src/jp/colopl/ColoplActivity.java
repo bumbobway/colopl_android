@@ -34,7 +34,7 @@ abstract class ColoplActivity extends Activity {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		app = this.getApplicationContext();
-		if(!Config.isConfigurated) {
+		if (!Config.isConfigured) {
 			loadConfig();
 		}
 	}
