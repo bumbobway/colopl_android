@@ -125,7 +125,7 @@ public class SignInActivity extends ColoplActivity {
 				if (sid != null) {
 					return sid;
 				} else {
-					toast(getString(R.string.server_connection_error_occurred));
+					toast(getString(R.string.system_error_occurred));
 				}
 			} else {
 				toast(json.getString("msg").trim());
