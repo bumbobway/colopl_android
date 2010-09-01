@@ -16,7 +16,6 @@ public class UserTest extends ActivityInstrumentationTestCase2<StartActivity> {
 
 		// ログアウト確認
 		user.signOut();
-		assertEquals(false, user.isSignedIn());
 		assertEquals(null, user.getSid());
 		assertEquals(-1, user.getId());
 		assertEquals(null, user.getUid());
@@ -34,7 +33,6 @@ public class UserTest extends ActivityInstrumentationTestCase2<StartActivity> {
 
 		// 再度ログイン確認
 		user.signOut();
-		assertEquals(false, user.isSignedIn());
 		assertEquals(null, user.getSid());
 		assertEquals(-1, user.getId());
 		assertEquals(null, user.getUid());

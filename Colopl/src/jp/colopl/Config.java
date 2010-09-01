@@ -11,7 +11,10 @@ public class Config {
 	public static final int ACTIVITY_ID_SIGN_UP			= 2;
 	public static final int ACTIVITY_ID_CHANGE_DEVICE	= 3;
 	public static final int ACTIVITY_ID_CREATE_COLONY	= 4;
-
+	
+	// 設定の初期化が行われたか否か
+	public static boolean isConfigurated = false;
+	
 	// アプリが動作する最低限のバージョン
 	public static int minimumVersion;
 	// URL
@@ -121,6 +124,9 @@ public class Config {
 			for (int i=0; i<fields.length; i++) {
 				cls.getField(fields[i]).set(cls, url.getString(fields[i]));
 			}
+			
+			isConfigurated = true;
+			
 		} catch (Exception e) {
 			return false;
 		}

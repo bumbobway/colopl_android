@@ -1,9 +1,13 @@
 package jp.colopl;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.SharedPreferences;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
@@ -16,6 +20,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.provider.Settings;
 import android.app.ProgressDialog;
+import android.util.Log;
 
 /**
  * アプリ共通の抽象化Activityクラス (全てのActivityで継承)
@@ -29,6 +34,9 @@ abstract class ColoplActivity extends Activity {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		app = this.getApplicationContext();
+		if(!Config.isConfigurated) {
+			loadConfig();
+		}
 	}
 
 	@Override
@@ -204,4 +212,19 @@ abstract class ColoplActivity extends Activity {
 	public boolean allowMockLocation() {
 		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
 	}
+	
+	/**
+	 * 設定情報を読み込む
+	 * @return true:成功時, false:失敗時
+	 */
+	protected void loadConfig() {
+		SharedPreferences sp = app.getSharedPreferences("config", Context.MODE_PRIVATE);
+		try {
+			JSONObject settings = new JSONObject(sp.getString("settings", ""));
+			Config.set(settings);
+		} catch (JSONException e) {
+			Log.e("init", "ERROR: Load Config");
+		}
+	}
+	
 }
