@@ -1,6 +1,5 @@
 package jp.colopl;
 
-import org.json.JSONException;
 import org.json.JSONObject;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -33,7 +32,11 @@ abstract class ColoplActivity extends Activity {
 		super.onCreate(savedInstanceState);
 		app = this.getApplicationContext();
 		if (!Config.isConfigured) {
-			loadConfig();
+			try {
+				loadConfig();
+			} catch (Exception e) {
+				alert(getString(R.string.error), getString(R.string.system_error_occurred));
+			}
 		}
 	}
 
@@ -214,14 +217,12 @@ abstract class ColoplActivity extends Activity {
 	/**
 	 * 設定情報を読み込む
 	 * @return true:成功時, false:失敗時
+	 * @throws JSONException 
 	 */
-	protected void loadConfig() {
-		SharedPreferences sp = app.getSharedPreferences("config", Context.MODE_PRIVATE);
-		try {
-			JSONObject settings = new JSONObject(sp.getString("settings", ""));
-			Config.set(settings);
-		} catch (JSONException e) {
+	protected void loadConfig() throws Exception {
+		SharedPreferences pref = app.getSharedPreferences("config", Context.MODE_PRIVATE);
+		if (!Config.set(new JSONObject(pref.getString("settings", null)))) {
+			throw new Exception("Unable to set config");
 		}
 	}
-	
 }
