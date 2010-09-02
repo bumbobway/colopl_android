@@ -35,7 +35,7 @@ abstract class ColoplActivity extends Activity {
 			try {
 				loadConfig();
 			} catch (Exception e) {
-				alert(getString(R.string.error), getString(R.string.system_error_occurred));
+				alert(errorCode("3-1"), getString(R.string.system_error_occurred));
 			}
 		}
 	}

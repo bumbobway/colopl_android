@@ -68,7 +68,7 @@ public class SignUpActivity extends ColoplActivity {
 				inviteCode = _inviteCode.getText().toString();
 				Validator validator = getValidator(username, password, password2, question, answer, captcha);
 				if (!networkIsConnected()) {
-					toast(getString(R.string.network_error_occurred));
+					toast(errorCode("6-1")+getString(R.string.network_error_occurred));
 				} else if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else if (!agreeTerms.isChecked()) {
@@ -217,7 +217,7 @@ public class SignUpActivity extends ColoplActivity {
 					captchaText.setText("");
 				}
 			});
-			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) : errorMsgs);
+			toast((errorMsgs == null) ? errorCode("6-2")+getString(R.string.system_error_occurred) : errorMsgs);
 		} else {
 			// コロニー作成
 			dismissProgressDialog();

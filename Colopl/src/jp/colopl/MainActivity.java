@@ -68,7 +68,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			} else if (url.startsWith(Config.url.checkInLink)) {
 				// 位置登録のwebリンクを押下した場合
 				if (isEmulator()) {
-					toast(getString(R.string.emulator_is_not_allowed));
+					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
 				} else {
 					locations = new ArrayList<Location>();
 					requestLocationUpdates(null);
@@ -141,7 +141,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				return true;
 			case MENU_ID_CHECK_IN:
 				if (isEmulator()) {
-					toast(getString(R.string.emulator_is_not_allowed));
+					toast(errorCode("4-2")+getString(R.string.emulator_is_not_allowed));
 				} else {
 					locations = new ArrayList<Location>();
 					requestLocationUpdates(null);
@@ -182,18 +182,18 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		removeLocationUpdates();
 
 		if (allowMockLocation()) {
-			toast(getString(R.string.mock_location_not_allowed));
+			toast(errorCode("4-3")+getString(R.string.mock_location_not_allowed));
 			return;
 		}
 		
 		if (!networkIsConnected()) {
-			toast(getString(R.string.network_error_occurred));
+			toast(errorCode("4-4")+getString(R.string.network_error_occurred));
 			return;
 		}
 
 		locationProvider = updateLocation(locationProvider, 0, 0);
  		if (locationProvider == null) {
- 			alert(getString(R.string.error), getString(R.string.cannot_access_location));
+ 			alert(errorCode("4-5"), getString(R.string.cannot_access_location));
  		} else {
  			requestLocationUpdatesStarted = System.currentTimeMillis();
  			scheduleSendLocationsTimer();
@@ -291,7 +291,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 		String locations = getLocations();
 		if (locations == null) {
-			toast(getString(R.string.system_error_occurred));
+			toast(errorCode("4-6")+getString(R.string.system_error_occurred));
 		} else {
 			String cookie = Config.session.name+"="+user.getSid();
 			List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
@@ -301,7 +301,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			if (response.startsWith("http")) {
 				webView.loadUrl(response.trim());
 			} else {
-				toast(getString(R.string.system_error_occurred));
+				toast(errorCode("4-7")+getString(R.string.system_error_occurred));
 			}
 		}
 	}

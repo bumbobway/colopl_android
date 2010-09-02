@@ -25,7 +25,7 @@ public class AuthActivity extends ColoplActivity {
 		findViewById(R.id.signUp).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				if (isEmulator()) {
-					toast(getString(R.string.emulator_is_not_allowed));
+					toast(errorCode("1-1")+getString(R.string.emulator_is_not_allowed));
 				} else {
 					Intent intent = new Intent(app, SignUpActivity.class);
 					startActivityForResult(intent, Config.ACTIVITY_ID_SIGN_UP);
@@ -36,7 +36,7 @@ public class AuthActivity extends ColoplActivity {
 		findViewById(R.id.changeDevice).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				if (isEmulator()) {
-					toast(getString(R.string.emulator_is_not_allowed));
+					toast(errorCode("1-2")+getString(R.string.emulator_is_not_allowed));
 				} else {
 					Intent intent = new Intent(app, ChangeDeviceActivity.class);
 					startActivityForResult(intent, Config.ACTIVITY_ID_CHANGE_DEVICE);

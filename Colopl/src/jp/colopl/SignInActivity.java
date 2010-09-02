@@ -39,7 +39,7 @@ public class SignInActivity extends ColoplActivity {
 				validator.validatesUsername(name);
 				validator.validatesPassword(pass);
 				if (!networkIsConnected()) {
-					toast(getString(R.string.network_error_occurred));
+					toast(errorCode("5-1")+getString(R.string.network_error_occurred));
 				} else if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
@@ -66,7 +66,7 @@ public class SignInActivity extends ColoplActivity {
 				if (!setValidSid(username, password)) {
 					// setValidSid()内でエラーメッセージの表示まで行う為、ここでは何もしない
 				} else if (!user.setColony(null)) {
-					toast(getString(R.string.system_error_occurred));
+					toast(errorCode("5-2")+getString(R.string.system_error_occurred));
 				} else {
 					Intent intent = new Intent(app, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
@@ -75,7 +75,7 @@ public class SignInActivity extends ColoplActivity {
 					finish();
 				}
 			} catch (ServerException e) {
-				toast(getString(R.string.server_connection_error_occurred));
+				toast(errorCode("5-3")+getString(R.string.server_connection_error_occurred));
 			} finally {
 				dismissProgressDialog();
 			}
@@ -125,13 +125,13 @@ public class SignInActivity extends ColoplActivity {
 				if (sid != null) {
 					return sid;
 				} else {
-					toast(getString(R.string.system_error_occurred));
+					toast(errorCode("5-4")+getString(R.string.system_error_occurred));
 				}
 			} else {
 				toast(json.getString("msg").trim());
 			}
 		} catch(Exception e) {
-			toast(getString(R.string.system_error_occurred));
+			toast(errorCode("5-5")+getString(R.string.system_error_occurred));
 		}
 		return null;
 	}

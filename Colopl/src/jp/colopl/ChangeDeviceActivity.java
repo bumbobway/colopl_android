@@ -35,15 +35,15 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			public void onClick(View v) {
 				String url = input.getText().toString();
 				if (url == null || !url.startsWith(Config.url.changeDeviceStartsWith)) {
-					toast(getString(R.string.invalid_change_device_url));
+					toast(errorCode("2-1")+getString(R.string.invalid_change_device_url));
 				} else {
 					ticket     = getParameter(url, "t");
 					platformId = getParameter(url, "p");
 
 					if (!networkIsConnected()) {
-						toast(getString(R.string.network_error_occurred));
+						toast(errorCode("2-2")+getString(R.string.network_error_occurred));
 					} else if (ticket == null || platformId == null) {
-						toast(getString(R.string.invalid_change_device_url));
+						toast(errorCode("2-3")+getString(R.string.invalid_change_device_url));
 					} else {
 						showProgressDialog(getString(R.string.loading));
 						new Thread(new TicketValidationTask()).start();
@@ -66,9 +66,9 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				String response = HTTP.post(Config.url.isValidTicket, postData, null);
 				final JSONObject json = new JSONObject(response);
 				if (json == null) {
-					toast(getString(R.string.server_connection_error_occurred));
+					toast(errorCode("2-4")+getString(R.string.server_connection_error_occurred));
 				} else if (!json.getString("ticket").equals("valid")) {
-					toast(getString(R.string.invalid_change_device_url));
+					toast(errorCode("2-5")+getString(R.string.invalid_change_device_url));
 				} else {
 					final String password = json.getString("password");
 					try { username = json.getString("username"); } catch(Exception e) {}
@@ -86,7 +86,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					});
 				}
 			} catch(Exception e) {
-				toast(getString(R.string.server_connection_error_occurred));
+				toast(errorCode("2-6")+getString(R.string.server_connection_error_occurred));
 			} finally {
 				dismissProgressDialog();
 			}
@@ -106,7 +106,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				Validator validator = new Validator(app);
 				validator.validatesPassword(password);
 				if (!networkIsConnected()) {
-					toast(getString(R.string.network_error_occurred));
+					toast(errorCode("2-7")+getString(R.string.network_error_occurred));
 				} else if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
@@ -173,7 +173,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 				validator.validatesConfirmationOf(password, password2, getString(R.string.password));
 
 				if (!networkIsConnected()) {
-					toast(getString(R.string.network_error_occurred));
+					toast(errorCode("2-8")+getString(R.string.network_error_occurred));
 				} else if (validator.countErrors() > 0) {
 					toast(validator.getErrorMessages());
 				} else {
@@ -241,14 +241,14 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		}
 
 		if (succeed != true) {
-			toast((errorMsgs == null) ? getString(R.string.system_error_occurred) : errorMsgs);
+			toast((errorMsgs == null) ? errorCode("2-9")+getString(R.string.system_error_occurred) : errorMsgs);
 		} else {
 			User user = User.getInstance();
 			user.setSid(sid);
 			setCookie(Config.cookie.domain, Config.session.name, sid);
 			try {
 				if (!user.setColony(null)) {
-					toast(getString(R.string.system_error_occurred));
+					toast(errorCode("2-10")+getString(R.string.system_error_occurred));
 				} else {
 					Intent intent = new Intent(app, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
@@ -257,7 +257,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					finish();
 				}
 			} catch (ServerException e) {
-				toast(getString(R.string.system_error_occurred));
+				toast(errorCode("2-11")+getString(R.string.system_error_occurred));
 			}
 		}
 	}
