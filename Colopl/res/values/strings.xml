@@ -73,4 +73,5 @@
     <string name="enter_invite_code">友達招待コードをお持ちの方は入力して下さい。</string>
     <string name="accept_support">友達の支援を受ける</string>
     <string name="invalid_invite_code">友達招待コードが不正です</string>
+    <string name="error_code">エラーコード: %s</string>
 </resources>

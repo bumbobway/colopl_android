@@ -51,6 +51,15 @@ abstract class ColoplActivity extends Activity {
 	}
 
 	/**
+	 * 引数のエラーコードを表示用に整形して返す
+	 * 
+	 * @param errorCode
+	 */
+	public String errorCode(String errorCode) {
+		return String.format(getString(R.string.error_code), errorCode)+"\n";
+	}
+
+	/**
 	 * Toastの表示
 	 * 
 	 * @param message メッセージ
