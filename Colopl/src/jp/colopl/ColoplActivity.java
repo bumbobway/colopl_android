@@ -6,6 +6,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import android.util.Log;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
@@ -232,6 +233,18 @@ abstract class ColoplActivity extends Activity {
 		SharedPreferences pref = app.getSharedPreferences("config", Context.MODE_PRIVATE);
 		if (!Config.set(new JSONObject(pref.getString("settings", null)))) {
 			throw new Exception("Unable to set config");
+		}
+	}
+
+	/**
+	 * Config.debuggableがtrueの場合のみログを出力
+	 * 
+	 * @param tag デバッグタグ
+	 * @param msg デバッグメッセージ
+	 */
+	public static void debug(String tag, String msg) {
+		if (Config.debuggable) {
+			Log.d(tag, msg);
 		}
 	}
 }
