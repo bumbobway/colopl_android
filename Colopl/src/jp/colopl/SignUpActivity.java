@@ -3,7 +3,6 @@ package jp.colopl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
-
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
@@ -45,6 +44,12 @@ public class SignUpActivity extends ColoplActivity {
 		final CheckBox agreeTerms  = (CheckBox)findViewById(R.id.terms);
 		captchaText = (EditText)findViewById(R.id.captcha);
 
+		// TODO: 友達招待機能リリース時に下記４行のコードを削除
+		_inviteCode.setVisibility(View.GONE);
+		findViewById(R.id.invite_code_label).setVisibility(View.GONE);
+		findViewById(R.id.invite_code_description).setVisibility(View.GONE);
+		findViewById(R.id.accept_support).setVisibility(View.GONE);
+
 		findViewById(R.id.read_terms).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				startActivity(new Intent(app, TermsViewerActivity.class));
@@ -68,8 +73,10 @@ public class SignUpActivity extends ColoplActivity {
 					toast(validator.getErrorMessages());
 				} else if (!agreeTerms.isChecked()) {
 					toast(getString(R.string.must_agree_terms));
+					/* TODO: 友達招待機能リリース時にコメントアウトを解除
 				} else if (inviteCode != null && inviteCode.length() > 0 && !inviteCodePattern.matcher(inviteCode).matches()) {
 					toast(getString(R.string.invalid_invite_code));
+					*/
 				} else {
 					acceptSupport = (_support.isChecked()) ? 1 : 0;
 					postData = new ArrayList<NameValuePair>(5);
@@ -218,6 +225,7 @@ public class SignUpActivity extends ColoplActivity {
 				@Override
 				public void run() {
 					Intent intent = new Intent(app, CreateColonyActivity.class);
+					inviteCode = null; // TODO: 友達招待コードリリース時に削除
 					intent.putExtra("inviteCode", inviteCode);
 					intent.putExtra("acceptSupport", acceptSupport);
 					startActivity(intent);
