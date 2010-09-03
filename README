@@ -30,3 +30,16 @@ ColoplTest/src/jp/colopl/test/AllTests.java をAndroid JUnit Test
 - 署名キーは当レポジトリのルートディレクトリにあるkeystoreをご利用下さい
  （パスワードは担当者に聞いて下さい。）
 - アップグレード公開をしたらCHANGELOGを修正して下さい
+
+* リリース時の手順
+** Eclipseでビルドして動作確認
+** AndroidManifest.xmlの下記の項目をバージョンアップ
+*** android:versionCode
+*** android:versionName
+** CHANGELOGを修正
+** jabberのallで「これからアップグレードリリースしますの旨を連絡」
+** 署名をしてapkを作成（署名のキーはandroidレポジトリトップのkeystoreを利用）
+*** EclipseのColoplプロジェクトを右クリックして、Android Tools -> Export Signed Application Package...から
+** apkを実機にインストールして、ざっと動作確認
+** android marketにapkをアップロード＆公開(safariの方が良さそう)
+** jabberのallで「アップグレードリリース完了しました」という旨を連絡
