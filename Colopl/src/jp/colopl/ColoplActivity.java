@@ -235,16 +235,4 @@ abstract class ColoplActivity extends Activity {
 			throw new Exception("Unable to set config");
 		}
 	}
-
-	/**
-	 * Config.debuggableがtrueの場合のみログを出力
-	 * 
-	 * @param tag デバッグタグ
-	 * @param msg デバッグメッセージ
-	 */
-	public static void debug(String tag, String msg) {
-		if (Config.debuggable) {
-			Log.d(tag, msg);
-		}
-	}
 }
