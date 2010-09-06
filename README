@@ -44,4 +44,4 @@ ColoplTest/src/jp/colopl/test/AllTests.java をAndroid JUnit Test
 ** android marketにapkをアップロード＆公開(safariの方が良さそう)
 ** jabberのallで「アップグレードリリース完了しました」という旨を連絡
 ** 念の為、ストアからアップグレードをインストールして動作確認（確認が多い為、どの時点でどの項目を確認するかは適宜ご判断下さい。）
-  
+** リリースタグを打つ。RB_リリース番号
