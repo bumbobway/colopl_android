@@ -101,7 +101,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		// 送信ボタン押下時
 		findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				String password = _password.getText().toString();
+				String password = _password.getText().toString().trim();
 
 				Validator validator = new Validator(app);
 				validator.validatesPassword(password);
@@ -150,10 +150,10 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				if (updateUsername) {
-					username = _username.getText().toString();
+					username = _username.getText().toString().trim();
 				}
-				String password  = _password.getText().toString();
-				String password2 = _password2.getText().toString();
+				String password  = _password.getText().toString().trim();
+				String password2 = _password2.getText().toString().trim();
 				if (updateQuestion) {
 					question = _question.getText().toString();
 					answer   =  _answer.getText().toString();
