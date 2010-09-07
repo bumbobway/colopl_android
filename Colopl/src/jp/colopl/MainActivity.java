@@ -7,6 +7,7 @@ import java.util.TimerTask;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.location.Location;
@@ -29,8 +30,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private User user;
 	private WebView webView;
 	private LocationManager locationManager;
-	private static Timer sendLocationsTimer;
-	private static Timer updateTokenTimer;
 	private List<Location> locations;
 	private long requestLocationUpdatesStarted;
 
@@ -100,16 +99,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			}
 		});
 		webView.loadUrl(Config.token.add(intent.getStringExtra("url")));
-
-		// 指定時間毎にリクエストタイムを暗号化したものをクッキーにセット
-		updateTokenTimer = new Timer();
-		updateTokenTimer.schedule(
-			new TimerTask() {
-				public void run() {
-					setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
-				}
-			}, 0, Config.token.update
-		);
 	}
 
 	// メニューボタン押下時に実行
@@ -190,42 +179,32 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			toast(errorCode("4-4")+getString(R.string.network_error_occurred));
 			return;
 		}
+		// TODO: Native化
+		locationManager = (LocationManager)getLocationService();
+		for (String provider : locationManager.getAllProviders()) {
+			locationManager.requestLocationUpdates(provider, 0, 0, this);
+		}
+		requestLocationUpdatesStarted = System.currentTimeMillis();
 
-		locationProvider = updateLocation(locationProvider, 0, 0);
- 		if (locationProvider == null) {
- 			alert(errorCode("4-5"), getString(R.string.cannot_access_location));
- 		} else {
- 			requestLocationUpdatesStarted = System.currentTimeMillis();
- 			scheduleSendLocationsTimer();
-
- 			// ダイアログ表示
- 			progressDialog = new ProgressDialog(this);
- 			progressDialog.setIndeterminate(true);
- 			int msg = locationProvider.equals("gps") ? R.string.checking_in_with_gps : R.string.checking_in_with_wifi;
- 			progressDialog.setMessage(getString(msg));
- 			if (locationProvider.equals("gps") && locationManager.isProviderEnabled("network")) {
- 				progressDialog.setButton(getString(R.string.use_wifi), new DialogInterface.OnClickListener(){
- 					public void onClick(DialogInterface dialog, int whichButton) {
- 						requestLocationUpdates("network");
- 					}
- 				});
- 			}
- 			progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
- 				public void onClick(DialogInterface dialog, int whichButton) {
- 					removeLocationUpdates();
- 				}
- 			});
-			progressDialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
-				public void onCancel(DialogInterface dialog) {
- 					removeLocationUpdates();
-				}
-			});
- 			progressDialog.show();
- 		}
+		// ダイアログ表示
+		progressDialog = new ProgressDialog(this);
+		progressDialog.setIndeterminate(true);			
+		progressDialog.setMessage(getString(R.string.getting_loaction));
+		progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
+			public void onClick(DialogInterface dialog, int whichButton) {
+				removeLocationUpdates();
+			}
+		});
+		progressDialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
+			public void onCancel(DialogInterface dialog) {
+				removeLocationUpdates();
+			}
+		});
+		progressDialog.show();
 	}
 
 	// Location Updates開始
-	private native String updateLocation(String locationProvider, long minTime, float minDistance);
+	private native Object getLocationService();
 
 	// 現在位置取得時に実行
 	@Override
@@ -260,10 +239,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
 		}
-		if (sendLocationsTimer != null) {
-			sendLocationsTimer.cancel();
-			sendLocationsTimer = null;
-		}
 	}
 
 	// キー押下時
@@ -289,41 +264,33 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		// 位置情報のアップデート中止
 		removeLocationUpdates();
 
-		String locations = getLocations();
-		if (locations == null) {
-			toast(errorCode("4-6")+getString(R.string.system_error_occurred));
-		} else {
-			String cookie = Config.session.name+"="+user.getSid();
-			List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
-			postData.add(new BasicNameValuePair("location", getLocations()));
-			String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid());
-			final String response = HTTP.post(Config.url.checkIn+param, postData, cookie);
-			if (response.startsWith("http")) {
-				webView.loadUrl(response.trim());
-			} else {
-				toast(errorCode("4-7")+getString(R.string.system_error_occurred));
-			}
-		}
-	}
-
-	// 位置情報送信タイマーの開始
-	private void scheduleSendLocationsTimer() {
-		sendLocationsTimer = new Timer();
-		sendLocationsTimer.schedule(new SendLocationsTask(), Config.checkIn.wait);
-	}
-
-	// 位置情報送信タスク
-	private class SendLocationsTask extends TimerTask {
-		public void run() {
-			handler.post(new Runnable() {
-				@Override
-				public void run() {
-					if (locations.size() > 0) {
-						sendLocations();
+		progressDialog = new ProgressDialog(this);
+		progressDialog.setIndeterminate(true);			
+		progressDialog.setMessage("位置情報送信中");
+		progressDialog.show();
+		new Thread(new Runnable() {
+			@Override
+			public void run() {
+				String locations = getLocations();
+				if (locations == null) {
+					progressDialog.dismiss();
+					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
+				} else {
+					String cookie = Config.session.name+"="+user.getSid();
+					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+					postData.add(new BasicNameValuePair("location", getLocations()));
+					String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid());
+					final String response = HTTP.post(Config.url.checkIn+param, postData, cookie);
+					if (response.startsWith("http")) {
+						webView.loadUrl(response.trim());
+					} else {
+						progressDialog.dismiss();
+						toast(errorCode("4-7")+getString(R.string.system_error_occurred));
 					}
 				}
-			});
-		}
+				progressDialog.dismiss();
+			}
+		}).start();
 	}
 
 	@Override
@@ -334,14 +301,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		webView.destroy();
 		webView = null;
 		locationManager = null;
-		if (sendLocationsTimer != null) {
-			sendLocationsTimer.cancel();
-			sendLocationsTimer = null;
-		}
-		if (updateTokenTimer != null) {
-			updateTokenTimer.cancel();
-			updateTokenTimer = null;
-		}
 		locations = null;
 	}
 }
