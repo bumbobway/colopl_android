@@ -1,11 +1,19 @@
 package jp.colopl;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.http.NameValuePair;
+import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageManager.NameNotFoundException;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
@@ -234,4 +242,34 @@ abstract class ColoplActivity extends Activity {
 			throw new Exception("Unable to set config");
 		}
 	}
+	
+	/**
+	 * 発生したエラーの内容をサーバに送る
+	 * @param response サーバで発生したエラー情報
+	 * @param exception クライアントで発生した例外情報
+	 */
+	protected void sendError(JSONObject response, Exception exception) {
+		List<NameValuePair> postData = new ArrayList<NameValuePair>(4);
+		postData.add(new BasicNameValuePair("url",   Config.url.isValidTicket));
+		postData.add(new BasicNameValuePair("message", response.toString()));
+		postData.add(new BasicNameValuePair("exception", exception.toString()));
+		postData.add(new BasicNameValuePair("version",   getVersionNumber()));
+		HTTP.post(Config.url.sendError, postData, null);
+	}
+	
+	/**
+	 * アプリのバージョン番号を取得する
+	 * @return アプリのバージョン番号
+	 */
+	private String getVersionNumber(){
+    	String versionName = "Version:";
+    	PackageManager pm = this.getApplicationContext().getPackageManager();
+    	try {
+    		PackageInfo info = pm.getPackageInfo(this.getApplicationContext().getPackageName(), PackageManager.GET_META_DATA);
+    		versionName += info.versionName;
+    	} catch (NameNotFoundException e) {
+    		versionName += "-1";
+    	}
+    	return versionName;
+    }
 }

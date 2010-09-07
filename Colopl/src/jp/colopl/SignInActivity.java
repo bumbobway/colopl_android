@@ -118,9 +118,10 @@ public class SignInActivity extends ColoplActivity {
 		String contents = HTTP.post(Config.url.signIn, postData, null);
 
 		// 認証結果取得
+		JSONObject json = null;
 		try {
-			JSONObject json = new JSONObject(contents);
-			if (json != null && json.getString("result").equals("ok")) {
+			json = new JSONObject(contents);
+			if (json.getString("result").equals("ok")) {
 				String sid = json.getString("token");
 				if (sid != null) {
 					return sid;
@@ -131,6 +132,7 @@ public class SignInActivity extends ColoplActivity {
 				toast(json.getString("msg").trim());
 			}
 		} catch(Exception e) {
+			sendError(json, e);
 			toast(errorCode("5-5")+getString(R.string.system_error_occurred));
 		}
 		return null;

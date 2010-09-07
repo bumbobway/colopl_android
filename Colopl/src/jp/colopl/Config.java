@@ -20,7 +20,9 @@ public class Config {
 	// URL
 	public static class url {
 		// 設定情報を取得するURL
-		final public static String settings = "http://colopl.jp/s/c/smartphone/api/settings.json";
+		public static final String settings = "http://colopl.jp/s/c/smartphone/api/settings.json";
+		// エラー情報の送り先
+		public static final String sendError = "http://colopl.jp/s/c/smartphone/api/cliant/error";
 		// サーバーから取得したURLをセット
 		public static String top, main, hood, special, setting, market, board, link, help, join,
 			getColony, 	signIn, signUp, captcha, checkIn, checkInLink, isValidTicket, terms,

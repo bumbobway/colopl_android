@@ -62,12 +62,11 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			postData.add(new BasicNameValuePair("ticket", ticket));
 			postData.add(new BasicNameValuePair("id", platformId));
 
+			JSONObject json = null;
 			try {
 				String response = HTTP.post(Config.url.isValidTicket, postData, null);
-				final JSONObject json = new JSONObject(response);
-				if (json == null) {
-					toast(errorCode("2-4")+getString(R.string.server_connection_error_occurred));
-				} else if (!json.getString("ticket").equals("valid")) {
+				json = new JSONObject(response);
+				if (!json.getString("ticket").equals("valid")) {
 					toast(errorCode("2-5")+getString(R.string.invalid_change_device_url));
 				} else {
 					final String password = json.getString("password");
@@ -86,6 +85,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					});
 				}
 			} catch(Exception e) {
+				sendError(json, e);
 				toast(errorCode("2-6")+getString(R.string.server_connection_error_occurred));
 			} finally {
 				dismissProgressDialog();
@@ -93,6 +93,8 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		}
 	}
 
+	
+	
 	// パスワードの確認
 	private void confirmPassword() {
 		setContentView(R.layout.confirm_password);
