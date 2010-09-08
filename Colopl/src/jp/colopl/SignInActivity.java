@@ -32,7 +32,7 @@ public class SignInActivity extends ColoplActivity {
 		final EditText password = (EditText)findViewById(R.id.password);
 		findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				String name = username.getText().toString().trim();
+				String name = username.getText().toString().replaceAll(" ", ""); // 文字列中の全空白文字を置換したいので、trimでは不十分
 				String pass = password.getText().toString().trim();
 
 				Validator validator = new Validator(app);
