@@ -53,7 +53,7 @@ public class SignUpActivity extends ColoplActivity {
 		findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				hideSoftInput(captchaText);
-				String username  = _username.getText().toString().trim();
+				String username  = _username.getText().toString().replaceAll(" ", ""); // 文字列中の全空白文字を置換したいので、trimでは不十分
 				String password  = _password.getText().toString().trim();
 				String password2 = _password2.getText().toString().trim();
 				String question  = _question.getText().toString();
