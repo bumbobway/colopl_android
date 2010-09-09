@@ -6,8 +6,9 @@ import java.util.Timer;
 import java.util.TimerTask;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
+
+import android.app.AlertDialog;
 import android.app.ProgressDialog;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.location.Location;
@@ -15,6 +16,7 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -31,7 +33,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private WebView webView;
 	private LocationManager locationManager;
 	private List<Location> locations;
-	private long requestLocationUpdatesStarted;
+	private Handler handler = new Handler();
+	private Timer timer;
 
 	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
 	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
@@ -50,6 +53,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		System.loadLibrary("location");
 	}
 
+	// 送信するロケーションデータの取得
+	private native String getLocations();
+	// LocationManagerのインスタンス取得
+	private native Object getLocationService();
+	
 	private class webViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url){
@@ -179,32 +187,67 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			toast(errorCode("4-4")+getString(R.string.network_error_occurred));
 			return;
 		}
-		// TODO: Native化
 		locationManager = (LocationManager)getLocationService();
-		for (String provider : locationManager.getAllProviders()) {
+		List<String> providers = locationManager.getAllProviders();
+		if (providers.size() == 0) {
+			new AlertDialog.Builder(MainActivity.this)
+			.setTitle(getString(R.string.location_error_title))
+			.setMessage(getString(R.string.cannot_access_location))
+			.setCancelable(true)
+			.setNeutralButton(R.string.ok,
+					new DialogInterface.OnClickListener() {
+						public void onClick(DialogInterface dialog, int whichButton){
+							dialog.dismiss();
+						}
+					}
+			).show();
+			return;
+		}
+		for (String provider : providers) {
 			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
-		requestLocationUpdatesStarted = System.currentTimeMillis();
-
+		
+		// タイマーの起動:一定時間以上たてばサーバに位置情報を送信するため
+		timer = new Timer();
+		timer.schedule(new TimerTask() {
+			@Override
+			public void run() {
+				// UIスレッドで実行
+				handler.post(new Runnable() {
+					public void run() {
+						if (locations.size() > 0) {
+							sendLocations();
+						} else {
+							removeLocationUpdates();
+							new AlertDialog.Builder(MainActivity.this)
+								.setTitle(getString(R.string.location_error_title))
+								.setMessage(getString(R.string.cannot_get_location))
+								.setCancelable(true)
+								.setNeutralButton(R.string.ok,
+										new DialogInterface.OnClickListener() {
+											public void onClick(DialogInterface dialog, int whichButton){
+												dialog.dismiss();
+											}
+										}
+								).show();
+						}
+					}
+				});
+			}
+		}, Config.checkIn.wait);
+		
 		// ダイアログ表示
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);			
 		progressDialog.setMessage(getString(R.string.getting_loaction));
 		progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
 			public void onClick(DialogInterface dialog, int whichButton) {
-				removeLocationUpdates();
-			}
-		});
-		progressDialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
-			public void onCancel(DialogInterface dialog) {
+				timer.cancel();
 				removeLocationUpdates();
 			}
 		});
 		progressDialog.show();
 	}
-
-	// Location Updates開始
-	private native Object getLocationService();
 
 	// 現在位置取得時に実行
 	@Override
@@ -214,14 +257,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		float accuracy = location.getAccuracy();
 		if (accuracy > Config.validLocation.accuracy) return;
 
-		long timestamp = location.getTime();
-		if ((System.currentTimeMillis() - timestamp) > Config.validLocation.timestamp) return;
+		if ((System.currentTimeMillis() - location.getTime()) > Config.validLocation.timestamp) return;
 
 		locations.add(location);
 
-		if (locations.size() == 5
-		|| (locations.size() > 0 && (System.currentTimeMillis()-requestLocationUpdatesStarted) > Config.checkIn.wait)
-		) {
+		if (locations.size() >= 5) {
 			sendLocations();
 		}
 	}
@@ -256,9 +296,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		return super.onKeyDown(keyCode, event);
 	}
 
-	// 送信するロケーションデータの取得
-	private native String getLocations();
-
 	// 位置情報をサーバーに送信
 	private void sendLocations() {
 		// 位置情報のアップデート中止
@@ -266,7 +303,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);			
-		progressDialog.setMessage("位置情報送信中");
+		progressDialog.setMessage(getString(R.string.sending_loaction));
 		progressDialog.show();
 		new Thread(new Runnable() {
 			@Override
