@@ -26,8 +26,11 @@
     <string name="system_error_occurred">システムエラーが発生しました</string>
     <string name="server_connection_error">サーバー通信エラー</string>
     <string name="server_connection_error_occurred">サーバーとの通信に失敗しました。お手数ですが、時間をあけて再度実行して下さい。</string>
+    <string name="location_error_title">位置情報取得失敗</string>
     <string name="cannot_access_location">位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。</string>
+    <string name="cannot_get_location">精度が低いため位置情報の取得に失敗しました。お手数ですが、場所移動して再度実行して下さい。</string>
     <string name="getting_loaction">位置情報取得中</string>
+    <string name="sending_loaction">位置情報送信中</string>
     <string name="sign_in">ログイン</string>
     <string name="sign_up">新規登録</string>
     <string name="change_device">この端末に乗り換える</string>
