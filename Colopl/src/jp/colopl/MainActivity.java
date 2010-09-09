@@ -34,7 +34,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private LocationManager locationManager;
 	private List<Location> locations;
 	private Handler handler = new Handler();
-	private Timer timer;
 
 	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
 	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
@@ -208,7 +207,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 		
 		// タイマーの起動:一定時間以上たてばサーバに位置情報を送信するため
-		timer = new Timer();
+		final Timer timer = new Timer();
 		timer.schedule(new TimerTask() {
 			@Override
 			public void run() {
