@@ -6,6 +6,8 @@ import java.util.Timer;
 import java.util.TimerTask;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
+
+import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -14,6 +16,7 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -26,13 +29,11 @@ import android.webkit.WebViewClient;
  * webViewでコロプラを表示するメインActivity
  */
 public class MainActivity extends ColoplActivity implements LocationListener {
-	private User user;
 	private WebView webView;
 	private LocationManager locationManager;
-	private static Timer sendLocationsTimer;
-	private static Timer updateTokenTimer;
 	private List<Location> locations;
-	private long requestLocationUpdatesStarted;
+	private Timer timer;
+	private long pressedLocationButtonAt;
 
 	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
 	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
@@ -51,6 +52,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		System.loadLibrary("location");
 	}
 
+	// 送信するロケーションデータの取得
+	private native String getLocations();
+	// LocationManagerのインスタンス取得
+	private native Object getLocationService();
+	
 	private class webViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url){
@@ -70,8 +76,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
 				} else {
-					locations = new ArrayList<Location>();
-					requestLocationUpdates(null);
+					requestLocationUpdates();
 				}
 				return true;
 			}
@@ -85,7 +90,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		super.onCreate(savedInstanceState);
 		setTitle(getString(R.string.app_name_long));
 		Intent intent = getIntent();
-		user = User.getInstance();
 
 		getWindow().requestFeature(Window.FEATURE_PROGRESS);
 		setContentView(R.layout.webview);
@@ -100,16 +104,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			}
 		});
 		webView.loadUrl(Config.token.add(intent.getStringExtra("url")));
-
-		// 指定時間毎にリクエストタイムを暗号化したものをクッキーにセット
-		updateTokenTimer = new Timer();
-		updateTokenTimer.schedule(
-			new TimerTask() {
-				public void run() {
-					setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
-				}
-			}, 0, Config.token.update
-		);
 	}
 
 	// メニューボタン押下時に実行
@@ -132,6 +126,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	//メニューアイテム押下時に実行
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
+		User user = User.getInstance();
 		switch (item.getItemId()) {
 			case MENU_ID_TOP:
 				webView.loadUrl(user.addParameters(Config.url.top));
@@ -143,8 +138,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				if (isEmulator()) {
 					toast(errorCode("4-2")+getString(R.string.emulator_is_not_allowed));
 				} else {
-					locations = new ArrayList<Location>();
-					requestLocationUpdates(null);
+					requestLocationUpdates();
 				}
 				return true;
 			case MENU_ID_HOOD:
@@ -178,7 +172,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	}
 
 	// 現在位置をリクエスト
-	private void requestLocationUpdates(String locationProvider) {
+	private void requestLocationUpdates() {
+		locations = new ArrayList<Location>();
+		pressedLocationButtonAt = System.currentTimeMillis();
 		removeLocationUpdates();
 
 		if (allowMockLocation()) {
@@ -190,42 +186,72 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			toast(errorCode("4-4")+getString(R.string.network_error_occurred));
 			return;
 		}
-
-		locationProvider = updateLocation(locationProvider, 0, 0);
- 		if (locationProvider == null) {
- 			alert(errorCode("4-5"), getString(R.string.cannot_access_location));
- 		} else {
- 			requestLocationUpdatesStarted = System.currentTimeMillis();
- 			scheduleSendLocationsTimer();
-
- 			// ダイアログ表示
- 			progressDialog = new ProgressDialog(this);
- 			progressDialog.setIndeterminate(true);
- 			int msg = locationProvider.equals("gps") ? R.string.checking_in_with_gps : R.string.checking_in_with_wifi;
- 			progressDialog.setMessage(getString(msg));
- 			if (locationProvider.equals("gps") && locationManager.isProviderEnabled("network")) {
- 				progressDialog.setButton(getString(R.string.use_wifi), new DialogInterface.OnClickListener(){
- 					public void onClick(DialogInterface dialog, int whichButton) {
- 						requestLocationUpdates("network");
- 					}
- 				});
- 			}
- 			progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
- 				public void onClick(DialogInterface dialog, int whichButton) {
- 					removeLocationUpdates();
- 				}
- 			});
-			progressDialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
-				public void onCancel(DialogInterface dialog) {
- 					removeLocationUpdates();
-				}
-			});
- 			progressDialog.show();
- 		}
+		locationManager = (LocationManager)getLocationService();
+		List<String> providers = locationManager.getAllProviders();
+		if (providers.size() == 0) {
+			new AlertDialog.Builder(MainActivity.this)
+			.setTitle(getString(R.string.location_error_title))
+			.setMessage(getString(R.string.cannot_access_location))
+			.setCancelable(true)
+			.setNeutralButton(R.string.ok,
+					new DialogInterface.OnClickListener() {
+						public void onClick(DialogInterface dialog, int whichButton){
+							dialog.dismiss();
+						}
+					}
+			).show();
+			return;
+		}
+		for (String provider : providers) {
+			locationManager.requestLocationUpdates(provider, 0, 0, this);
+		}
+		
+		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
+		timer = new Timer();
+		timer.schedule(new TimerTask() {
+			@Override
+			public void run() {
+				// UIスレッドで実行
+				new Handler().post(new Runnable() {
+					public void run() {
+						if (locations.size() > 0) {
+							sendLocations();
+						} else {
+							removeLocationUpdates();
+							new AlertDialog.Builder(MainActivity.this)
+								.setTitle(getString(R.string.location_error_title))
+								.setMessage(getString(R.string.cannot_get_location))
+								.setCancelable(true)
+								.setNegativeButton(R.string.cancel,
+										new DialogInterface.OnClickListener() {
+											public void onClick(DialogInterface dialog, int whichButton){
+												dialog.dismiss();
+											}
+										}
+								).setNeutralButton(R.string.retry,
+										new DialogInterface.OnClickListener() {
+											public void onClick(DialogInterface dialog, int whichButton){
+												requestLocationUpdates();
+											}
+								}).show();
+						}
+					}
+				});
+			}
+		}, Config.checkIn.timeout);
+		
+		// ダイアログ表示
+		progressDialog = new ProgressDialog(this);
+		progressDialog.setIndeterminate(true);			
+		progressDialog.setMessage(getString(R.string.getting_loaction));
+		progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
+			public void onClick(DialogInterface dialog, int whichButton) {
+				timer.cancel();
+				removeLocationUpdates();
+			}
+		});
+		progressDialog.show();
 	}
-
-	// Location Updates開始
-	private native String updateLocation(String locationProvider, long minTime, float minDistance);
 
 	// 現在位置取得時に実行
 	@Override
@@ -235,14 +261,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		float accuracy = location.getAccuracy();
 		if (accuracy > Config.validLocation.accuracy) return;
 
-		long timestamp = location.getTime();
-		if ((System.currentTimeMillis() - timestamp) > Config.validLocation.timestamp) return;
+		if ((System.currentTimeMillis() - location.getTime()) > Config.validLocation.timestamp) return;
 
 		locations.add(location);
 
-		if (locations.size() == 5
-		|| (locations.size() > 0 && (System.currentTimeMillis()-requestLocationUpdatesStarted) > Config.checkIn.wait)
-		) {
+		if (locations.size() >= 5 
+				|| (System.currentTimeMillis() - pressedLocationButtonAt) > Config.checkIn.wait) {
+			timer.cancel();
 			sendLocations();
 		}
 	}
@@ -259,10 +284,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
-		}
-		if (sendLocationsTimer != null) {
-			sendLocationsTimer.cancel();
-			sendLocationsTimer = null;
 		}
 	}
 
@@ -281,67 +302,48 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		return super.onKeyDown(keyCode, event);
 	}
 
-	// 送信するロケーションデータの取得
-	private native String getLocations();
-
 	// 位置情報をサーバーに送信
 	private void sendLocations() {
 		// 位置情報のアップデート中止
 		removeLocationUpdates();
 
-		String locations = getLocations();
-		if (locations == null) {
-			toast(errorCode("4-6")+getString(R.string.system_error_occurred));
-		} else {
-			String cookie = Config.session.name+"="+user.getSid();
-			List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
-			postData.add(new BasicNameValuePair("location", getLocations()));
-			String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid());
-			final String response = HTTP.post(Config.url.checkIn+param, postData, cookie);
-			if (response.startsWith("http")) {
-				webView.loadUrl(response.trim());
-			} else {
-				toast(errorCode("4-7")+getString(R.string.system_error_occurred));
-			}
-		}
-	}
-
-	// 位置情報送信タイマーの開始
-	private void scheduleSendLocationsTimer() {
-		sendLocationsTimer = new Timer();
-		sendLocationsTimer.schedule(new SendLocationsTask(), Config.checkIn.wait);
-	}
-
-	// 位置情報送信タスク
-	private class SendLocationsTask extends TimerTask {
-		public void run() {
-			handler.post(new Runnable() {
-				@Override
-				public void run() {
-					if (locations.size() > 0) {
-						sendLocations();
+		progressDialog = new ProgressDialog(this);
+		progressDialog.setIndeterminate(true);			
+		progressDialog.setMessage(getString(R.string.sending_loaction));
+		progressDialog.show();
+		new Thread(new Runnable() {
+			@Override
+			public void run() {
+				String locations = getLocations();
+				if (locations == null) {
+					progressDialog.dismiss();
+					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
+				} else {
+					User user = User.getInstance();
+					String cookie = Config.session.name+"="+user.getSid();
+					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+					postData.add(new BasicNameValuePair("location", getLocations()));
+					String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid());
+					final String response = HTTP.post(Config.url.checkIn+param, postData, cookie);
+					if (response.startsWith("http")) {
+						webView.loadUrl(response.trim());
+					} else {
+						progressDialog.dismiss();
+						toast(errorCode("4-7")+getString(R.string.system_error_occurred));
 					}
 				}
-			});
-		}
+				progressDialog.dismiss();
+			}
+		}).start();
 	}
 
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
-		user = null;
 		webView.clearCache(true);
 		webView.destroy();
 		webView = null;
 		locationManager = null;
-		if (sendLocationsTimer != null) {
-			sendLocationsTimer.cancel();
-			sendLocationsTimer = null;
-		}
-		if (updateTokenTimer != null) {
-			updateTokenTimer.cancel();
-			updateTokenTimer = null;
-		}
 		locations = null;
 	}
 }
