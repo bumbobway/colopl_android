@@ -212,7 +212,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			@Override
 			public void run() {
 				// UIスレッドで実行
-				new Handler().post(new Runnable() {
+				handler.post(new Runnable() {
 					public void run() {
 						if (locations.size() > 0) {
 							sendLocations();
