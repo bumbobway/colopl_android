@@ -187,7 +187,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			return;
 		}
 		locationManager = (LocationManager)getLocationService();
-		List<String> providers = locationManager.getAllProviders();
+		List<String> providers = locationManager.getProviders(true);
 		if (providers.size() == 0) {
 			new AlertDialog.Builder(MainActivity.this)
 			.setTitle(getString(R.string.location_error_title))
