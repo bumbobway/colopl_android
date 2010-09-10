@@ -29,11 +29,11 @@ import android.webkit.WebViewClient;
  * webViewでコロプラを表示するメインActivity
  */
 public class MainActivity extends ColoplActivity implements LocationListener {
-	private User user;
 	private WebView webView;
 	private LocationManager locationManager;
 	private List<Location> locations;
-	private Handler handler = new Handler();
+	private Timer timer;
+	private long pressedLocationButtonAt;
 
 	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
 	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
@@ -76,8 +76,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
 				} else {
-					locations = new ArrayList<Location>();
-					requestLocationUpdates(null);
+					requestLocationUpdates();
 				}
 				return true;
 			}
@@ -91,7 +90,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		super.onCreate(savedInstanceState);
 		setTitle(getString(R.string.app_name_long));
 		Intent intent = getIntent();
-		user = User.getInstance();
 
 		getWindow().requestFeature(Window.FEATURE_PROGRESS);
 		setContentView(R.layout.webview);
@@ -128,6 +126,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	//メニューアイテム押下時に実行
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
+		User user = User.getInstance();
 		switch (item.getItemId()) {
 			case MENU_ID_TOP:
 				webView.loadUrl(user.addParameters(Config.url.top));
@@ -139,8 +138,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				if (isEmulator()) {
 					toast(errorCode("4-2")+getString(R.string.emulator_is_not_allowed));
 				} else {
-					locations = new ArrayList<Location>();
-					requestLocationUpdates(null);
+					requestLocationUpdates();
 				}
 				return true;
 			case MENU_ID_HOOD:
@@ -174,7 +172,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	}
 
 	// 現在位置をリクエスト
-	private void requestLocationUpdates(String locationProvider) {
+	private void requestLocationUpdates() {
+		locations = new ArrayList<Location>();
+		pressedLocationButtonAt = System.currentTimeMillis();
 		removeLocationUpdates();
 
 		if (allowMockLocation()) {
@@ -206,13 +206,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
 		
-		// タイマーの起動:一定時間以上たてばサーバに位置情報を送信するため
-		final Timer timer = new Timer();
+		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
+		timer = new Timer();
 		timer.schedule(new TimerTask() {
 			@Override
 			public void run() {
 				// UIスレッドで実行
-				handler.post(new Runnable() {
+				new Handler().post(new Runnable() {
 					public void run() {
 						if (locations.size() > 0) {
 							sendLocations();
@@ -222,18 +222,23 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 								.setTitle(getString(R.string.location_error_title))
 								.setMessage(getString(R.string.cannot_get_location))
 								.setCancelable(true)
-								.setNeutralButton(R.string.ok,
+								.setNegativeButton(R.string.cancel,
 										new DialogInterface.OnClickListener() {
 											public void onClick(DialogInterface dialog, int whichButton){
 												dialog.dismiss();
 											}
 										}
-								).show();
+								).setNeutralButton(R.string.retry,
+										new DialogInterface.OnClickListener() {
+											public void onClick(DialogInterface dialog, int whichButton){
+												requestLocationUpdates();
+											}
+								}).show();
 						}
 					}
 				});
 			}
-		}, Config.checkIn.wait);
+		}, Config.checkIn.timeout);
 		
 		// ダイアログ表示
 		progressDialog = new ProgressDialog(this);
@@ -260,7 +265,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 		locations.add(location);
 
-		if (locations.size() >= 5) {
+		if (locations.size() >= 5 
+				|| (System.currentTimeMillis() - pressedLocationButtonAt) > Config.checkIn.wait) {
+			timer.cancel();
 			sendLocations();
 		}
 	}
@@ -312,6 +319,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					progressDialog.dismiss();
 					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
 				} else {
+					User user = User.getInstance();
 					String cookie = Config.session.name+"="+user.getSid();
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
@@ -332,7 +340,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
-		user = null;
 		webView.clearCache(true);
 		webView.destroy();
 		webView = null;
