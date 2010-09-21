@@ -95,6 +95,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		getWindow().setFeatureInt(Window.FEATURE_PROGRESS, Window.PROGRESS_VISIBILITY_ON); 
 
 		webView = (WebView)findViewById(R.id.webview);
+		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new webViewClient());
 		webView.setWebChromeClient(new WebChromeClient() {
@@ -302,7 +303,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	}
 
 	// 位置情報をサーバーに送信
-	private void sendLocations() {
+	private synchronized void sendLocations() {
 		// 位置情報のアップデート中止
 		removeLocationUpdates();
 
@@ -328,6 +329,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 						webView.loadUrl(response.trim());
 					} else {
 						progressDialog.dismiss();
+						webView.loadData(response, "text/html", "UTF-8");
 						toast(errorCode("4-7")+getString(R.string.system_error_occurred));
 					}
 				}

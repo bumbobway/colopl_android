@@ -24,6 +24,7 @@ import org.apache.http.params.HttpParams;
 import org.apache.http.params.HttpProtocolParams;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.util.Log;
 
 // HTTP utility class
 public class HTTP {
@@ -116,7 +117,7 @@ public class HTTP {
 				}
 			}
 		} catch (Exception e) {
-			// ignore
+			Log.e("Http Error", e.getMessage());
 		}
 		return null;
 	}
