@@ -248,10 +248,10 @@ abstract class ColoplActivity extends Activity {
 	 * @param response サーバで発生したエラー情報
 	 * @param exception クライアントで発生した例外情報
 	 */
-	protected void sendError(JSONObject response, Exception exception) {
+	protected void sendError(String response, Exception exception) {
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(4);
 		postData.add(new BasicNameValuePair("url",   Config.url.isValidTicket));
-		postData.add(new BasicNameValuePair("message", response.toString()));
+		postData.add(new BasicNameValuePair("message", response));
 		postData.add(new BasicNameValuePair("exception", exception.toString()));
 		postData.add(new BasicNameValuePair("version",   getVersionNumber()));
 		HTTP.post(Config.url.sendError, postData, null);

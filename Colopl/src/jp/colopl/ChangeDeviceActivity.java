@@ -61,11 +61,10 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			List<NameValuePair> postData = new ArrayList<NameValuePair>(2);
 			postData.add(new BasicNameValuePair("ticket", ticket));
 			postData.add(new BasicNameValuePair("id", platformId));
-
-			JSONObject json = null;
+			String response = HTTP.post(Config.url.isValidTicket, postData, null);
+			
 			try {
-				String response = HTTP.post(Config.url.isValidTicket, postData, null);
-				json = new JSONObject(response);
+				JSONObject json = new JSONObject(response);
 				if (!json.getString("ticket").equals("valid")) {
 					toast(errorCode("2-5")+getString(R.string.invalid_change_device_url));
 				} else {
@@ -85,7 +84,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					});
 				}
 			} catch(Exception e) {
-				sendError(json, e);
+				sendError(response, e);
 				toast(errorCode("2-6")+getString(R.string.server_connection_error_occurred));
 			} finally {
 				dismissProgressDialog();
