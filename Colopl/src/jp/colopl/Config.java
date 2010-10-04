@@ -72,7 +72,7 @@ public class Config {
 		// Request tokenの生成
 		public static String generate() {
 			try {
-				return Crypto.encrypt(String.valueOf(System.currentTimeMillis()-Config.time.diff));
+				return Crypto.encrypt(String.valueOf(System.currentTimeMillis()));
 			} catch(Exception e) {
 				return null;
 			}
