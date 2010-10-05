@@ -2,21 +2,19 @@ package jp.colopl;
 
 import org.json.JSONObject;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.preference.PreferenceManager;
+
 // 設定保持クラス
 public class Config {
 	public static boolean debuggable = false;
-
-	// Activity ID
-	public static final int ACTIVITY_ID_SIGN_IN			= 1;
-	public static final int ACTIVITY_ID_SIGN_UP			= 2;
-	public static final int ACTIVITY_ID_CHANGE_DEVICE	= 3;
-	public static final int ACTIVITY_ID_CREATE_COLONY	= 4;
-	
-	// 設定の初期化が行われたか否か
-	public static boolean isConfigured = false;
 	
 	// アプリが動作する最低限のバージョン
-	public static int minimumVersion;
+	public static int getMinimumVersion(Context context) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("minimumVersion", 0);
+	}
 	// URL
 	public static class url {
 		// 設定情報を取得するURL
@@ -89,7 +87,8 @@ public class Config {
 	 * 
 	 * @param サーバーから取得したJSONObject形式の設定情報
 	 */
-	public static boolean set(JSONObject settings) {
+	public static boolean set(Context context, JSONObject settings) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		try {
 			Long time = Long.parseLong(settings.getString("time"));
 			if (time < 1278509264436L) return false;
@@ -107,9 +106,8 @@ public class Config {
 			Config.checkIn.wait = Integer.valueOf(settings.getJSONObject("checkIn").getString("wait"));
 			if (Config.checkIn.wait == 0) return false;
 
-			Config.minimumVersion = Integer.valueOf(settings.getString("minimumVersion"));
-			if (Config.minimumVersion == 0)  return false;
-
+			prefs.edit().putInt("minimumVersion", Integer.valueOf(settings.getString("minimumVersion")));
+			
 			Config.token.update = Integer.valueOf(settings.getJSONObject("token").getString("update"));
 			if (Config.token.update == 0)  return false;
 
@@ -126,8 +124,6 @@ public class Config {
 			for (int i=0; i<fields.length; i++) {
 				cls.getField(fields[i]).set(cls, url.getString(fields[i]));
 			}
-			
-			isConfigured = true;
 			
 		} catch (Exception e) {
 			return false;

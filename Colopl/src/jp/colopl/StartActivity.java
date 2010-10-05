@@ -45,7 +45,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		times = 3;
 		for (int i=0; i<times; i++) {
 			settings = getSettings();
-			if (settings != null && Config.set(settings)) {
+			if (settings != null && Config.set(this, settings)) {
 				break;
 			} else if (i == times-1) {
 				dismissProgressDialog();
@@ -55,13 +55,12 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			}
 			try { Thread.sleep(500); } catch(Exception e) {}
 		}
-		saveConfig(settings);
 
 		// バージョンチェック
 		try {
 			String packegeName = getPackageName();
 			versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
-			if (Config.minimumVersion > versionCode) {
+			if (Config.getMinimumVersion(this) > versionCode) {
 				finishAfterAlert(getString(R.string.version_error), getString(R.string.version_error_occurred));
 				return;
 			}
@@ -178,18 +177,4 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			}
 		});
 	}
-	
-	/**
-	 * アプリ再開時に再読み込みするため、設定情報を端末内に保存する
-	 * @param settings JSON形式の設定情報
-	 */
-	public void saveConfig(JSONObject settings) {
-		SharedPreferences sp = app.getSharedPreferences("config", Context.MODE_PRIVATE);
-		Editor editor = sp.edit();
-		editor.putString("settings", settings.toString());
-		editor.commit();
-	}
-
-	@Override
-	protected void loadConfig() {}
 }

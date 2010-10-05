@@ -36,19 +36,6 @@ abstract class ColoplActivity extends Activity {
 	protected ProgressDialog progressDialog;
 
 	@Override
-	public void onCreate(Bundle savedInstanceState) {
-		super.onCreate(savedInstanceState);
-		app = this.getApplicationContext();
-		if (!Config.isConfigured) {
-			try {
-				loadConfig();
-			} catch (Exception e) {
-				alert(errorCode("3-1"), getString(R.string.system_error_occurred));
-			}
-		}
-	}
-
-	@Override
 	public void onResume() {
 		super.onResume();
 		// クッキーにリクエスト時間をセット
@@ -229,18 +216,6 @@ abstract class ColoplActivity extends Activity {
 	 */
 	public boolean allowMockLocation() {
 		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
-	}
-	
-	/**
-	 * 設定情報を読み込む
-	 * @return true:成功時, false:失敗時
-	 * @throws JSONException 
-	 */
-	protected void loadConfig() throws Exception {
-		SharedPreferences pref = app.getSharedPreferences("config", Context.MODE_PRIVATE);
-		if (!Config.set(new JSONObject(pref.getString("settings", null)))) {
-			throw new Exception("Unable to set config");
-		}
 	}
 	
 	/**

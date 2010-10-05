@@ -18,7 +18,7 @@ public class AuthActivity extends ColoplActivity {
 		findViewById(R.id.signIn).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				Intent intent = new Intent(app, SignInActivity.class);
-				startActivityForResult(intent, Config.ACTIVITY_ID_SIGN_IN);
+				startActivityForResult(intent, 0);
 			}
 		});
 		// 新規登録ボタン押下時
@@ -28,7 +28,7 @@ public class AuthActivity extends ColoplActivity {
 					toast(errorCode("1-1")+getString(R.string.emulator_is_not_allowed));
 				} else {
 					Intent intent = new Intent(app, SignUpActivity.class);
-					startActivityForResult(intent, Config.ACTIVITY_ID_SIGN_UP);
+					startActivityForResult(intent, 0);
 				}
 			}
 		});
@@ -39,7 +39,7 @@ public class AuthActivity extends ColoplActivity {
 					toast(errorCode("1-2")+getString(R.string.emulator_is_not_allowed));
 				} else {
 					Intent intent = new Intent(app, ChangeDeviceActivity.class);
-					startActivityForResult(intent, Config.ACTIVITY_ID_CHANGE_DEVICE);
+					startActivityForResult(intent, 0);
 				}
 			}
 		});
