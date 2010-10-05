@@ -46,7 +46,7 @@ public class SignUpActivity extends ColoplActivity {
 
 		findViewById(R.id.read_terms).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
-				startActivity(new Intent(app, TermsViewerActivity.class));
+				startActivity(new Intent(SignUpActivity.this, TermsViewerActivity.class));
 			}
 		});
 
@@ -164,7 +164,7 @@ public class SignUpActivity extends ColoplActivity {
 	 * @param captcha   キャプチャ画像の値
 	 */
 	public Validator getValidator(String username, String password, String password2, String question, String answer, String captcha) {
-		Validator validator = new Validator(app);
+		Validator validator = new Validator(this);
 		validator.validatesUsername(username);
 		validator.validatesPassword(password);
 		validator.validatesPresenceOf(question,  getString(R.string.question));
@@ -193,7 +193,7 @@ public class SignUpActivity extends ColoplActivity {
 				String sid = json.getString("token");
 				User user = User.getInstance();
 				user.setSid(sid);
-				setCookie(Config.cookie.domain, Config.session.name, sid);
+				setCookie(Config.getCookieDomain(this), Config.getSessionName(this), sid);
 			}
 		} catch(Exception e) {
 			succeed = false;
@@ -216,7 +216,7 @@ public class SignUpActivity extends ColoplActivity {
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					Intent intent = new Intent(app, CreateColonyActivity.class);
+					Intent intent = new Intent(SignUpActivity.this, CreateColonyActivity.class);
 					intent.putExtra("inviteCode", inviteCode);
 					intent.putExtra("acceptSupport", acceptSupport);
 					startActivity(intent);

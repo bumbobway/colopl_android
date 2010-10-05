@@ -120,7 +120,7 @@ public class User {
 	 * @return true:成功 / false:失敗
 	 */
 	public boolean setColony(String param) throws ServerException {
-		String cookie = Config.session.name+"="+this.getSid();
+		String cookie = Config.getSessionName(context) + "=" + this.getSid();
 		String contents = HTTP.get(Config.url.getColony+"?"+param, cookie);
 		if (contents == null) {
 			throw new ServerException();

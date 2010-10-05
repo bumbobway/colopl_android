@@ -29,6 +29,11 @@ import android.util.Log;
 // HTTP utility class
 public class HTTP {
 
+	// 接続
+	private static int CONNECT_TIMEOUT = 10000; 
+	// 読み込み
+	private static int READ_TIMEOUT = 10000;
+	
 	/**
 	 * ストリームを読み込んで、切断し、取得コンテンツを返す
 	 * 
@@ -69,12 +74,13 @@ public class HTTP {
 		try {
 			url = urlOf(url);
 			boolean isSSL = url.startsWith("https://");
-			URLConnection http = new URL(Config.token.add(url)).openConnection();
+			//URLConnection http = new URL(Config.addToken(url)).openConnection();
+			URLConnection http = new URL(url).openConnection();
 			http.setRequestProperty("User-Agent", "Android");
 			(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).setRequestMethod("GET");
 			http.setUseCaches(false);
-			http.setConnectTimeout(Config.httpTimeout.connect);
-			http.setReadTimeout(Config.httpTimeout.read);
+			http.setConnectTimeout(CONNECT_TIMEOUT);
+			http.setReadTimeout(READ_TIMEOUT);
 			if (cookie != null) {
 				http.setRequestProperty("Cookie", cookie);
 			}
@@ -99,10 +105,11 @@ public class HTTP {
 		HttpClient httpclient = new DefaultHttpClient();
 		httpclient.getParams().setParameter(CoreProtocolPNames.USE_EXPECT_CONTINUE, false);
 		HttpParams httpParams = httpclient.getParams();
-		HttpConnectionParams.setConnectionTimeout(httpParams, Config.httpTimeout.connect);
-		HttpConnectionParams.setSoTimeout(httpParams, Config.httpTimeout.read);
+		HttpConnectionParams.setConnectionTimeout(httpParams, CONNECT_TIMEOUT);
+		HttpConnectionParams.setSoTimeout(httpParams, READ_TIMEOUT);
 		HttpProtocolParams.setUserAgent(httpParams, "Android");
-		HttpPost httpPost = new HttpPost(Config.token.add(urlOf(url)));
+		//HttpPost httpPost = new HttpPost(Config.addToken(urlOf(url)));
+		HttpPost httpPost = new HttpPost(urlOf(url));
 		if (cookie != null) {
 			httpPost.setHeader("Cookie", cookie);
 		}

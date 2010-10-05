@@ -104,7 +104,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			public void onClick(View v) {
 				String password = _password.getText().toString().trim();
 
-				Validator validator = new Validator(app);
+				Validator validator = new Validator(ChangeDeviceActivity.this);
 				validator.validatesPassword(password);
 				if (!networkIsConnected()) {
 					toast(errorCode("2-7")+getString(R.string.network_error_occurred));
@@ -160,7 +160,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					answer   =  _answer.getText().toString();
 				}
 
-				Validator validator = new Validator(app);
+				Validator validator = new Validator(ChangeDeviceActivity.this);
 				if (updateUsername) {
 					validator.validatesUsername(username);
 				}
@@ -246,12 +246,12 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		} else {
 			User user = User.getInstance();
 			user.setSid(sid);
-			setCookie(Config.cookie.domain, Config.session.name, sid);
+			setCookie(Config.getCookieDomain(this), Config.getSessionName(this), sid);
 			try {
 				if (!user.setColony(null)) {
 					toast(errorCode("2-10")+getString(R.string.system_error_occurred));
 				} else {
-					Intent intent = new Intent(app, MainActivity.class);
+					Intent intent = new Intent(this, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
 					startActivity(intent); 
 					setResult(RESULT_OK, new Intent());

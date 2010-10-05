@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import org.apache.http.client.methods.HttpPost;
 import org.json.JSONObject;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -70,12 +71,12 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		}
 
 		// 認証（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
-		User.createInstance(app);
+		User.createInstance(this);
 		User user = User.getInstance();
 		String cookie = user.getSid();
 		boolean signedIn = false;
 		if (cookie != null) {
-			setCookie(Config.cookie.domain, Config.session.name, cookie);
+			setCookie(Config.getCookieDomain(this), Config.getSessionName(this), cookie);
 			boolean exceptionOccurred = false;
 			for (int i=0; i<3; i++) {
 				try {
@@ -96,12 +97,12 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		// 認証結果で分岐
 		dismissProgressDialog();
 		if (signedIn) { // ログイン済み
-			Intent intent = new Intent(app, MainActivity.class);
+			Intent intent = new Intent(this, MainActivity.class);
 			intent.putExtra("url", user.addParameters(Config.url.top));
 			startActivity(intent); 
 		} else {        // ログインしていない
 			user.signOut(); // 念の為、不要なユーザー情報を全てクリア
-			startActivity(new Intent(app, AuthActivity.class));
+			startActivity(new Intent(this, AuthActivity.class));
 		}
 
 		finish();

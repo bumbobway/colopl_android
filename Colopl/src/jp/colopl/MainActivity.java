@@ -61,7 +61,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		public void onLoadResource(WebView wv, String url){
 			// クッキーにリクエスト時間をセット
 			// （リクエスト時間を出来る限り最新に保つ念の為。）
-			setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+			setCookie(Config.getCookieDomain(MainActivity.this), Config.getTokenName(MainActivity.this), Config.generateToken());
 		}
 
 		@Override
@@ -103,7 +103,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				MainActivity.this.setProgress(progress * 100);
 			}
 		});
-		webView.loadUrl(Config.token.add(intent.getStringExtra("url")));
+		webView.loadUrl(Config.addToken(this, intent.getStringExtra("url")));
 	}
 
 	// メニューボタン押下時に実行
@@ -165,7 +165,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			case MENU_ID_SIGN_OUT:
 				user.signOut();
 				finish();
-				startActivity(new Intent(app, AuthActivity.class));
+				startActivity(new Intent(this, AuthActivity.class));
 				return true;
 		}
 		return super.onOptionsItemSelected(item);
@@ -238,7 +238,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					}
 				});
 			}
-		}, Config.checkIn.timeout);
+		}, Config.getCheckInTimeout(this));
 		
 		// ダイアログ表示
 		progressDialog = new ProgressDialog(this);
@@ -259,14 +259,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		if (allowMockLocation()) return;
 
 		float accuracy = location.getAccuracy();
-		if (accuracy > Config.validLocation.accuracy) return;
+		if (accuracy > Config.getValidLocationAccuracy(this)) return;
 
-		if ((System.currentTimeMillis() - location.getTime()) > Config.validLocation.timestamp) return;
+		if ((System.currentTimeMillis() - location.getTime()) > Config.getValidLocationTimestamp(this)) return;
 
 		locations.add(location);
 
 		if (locations.size() >= 5 
-				|| (System.currentTimeMillis() - pressedLocationButtonAt) > Config.checkIn.wait) {
+				|| (System.currentTimeMillis() - pressedLocationButtonAt) > Config.getCheckInWait(this)) {
 			timer.cancel();
 			sendLocations();
 		}
@@ -320,7 +320,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
 				} else {
 					User user = User.getInstance();
-					String cookie = Config.session.name+"="+user.getSid();
+					String cookie = Config.getSessionName(MainActivity.this)+"="+user.getSid();
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
 					String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid());

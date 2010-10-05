@@ -15,6 +15,63 @@ public class Config {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getInt("minimumVersion", 0);
 	}
+	
+	// セッションキーの名前
+	public static String getSessionName(Context context) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("sessionName", null);
+	}
+	
+	// クッキーを有効にするドメイン
+	public static String getCookieDomain(Context context) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("cookieDomain", null);
+	}
+	
+	// 許容する位置情報の精度
+	public static int getValidLocationAccuracy(Context context) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("validLocationAccuracy", 0);
+	}
+	
+	// 許容するタイムスタンプの古さ
+	public static int getValidLocationTimestamp(Context context) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("validLocationTimestamp", 0);
+	}
+	
+	// 位置登録のタイムアウト時間
+	public static int getCheckInTimeout(Context context) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("checkInTimeout", 0);
+	}
+	
+	// 位置情報取得を待つ時間
+	public static int getCheckInWait(Context context) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("checkInWait", 0);
+	}
+	
+	// Request tokenのパラメーター名
+	public static String getTokenName(Context context) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("tokenName", null);
+	}
+	
+	// Request tokenの生成
+	public static String generateToken() {
+		try {
+			return Crypto.encrypt(String.valueOf(System.currentTimeMillis()));
+		} catch(Exception e) {
+			return null;
+		}
+	}
+	
+	// 引数のURLにTokenパラメーターを付与したものを返す
+	public static String addToken(Context context, String url) {
+		return url += ((url.indexOf("?") == -1) ? "?" : "&") + getTokenName(context) + "=" + Config.generateToken();
+	}
+
 	// URL
 	public static class url {
 		// 設定情報を取得するURL
@@ -26,62 +83,7 @@ public class Config {
 			getColony, 	signIn, signUp, captcha, checkIn, checkInLink, isValidTicket, terms,
 			changeDeviceStartsWith, changeDeviceWithSettings, changeDeviceWithoutSettings;
 	}
-	// Session
-	public static class session {
-		// セッションキーの名前
-		public static String name;
-	}
-	// Cookie
-	public static class cookie {
-		// クッキーを有効にするドメイン
-		public static String domain;
-	}
-	// validLocation
-	public static class validLocation {
-		// 許容する位置情報の精度
-		public static int accuracy;
-		// 許容するタイムスタンプの古さ
-		public static int timestamp;
-	}
-	// checkIn
-	public static class checkIn {
-		// 位置登録のタイムアウト時間
-		public static int timeout;
-		// 位置情報取得を待つ時間
-		public static int wait;
-	}
-	// HTTPタイムアウト (ミリ秒)
-	public static class httpTimeout {
-		// 接続
-		public static int connect = 10000; 
-		// 読み込み
-		public static int read    = 10000;
-	}
-	public static class time {
-		// サーバーとの時差
-		public static Long diff = 0L;
-	}
-	// Request token
-	public static class token {
-		// Request tokenのパラメーター名
-		public static String name;
-		// Tokenをアップデートする間隔
-		public static int update;
-		// Request tokenの生成
-		public static String generate() {
-			try {
-				return Crypto.encrypt(String.valueOf(System.currentTimeMillis()));
-			} catch(Exception e) {
-				return null;
-			}
-		}
-
-		// 引数のURLにTokenパラメーターを付与したものを返す
-		public static String add(String url) {
-			return url += ((url.indexOf("?") == -1) ? "?" : "&")+Config.token.name+"="+Config.token.generate();
-		}
-	}
-
+	
 	/**
 	 * 引数の設定情報をフィールドにセット
 	 * 
@@ -92,28 +94,20 @@ public class Config {
 		try {
 			Long time = Long.parseLong(settings.getString("time"));
 			if (time < 1278509264436L) return false;
-			Config.time.diff = System.currentTimeMillis()-time;
 
-			Config.validLocation.accuracy = Integer.valueOf(settings.getJSONObject("validLocation").getString("accuracy"));
-			if (Config.validLocation.accuracy == 0) return false;
+			prefs.edit().putInt("validLocationAccuracy", Integer.valueOf(settings.getJSONObject("validLocation").getString("accuracy")));
 
-			Config.validLocation.timestamp = Integer.valueOf(settings.getJSONObject("validLocation").getString("timestamp"));
-			if (Config.validLocation.timestamp == 0) return false;
+			prefs.edit().putInt("validLocationTimestamp", Integer.valueOf(settings.getJSONObject("validLocation").getString("timestamp")));
 
-			Config.checkIn.timeout = Integer.valueOf(settings.getJSONObject("checkIn").getString("timeout"));
-			if (Config.checkIn.timeout == 0) return false;
-
-			Config.checkIn.wait = Integer.valueOf(settings.getJSONObject("checkIn").getString("wait"));
-			if (Config.checkIn.wait == 0) return false;
+			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkIn").getString("timeout")));
+			
+			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkIn").getString("wait")));
 
 			prefs.edit().putInt("minimumVersion", Integer.valueOf(settings.getString("minimumVersion")));
-			
-			Config.token.update = Integer.valueOf(settings.getJSONObject("token").getString("update"));
-			if (Config.token.update == 0)  return false;
 
-			Config.session.name  = settings.getJSONObject("session").getString("name");
-			Config.token.name    = settings.getJSONObject("token").getString("name");
-			Config.cookie.domain = settings.getJSONObject("cookie").getString("domain");
+			prefs.edit().putString("sessionName", settings.getJSONObject("session").getString("name"));
+			prefs.edit().putString("tokenName", settings.getJSONObject("token").getString("name"));
+			prefs.edit().putString("cookieDomain", settings.getJSONObject("cookie").getString("domain"));
 			JSONObject url = settings.getJSONObject("url");
 			String[] fields = {
 				"top", "main", "hood", "special", "setting", "market", "board", "link", "help", "join",

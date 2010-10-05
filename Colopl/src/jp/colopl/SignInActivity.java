@@ -35,7 +35,7 @@ public class SignInActivity extends ColoplActivity {
 				String name = username.getText().toString().replaceAll(" ", ""); // 文字列中の全空白文字を置換したいので、trimでは不十分
 				String pass = password.getText().toString().trim();
 
-				Validator validator = new Validator(app);
+				Validator validator = new Validator(SignInActivity.this);
 				validator.validatesUsername(name);
 				validator.validatesPassword(pass);
 				if (!networkIsConnected()) {
@@ -68,7 +68,7 @@ public class SignInActivity extends ColoplActivity {
 				} else if (!user.setColony(null)) {
 					toast(errorCode("5-2")+getString(R.string.system_error_occurred));
 				} else {
-					Intent intent = new Intent(app, MainActivity.class);
+					Intent intent = new Intent(SignInActivity.this, MainActivity.class);
 					intent.putExtra("url", user.addParameters(Config.url.top));
 					startActivity(intent);
 					setResult(RESULT_OK, new Intent());
@@ -96,7 +96,7 @@ public class SignInActivity extends ColoplActivity {
 			return false;
 		} else {
 			user.setSid(sid);
-			setCookie(Config.cookie.domain, Config.session.name, sid);
+			setCookie(Config.getCookieDomain(this), Config.getSessionName(this), sid);
 			return true;
 		}
 	}
@@ -110,7 +110,7 @@ public class SignInActivity extends ColoplActivity {
 	 */
 	public String getSid(String username, String password) {
 		// ログイン情報をpost
-		CookieSyncManager.createInstance(app);
+		CookieSyncManager.createInstance(SignInActivity.this);
 		CookieManager.getInstance().removeAllCookie();
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(4);
 		postData.add(new BasicNameValuePair("username", username));

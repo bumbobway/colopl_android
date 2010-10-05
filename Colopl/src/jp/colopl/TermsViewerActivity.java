@@ -32,13 +32,13 @@ public class TermsViewerActivity extends ColoplActivity {
 				TermsViewerActivity.this.setProgress(progress * 100);
 			}
 		});
-		webView.loadUrl(Config.token.add(Config.url.terms));
+		webView.loadUrl(Config.addToken(this, Config.url.terms));
 	}
 
 	private class webViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url){
-			setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+			setCookie(Config.getCookieDomain(TermsViewerActivity.this), Config.getTokenName(TermsViewerActivity.this), Config.generateToken());
 		}
 
 		@Override

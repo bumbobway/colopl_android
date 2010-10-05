@@ -31,7 +31,6 @@ import android.app.ProgressDialog;
  * アプリ共通の抽象化Activityクラス (全てのActivityで継承)
  */
 abstract class ColoplActivity extends Activity {
-	protected Context app;
 	protected Handler handler = new Handler();
 	protected ProgressDialog progressDialog;
 
@@ -40,8 +39,8 @@ abstract class ColoplActivity extends Activity {
 		super.onResume();
 		// クッキーにリクエスト時間をセット
 		// （リクエスト時間を出来る限り最新に保つ念の為。）
-		if (Config.cookie.domain != null) {
-			setCookie(Config.cookie.domain, Config.token.name, Config.token.generate());
+		if (Config.getCookieDomain(this) != null) {
+			setCookie(Config.getCookieDomain(this), Config.getTokenName(this), Config.generateToken());
 		}
 	}
 
@@ -63,7 +62,7 @@ abstract class ColoplActivity extends Activity {
 		handler.post(new Runnable() {
 			@Override
 			public void run() {
-				Toast.makeText(app, message, Toast.LENGTH_LONG).show();
+				Toast.makeText(ColoplActivity.this, message, Toast.LENGTH_LONG).show();
 			}
 		});
 	}
@@ -114,7 +113,7 @@ abstract class ColoplActivity extends Activity {
 	public void setCookie(String domain, String name, String value) {
 		CookieManager cookieManager = CookieManager.getInstance();
 		String cookieString = name+"="+value+"; path=/;";
-		CookieSyncManager.createInstance(app);
+		CookieSyncManager.createInstance(this);
 		cookieManager.setCookie(domain, cookieString); 
 		CookieSyncManager.getInstance().sync();
 	}
