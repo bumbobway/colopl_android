@@ -33,6 +33,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private List<Location> locations;
 	private Timer timer;
 	private long pressedLocationButtonAt;
+	/* 位置情報の2重送信防止 */
+	private boolean sentLocationData;
 
 	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
 	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
@@ -173,6 +175,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 	// 現在位置をリクエスト
 	private void requestLocationUpdates() {
+		sentLocationData = false;
 		locations = new ArrayList<Location>();
 		pressedLocationButtonAt = System.currentTimeMillis();
 		removeLocationUpdates();
@@ -306,7 +309,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private synchronized void sendLocations() {
 		// 位置情報のアップデート中止
 		removeLocationUpdates();
-
+		if (sentLocationData) return;
+		sentLocationData = true;
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);			
 		progressDialog.setMessage(getString(R.string.sending_loaction));
