@@ -1,7 +1,10 @@
-package jp.colopl;
+package jp.colopl.config;
 
 import java.util.ArrayList;
 import java.util.regex.Pattern;
+
+import jp.colopl.R;
+import jp.colopl.R.string;
 import android.content.Context;
 
 /**

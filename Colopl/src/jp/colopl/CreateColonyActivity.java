@@ -40,7 +40,7 @@ public class CreateColonyActivity extends ColoplActivity {
 			int acceptSupport = intent.getIntExtra("acceptSupport", 1);
 			params = "&fid="+inviteCode+"&link="+String.valueOf(acceptSupport)+"&fc=1";
 		}
-		webView.loadUrl(Config.addToken(this, Config.url.join)+params);
+		webView.loadUrl(getConfig().getUrlOfJoin()+params);
 	}
 
 	// コロニー作成完了時の処理をアプリから監視するwebViewClient
@@ -50,7 +50,7 @@ public class CreateColonyActivity extends ColoplActivity {
         //       WebView.loadUrl()や、フォームの送信、リダイレクト等では実行されません
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)  {  
-			String sid = getCookie(Config.getCookieDomain(CreateColonyActivity.this), Config.getSessionName(CreateColonyActivity.this));
+			String sid = getCookie(getConfig().getCookieDomain(), getConfig().getSession().getName());
 			if (sid != null) {
 				signIn(sid);
 				return true;
@@ -65,14 +65,13 @@ public class CreateColonyActivity extends ColoplActivity {
 		// ログイン実行
 		private void signIn(String sid) {
 			try {
-				final User user = User.getInstance();
-				user.setSid(sid);
-				if (!user.setColony(null)) {
+				getConfig().getSession().setSid(sid);
+				if (!requestToGetColony()) {
 					error(getString(R.string.error), getString(R.string.system_error_occurred));
 				} else {
 					// ログイン完了
 					Intent intent = new Intent(CreateColonyActivity.this, MainActivity.class);
-					intent.putExtra("url", user.addParameters(Config.url.top));
+					intent.putExtra("url", getConfig().getUrlOfTop());
 					startActivity(intent);
 					finish();
 				}

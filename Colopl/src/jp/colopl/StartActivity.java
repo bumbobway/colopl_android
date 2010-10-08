@@ -1,13 +1,13 @@
 package jp.colopl;
 
-import org.apache.http.client.methods.HttpPost;
+import jp.colopl.config.Config;
+import jp.colopl.util.HTTP;
+
 import org.json.JSONObject;
+
 import android.app.AlertDialog;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.content.SharedPreferences.Editor;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Bundle;
@@ -46,7 +46,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		times = 3;
 		for (int i=0; i<times; i++) {
 			settings = getSettings();
-			if (settings != null && Config.set(this, settings)) {
+			if (settings != null && getConfig().set(settings)) {
 				break;
 			} else if (i == times-1) {
 				dismissProgressDialog();
@@ -56,12 +56,12 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			}
 			try { Thread.sleep(500); } catch(Exception e) {}
 		}
-
+		
 		// バージョンチェック
 		try {
 			String packegeName = getPackageName();
 			versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
-			if (Config.getMinimumVersion(this) > versionCode) {
+			if (getConfig().getMinimumVersion() > versionCode) {
 				finishAfterAlert(getString(R.string.version_error), getString(R.string.version_error_occurred));
 				return;
 			}
@@ -71,16 +71,14 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		}
 
 		// 認証（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
-		User.createInstance(this);
-		User user = User.getInstance();
-		String cookie = user.getSid();
+		String cookie = getConfig().getSession().getSid();
 		boolean signedIn = false;
 		if (cookie != null) {
-			setCookie(Config.getCookieDomain(this), Config.getSessionName(this), cookie);
+			setCookie(getConfig().getCookieDomain(), getConfig().getSession().getName(), cookie);
 			boolean exceptionOccurred = false;
 			for (int i=0; i<3; i++) {
 				try {
-					signedIn = user.setColony("time="+String.valueOf(i));
+					signedIn = requestToGetColony();
 					if (signedIn) break;
 					try { Thread.sleep(500); } catch(Exception e) {}
 				} catch(ServerException e) {
@@ -98,10 +96,9 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		dismissProgressDialog();
 		if (signedIn) { // ログイン済み
 			Intent intent = new Intent(this, MainActivity.class);
-			intent.putExtra("url", user.addParameters(Config.url.top));
+			intent.putExtra("url", getConfig().getUrlOfTop());
 			startActivity(intent); 
 		} else {        // ログインしていない
-			user.signOut(); // 念の為、不要なユーザー情報を全てクリア
 			startActivity(new Intent(this, AuthActivity.class));
 		}
 
@@ -143,7 +140,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	 * @return 設定情報
 	 */
 	private JSONObject getSettings() {
-		String settings = HTTP.get(Config.url.settings+"?ver="+versionCode, null);
+		String settings = HTTP.get(Config.URL_SETTINGS+"?ver="+versionCode, null);
 		if (settings != null) {
 			try {
 				return new JSONObject(settings);

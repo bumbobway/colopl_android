@@ -3,9 +3,14 @@ package jp.colopl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
+
+import jp.colopl.config.Validator;
+import jp.colopl.util.HTTP;
+
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
+
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -32,6 +37,7 @@ public class SignUpActivity extends ColoplActivity {
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		
 		setContentView(R.layout.sign_up);
 
 		final EditText _username   = (EditText)findViewById(R.id.username);
@@ -81,7 +87,7 @@ public class SignUpActivity extends ColoplActivity {
 					new Thread(new Runnable() {
 						@Override
 						public void run() {
-							handleServerResponse(HTTP.post(Config.url.signUp, postData, null));
+							handleServerResponse(HTTP.post(getConfig().getUrlOfSignUp(), postData, null));
 						}
 					}).start();
 				}
@@ -115,7 +121,7 @@ public class SignUpActivity extends ColoplActivity {
 		public void run() {
 			try {
 				for (int i=0; i<3; i++) {
-					captchaImage = HTTP.image(HTTP.urlOf(Config.url.captcha));
+					captchaImage = HTTP.image(getConfig().getUrlOfCaptcha());
 					if (captchaImage != null) break;
 					try { Thread.sleep(500); } catch(Exception e) {}
 				}
@@ -191,9 +197,8 @@ public class SignUpActivity extends ColoplActivity {
 				errorMsgs = getMessages(json.getString("msgs"));
 			} else {
 				String sid = json.getString("token");
-				User user = User.getInstance();
-				user.setSid(sid);
-				setCookie(Config.getCookieDomain(this), Config.getSessionName(this), sid);
+				getConfig().getSession().setSid(sid);
+				setCookie(getConfig().getCookieDomain(), getConfig().getSession().getName(), sid);
 			}
 		} catch(Exception e) {
 			succeed = false;

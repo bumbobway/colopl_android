@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
-import jp.colopl.HTTP;
+
+import jp.colopl.util.HTTP;
 import junit.framework.TestCase;
 
 public class HttpTest extends TestCase {

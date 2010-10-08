@@ -1,0 +1,239 @@
+package jp.colopl.config;
+
+import jp.colopl.Crypto;
+
+import org.json.JSONObject;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.preference.PreferenceManager;
+
+// 設定保持クラス
+public class Config {
+	
+	public static boolean debuggable = false;
+	// 設定情報を取得するURL
+	public static final String URL_SETTINGS = "http://colopl.jp/s/c/smartphone/api/settings.json";
+	// エラー情報の送り先
+	public static final String URL_SEND_ERROR = "http://colopl.jp/s/c/smartphone/api/cliant/error";
+	
+	private Context context;
+	
+	private Colony colony;
+	
+	private Session session;
+	
+	public Config(Context context) {
+		this.context = context;
+		colony = new Colony(context);
+		session = new Session(context);
+	}
+	
+	public Colony getColony() {
+		return colony;
+	}
+	
+	public Session getSession() {
+		return session;
+	}
+	
+	// アプリが動作する最低限のバージョン
+	public int getMinimumVersion() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("minimumVersion", 0);
+	}
+	
+	// クッキーを有効にするドメイン
+	public String getCookieDomain() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("cookieDomain", null);
+	}
+	
+	// 許容する位置情報の精度
+	public int getValidLocationAccuracy() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("validLocationAccuracy", 0);
+	}
+	
+	// 許容するタイムスタンプの古さ
+	public int getValidLocationTimestamp() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("validLocationTimestamp", 0);
+	}
+	
+	// 位置登録のタイムアウト時間
+	public int getCheckInTimeout() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("checkInTimeout", 0);
+	}
+	
+	// 位置情報取得を待つ時間
+	public int getCheckInWait() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("checkInWait", 0);
+	}
+	
+	// Request tokenのパラメーター名
+	public String getTokenName() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("tokenName", null);
+	}
+	
+	// Request tokenの生成
+	public String generateToken() {
+		try {
+			return Crypto.encrypt(String.valueOf(System.currentTimeMillis()));
+		} catch(Exception e) {
+			return null;
+		}
+	}
+	
+	// 引数のURLにTokenパラメーターを付与したものを返す
+	private String addToken(String url) {
+		return url += ((url.indexOf("?") == -1) ? "?" : "&") + getTokenName() + "=" + generateToken();
+	}
+	
+	public String getUrlOfTop() {
+		return addColonyParams(getUrl("top"));
+	}
+	
+	public String getUrlOfMain() {
+		return addColonyParams(getUrl("main"));
+	}
+	
+	public String getUrlOfHood() {
+		return addColonyParams(getUrl("hood"));
+	}
+	
+	public String getUrlOfSpecial() {
+		return addColonyParams(getUrl("special"));
+	}
+	
+	public String getUrlOfSetting() {
+		return addColonyParams(getUrl("setting"));
+	}
+	
+	public String getUrlOfMarket() {
+		return addColonyParams(getUrl("market"));
+	}
+	
+	public String getUrlOfBoard() {
+		return addColonyParams(getUrl("board"));
+	}
+	
+	public String getUrlOfLink() {
+		return addColonyParams(getUrl("link"));
+	}
+	
+	public String getUrlOfHelp() {
+		return String.format(getUrlOfHelp(), colony.getId(), colony.getUid());
+	}
+	
+	public String getUrlOfJoin() {
+		return addToken(getUrl("join"));
+	}
+	
+	public String getUrlOfGetColony() {
+		return addToken(getUrl("getColony"));
+	}
+	
+	public String getUrlOfSignIn() {
+		return addToken(getUrl("signIn"));
+	}
+	
+	public String getUrlOfSignUp() {
+		return addToken(getUrl("signUp"));
+	}
+	
+	public String getUrlOfCaptcha() {
+		return getUrl("captcha");
+	}
+	
+	public String getUrlOfCheckIn() {
+		return addColonyParams(getUrl("checkIn"));
+	}
+	
+	public String getUrlOfCheckInLink() {
+		return getUrl("checkInLink");
+	}
+	
+	public String getUrlOfIsValidTicket() {
+		return getUrl("isValidTicket");
+	}
+	
+	public String getUrlOfTerms() {
+		return getUrl("terms");
+	}
+	
+	public String getUrlOfChangeDeviceStartsWith() {
+		return getUrl("changeDeviceStartsWith");
+	}
+	
+	public String getUrlOfChangeDeviceWithSettings() {
+		return getUrl("changeDeviceWithSettings");
+	}
+	
+	public String getUrlOfChangeDeviceWithoutSettings() {
+		return getUrl("changeDeviceWithoutSettings");
+	}
+	
+	private String getUrl(String url) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return urlOf(prefs.getString(url, null));
+	}
+	
+	/**
+	 * デバッグモードの場合、httpsをhttpに変換したURLを返す
+	 * (証明書をチェックしない処理が正常に動作しなかった為。)
+	 * 
+	 * @param url
+	 * @return url
+	 */
+	private String urlOf(String url) {
+		return (Config.debuggable && url.startsWith("https")) ? "http"+url.substring(5) : url;
+	}
+	
+	private String addColonyParams(String url) {
+		return url += ((url.indexOf("?") == -1) ? "?" : "&")
+			+"id="+String.valueOf(colony.getId())+"&uid="+String.valueOf(colony.getUid());
+	}
+	
+	/**
+	 * 引数の設定情報をフィールドにセット
+	 * 
+	 * @param サーバーから取得したJSONObject形式の設定情報
+	 */
+	public boolean set(JSONObject settings) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		try {
+			Long time = Long.parseLong(settings.getString("time"));
+			if (time < 1278509264436L) return false;
+
+			prefs.edit().putInt("validLocationAccuracy", Integer.valueOf(settings.getJSONObject("validLocation").getString("accuracy"))).commit();
+
+			prefs.edit().putInt("validLocationTimestamp", Integer.valueOf(settings.getJSONObject("validLocation").getString("timestamp"))).commit();
+
+			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkIn").getString("timeout"))).commit();
+			
+			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkIn").getString("wait"))).commit();
+
+			prefs.edit().putInt("minimumVersion", Integer.valueOf(settings.getString("minimumVersion"))).commit();
+
+			prefs.edit().putString("sessionName", settings.getJSONObject("session").getString("name")).commit();
+			prefs.edit().putString("tokenName", settings.getJSONObject("token").getString("name")).commit();
+			prefs.edit().putString("cookieDomain", settings.getJSONObject("cookie").getString("domain")).commit();
+			JSONObject json = settings.getJSONObject("url");
+			String[] fields = {
+				"top", "main", "hood", "special", "setting", "market", "board", "link", "help", "join",
+				"getColony", "signIn", "signUp", "captcha", "checkIn", "checkInLink", "isValidTicket",
+				"terms", "changeDeviceStartsWith", "changeDeviceWithSettings", "changeDeviceWithoutSettings"
+			};
+			for (int i = 0; i < fields.length; i++) {
+				prefs.edit().putString(fields[i], json.getString(fields[i])).commit();
+			}
+		} catch (Exception e) {
+			return false;
+		}
+		return true;
+	}
+}

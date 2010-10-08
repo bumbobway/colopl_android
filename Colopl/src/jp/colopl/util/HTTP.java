@@ -1,4 +1,4 @@
-package jp.colopl;
+package jp.colopl.util;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -72,9 +72,7 @@ public class HTTP {
 	 */
 	public static String get(String url, String cookie) {
 		try {
-			url = urlOf(url);
 			boolean isSSL = url.startsWith("https://");
-			//URLConnection http = new URL(Config.addToken(url)).openConnection();
 			URLConnection http = new URL(url).openConnection();
 			http.setRequestProperty("User-Agent", "Android");
 			(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).setRequestMethod("GET");
@@ -109,7 +107,7 @@ public class HTTP {
 		HttpConnectionParams.setSoTimeout(httpParams, READ_TIMEOUT);
 		HttpProtocolParams.setUserAgent(httpParams, "Android");
 		//HttpPost httpPost = new HttpPost(Config.addToken(urlOf(url)));
-		HttpPost httpPost = new HttpPost(urlOf(url));
+		HttpPost httpPost = new HttpPost(url);
 		if (cookie != null) {
 			httpPost.setHeader("Cookie", cookie);
 		}
@@ -147,16 +145,5 @@ public class HTTP {
 				try { stream.close(); } catch (IOException e) {}
 			}
 		}
-	}
-
-	/**
-	 * デバッグモードの場合、httpsをhttpに変換したURLを返す
-	 * (証明書をチェックしない処理が正常に動作しなかった為。)
-	 * 
-	 * @param url
-	 * @return url
-	 */
-	public static String urlOf(String url) {
-		return (Config.debuggable && url.startsWith("https")) ? "http"+url.substring(5) : url;
 	}
 }

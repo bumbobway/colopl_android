@@ -1,7 +1,7 @@
 package jp.colopl.test;
 
 import jp.colopl.StartActivity;
-import jp.colopl.Validator;
+import jp.colopl.config.Validator;
 import android.app.Activity;
 import android.test.ActivityInstrumentationTestCase2;
 

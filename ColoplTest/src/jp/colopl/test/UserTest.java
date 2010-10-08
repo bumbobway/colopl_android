@@ -1,7 +1,7 @@
 package jp.colopl.test;
 
-import jp.colopl.User;
 import jp.colopl.StartActivity;
+import jp.colopl.config.Colony;
 import android.test.ActivityInstrumentationTestCase2;
 
 public class UserTest extends ActivityInstrumentationTestCase2<StartActivity> {
@@ -11,8 +11,8 @@ public class UserTest extends ActivityInstrumentationTestCase2<StartActivity> {
 	}
 
 	public void testUser() {
-		User.createInstance(this.getActivity());
-		User user = User.getInstance();
+		Colony.createInstance(this.getActivity());
+		Colony user = Colony.getInstance();
 
 		// ログアウト確認
 		user.signOut();

@@ -3,6 +3,10 @@ package jp.colopl;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+
+import jp.colopl.config.Validator;
+import jp.colopl.util.HTTP;
+
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
@@ -34,7 +38,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		findViewById(R.id.submit).setOnClickListener(new OnClickListener() {
 			public void onClick(View v) {
 				String url = input.getText().toString();
-				if (url == null || !url.startsWith(Config.url.changeDeviceStartsWith)) {
+				if (url == null || !url.startsWith(getConfig().getUrlOfChangeDeviceStartsWith())) {
 					toast(errorCode("2-1")+getString(R.string.invalid_change_device_url));
 				} else {
 					ticket     = getParameter(url, "t");
@@ -61,7 +65,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 			List<NameValuePair> postData = new ArrayList<NameValuePair>(2);
 			postData.add(new BasicNameValuePair("ticket", ticket));
 			postData.add(new BasicNameValuePair("id", platformId));
-			String response = HTTP.post(Config.url.isValidTicket, postData, null);
+			String response = HTTP.post(getConfig().getUrlOfIsValidTicket(), postData, null);
 			
 			try {
 				JSONObject json = new JSONObject(response);
@@ -119,7 +123,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					new Thread(new Runnable() {
 						@Override
 						public void run() {
-							handleServerResponse(HTTP.post(Config.url.changeDeviceWithoutSettings, postData, null));
+							handleServerResponse(HTTP.post(getConfig().getUrlOfChangeDeviceWithoutSettings(), postData, null));
 						}
 					}).start();
 				}
@@ -189,7 +193,7 @@ public class ChangeDeviceActivity extends ColoplActivity {
 					new Thread(new Runnable() {
 						@Override
 						public void run() {
-							handleServerResponse(HTTP.post(Config.url.changeDeviceWithSettings, postData, null));
+							handleServerResponse(HTTP.post(getConfig().getUrlOfChangeDeviceWithSettings(), postData, null));
 						}
 					}).start();
 				}
@@ -244,15 +248,14 @@ public class ChangeDeviceActivity extends ColoplActivity {
 		if (succeed != true) {
 			toast((errorMsgs == null) ? errorCode("2-9")+getString(R.string.system_error_occurred) : errorMsgs);
 		} else {
-			User user = User.getInstance();
-			user.setSid(sid);
-			setCookie(Config.getCookieDomain(this), Config.getSessionName(this), sid);
+			getConfig().getSession().setSid(sid);
+			setCookie(getConfig().getCookieDomain(), getConfig().getSession().getName(), sid);
 			try {
-				if (!user.setColony(null)) {
+				if (!requestToGetColony()) {
 					toast(errorCode("2-10")+getString(R.string.system_error_occurred));
 				} else {
 					Intent intent = new Intent(this, MainActivity.class);
-					intent.putExtra("url", user.addParameters(Config.url.top));
+					intent.putExtra("url", getConfig().getUrlOfTop());
 					startActivity(intent); 
 					setResult(RESULT_OK, new Intent());
 					finish();

@@ -2,6 +2,10 @@ package jp.colopl;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import jp.colopl.config.Validator;
+import jp.colopl.util.HTTP;
+
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
@@ -18,14 +22,11 @@ import android.widget.EditText;
  */
 public class SignInActivity extends ColoplActivity {
 
-	User user;
-
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.sign_in);
-		user = User.getInstance();
 
 		// ログインボタン押下時
 		final EditText username = (EditText)findViewById(R.id.username);
@@ -65,11 +66,11 @@ public class SignInActivity extends ColoplActivity {
 			try {
 				if (!setValidSid(username, password)) {
 					// setValidSid()内でエラーメッセージの表示まで行う為、ここでは何もしない
-				} else if (!user.setColony(null)) {
+				} else if (!requestToGetColony()) {
 					toast(errorCode("5-2")+getString(R.string.system_error_occurred));
 				} else {
 					Intent intent = new Intent(SignInActivity.this, MainActivity.class);
-					intent.putExtra("url", user.addParameters(Config.url.top));
+					intent.putExtra("url", getConfig().getUrlOfTop());
 					startActivity(intent);
 					setResult(RESULT_OK, new Intent());
 					finish();
@@ -95,8 +96,8 @@ public class SignInActivity extends ColoplActivity {
 		if (sid == null) {
 			return false;
 		} else {
-			user.setSid(sid);
-			setCookie(Config.getCookieDomain(this), Config.getSessionName(this), sid);
+			getConfig().getSession().setSid(sid);
+			setCookie(getConfig().getCookieDomain(), getConfig().getSession().getName(), sid);
 			return true;
 		}
 	}
@@ -115,7 +116,7 @@ public class SignInActivity extends ColoplActivity {
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(4);
 		postData.add(new BasicNameValuePair("username", username));
 		postData.add(new BasicNameValuePair("password", password));
-		String response = HTTP.post(Config.url.signIn, postData, null);
+		String response = HTTP.post(getConfig().getUrlOfSignIn(), postData, null);
 
 		// 認証結果取得
 		try {

@@ -3,6 +3,9 @@ package jp.colopl;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.colopl.config.Config;
+import jp.colopl.util.HTTP;
+
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONObject;
@@ -10,7 +13,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
@@ -33,14 +35,26 @@ import android.app.ProgressDialog;
 abstract class ColoplActivity extends Activity {
 	protected Handler handler = new Handler();
 	protected ProgressDialog progressDialog;
+	private Config config;
+	
+	protected Config getConfig() {
+		return config;
+	}
+
+	@Override
+	protected void onCreate(Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		// 必ずgetApplicationContextの戻り値を渡すことメモリリークやマルチスレッド環境でのヌルポ防止のため
+		config = new Config(this.getApplicationContext());
+	}
 
 	@Override
 	public void onResume() {
 		super.onResume();
 		// クッキーにリクエスト時間をセット
 		// （リクエスト時間を出来る限り最新に保つ念の為。）
-		if (Config.getCookieDomain(this) != null) {
-			setCookie(Config.getCookieDomain(this), Config.getTokenName(this), Config.generateToken());
+		if (getConfig().getCookieDomain() != null) {
+			setCookie(getConfig().getCookieDomain(), getConfig().getTokenName(), getConfig().generateToken());
 		}
 	}
 
@@ -224,11 +238,11 @@ abstract class ColoplActivity extends Activity {
 	 */
 	protected void sendError(String response, Exception exception) {
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(4);
-		postData.add(new BasicNameValuePair("url",   Config.url.isValidTicket));
+		postData.add(new BasicNameValuePair("url", ""));
 		postData.add(new BasicNameValuePair("message", response));
 		postData.add(new BasicNameValuePair("exception", exception.toString()));
-		postData.add(new BasicNameValuePair("version",   getVersionNumber()));
-		HTTP.post(Config.url.sendError, postData, null);
+		postData.add(new BasicNameValuePair("version", getVersionNumber()));
+		HTTP.post(Config.URL_SEND_ERROR, postData, null);
 	}
 	
 	/**
@@ -246,4 +260,36 @@ abstract class ColoplActivity extends Activity {
     	}
     	return versionName;
     }
+	
+	/**
+	 * コロニーのセット
+	 * 
+	 * @param  param URLに付与するGETパラメーター
+	 * @return true:成功 / false:失敗
+	 */
+	public boolean requestToGetColony() throws ServerException {
+		String cookie = getConfig().getSession().getName() + "=" + getConfig().getSession().getSid();
+		String contents = HTTP.get(getConfig().getUrlOfGetColony(), cookie);
+		if (contents == null) {
+			throw new ServerException();
+		}
+
+		try {
+			JSONObject json = new JSONObject(contents);
+			if (json != null && json.getString("result").equals("ok")) {
+				int id = json.getInt("id");
+				String uid = json.getString("uid");
+				if (id != 0 && uid != null) {
+					getConfig().getColony().setId(id);
+					getConfig().getColony().setUid(uid);
+					return true;
+				}
+			} else {
+				return false; // Platformにログインしていない
+			}
+		} catch(Exception e) {
+			throw new ServerException();
+		}
+		return false;
+	}
 }

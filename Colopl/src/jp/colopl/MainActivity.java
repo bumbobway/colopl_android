@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
+
+import jp.colopl.util.HTTP;
+
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 
@@ -63,16 +66,18 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		public void onLoadResource(WebView wv, String url){
 			// クッキーにリクエスト時間をセット
 			// （リクエスト時間を出来る限り最新に保つ念の為。）
-			setCookie(Config.getCookieDomain(MainActivity.this), Config.getTokenName(MainActivity.this), Config.generateToken());
+			//setCookie(getConfig().getCookieDomain(), getConfig().getTokenName(), getConfig().generateToken());
 		}
 
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {
+			// クッキーにリクエスト時間をセット
+			setCookie(getConfig().getCookieDomain(), getConfig().getTokenName(), getConfig().generateToken());
 			if (url.startsWith("mailto:")) {
 				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
 				startActivity(intent);
 				return true;
-			} else if (url.startsWith(Config.url.checkInLink)) {
+			} else if (url.startsWith(getConfig().getUrlOfCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
@@ -105,7 +110,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				MainActivity.this.setProgress(progress * 100);
 			}
 		});
-		webView.loadUrl(Config.addToken(this, intent.getStringExtra("url")));
+		webView.loadUrl(intent.getStringExtra("url"));
 	}
 
 	// メニューボタン押下時に実行
@@ -128,13 +133,12 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	//メニューアイテム押下時に実行
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
-		User user = User.getInstance();
 		switch (item.getItemId()) {
 			case MENU_ID_TOP:
-				webView.loadUrl(user.addParameters(Config.url.top));
+				webView.loadUrl(getConfig().getUrlOfTop());
 				return true;
 			case MENU_ID_MAIN:
-				webView.loadUrl(user.addParameters(Config.url.main));
+				webView.loadUrl(getConfig().getUrlOfMain());
 				return true;
 			case MENU_ID_CHECK_IN:
 				if (isEmulator()) {
@@ -144,28 +148,28 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				}
 				return true;
 			case MENU_ID_HOOD:
-				webView.loadUrl(user.addParameters(Config.url.hood));
+				webView.loadUrl(getConfig().getUrlOfHood());
 				return true;
 			case MENU_ID_SPECIAL:
-				webView.loadUrl(user.addParameters(Config.url.special));
+				webView.loadUrl(getConfig().getUrlOfSpecial());
 				return true;
 			case MENU_ID_SETTINGS:
-				webView.loadUrl(user.addParameters(Config.url.setting));
+				webView.loadUrl(getConfig().getUrlOfSetting());
 				return true;
 			case MENU_ID_MARKET:
-				webView.loadUrl(user.addParameters(Config.url.market));
+				webView.loadUrl(getConfig().getUrlOfMarket());
 				return true;
 			case MENU_ID_BOARD:
-				webView.loadUrl(user.addParameters(Config.url.board));
+				webView.loadUrl(getConfig().getUrlOfBoard());
 				return true;
 			case MENU_ID_LINK:
-				webView.loadUrl(user.addParameters(Config.url.link));
+				webView.loadUrl(getConfig().getUrlOfLink());
 				return true;
 			case MENU_ID_HELP:
-				webView.loadUrl(String.format(Config.url.help, user.getId(), user.getUid()));
+				webView.loadUrl(getConfig().getUrlOfHelp());
 				return true;
 			case MENU_ID_SIGN_OUT:
-				user.signOut();
+				getConfig().getSession().signOut();
 				finish();
 				startActivity(new Intent(this, AuthActivity.class));
 				return true;
@@ -241,7 +245,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					}
 				});
 			}
-		}, Config.getCheckInTimeout(this));
+		}, getConfig().getCheckInTimeout());
 		
 		// ダイアログ表示
 		progressDialog = new ProgressDialog(this);
@@ -262,14 +266,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		if (allowMockLocation()) return;
 
 		float accuracy = location.getAccuracy();
-		if (accuracy > Config.getValidLocationAccuracy(this)) return;
+		if (accuracy > getConfig().getValidLocationAccuracy()) return;
 
-		if ((System.currentTimeMillis() - location.getTime()) > Config.getValidLocationTimestamp(this)) return;
+		if ((System.currentTimeMillis() - location.getTime()) > getConfig().getValidLocationTimestamp()) return;
 
 		locations.add(location);
 
 		if (locations.size() >= 5 
-				|| (System.currentTimeMillis() - pressedLocationButtonAt) > Config.getCheckInWait(this)) {
+				|| (System.currentTimeMillis() - pressedLocationButtonAt) > getConfig().getCheckInWait()) {
 			timer.cancel();
 			sendLocations();
 		}
@@ -323,12 +327,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					progressDialog.dismiss();
 					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
 				} else {
-					User user = User.getInstance();
-					String cookie = Config.getSessionName(MainActivity.this)+"="+user.getSid();
+					String cookie = getConfig().getSession().getName()+"="+getConfig().getSession().getSid();
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
-					String param = "?id="+String.valueOf(user.getId())+"&uid="+String.valueOf(user.getUid());
-					final String response = HTTP.post(Config.url.checkIn+param, postData, cookie);
+					final String response = HTTP.post(getConfig().getUrlOfCheckIn(), postData, cookie);
 					if (response.startsWith("http")) {
 						webView.loadUrl(response.trim());
 					} else {
