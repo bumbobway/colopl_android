@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
+import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
 
 import org.apache.http.NameValuePair;
@@ -50,6 +51,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private static final int MENU_ID_LINK		= (Menu.FIRST + 9);
 	private static final int MENU_ID_HELP		= (Menu.FIRST + 10);
 	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 11);
+	private static final int MENU_LOCATION_STATUS	= (Menu.FIRST + 12);
 
 	/* Native Locationライブラリ */
 	static {
@@ -126,7 +128,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		menu.add(Menu.NONE, MENU_ID_BOARD,	  Menu.NONE, R.string.board	  );
 		menu.add(Menu.NONE, MENU_ID_LINK,	  Menu.NONE, R.string.link	  );
 		menu.add(Menu.NONE, MENU_ID_HELP,	  Menu.NONE, R.string.help	  );
-		//menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
+		if (Config.debuggable) {
+			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
+		}
+		menu.add(Menu.NONE, MENU_LOCATION_STATUS , Menu.NONE, "位置情報");
 		return super.onCreateOptionsMenu(menu); 
 	}
 
@@ -172,6 +177,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				getConfig().getSession().signOut();
 				finish();
 				startActivity(new Intent(this, AuthActivity.class));
+				return true;
+			case MENU_LOCATION_STATUS:
+				startActivity(new Intent(this, LocationStatusActivity.class));
 				return true;
 		}
 		return super.onOptionsItemSelected(item);
@@ -330,6 +338,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					String cookie = getConfig().getSession().getName()+"="+getConfig().getSession().getSid();
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
+					postData.add(new BasicNameValuePair(getConfig().getTokenName(), getConfig().generateToken()));
 					final String response = HTTP.post(getConfig().getUrlOfCheckIn(), postData, cookie);
 					if (response.startsWith("http")) {
 						webView.loadUrl(response.trim());
