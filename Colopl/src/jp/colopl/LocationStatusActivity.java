@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,8 +20,10 @@ import android.widget.TextView;
 
 public class LocationStatusActivity extends Activity implements LocationListener, GpsStatus.Listener {
 
-	private static int ID_LOCATION_PROVIDER_ENABLED = 0;
-	private static int ID_LOCATION_PROVIDER_STATUS = 1;
+	private static final int ID_LOCATION_PROVIDER_ENABLED = 0;
+	private static final int ID_LOCATION_PROVIDER_STATUS = 1;
+	private static final String PROVIDER_ENABLED = " + ";
+	private static final String PROVIDER_DISABLED = " - ";
 	
 	private LocationManager locationManager;
 	private Map<String, LinearLayout> layoutMap = new HashMap<String, LinearLayout>();
@@ -42,11 +45,11 @@ public class LocationStatusActivity extends Activity implements LocationListener
 			TextView providerName = new TextView(this);
 			TextView enabled = new TextView(this);
 			enabled.setId(ID_LOCATION_PROVIDER_ENABLED);
-			String e = locationManager.isProviderEnabled(provider)? " * " : " - ";
+			String e = locationManager.isProviderEnabled(provider)? PROVIDER_ENABLED : PROVIDER_DISABLED;
 			enabled.setText(e);
 			TextView status = new TextView(this);
 			status.setId(ID_LOCATION_PROVIDER_STATUS);
-			status.setText("Waiting...");
+			status.setText("AVAILABLE");
 			label.setText("Provider Status:");
 			providerName.setText(provider);
 			row.addView(label);
@@ -59,12 +62,13 @@ public class LocationStatusActivity extends Activity implements LocationListener
 
 	@Override
 	protected void onResume() {
-		super.onResume();PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
-		//wakelock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, this.getClass().getName());
-		//wakelock.acquire();
+		super.onResume();
+		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
+		wakelock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, this.getClass().getName());
+		wakelock.acquire();
 		List<String> providers = locationManager.getProviders(true);
 		for (String provider : providers) {
-			locationManager.requestLocationUpdates(provider, 0, 0, this);
+			locationManager.requestLocationUpdates(provider, 1000, 1, this);
 		}
 	}
 
@@ -72,7 +76,7 @@ public class LocationStatusActivity extends Activity implements LocationListener
 	protected void onPause() {
 		super.onPause();
 		locationManager.removeUpdates(this);
-		//wakelock.release();
+		wakelock.release();
 	}
 	
 	@Override
@@ -85,22 +89,29 @@ public class LocationStatusActivity extends Activity implements LocationListener
 		accText.setText(String.valueOf(location.getAccuracy()));
 		TextView proText = (TextView)findViewById(R.id.provider);
 		proText.setText(String.valueOf(location.getProvider()));
+		TextView timeText = (TextView)findViewById(R.id.time);
+		Date d = new Date(location.getProvider());
+		timeText.setText(d.toLocaleString());
 	}
 
 	@Override
 	public void onProviderDisabled(String provider) {
 		LinearLayout row = layoutMap.get(provider);
 		TextView tv = (TextView)row.findViewById(ID_LOCATION_PROVIDER_ENABLED);
-		tv.setText(" - ");
+		tv.setText(PROVIDER_DISABLED);
 	}
 
 	@Override
 	public void onProviderEnabled(String provider) {
 		LinearLayout row = layoutMap.get(provider);
 		TextView tv = (TextView)row.findViewById(ID_LOCATION_PROVIDER_ENABLED);
-		tv.setText(" * ");
+		tv.setText(PROVIDER_ENABLED);
 	}
 
+	/**
+	 * このメソッドは、プロバイダの場所を取得することができない場合、
+	 * または最近使用不能の期間後に利用可能となっている場合に呼び出されます。
+	 */
 	@Override
 	public void onStatusChanged(String provider, int status, Bundle extras) {
 		LinearLayout row = layoutMap.get(provider);

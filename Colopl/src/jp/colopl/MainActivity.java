@@ -13,6 +13,7 @@ import org.apache.http.message.BasicNameValuePair;
 
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.location.Location;
@@ -20,6 +21,8 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.os.PowerManager.WakeLock;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -39,6 +42,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private long pressedLocationButtonAt;
 	/* 位置情報の2重送信防止 */
 	private boolean sentLocationData;
+	/* HTC Desireのバグ回避のため */
+	private WakeLock wakelock;
 
 	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
 	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
@@ -130,8 +135,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		menu.add(Menu.NONE, MENU_ID_HELP,	  Menu.NONE, R.string.help	  );
 		if (Config.debuggable) {
 			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
+			menu.add(Menu.NONE, MENU_LOCATION_STATUS , Menu.NONE, "位置情報");
 		}
-		menu.add(Menu.NONE, MENU_LOCATION_STATUS , Menu.NONE, "位置情報");
 		return super.onCreateOptionsMenu(menu); 
 	}
 
@@ -217,8 +222,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			).show();
 			return;
 		}
+		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
+		wakelock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, this.getClass().getName());
+		wakelock.acquire();
 		for (String provider : providers) {
-			locationManager.requestLocationUpdates(provider, 0, 0, this);
+			locationManager.requestLocationUpdates(provider, 1000, 1, this);
 		}
 		
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
@@ -294,6 +302,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 	// Location listeningを中止
 	private void removeLocationUpdates() {
+		if (wakelock != null && wakelock.isHeld()) {
+			wakelock.release();
+		}
 		if (locationManager != null) {
 			locationManager.removeUpdates(this);
 		}

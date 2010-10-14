@@ -20,14 +20,12 @@
     	<TextView
       		android:layout_width="wrap_content"
         	android:layout_height="wrap_content"
-        	android:textColor="@color/label"
         	android:text="Current Provider:"
         	/>
     	<TextView
     		android:id="@+id/provider"
       		android:layout_width="fill_parent"
         	android:layout_height="wrap_content"
-        	android:textColor="@color/label"
         	/>
     </LinearLayout>
     <LinearLayout
@@ -38,14 +36,12 @@
     	<TextView
       		android:layout_width="wrap_content"
         	android:layout_height="wrap_content"
-        	android:textColor="@color/label"
         	android:text="Latitude:"
         	/>
     	<TextView
     		android:id="@+id/latitude"
       		android:layout_width="fill_parent"
         	android:layout_height="wrap_content"
-        	android:textColor="@color/label"
         	/>
     </LinearLayout>
     <LinearLayout
@@ -56,14 +52,12 @@
     	<TextView
       		android:layout_width="wrap_content"
         	android:layout_height="wrap_content"
-        	android:textColor="@color/label"
         	android:text="Longitude:"
         	/>
     	<TextView
     		android:id="@+id/longitude"
       		android:layout_width="fill_parent"
         	android:layout_height="wrap_content"
-        	android:textColor="@color/label"
         	/>
     </LinearLayout>
     <LinearLayout
@@ -74,14 +68,12 @@
     	<TextView
       		android:layout_width="wrap_content"
         	android:layout_height="wrap_content"
-        	android:textColor="@color/label"
         	android:text="Accuracy:"
         	/>
     	<TextView
     		android:id="@+id/accuracy"
       		android:layout_width="fill_parent"
         	android:layout_height="wrap_content"
-        	android:textColor="@color/label"
         	/>
     </LinearLayout>
     <LinearLayout
@@ -92,14 +84,28 @@
     	<TextView
       		android:layout_width="wrap_content"
         	android:layout_height="wrap_content"
-        	android:textColor="@color/label"
+        	android:text="Time:"
+        	/>
+    	<TextView
+    		android:id="@+id/time"
+      		android:layout_width="fill_parent"
+        	android:layout_height="wrap_content"
+        	/>
+    </LinearLayout>
+    <LinearLayout
+		android:orientation="horizontal"
+    	android:layout_width="wrap_content"
+    	android:layout_height="wrap_content"
+    	>
+    	<TextView
+      		android:layout_width="wrap_content"
+        	android:layout_height="wrap_content"
         	android:text="GPS Status:"
         	/>
     	<TextView
     		android:id="@+id/gps_status"
       		android:layout_width="fill_parent"
         	android:layout_height="wrap_content"
-        	android:textColor="@color/label"
         	/>
     </LinearLayout>
 </LinearLayout>
