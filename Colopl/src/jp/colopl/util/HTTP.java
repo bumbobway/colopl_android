@@ -106,7 +106,6 @@ public class HTTP {
 		HttpConnectionParams.setConnectionTimeout(httpParams, CONNECT_TIMEOUT);
 		HttpConnectionParams.setSoTimeout(httpParams, READ_TIMEOUT);
 		HttpProtocolParams.setUserAgent(httpParams, "Android");
-		//HttpPost httpPost = new HttpPost(Config.addToken(urlOf(url)));
 		HttpPost httpPost = new HttpPost(url);
 		if (cookie != null) {
 			httpPost.setHeader("Cookie", cookie);

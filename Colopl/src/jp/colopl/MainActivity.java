@@ -56,7 +56,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private static final int MENU_ID_LINK		= (Menu.FIRST + 9);
 	private static final int MENU_ID_HELP		= (Menu.FIRST + 10);
 	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 11);
-	private static final int MENU_LOCATION_STATUS	= (Menu.FIRST + 12);
 
 	/* Native Locationライブラリ */
 	static {
@@ -135,7 +134,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		menu.add(Menu.NONE, MENU_ID_HELP,	  Menu.NONE, R.string.help	  );
 		if (Config.debuggable) {
 			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
-			menu.add(Menu.NONE, MENU_LOCATION_STATUS , Menu.NONE, "位置情報");
 		}
 		return super.onCreateOptionsMenu(menu); 
 	}
@@ -182,9 +180,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				getConfig().getSession().signOut();
 				finish();
 				startActivity(new Intent(this, AuthActivity.class));
-				return true;
-			case MENU_LOCATION_STATUS:
-				startActivity(new Intent(this, LocationStatusActivity.class));
 				return true;
 		}
 		return super.onOptionsItemSelected(item);

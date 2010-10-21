@@ -158,11 +158,11 @@ public class Config {
 	}
 	
 	public String getUrlOfIsValidTicket() {
-		return getUrl("isValidTicket");
+		return addToken(getUrl("isValidTicket"));
 	}
 	
 	public String getUrlOfTerms() {
-		return getUrl("terms");
+		return addToken(getUrl("terms"));
 	}
 	
 	public String getUrlOfChangeDeviceStartsWith() {
@@ -170,11 +170,11 @@ public class Config {
 	}
 	
 	public String getUrlOfChangeDeviceWithSettings() {
-		return getUrl("changeDeviceWithSettings");
+		return addToken(getUrl("changeDeviceWithSettings"));
 	}
 	
 	public String getUrlOfChangeDeviceWithoutSettings() {
-		return getUrl("changeDeviceWithoutSettings");
+		return addToken(getUrl("changeDeviceWithoutSettings"));
 	}
 	
 	private String getUrl(String url) {
