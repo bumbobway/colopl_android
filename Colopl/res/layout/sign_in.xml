@@ -37,9 +37,22 @@
        android:layout_marginRight="15dip"
        android:layout_marginLeft="15dip"
        />
+    <Button
+         android:id="@+id/forwordPassword" 
+         android:layout_width="270dip" 
+         android:layout_height="wrap_content"
+         android:layout_below="@id/instruction"
+         android:text="@string/forget_password"
+         android:background="@android:color/transparent"
+         android:textColor="@color/link"
+         android:layout_marginTop="10dip"
+         android:layout_marginBottom="10dip"
+         android:layout_marginLeft="15dip"
+         android:layout_alignParentLeft="true"
+         />
     <RelativeLayout
        android:id="@+id/main"
-       android:layout_below="@id/instruction"
+       android:layout_below="@id/forwordPassword"
        android:background="@drawable/border"
        android:layout_margin="15dip"
        android:padding="15px"

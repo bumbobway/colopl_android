@@ -49,6 +49,12 @@ public class SignInActivity extends ColoplActivity {
 				}
 			}
 		});
+		findViewById(R.id.forwordPassword).setOnClickListener(new OnClickListener() {
+			@Override
+			public void onClick(View v) {
+				startActivity(new Intent(SignInActivity.this, ContactUsActivity.class));
+			}
+		});
 	}
 
 	/**
