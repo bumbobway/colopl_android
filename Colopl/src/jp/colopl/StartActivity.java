@@ -140,7 +140,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	 * @return 設定情報
 	 */
 	private JSONObject getSettings() {
-		String settings = HTTP.get(Config.URL_SETTINGS+"?ver="+versionCode, null);
+		String settings = HTTP.get(Config.URL_SETTINGS, null);
 		if (settings != null) {
 			try {
 				return new JSONObject(settings);

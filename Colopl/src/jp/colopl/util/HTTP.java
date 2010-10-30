@@ -16,8 +16,10 @@ import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
+import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.http.params.BasicHttpParams;
 import org.apache.http.params.CoreProtocolPNames;
 import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
@@ -25,6 +27,11 @@ import org.apache.http.params.HttpProtocolParams;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
+import oauth.signpost.commonshttp.CommonsHttpOAuthConsumer;
+
+
+import jp.colopl.Crypto;
+
 
 // HTTP utility class
 public class HTTP {
@@ -70,7 +77,7 @@ public class HTTP {
 	 * @param cookie クッキー
 	 * @return 取得コンテンツ
 	 */
-	public static String get(String url, String cookie) {
+	public static String get_old(String url, String cookie) {
 		try {
 			boolean isSSL = url.startsWith("https://");
 			URLConnection http = new URL(url).openConnection();
@@ -88,6 +95,94 @@ public class HTTP {
 			return content;
 		} catch(Exception e) {
 			// ignore
+		}
+		return null;
+	}
+	
+	/*
+	  HttpGet request = new HttpGet("http://stg.pl.colopl.jp/c/api/app/settings");
+
+	        // sign the request
+	        //CONSUMER_KEY, CONSUMER_SECRET
+	        CommonsHttpOAuthConsumer consumer = new CommonsHttpOAuthConsumer(consumerKey, consumerSecret);
+	        //consumer.setTokenWithSecret(ACCESS_TOKEN, TOKEN_SECRET);
+	        consumer.setTokenWithSecret("", "");
+	        consumer.sign(request);
+
+	        // send the request
+	        HttpClient httpClient = new DefaultHttpClient();
+	        try {
+	        	HttpResponse response = httpClient.execute(request);
+	        	int code = response.getStatusLine().getStatusCode();
+	        	InputStream is = response.getEntity().getContent();
+	        	BufferedReader in = new BufferedReader(new InputStreamReader(is));
+	        	String line = in.readLine();
+	        	System.out.println(line);
+	        	int i = 0;
+	        }
+			catch(IOException ioe)
+	        {
+	        	System.out.println("IOException!");
+	        }
+	 */
+	
+	public static String get(String url, String cookie) {
+		try {
+			
+			HttpGet request = new HttpGet(url);
+			request.addHeader("User-Agent", "Android");
+			
+			// Todo: make this from a resource instead of hard code
+			String appVersion = "android_2.0.0";
+			
+			String token = "";
+			String timeUTC = "" + System.currentTimeMillis();
+			
+			String oauthConsumerKeyString = Crypto.encrypt(token + ":" + timeUTC);
+			String oauthTokenString = Crypto.encrypt(appVersion + ":" + timeUTC);
+			
+			request.addHeader("oauth_consumer_key", oauthConsumerKeyString);
+			request.addHeader("oauth_token", oauthTokenString);
+			
+			if (cookie != null) {
+				request.setHeader("Cookie" , cookie);
+			}
+			
+			// Todo: move these to hidden area in JNI
+	        String consumerKey = "ctja3gyRssgQFQmE";
+	        String consumerSecret = "exmm2aecswPArbaB";
+			
+	        // sign the request
+	        CommonsHttpOAuthConsumer consumer = new CommonsHttpOAuthConsumer(oauthConsumerKeyString, consumerSecret);
+	        //consumer.setTokenWithSecret(ACCESS_TOKEN, TOKEN_SECRET);
+	        consumer.setTokenWithSecret(oauthTokenString, null);
+	        consumer.sign(request);
+			
+			// not sure if we need this for HttpGet class
+			//boolean isSSL = url.startsWith("https://");
+			
+			// not sure if we need this for HttpGet class
+			//(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).setRequestMethod("GET");
+			
+			// not sure if we need to turn off caching or not...
+			//http.setUseCaches(false);
+
+			HttpParams httpParameters = new BasicHttpParams();
+			HttpConnectionParams.setConnectionTimeout(httpParameters, CONNECT_TIMEOUT);
+			HttpConnectionParams.setSoTimeout(httpParameters, READ_TIMEOUT);
+			request.setParams(httpParameters);
+			
+			// send the request
+	        HttpClient httpClient = new DefaultHttpClient();
+        	HttpResponse response = httpClient.execute(request);
+        	int code = response.getStatusLine().getStatusCode();
+        	String content = getStreamContents(response.getEntity().getContent());
+        	
+			//(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).disconnect();
+			return content;
+		}
+		catch (Exception e) {
+		    e.printStackTrace();
 		}
 		return null;
 	}

@@ -13,7 +13,8 @@ public class Config {
 	
 	public static boolean debuggable = false;
 	// 設定情報を取得するURL
-	public static final String URL_SETTINGS = "http://colopl.jp/s/c/smartphone/api/settings.json";
+	//public static final String URL_SETTINGS = "http://colopl.jp/s/c/smartphone/api/settings.json";
+	public static final String URL_SETTINGS = "http://stg.pl.colopl.jp/c/api/app/settings";
 	// エラー情報の送り先
 	public static final String URL_SEND_ERROR = "http://colopl.jp/s/c/smartphone/api/cliant/error";
 	
