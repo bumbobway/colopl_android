@@ -89,6 +89,11 @@ public class Config {
 		}
 	}
 	
+	public String getStartUrl() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("startUrl", null);	
+	}
+	
 	// 引数のURLにTokenパラメーターを付与したものを返す
 	private String addToken(String url) {
 		return url += ((url.indexOf("?") == -1) ? "?" : "&") + getTokenName() + "=" + generateToken();
@@ -209,29 +214,23 @@ public class Config {
 		try {
 			Long time = Long.parseLong(settings.getString("time"));
 			if (time < 1278509264436L) return false;
-
-			prefs.edit().putInt("validLocationAccuracy", Integer.valueOf(settings.getJSONObject("validLocation").getString("accuracy"))).commit();
-
-			prefs.edit().putInt("validLocationTimestamp", Integer.valueOf(settings.getJSONObject("validLocation").getString("timestamp"))).commit();
-
-			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkIn").getString("timeout"))).commit();
 			
-			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkIn").getString("wait"))).commit();
+			prefs.edit().putString("requiredVersionString", settings.getString("requiredVersion")).commit();
+			prefs.edit().putString("tokenResponseHeaderName", settings.getString("tokenResponseHeaderName")).commit();
 
-			prefs.edit().putInt("minimumVersion", Integer.valueOf(settings.getString("minimumVersion"))).commit();
 
-			prefs.edit().putString("sessionName", settings.getJSONObject("session").getString("name")).commit();
-			prefs.edit().putString("tokenName", settings.getJSONObject("token").getString("name")).commit();
-			prefs.edit().putString("cookieDomain", settings.getJSONObject("cookie").getString("domain")).commit();
-			JSONObject json = settings.getJSONObject("url");
-			String[] fields = {
-				"top", "main", "hood", "special", "setting", "market", "board", "link", "help", "join",
-				"getColony", "signIn", "signUp", "captcha", "checkIn", "checkInLink", "isValidTicket",
-				"terms", "changeDeviceStartsWith", "changeDeviceWithSettings", "changeDeviceWithoutSettings"
-			};
-			for (int i = 0; i < fields.length; i++) {
-				prefs.edit().putString(fields[i], json.getString(fields[i])).commit();
-			}
+			prefs.edit().putInt("validLocationAccuracy", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("accuracy"))).commit();
+			prefs.edit().putInt("validLocationTimestamp", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timestamp"))).commit();
+			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timeout"))).commit();
+			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("wait"))).commit();
+			
+			
+			JSONObject json = settings.getJSONObject("urlSetting");
+			prefs.edit().putString("startUrl", settings.getJSONObject("urlSetting").getString("startUrl")).commit();
+			prefs.edit().putString("upgradeUrl", settings.getJSONObject("urlSetting").getString("upgradeUrl")).commit();
+			
+			int i = 0;
+
 		} catch (Exception e) {
 			return false;
 		}

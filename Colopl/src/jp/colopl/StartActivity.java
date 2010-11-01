@@ -59,8 +59,8 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		
 		// バージョンチェック
 		try {
-			String packegeName = getPackageName();
-			versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
+			String packageName = getPackageName();
+			versionCode = getPackageManager().getPackageInfo(packageName, PackageManager.GET_META_DATA).versionCode;
 			if (getConfig().getMinimumVersion() > versionCode) {
 				finishAfterAlert(getString(R.string.version_error), getString(R.string.version_error_occurred));
 				return;
@@ -71,36 +71,38 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		}
 
 		// 認証（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
-		String cookie = getConfig().getSession().getSid();
-		boolean signedIn = false;
-		if (cookie != null) {
-			setCookie(getConfig().getCookieDomain(), getConfig().getSession().getName(), cookie);
-			boolean exceptionOccurred = false;
-			for (int i=0; i<3; i++) {
-				try {
-					signedIn = requestToGetColony();
-					if (signedIn) break;
-					try { Thread.sleep(500); } catch(Exception e) {}
-				} catch(ServerException e) {
-					exceptionOccurred = true;
-				}
-			}
-			if (!signedIn && exceptionOccurred) {
-				finishAfterAlert(getString(R.string.server_connection_error),
-								 getString(R.string.server_connection_error_occurred));
-				return;
-			}
-		}
+//		String cookie = getConfig().getSession().getSid();
+//		boolean signedIn = false;
+//		if (cookie != null) {
+//			//setCookie(getConfig().getCookieDomain(), getConfig().getSession().getName(), cookie);
+//			boolean exceptionOccurred = false;
+//			for (int i=0; i<3; i++) {
+//				try {
+//					signedIn = requestToGetColony();
+//					if (signedIn) break;
+//					try { Thread.sleep(500); } catch(Exception e) {}
+//				} catch(ServerException e) {
+//					exceptionOccurred = true;
+//				}
+//			}
+//			if (!signedIn && exceptionOccurred) {
+//				finishAfterAlert(getString(R.string.server_connection_error),
+//								 getString(R.string.server_connection_error_occurred));
+//				return;
+//			}
+//		}
+		
+		startActivity(new Intent(this, StartPageActivity.class));
 
 		// 認証結果で分岐
 		dismissProgressDialog();
-		if (signedIn) { // ログイン済み
-			Intent intent = new Intent(this, MainActivity.class);
-			intent.putExtra("url", getConfig().getUrlOfTop());
-			startActivity(intent); 
-		} else {        // ログインしていない
-			startActivity(new Intent(this, AuthActivity.class));
-		}
+//		if (signedIn) { // ログイン済み
+//			Intent intent = new Intent(this, MainActivity.class);
+//			intent.putExtra("url", getConfig().getUrlOfTop());
+//			startActivity(intent); 
+//		} else {        // ログインしていない
+//			startActivity(new Intent(this, AuthActivity.class));
+//		}
 
 		finish();
 	}

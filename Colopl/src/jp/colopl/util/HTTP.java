@@ -99,33 +99,6 @@ public class HTTP {
 		return null;
 	}
 	
-	/*
-	  HttpGet request = new HttpGet("http://stg.pl.colopl.jp/c/api/app/settings");
-
-	        // sign the request
-	        //CONSUMER_KEY, CONSUMER_SECRET
-	        CommonsHttpOAuthConsumer consumer = new CommonsHttpOAuthConsumer(consumerKey, consumerSecret);
-	        //consumer.setTokenWithSecret(ACCESS_TOKEN, TOKEN_SECRET);
-	        consumer.setTokenWithSecret("", "");
-	        consumer.sign(request);
-
-	        // send the request
-	        HttpClient httpClient = new DefaultHttpClient();
-	        try {
-	        	HttpResponse response = httpClient.execute(request);
-	        	int code = response.getStatusLine().getStatusCode();
-	        	InputStream is = response.getEntity().getContent();
-	        	BufferedReader in = new BufferedReader(new InputStreamReader(is));
-	        	String line = in.readLine();
-	        	System.out.println(line);
-	        	int i = 0;
-	        }
-			catch(IOException ioe)
-	        {
-	        	System.out.println("IOException!");
-	        }
-	 */
-	
 	public static String get(String url, String cookie) {
 		try {
 			
