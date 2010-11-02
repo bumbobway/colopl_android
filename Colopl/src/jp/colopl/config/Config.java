@@ -89,6 +89,11 @@ public class Config {
 		}
 	}
 	
+	public String getTokenResponseHeaderName() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("tokenResponseHeaderName", null);
+	}
+	
 	public String getStartUrl() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("startUrl", null);	

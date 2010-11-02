@@ -47,7 +47,7 @@ public class HTTP {
 	 * @param in ストリーム
 	 * @return 取得コンテンツ
 	 */
-	private static String getStreamContents(InputStream stream) {
+	public static String getStreamContents(InputStream stream) {
 		InputStreamReader streamReader = null;
 		BufferedReader bufferReader = null;
 		try {
@@ -99,7 +99,8 @@ public class HTTP {
 		return null;
 	}
 	
-	public static String get(String url, String cookie) {
+	public static HttpResponse getResponse(String url, String cookie)
+	{
 		try {
 			
 			HttpGet request = new HttpGet(url);
@@ -148,16 +149,31 @@ public class HTTP {
 			// send the request
 	        HttpClient httpClient = new DefaultHttpClient();
         	HttpResponse response = httpClient.execute(request);
-        	int code = response.getStatusLine().getStatusCode();
-        	String content = getStreamContents(response.getEntity().getContent());
         	
-			//(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).disconnect();
-			return content;
+        	return response;
 		}
 		catch (Exception e) {
 		    e.printStackTrace();
 		}
 		return null;
+	}
+	
+	public static String get(String url, String cookie) {
+
+        	HttpResponse response = getResponse(url, cookie);
+        	int code = response.getStatusLine().getStatusCode();
+        	String content = null;
+			try {
+				content = getStreamContents(response.getEntity().getContent());
+			} catch (IllegalStateException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+			
+			return content;
 	}
 
 	/**
