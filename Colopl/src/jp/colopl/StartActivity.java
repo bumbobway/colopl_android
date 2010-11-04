@@ -10,6 +10,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.net.Uri;
 import android.os.Bundle;
 
 /**
@@ -22,6 +23,22 @@ public class StartActivity extends ColoplActivity implements Runnable {
     @Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		
+       final Uri uri;
+       try {
+           uri = getIntent().getData();
+           if(uri.compareTo(uri.EMPTY) != 0)
+           {
+               //id = Integer.parseInt( uri.getPathSegments().get(0));
+        	   
+        	   // TODO launch an HTTP activity get the response header
+        	   
+           }
+       } catch(Exception e) {
+           // id is required
+    	   e.printStackTrace();
+       }
+	       
 		setContentView(R.layout.start);
 		new Thread(this).start();
 	}

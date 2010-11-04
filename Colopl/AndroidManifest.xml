@@ -11,8 +11,17 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            
+           	<intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="colopl" />
+
+		    </intent-filter>
         </activity>
-        <activity android:name=".AuthActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
+        
+		<activity android:name=".AuthActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
         <activity android:name=".SignUpActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
         <activity android:name=".SignInActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
         <activity android:name=".TermsViewerActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />

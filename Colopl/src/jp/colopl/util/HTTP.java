@@ -11,6 +11,8 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.util.List;
 import javax.net.ssl.HttpsURLConnection;
+
+import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
@@ -164,6 +166,7 @@ public class HTTP {
         	int code = response.getStatusLine().getStatusCode();
         	String content = null;
 			try {
+//				Header[] headers = response.getAllHeaders();
 				content = getStreamContents(response.getEntity().getContent());
 			} catch (IllegalStateException e) {
 				// TODO Auto-generated catch block
