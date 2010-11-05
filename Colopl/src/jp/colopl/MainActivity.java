@@ -116,7 +116,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				MainActivity.this.setProgress(progress * 100);
 			}
 		});
-		webView.loadUrl(intent.getStringExtra("url"));
+		
+		String mainUrl = intent.getStringExtra("url");
+		String data = HTTP.get(mainUrl, getConfig().getOauthToken());
+		webView.loadDataWithBaseURL(mainUrl, data, "text/html", "utf-8", null);
 	}
 
 	// メニューボタン押下時に実行

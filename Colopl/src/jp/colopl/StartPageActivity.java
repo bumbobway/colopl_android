@@ -26,7 +26,20 @@ public class StartPageActivity extends ColoplActivity {
 
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {
-			// TODO look at url here
+			if (url.startsWith("mailto:")) {
+				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
+				startActivity(intent);
+				return true;
+			}
+			int i = 0;
+			if (i == 1)
+			{
+				HttpResponse response = HTTP.getResponse(url, null);
+	        	Header[] headers = response.getAllHeaders();
+	        	
+	        	int j = 0;
+	        	j++;
+			}
 			return false;
 		}
 	}

@@ -98,6 +98,17 @@ public class Config {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("startUrl", null);	
 	}
+
+	public String getMyPageUrl() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("myPage", null);	
+	}
+	
+	
+	public String getOauthToken() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("oauthToken", null);			
+	}
 	
 	// 引数のURLにTokenパラメーターを付与したものを返す
 	private String addToken(String url) {
@@ -228,13 +239,23 @@ public class Config {
 			prefs.edit().putInt("validLocationTimestamp", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timestamp"))).commit();
 			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timeout"))).commit();
 			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("wait"))).commit();
-			
-			
-			JSONObject json = settings.getJSONObject("urlSetting");
+		
 			prefs.edit().putString("startUrl", settings.getJSONObject("urlSetting").getString("startUrl")).commit();
 			prefs.edit().putString("upgradeUrl", settings.getJSONObject("urlSetting").getString("upgradeUrl")).commit();
 			
-			int i = 0;
+			// TODO: Fix this later
+			// hard-coding the token for now
+			prefs.edit().putString("oauthToken", "IiUDPJ7copB96VHGk9Tp0m3ZeMBj4wJ5DAvekeuYiU6SGYHtHgs7Q0drmSMyjXzoL2EVG2HakAjI9l1Gzr_ex4GQiGfebu_-iLya6uEg0kbCngUFhX9b3aoq_ICz2QHMz0JvA41tMGE").commit();
+			
+			// TODO: Fix this later
+			// hard-coding the token for now
+			prefs.edit().putString("myPage", "http://stg.pl.colopl.jp/c/c/mypage").commit();
+			
+			String test1 = getOauthToken();
+			String test2 = getMyPageUrl();
+			
+			int i = 9;
+			++i;
 
 		} catch (Exception e) {
 			return false;

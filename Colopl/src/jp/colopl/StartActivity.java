@@ -3,6 +3,8 @@ package jp.colopl;
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
 
+import org.apache.http.Header;
+import org.apache.http.HttpResponse;
 import org.json.JSONObject;
 
 import android.app.AlertDialog;
@@ -23,21 +25,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
     @Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		
-       final Uri uri;
-       try {
-           uri = getIntent().getData();
-           if(uri.compareTo(uri.EMPTY) != 0)
-           {
-               //id = Integer.parseInt( uri.getPathSegments().get(0));
-        	   
-        	   // TODO launch an HTTP activity get the response header
-        	   
-           }
-       } catch(Exception e) {
-           // id is required
-    	   e.printStackTrace();
-       }
 	       
 		setContentView(R.layout.start);
 		new Thread(this).start();
@@ -72,6 +59,26 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				return;
 			}
 			try { Thread.sleep(500); } catch(Exception e) {}
+		}
+		
+		
+		final Uri uri;
+		try {
+			uri = getIntent().getData();
+			if (uri.compareTo(uri.EMPTY) != 0) {
+				// TODO this isn't working right now. Kubo-san and I need to
+				// work on the email registration function
+
+				// HttpResponse response = HTTP.getResponse(uri.toString(),
+				// null);
+				// Header[] headers = response.getAllHeaders();
+
+				int i = 0;
+				i++;
+			}
+		} catch (Exception e) {
+			// id is required
+			e.printStackTrace();
 		}
 		
 		// バージョンチェック
@@ -109,7 +116,18 @@ public class StartActivity extends ColoplActivity implements Runnable {
 //			}
 //		}
 		
-		startActivity(new Intent(this, StartPageActivity.class));
+		
+		String oathToken = getConfig().getOauthToken();
+		if (oathToken.length() > 0)
+		{
+			Intent intent = new Intent(this, MainActivity.class);
+			intent.putExtra("url", getConfig().getMyPageUrl());
+			startActivity(intent);
+		}
+		else
+		{
+			startActivity(new Intent(this, StartPageActivity.class));
+		}
 
 		// 認証結果で分岐
 		dismissProgressDialog();

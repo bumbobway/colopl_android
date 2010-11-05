@@ -33,7 +33,8 @@ import oauth.signpost.commonshttp.CommonsHttpOAuthConsumer;
 
 
 import jp.colopl.Crypto;
-
+// TODO take this out once you don't need it 
+import jp.colopl.config.Config;
 
 // HTTP utility class
 public class HTTP {
@@ -108,11 +109,14 @@ public class HTTP {
 			HttpGet request = new HttpGet(url);
 			request.addHeader("User-Agent", "Android");
 			
-			// Todo: make this from a resource instead of hard code
+			// TODO: make this from a resource instead of hard code
 			String appVersion = "android_2.0.0";
 			
-			String token = "";
 			String timeUTC = "" + System.currentTimeMillis();
+			
+			// TODO: find a better way to get the token. This may cause issues with deleting the app and reinstalling			
+			String token = cookie;
+			cookie = null;
 			
 			String oauthConsumerKeyString = Crypto.encrypt(token + ":" + timeUTC);
 			String oauthTokenString = Crypto.encrypt(appVersion + ":" + timeUTC);
