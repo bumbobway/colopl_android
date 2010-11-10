@@ -77,4 +77,5 @@
     <string name="error_code">エラーコード: %s</string>
     <string name="forget_password_information">パスワードを忘れてしまった場合はその旨と、コロニー番号・秘密の質問の答えを添えてchange@colopl.jpまでメールしてください。また、秘密の質問を忘れてしまった場合はその旨もお伝えください。\n誤って新しくコロニーを作成してしまった場合にはそのコロニー番号もお教えください。</string>
     <string name="forget_password">パスワードを忘れてしまった場合はこちら</string>
+<string name="user_agent">Android</string>
 </resources>

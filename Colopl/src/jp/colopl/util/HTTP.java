@@ -7,25 +7,36 @@ import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.List;
 import javax.net.ssl.HttpsURLConnection;
 
-import org.apache.http.Header;
 import org.apache.http.HttpEntity;
+import org.apache.http.HttpHost;
 import org.apache.http.HttpResponse;
+import org.apache.http.HttpStatus;
 import org.apache.http.NameValuePair;
+import org.apache.http.ProtocolException;
 import org.apache.http.client.HttpClient;
+import org.apache.http.client.RedirectHandler;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
+import org.apache.http.client.methods.HttpRequestBase;
+import org.apache.http.client.methods.HttpUriRequest;
 import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.http.impl.client.DefaultRedirectHandler;
 import org.apache.http.params.BasicHttpParams;
 import org.apache.http.params.CoreProtocolPNames;
 import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
 import org.apache.http.params.HttpProtocolParams;
+import org.apache.http.protocol.BasicHttpContext;
+import org.apache.http.protocol.ExecutionContext;
+import org.apache.http.protocol.HttpContext;
+
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
@@ -33,8 +44,7 @@ import oauth.signpost.commonshttp.CommonsHttpOAuthConsumer;
 
 
 import jp.colopl.Crypto;
-// TODO take this out once you don't need it 
-import jp.colopl.config.Config;
+import jp.colopl.R;
 
 // HTTP utility class
 public class HTTP {
@@ -72,89 +82,76 @@ public class HTTP {
 		}
 		return null;
 	}
-
-	/**
-	 * URLからHTTP経由でコンテンツを取得
-	 * 
-	 * @param url 文字列URL
-	 * @param cookie クッキー
-	 * @return 取得コンテンツ
-	 */
-	public static String get_old(String url, String cookie) {
-		try {
-			boolean isSSL = url.startsWith("https://");
-			URLConnection http = new URL(url).openConnection();
-			http.setRequestProperty("User-Agent", "Android");
-			(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).setRequestMethod("GET");
-			http.setUseCaches(false);
-			http.setConnectTimeout(CONNECT_TIMEOUT);
-			http.setReadTimeout(READ_TIMEOUT);
-			if (cookie != null) {
-				http.setRequestProperty("Cookie", cookie);
-			}
-			http.connect();
-			String content = getStreamContents(http.getInputStream());
-			(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).disconnect();
-			return content;
-		} catch(Exception e) {
-			// ignore
+	
+	public static void signRequest(HttpRequestBase request, String oauthToken) {
+		
+		try {	
+			// TODO make this from a resource instead of hard code
+			String appVersion = "android_2.0.0";
+			
+			String timeUTC = "" + System.currentTimeMillis();
+			
+			String oauthConsumerKeyString = Crypto.encrypt(oauthToken + ":" + timeUTC);
+			String oauthTokenString = Crypto.encrypt(appVersion + ":" + timeUTC);
+			
+			request.addHeader("oauth_consumer_key", oauthConsumerKeyString);
+			request.addHeader("oauth_token", oauthTokenString);
+			
+			// TODO move these to hidden area in JNI
+	        String consumerSecret = "exmm2aecswPArbaB";
+			
+	        // sign the request
+	        CommonsHttpOAuthConsumer consumer = new CommonsHttpOAuthConsumer(oauthConsumerKeyString, consumerSecret);
+	        consumer.setTokenWithSecret(oauthTokenString, null);
+	        consumer.sign(request);	
 		}
-		return null;
+		catch (Exception e) {
+		    e.printStackTrace();
+		}
 	}
 	
-	public static HttpResponse getResponse(String url, String cookie)
+	public static HttpResponse getResponse(String url, String token)
 	{
 		try {
 			
 			HttpGet request = new HttpGet(url);
 			request.addHeader("User-Agent", "Android");
 			
-			// TODO: make this from a resource instead of hard code
-			String appVersion = "android_2.0.0";
+			signRequest(request, token);
 			
-			String timeUTC = "" + System.currentTimeMillis();
-			
-			// TODO: find a better way to get the token. This may cause issues with deleting the app and reinstalling			
-			String token = cookie;
-			cookie = null;
-			
-			String oauthConsumerKeyString = Crypto.encrypt(token + ":" + timeUTC);
-			String oauthTokenString = Crypto.encrypt(appVersion + ":" + timeUTC);
-			
-			request.addHeader("oauth_consumer_key", oauthConsumerKeyString);
-			request.addHeader("oauth_token", oauthTokenString);
-			
-			if (cookie != null) {
-				request.setHeader("Cookie" , cookie);
-			}
-			
-			// Todo: move these to hidden area in JNI
-	        String consumerKey = "ctja3gyRssgQFQmE";
-	        String consumerSecret = "exmm2aecswPArbaB";
-			
-	        // sign the request
-	        CommonsHttpOAuthConsumer consumer = new CommonsHttpOAuthConsumer(oauthConsumerKeyString, consumerSecret);
-	        //consumer.setTokenWithSecret(ACCESS_TOKEN, TOKEN_SECRET);
-	        consumer.setTokenWithSecret(oauthTokenString, null);
-	        consumer.sign(request);
-			
-			// not sure if we need this for HttpGet class
-			//boolean isSSL = url.startsWith("https://");
-			
-			// not sure if we need this for HttpGet class
-			//(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).setRequestMethod("GET");
-			
-			// not sure if we need to turn off caching or not...
-			//http.setUseCaches(false);
-
 			HttpParams httpParameters = new BasicHttpParams();
 			HttpConnectionParams.setConnectionTimeout(httpParameters, CONNECT_TIMEOUT);
 			HttpConnectionParams.setSoTimeout(httpParameters, READ_TIMEOUT);
 			request.setParams(httpParameters);
 			
 			// send the request
-	        HttpClient httpClient = new DefaultHttpClient();
-        	HttpResponse response = httpClient.execute(request);
+	        HttpClient httpClient = new DefaultHttpClient() {
+	        	@Override
+				protected RedirectHandler createRedirectHandler()
+	        	{
+	        		return new DefaultRedirectHandler() {
+	        			public URI getLocationURI(HttpResponse response, HttpContext context)
+	        			{
+	        				try {
+	        					URI redirectUri = super.getLocationURI(response, context);
+								return redirectUri;
+							} catch (ProtocolException e) {
+								// TODO Auto-generated catch block
+								e.printStackTrace();
+							}
+							return null;
+	        			}
+	        			
+	        			public boolean isRedirectRequested(HttpResponse response, HttpContext context)
+	        			{
+	        				return false;
+	        			}
+	        		};
+	        	}
+	        	
+	        };
+	        HttpContext context = new BasicHttpContext();
+        	HttpResponse response = httpClient.execute(request, context);
         	
         	return response;
 		}
@@ -164,13 +161,41 @@ public class HTTP {
 		return null;
 	}
 	
-	public static String get(String url, String cookie) {
+	public static String get(String url, String token) {
 
-        	HttpResponse response = getResponse(url, cookie);
+        	HttpResponse response = getResponse(url, token);
+        	if (response == null)
+        	{
+        		//TODO: Error handling here
+        		
+        		return null;
+        	}
+        	
+        	
         	int code = response.getStatusLine().getStatusCode();
+        	if (code != HttpStatus.SC_OK)
+        	{
+        		if (code == HttpStatus.SC_MOVED_TEMPORARILY)
+        		{
+        			String redirectUrl = response.getFirstHeader("Location").getValue();
+        			response = getResponse(redirectUrl, token);
+        			code = response.getStatusLine().getStatusCode();
+        			int j = 9;
+        			++j;
+        		}
+        		else
+        		{
+//	        		HttpUriRequest currentReq = (HttpUriRequest) context.getAttribute(ExecutionContext.HTTP_REQUEST);
+//	                HttpHost currentHost = (HttpHost) context.getAttribute(ExecutionContext.HTTP_TARGET_HOST);
+//	                String currentUrl = currentHost.toURI() + currentReq.getURI();
+	                
+	                // TODO, handle errors here
+	        		int i = 9;
+	        		++i;
+        		}
+        	}
         	String content = null;
 			try {
-//				Header[] headers = response.getAllHeaders();
 				content = getStreamContents(response.getEntity().getContent());
 			} catch (IllegalStateException e) {
 				// TODO Auto-generated catch block
@@ -190,21 +215,47 @@ public class HTTP {
 	 * @param postData 送信データ
 	 * @return 取得コンテンツ
 	 */
-	public static String post(String url, List<NameValuePair> postData, String cookie) {
-		HttpClient httpclient = new DefaultHttpClient();
+	public static String post(String url, List<NameValuePair> postData, String token) {
+		HttpClient httpclient = new DefaultHttpClient() {
+        	@Override
+			protected RedirectHandler createRedirectHandler()
+        	{
+        		return new DefaultRedirectHandler() {
+        			public boolean isRedirectRequested(HttpResponse response, HttpContext context) {
+        				return false;
+        			}
+        		};
+        	}
+        	
+        };
 		httpclient.getParams().setParameter(CoreProtocolPNames.USE_EXPECT_CONTINUE, false);
 		HttpParams httpParams = httpclient.getParams();
 		HttpConnectionParams.setConnectionTimeout(httpParams, CONNECT_TIMEOUT);
 		HttpConnectionParams.setSoTimeout(httpParams, READ_TIMEOUT);
 		HttpProtocolParams.setUserAgent(httpParams, "Android");
 		HttpPost httpPost = new HttpPost(url);
-		if (cookie != null) {
-			httpPost.setHeader("Cookie", cookie);
-		}
 
 		try {
+			if (token != null)
+			{
+				signRequest(httpPost, token);
+			}
+			
 			httpPost.setEntity(new UrlEncodedFormEntity(postData, "UTF-8"));
 			HttpResponse response = httpclient.execute(httpPost);
+			int code = response.getStatusLine().getStatusCode();
+        	if (code != HttpStatus.SC_OK)
+        	{
+        		if (code == HttpStatus.SC_MOVED_TEMPORARILY)
+        		{
+        			String redirectUrl = response.getFirstHeader("Location").getValue();
+        			response = getResponse(redirectUrl, token);
+        			code = response.getStatusLine().getStatusCode();
+        			int j = 9;
+        			++j;
+        		}
+        	}
+        	
 			if (response != null) {
 				HttpEntity entity = response.getEntity();
 				if (entity != null) {

@@ -1,9 +1,6 @@
 package jp.colopl;
 
-import java.io.IOException;
-
 import android.content.Intent;
-import android.net.MailTo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -16,34 +13,45 @@ import jp.colopl.util.HTTP;
 import org.apache.http.Header;
 import org.apache.http.HttpResponse;
 
-import java.net.MalformedURLException;
-import java.net.URL;
-
 public class StartPageActivity extends ColoplActivity {
 	private WebView webView;
-	
+
 	private class webViewClient extends WebViewClient {
+	
 
 		@Override
-		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {
+		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
 			if (url.startsWith("mailto:")) {
-				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
+				Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
 				startActivity(intent);
 				return true;
 			}
-			int i = 0;
-			if (i == 1)
-			{
+			
+			// TODO use getFirstHeader
+			// TODO find a better way to match the url
+			if (url.lastIndexOf("platformUsers/signup?mkey") > 0) {
 				HttpResponse response = HTTP.getResponse(url, null);
-	        	Header[] headers = response.getAllHeaders();
-	        	
-	        	int j = 0;
-	        	j++;
+				Header[] headers = response.getAllHeaders();
+				String headerName = getConfig().getTokenResponseHeaderName();
+				if (headerName.length() > 0 )
+				{
+					for (int i = 0; i < headers.length; ++i) {
+						if (headers[i].getName().compareTo(headerName) == 0) {
+							getConfig().setOauthToken(headers[i].getValue());
+							break;
+						}
+					}
+				}
 			}
-			return false;
+			
+			String pageContents = HTTP.get(url, null);
+			webView.loadDataWithBaseURL(url, pageContents, "text/html", "utf-8", url);
+			
+			return true;		
 		}
+		
 	}
-	
+
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
@@ -51,9 +59,10 @@ public class StartPageActivity extends ColoplActivity {
 
 		getWindow().requestFeature(Window.FEATURE_PROGRESS);
 		setContentView(R.layout.webview);
-		getWindow().setFeatureInt(Window.FEATURE_PROGRESS, Window.PROGRESS_VISIBILITY_ON); 
+		getWindow().setFeatureInt(Window.FEATURE_PROGRESS,
+				Window.PROGRESS_VISIBILITY_ON);
 
-		webView = (WebView)findViewById(R.id.webview);
+		webView = (WebView) findViewById(R.id.webview);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new webViewClient());
 		webView.setWebChromeClient(new WebChromeClient() {
@@ -61,15 +70,15 @@ public class StartPageActivity extends ColoplActivity {
 				StartPageActivity.this.setProgress(progress * 100);
 			}
 		});
-		
+
 		String startUrl = getConfig().getStartUrl();
-		String data = HTTP.get(startUrl, null);
-		webView.loadDataWithBaseURL(startUrl, data, "text/html", "utf-8", null);
+		String data = HTTP.get(startUrl, getConfig().getOauthToken());
+		webView.loadDataWithBaseURL(startUrl, data, "text/html", "utf-8", startUrl);
 	}
 
 	@Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
-		
+
 		if (keyCode == KeyEvent.KEYCODE_BACK) {
 			if (webView.canGoBack()) {
 				webView.goBack();

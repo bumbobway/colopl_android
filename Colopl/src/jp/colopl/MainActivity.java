@@ -44,6 +44,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private boolean sentLocationData;
 	/* HTC Desireのバグ回避のため */
 	private WakeLock wakelock;
+	private String locationToken;
+	private String checkinUrl;
 
 	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
 	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
@@ -70,29 +72,94 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private class webViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url){
-			// クッキーにリクエスト時間をセット
-			// （リクエスト時間を出来る限り最新に保つ念の為。）
-			//setCookie(getConfig().getCookieDomain(), getConfig().getTokenName(), getConfig().generateToken());
+			
+			if (url.contains("&button=")){
+				String data = HTTP.get(url, getConfig().getOauthToken());
+				webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", url);
+				int i = 9;
+				++i;
+			}
+			
 		}
-
+		 
+		
 		@Override
-		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {
-			// クッキーにリクエスト時間をセット
-			setCookie(getConfig().getCookieDomain(), getConfig().getTokenName(), getConfig().generateToken());
+		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {			
+			
 			if (url.startsWith("mailto:")) {
 				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
 				startActivity(intent);
 				return true;
-			} else if (url.startsWith(getConfig().getUrlOfCheckInLink())) {
+			} 			
+			else if (url.startsWith("colopl:")) {
+				
+				// TODO figure out how to use intent filter effectively here. 
+				// for now I am going to manually determine the proper action
+				
+//				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
+//				startActivity(intent);
+				
+				
+				// TODO test for error conditions here and use toast error codes
+				
+				Uri uri = Uri.parse(url);
+				String host = uri.getHost();
+				if (host.startsWith("checkin.")) {
+					if (isEmulator()) {
+						toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
+					} 
+					else {
+						locationToken = uri.getQueryParameter("locationToken");
+						
+						String checkinType = uri.getLastPathSegment();
+						String postUrl = "";
+						if (checkinType.compareTo("multicastCheckin") == 0) {
+							postUrl = getConfig().getMulticastCheckinPostUrl();
+						}
+						else {
+							postUrl = getConfig().getSingleCheckinPostUrl();
+						}
+						
+						if (postUrl.length() > 0)
+						{
+							// TODO find a cleaner way to replace this, use a regular expression to find the pattern of either last slash or {abc*}
+							// aka: postUrl.lastIndexOf('/') or postUrl.split(expr, max) 
+							checkinUrl = postUrl.replace("{locationToken}", locationToken);
+						}
+						// use the most recent checkinUrl, whether the above has failed or not
+						if (checkinUrl.length() > 0)
+						{
+							requestLocationUpdates();
+						}
+					}
+				}
+				
+				int i = 9;
+				++i;
+				
+				return true;
+				//Intent = new Intent (Intent.ACTION_VIEW, )
+			}			
+			// TODO get a proper URL from kubo-san through the settings
+			// TODO single app checkin
+			else if (url.endsWith("multicastAppCheckin")) {
+				
 				// 位置登録のwebリンクを押下した場合
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
-				} else {
+				} else 
+				{
 					requestLocationUpdates();
 				}
 				return true;
+			} 
+			else {
+				
+				String data = HTTP.get(url, getConfig().getOauthToken());
+				webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", url);
+
+				return true;
 			}
-			return false;
 		}
 	}
 
@@ -119,7 +186,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		
 		String mainUrl = intent.getStringExtra("url");
 		String data = HTTP.get(mainUrl, getConfig().getOauthToken());
-		webView.loadDataWithBaseURL(mainUrl, data, "text/html", "utf-8", null);
+		webView.loadDataWithBaseURL(mainUrl, data, "text/html", "utf-8", mainUrl);
 	}
 
 	// メニューボタン押下時に実行
@@ -224,7 +291,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		wakelock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, this.getClass().getName());
 		wakelock.acquire();
 		for (String provider : providers) {
-			locationManager.requestLocationUpdates(provider, 1000, 1, this);
+			locationManager.requestLocationUpdates(provider, 5000, 1, this);
 		}
 		
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
@@ -286,8 +353,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 		locations.add(location);
 
-		if (locations.size() >= 5 
-				|| (System.currentTimeMillis() - pressedLocationButtonAt) > getConfig().getCheckInWait()) {
+		if ((System.currentTimeMillis() - pressedLocationButtonAt) > getConfig().getCheckInWait()) {
 			timer.cancel();
 			sendLocations();
 		}
@@ -344,11 +410,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					progressDialog.dismiss();
 					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
 				} else {
-					String cookie = getConfig().getSession().getName()+"="+getConfig().getSession().getSid();
+					
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
-					postData.add(new BasicNameValuePair(getConfig().getTokenName(), getConfig().generateToken()));
-					final String response = HTTP.post(getConfig().getUrlOfCheckIn(), postData, cookie);
+					
+					String strLocationToken = locationToken;
+					String strTempCheckin = checkinUrl;
+
+					final String response = HTTP.post(checkinUrl, postData, getConfig().getOauthToken());
 					if (response.startsWith("http")) {
 						webView.loadUrl(response.trim());
 					} else {

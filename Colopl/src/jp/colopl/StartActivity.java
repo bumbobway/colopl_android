@@ -14,6 +14,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.WebView;
 
 /**
  * アプリ起動時に実行するActivity
@@ -21,8 +22,8 @@ import android.os.Bundle;
 public class StartActivity extends ColoplActivity implements Runnable {
 
 	private int versionCode;
-
-    @Override
+	
+	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 	       
@@ -62,24 +63,24 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		}
 		
 		
-		final Uri uri;
-		try {
-			uri = getIntent().getData();
-			if (uri.compareTo(uri.EMPTY) != 0) {
-				// TODO this isn't working right now. Kubo-san and I need to
-				// work on the email registration function
-
-				// HttpResponse response = HTTP.getResponse(uri.toString(),
-				// null);
-				// Header[] headers = response.getAllHeaders();
-
-				int i = 0;
-				i++;
-			}
-		} catch (Exception e) {
-			// id is required
-			e.printStackTrace();
-		}
+//		final Uri uri;
+//		try {
+//			uri = getIntent().getData();
+//			if (uri.compareTo(Uri.EMPTY) != 0) {
+//				// TODO this isn't working right now. Kubo-san and I need to
+//				// work on the email registration function
+//
+//				 String fakeUri = "http://mail.pl.colopl.jp/?guid=ON&mkey=QOMK9L1HBfenZK0oQYNEDVSlIwZxKDfwUqruTT8k0_4";
+//				 HttpResponse response = HTTP.getResponse(fakeUri, null);
+//				 Header[] headers = response.getAllHeaders();
+//
+//				int i = 0;
+//				i++;
+//			}
+//		} catch (Exception e) {
+//			// id is required
+//			e.printStackTrace();
+//		}
 		
 		// バージョンチェック
 		try {
@@ -118,10 +119,12 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		
 		
 		String oathToken = getConfig().getOauthToken();
+		//String oauthToken = "-ASOwGelQlZ8vUTcZveqNsy4t5NaHcHH9OLZm4FnQik4b70G8tQR8BY8zPmfkPlwL2EVG2HakAjI9l1Gzr_ex4GQiGfebu_-iLya6uEg0kbCngUFhX9b3bwPuO7Ro9uF3sPnK3mv2h4";
 		if (oathToken.length() > 0)
 		{
 			Intent intent = new Intent(this, MainActivity.class);
-			intent.putExtra("url", getConfig().getMyPageUrl());
+			String mainPage = getConfig().getStartUrl();
+			intent.putExtra("url", mainPage);
 			startActivity(intent);
 		}
 		else

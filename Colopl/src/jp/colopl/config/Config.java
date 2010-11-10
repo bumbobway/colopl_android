@@ -97,17 +97,45 @@ public class Config {
 	public String getStartUrl() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("startUrl", null);	
-	}
-
-	public String getMyPageUrl() {
+	}	
+	
+	public String getMulticastCheckinPostUrl() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("myPage", null);	
+		return prefs.getString("multicastCheckinPostUrl", null);	
+	}	
+	
+	public String getMulticastCheckinUrl() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("multicastCheckinUrl", null);	
+	}	
+	
+	public String getSingleCheckinPostUrl() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("singleCheckinPostUrl", null);	
 	}
 	
+	public String getSingleCheckinUrl() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("singleCheckinUrl", null);	
+	}
 	
 	public String getOauthToken() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("oauthToken", null);			
+	}
+	
+	public void setOauthToken(String token) {
+		// TODO: Fix this later, we should securely store the OAuth Token
+		
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		prefs.edit().putString("oauthToken", token).commit();
+
+		//is03 stg		
+		//KNDLTXV7-IU59Ja4vpcwBsfrMe8ztdR27ukN_WymJpbN_ybIAH7mmUdrmSMyjXzoL2EVG2HakAjI9l1Gzr_ex4GQiGfebu_-iLya6uEg0kbCngUFhX9b3Zne91TGDUUxww5TJ8XWV-8
+		
+		// emulator stg:
+		//-ASOwGelQlZ8vUTcZveqNsy4t5NaHcHH9OLZm4FnQik4b70G8tQR8BY8zPmfkPlwL2EVG2HakAjI9l1Gzr_ex4GQiGfebu_-iLya6uEg0kbCngUFhX9b3bwPuO7Ro9uF3sPnK3mv2h4
+
 	}
 	
 	// 引数のURLにTokenパラメーターを付与したものを返す
@@ -231,32 +259,25 @@ public class Config {
 			Long time = Long.parseLong(settings.getString("time"));
 			if (time < 1278509264436L) return false;
 			
+			// Application validation settings
 			prefs.edit().putString("requiredVersionString", settings.getString("requiredVersion")).commit();
 			prefs.edit().putString("tokenResponseHeaderName", settings.getString("tokenResponseHeaderName")).commit();
+			prefs.edit().putString("settingsUriAccessTime", settings.getString("time")).commit();
 
-
+			// Location Checkin specific settings
 			prefs.edit().putInt("validLocationAccuracy", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("accuracy"))).commit();
 			prefs.edit().putInt("validLocationTimestamp", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timestamp"))).commit();
 			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timeout"))).commit();
 			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("wait"))).commit();
-		
+
+			// URL Settings
 			prefs.edit().putString("startUrl", settings.getJSONObject("urlSetting").getString("startUrl")).commit();
 			prefs.edit().putString("upgradeUrl", settings.getJSONObject("urlSetting").getString("upgradeUrl")).commit();
+			prefs.edit().putString("singleCheckinUrl", settings.getJSONObject("urlSetting").getString("singleCheckinUrl")).commit();
+			prefs.edit().putString("singleCheckinPostUrl", settings.getJSONObject("urlSetting").getString("singleCheckinPostUrl")).commit();
+			prefs.edit().putString("multicastCheckinUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinUrl")).commit();
+			prefs.edit().putString("multicastCheckinPostUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinPostUrl")).commit();
 			
-			// TODO: Fix this later
-			// hard-coding the token for now
-			prefs.edit().putString("oauthToken", "IiUDPJ7copB96VHGk9Tp0m3ZeMBj4wJ5DAvekeuYiU6SGYHtHgs7Q0drmSMyjXzoL2EVG2HakAjI9l1Gzr_ex4GQiGfebu_-iLya6uEg0kbCngUFhX9b3aoq_ICz2QHMz0JvA41tMGE").commit();
-			
-			// TODO: Fix this later
-			// hard-coding the token for now
-			prefs.edit().putString("myPage", "http://stg.pl.colopl.jp/c/c/mypage").commit();
-			
-			String test1 = getOauthToken();
-			String test2 = getMyPageUrl();
-			
-			int i = 9;
-			++i;
-
 		} catch (Exception e) {
 			return false;
 		}
