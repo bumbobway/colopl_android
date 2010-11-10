@@ -362,6 +362,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
+		removeLocationUpdates();
 		webView.clearCache(true);
 		webView.destroy();
 		webView = null;
