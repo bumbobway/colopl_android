@@ -47,18 +47,15 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private String locationToken;
 	private String checkinUrl;
 
-	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
-	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
-	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 3);
-	private static final int MENU_ID_HOOD		= (Menu.FIRST + 4);
-	private static final int MENU_ID_SPECIAL	= (Menu.FIRST + 5);
-	private static final int MENU_ID_SETTINGS	= (Menu.FIRST + 6);
-	private static final int MENU_ID_MARKET		= (Menu.FIRST + 7);
-	private static final int MENU_ID_BOARD		= (Menu.FIRST + 8);
-	private static final int MENU_ID_LINK		= (Menu.FIRST + 9);
-	private static final int MENU_ID_HELP		= (Menu.FIRST + 10);
-	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 11);
+	private static final int MENU_ID_BACK		= (Menu.FIRST + 1);
+	private static final int MENU_ID_RELOAD		= (Menu.FIRST + 2);
+	private static final int MENU_ID_FORWARD	= (Menu.FIRST + 3);
+	private static final int MENU_ID_HOME		= (Menu.FIRST + 4);
+	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 5);
+	private static final int MENU_ID_MENU		= (Menu.FIRST + 6);
+	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 7);
 
+	
 	/* Native Locationライブラリ */
 	static {
 		System.loadLibrary("location");
@@ -192,65 +189,70 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-		menu.add(Menu.NONE, MENU_ID_TOP,	  Menu.NONE, R.string.top	  ).setIcon(R.drawable.top);
-		menu.add(Menu.NONE, MENU_ID_MAIN,	  Menu.NONE, R.string.main	  ).setIcon(R.drawable.main);
-		menu.add(Menu.NONE, MENU_ID_CHECK_IN, Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
-		menu.add(Menu.NONE, MENU_ID_HOOD,	  Menu.NONE, R.string.hood	  ).setIcon(R.drawable.hood);
-		menu.add(Menu.NONE, MENU_ID_SPECIAL,  Menu.NONE, R.string.special ).setIcon(R.drawable.special);
-		menu.add(Menu.NONE, MENU_ID_SETTINGS, Menu.NONE, R.string.settings);
-		menu.add(Menu.NONE, MENU_ID_MARKET,	  Menu.NONE, R.string.market  );
-		menu.add(Menu.NONE, MENU_ID_BOARD,	  Menu.NONE, R.string.board	  );
-		menu.add(Menu.NONE, MENU_ID_LINK,	  Menu.NONE, R.string.link	  );
-		menu.add(Menu.NONE, MENU_ID_HELP,	  Menu.NONE, R.string.help	  );
+
+		menu.add(Menu.NONE, MENU_ID_BACK,	  	Menu.NONE, R.string.back).setIcon(R.drawable.back);
+		menu.add(Menu.NONE, MENU_ID_RELOAD,	  	Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
+		menu.add(Menu.NONE, MENU_ID_FORWARD, 	Menu.NONE, R.string.forward).setIcon(R.drawable.forward);
+		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);
+		menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
+		menu.add(Menu.NONE, MENU_ID_MENU,  		Menu.NONE, R.string.menu).setIcon(R.drawable.menu);
 		if (Config.debuggable) {
 			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
 		}
 		return super.onCreateOptionsMenu(menu); 
 	}
 
+	@Override
+	public boolean onPrepareOptionsMenu(Menu menu) {
+		MenuItem backButton = menu.findItem(MENU_ID_BACK);
+		if (backButton != null)
+		{
+			backButton.setEnabled(webView.canGoBack());
+		}
+
+		MenuItem forwardButton = menu.findItem(MENU_ID_FORWARD);
+		if (backButton != null)
+		{
+			backButton.setEnabled(webView.canGoBack());
+		}
+
+		
+		return super.onPrepareOptionsMenu(menu);
+	}
 	//メニューアイテム押下時に実行
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
 		switch (item.getItemId()) {
-			case MENU_ID_TOP:
-				webView.loadUrl(getConfig().getUrlOfTop());
-				return true;
-			case MENU_ID_MAIN:
-				webView.loadUrl(getConfig().getUrlOfMain());
-				return true;
-			case MENU_ID_CHECK_IN:
-				if (isEmulator()) {
-					toast(errorCode("4-2")+getString(R.string.emulator_is_not_allowed));
-				} else {
-					requestLocationUpdates();
-				}
-				return true;
-			case MENU_ID_HOOD:
-				webView.loadUrl(getConfig().getUrlOfHood());
-				return true;
-			case MENU_ID_SPECIAL:
-				webView.loadUrl(getConfig().getUrlOfSpecial());
-				return true;
-			case MENU_ID_SETTINGS:
-				webView.loadUrl(getConfig().getUrlOfSetting());
-				return true;
-			case MENU_ID_MARKET:
-				webView.loadUrl(getConfig().getUrlOfMarket());
-				return true;
-			case MENU_ID_BOARD:
-				webView.loadUrl(getConfig().getUrlOfBoard());
-				return true;
-			case MENU_ID_LINK:
-				webView.loadUrl(getConfig().getUrlOfLink());
-				return true;
-			case MENU_ID_HELP:
-				webView.loadUrl(getConfig().getUrlOfHelp());
-				return true;
-			case MENU_ID_SIGN_OUT:
-				getConfig().getSession().signOut();
-				finish();
-				startActivity(new Intent(this, AuthActivity.class));
-				return true;
+		case MENU_ID_BACK:
+			if (webView.canGoBack()) {
+				webView.goBack();
+			}
+			return true;
+		case MENU_ID_RELOAD:
+			webView.reload();
+			return true;
+		case MENU_ID_FORWARD:
+			if (webView.canGoForward()) {
+				webView.goForward();
+			}
+			return true;
+		case MENU_ID_HOME:
+			String home = getConfig().getStartUrl();
+			String data = HTTP.get(home, getConfig().getOauthToken());
+			webView.loadDataWithBaseURL(home, data, "text/html", "utf-8", home);
+			return true;
+		case MENU_ID_CHECK_IN:
+			//TODO check if main page, then do multicast checkin, else do single checkin.
+			//TODO need way to get token for single checkin on any page
+			return true;
+		case MENU_ID_MENU:
+			webView.loadUrl("javascript:(showMenu())()"); 
+			return true;			
+		case MENU_ID_SIGN_OUT:
+			getConfig().getSession().signOut();
+			finish();
+			startActivity(new Intent(this, AuthActivity.class));
+			return true;
 		}
 		return super.onOptionsItemSelected(item);
 	}
@@ -413,9 +415,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
-					
-					String strLocationToken = locationToken;
-					String strTempCheckin = checkinUrl;
 
 					final String response = HTTP.post(checkinUrl, postData, getConfig().getOauthToken());
 					if (response.startsWith("http")) {

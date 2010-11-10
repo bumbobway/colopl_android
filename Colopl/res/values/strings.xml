@@ -78,4 +78,9 @@
     <string name="forget_password_information">パスワードを忘れてしまった場合はその旨と、コロニー番号・秘密の質問の答えを添えてchange@colopl.jpまでメールしてください。また、秘密の質問を忘れてしまった場合はその旨もお伝えください。\n誤って新しくコロニーを作成してしまった場合にはそのコロニー番号もお教えください。</string>
     <string name="forget_password">パスワードを忘れてしまった場合はこちら</string>
 <string name="user_agent">Android</string>
+<string name="back">前へ</string>
+<string name="forward">次へ</string>
+<string name="reload">リロード</string>
+<string name="home">マイパスポート</string>
+<string name="menu">メニュー</string>
 </resources>
