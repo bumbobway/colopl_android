@@ -179,7 +179,8 @@ public class HTTP {
         		{
         			String redirectUrl = response.getFirstHeader("Location").getValue();
         			response = getResponse(redirectUrl, token);
-        			code = response.getStatusLine().getStatusCode();
+        			if (response != null)
+        				code = response.getStatusLine().getStatusCode();
         			int j = 9;
         			++j;
         		}
@@ -216,18 +217,21 @@ public class HTTP {
 	 * @return 取得コンテンツ
 	 */
 	public static String post(String url, List<NameValuePair> postData, String token) {
-		HttpClient httpclient = new DefaultHttpClient() {
-        	@Override
-			protected RedirectHandler createRedirectHandler()
-        	{
-        		return new DefaultRedirectHandler() {
-        			public boolean isRedirectRequested(HttpResponse response, HttpContext context) {
-        				return false;
-        			}
-        		};
-        	}
-        	
-        };
+		HttpClient httpclient = new DefaultHttpClient();
+		
+		// enable this if you need to handle redirects
+//		{
+//        	@Override
+//			protected RedirectHandler createRedirectHandler()
+//        	{
+//        		return new DefaultRedirectHandler() {
+//        			public boolean isRedirectRequested(HttpResponse response, HttpContext context) {
+//        				return false;
+//        			}
+//        		};
+//        	}
+//        	
+//        };
 		httpclient.getParams().setParameter(CoreProtocolPNames.USE_EXPECT_CONTINUE, false);
 		HttpParams httpParams = httpclient.getParams();
 		HttpConnectionParams.setConnectionTimeout(httpParams, CONNECT_TIMEOUT);

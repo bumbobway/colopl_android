@@ -117,10 +117,15 @@ public class StartActivity extends ColoplActivity implements Runnable {
 //			}
 //		}
 		
+		String tokenName = getConfig().getTokenName();
+		if (tokenName != null)
+		{
+			int i = 9;
+			++i;
+		}
 		
 		String oathToken = getConfig().getOauthToken();
-		//String oauthToken = "-ASOwGelQlZ8vUTcZveqNsy4t5NaHcHH9OLZm4FnQik4b70G8tQR8BY8zPmfkPlwL2EVG2HakAjI9l1Gzr_ex4GQiGfebu_-iLya6uEg0kbCngUFhX9b3bwPuO7Ro9uF3sPnK3mv2h4";
-		if (oathToken.length() > 0)
+		if (oathToken != null)
 		{
 			Intent intent = new Intent(this, MainActivity.class);
 			String mainPage = getConfig().getStartUrl();

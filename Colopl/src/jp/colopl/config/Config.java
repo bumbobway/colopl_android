@@ -135,7 +135,8 @@ public class Config {
 		
 		// emulator stg:
 		//-ASOwGelQlZ8vUTcZveqNsy4t5NaHcHH9OLZm4FnQik4b70G8tQR8BY8zPmfkPlwL2EVG2HakAjI9l1Gzr_ex4GQiGfebu_-iLya6uEg0kbCngUFhX9b3bwPuO7Ro9uF3sPnK3mv2h4
-
+		
+		//
 	}
 	
 	// 引数のURLにTokenパラメーターを付与したものを返す

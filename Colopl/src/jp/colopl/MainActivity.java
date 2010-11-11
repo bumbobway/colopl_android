@@ -27,7 +27,9 @@ import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.Window;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
+import android.webkit.WebHistoryItem;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -152,9 +154,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			} 
 			else {
 				
-				String data = HTTP.get(url, getConfig().getOauthToken());
-				webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", url);
-
+				loadURLWithOauth(url, true);
 				return true;
 			}
 		}
@@ -176,14 +176,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new webViewClient());
 		webView.setWebChromeClient(new WebChromeClient() {
+			@Override
 			public void onProgressChanged(WebView view, int progress) {
 				MainActivity.this.setProgress(progress * 100);
 			}
 		});
 		
 		String mainUrl = intent.getStringExtra("url");
-		String data = HTTP.get(mainUrl, getConfig().getOauthToken());
-		webView.loadDataWithBaseURL(mainUrl, data, "text/html", "utf-8", mainUrl);
+		loadURLWithOauth(mainUrl, true);
 	}
 
 	// メニューボタン押下時に実行
@@ -225,7 +225,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		switch (item.getItemId()) {
 		case MENU_ID_BACK:
 			if (webView.canGoBack()) {
-				webView.goBack();
+				goBackWithOauth();
 			}
 			return true;
 		case MENU_ID_RELOAD:
@@ -233,13 +233,12 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			return true;
 		case MENU_ID_FORWARD:
 			if (webView.canGoForward()) {
-				webView.goForward();
+				goForwardWithOauth();
 			}
 			return true;
 		case MENU_ID_HOME:
 			String home = getConfig().getStartUrl();
-			String data = HTTP.get(home, getConfig().getOauthToken());
-			webView.loadDataWithBaseURL(home, data, "text/html", "utf-8", home);
+			loadURLWithOauth(home, true);
 			return true;
 		case MENU_ID_CHECK_IN:
 			//TODO check if main page, then do multicast checkin, else do single checkin.
@@ -282,6 +281,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			.setCancelable(true)
 			.setNeutralButton(R.string.ok,
 					new DialogInterface.OnClickListener() {
+						@Override
 						public void onClick(DialogInterface dialog, int whichButton){
 							dialog.dismiss();
 						}
@@ -303,6 +303,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			public void run() {
 				// UIスレッドで実行
 				handler.post(new Runnable() {
+					@Override
 					public void run() {
 						if (locations.size() > 0) {
 							sendLocations();
@@ -314,12 +315,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 								.setCancelable(true)
 								.setNegativeButton(R.string.cancel,
 										new DialogInterface.OnClickListener() {
+											@Override
 											public void onClick(DialogInterface dialog, int whichButton){
 												dialog.dismiss();
 											}
 										}
 								).setNeutralButton(R.string.retry,
 										new DialogInterface.OnClickListener() {
+											@Override
 											public void onClick(DialogInterface dialog, int whichButton){
 												requestLocationUpdates();
 											}
@@ -335,6 +338,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		progressDialog.setIndeterminate(true);			
 		progressDialog.setMessage(getString(R.string.getting_loaction));
 		progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
+			@Override
 			public void onClick(DialogInterface dialog, int whichButton) {
 				timer.cancel();
 				removeLocationUpdates();
@@ -382,16 +386,52 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// キー押下時
 	@Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
-		if (keyCode == KeyEvent.KEYCODE_BACK) {
+		if (keyCode == KeyEvent.KEYCODE_BACK) {		
 			// 戻るボタン押下時
 			if (webView.canGoBack()) {
 				webView.goBack();
+				goBackWithOauth();
 			} else {
 				finish();
 			}
 			return true;
 		}
 		return super.onKeyDown(keyCode, event);
+	}
+	
+	private void goBackWithOauth() {
+		WebBackForwardList history = webView.copyBackForwardList();
+		if (history != null) {
+			int pageIndex = history.getCurrentIndex();
+			if (pageIndex > 0) {
+				WebHistoryItem page = history.getItemAtIndex(pageIndex - 1);
+				if (page != null) {
+					String url = page.getUrl();
+					loadURLWithOauth(url, false);
+				}
+			}
+		}
+	}
+	
+	private void goForwardWithOauth() {
+		WebBackForwardList history = webView.copyBackForwardList();
+		if (history != null) {
+			int pageIndex = history.getCurrentIndex();
+			WebHistoryItem page = history.getItemAtIndex(pageIndex + 1 );
+			if (page != null) {
+				String url = page.getUrl(); 
+				loadURLWithOauth(url, false);
+			}
+		}
+	}	
+	
+	private void loadURLWithOauth(String url, boolean saveHistory) {
+		String data = HTTP.get(url, getConfig().getOauthToken());
+		String historyUrl = null;
+		if (saveHistory) {
+			historyUrl = url;
+		}
+		webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", historyUrl);
 	}
 
 	// 位置情報をサーバーに送信

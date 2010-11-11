@@ -18,6 +18,21 @@ public class StartPageActivity extends ColoplActivity {
 
 	private class webViewClient extends WebViewClient {
 	
+		@Override
+		public void onLoadResource(WebView wv, String url){
+			
+			// This override is meant to catch things like button presses in the signup UI. 
+			// They are Url load events are not caught by shouldOverrideUrlLoading(), so I am catching it here.
+			
+			// TODO this is too generic, make it more specific to handle just signup UI events
+			if (url.contains("signup?")){
+				String data = HTTP.get(url, null);
+				webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", url);
+				int i = 9;
+				++i;
+			}
+			
+		}
 
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
