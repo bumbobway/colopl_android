@@ -26,7 +26,14 @@ public class StartPageActivity extends ColoplActivity {
 			
 			// TODO this is too generic, make it more specific to handle just signup UI events
 			if (url.contains("signup?")){
-				String data = HTTP.get(url, null);
+				String data = HTTP.post(url, null, null);
+				webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", url);
+				int i = 9;
+				++i;
+			}
+			
+			if (url.contains("&button=")){
+				String data = HTTP.post(url, null, null);
 				webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", url);
 				int i = 9;
 				++i;
@@ -87,7 +94,7 @@ public class StartPageActivity extends ColoplActivity {
 		});
 
 		String startUrl = getConfig().getStartUrl();
-		String data = HTTP.get(startUrl, getConfig().getOauthToken());
+		String data = HTTP.get(startUrl, null);
 		webView.loadDataWithBaseURL(startUrl, data, "text/html", "utf-8", startUrl);
 	}
 

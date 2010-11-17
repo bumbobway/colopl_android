@@ -9,14 +9,13 @@ import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
-import java.net.URLConnection;
 import java.util.List;
-import javax.net.ssl.HttpsURLConnection;
 
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpHost;
 import org.apache.http.HttpResponse;
 import org.apache.http.HttpStatus;
+import org.apache.http.HttpVersion;
 import org.apache.http.NameValuePair;
 import org.apache.http.ProtocolException;
 import org.apache.http.client.HttpClient;
@@ -26,8 +25,14 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.methods.HttpRequestBase;
 import org.apache.http.client.methods.HttpUriRequest;
+import org.apache.http.conn.ClientConnectionManager;
+import org.apache.http.conn.scheme.PlainSocketFactory;
+import org.apache.http.conn.scheme.Scheme;
+import org.apache.http.conn.scheme.SchemeRegistry;
+import org.apache.http.conn.ssl.SSLSocketFactory;
 import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.impl.client.DefaultRedirectHandler;
+import org.apache.http.impl.conn.tsccm.ThreadSafeClientConnManager;
 import org.apache.http.params.BasicHttpParams;
 import org.apache.http.params.CoreProtocolPNames;
 import org.apache.http.params.HttpConnectionParams;
@@ -41,6 +46,9 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
 import oauth.signpost.commonshttp.CommonsHttpOAuthConsumer;
+import oauth.signpost.OAuthConsumer;
+import oauth.signpost.basic.DefaultOAuthConsumer;
+import oauth.signpost.http.*;
 
 
 import jp.colopl.Crypto;
@@ -124,8 +132,24 @@ public class HTTP {
 			HttpConnectionParams.setSoTimeout(httpParameters, READ_TIMEOUT);
 			request.setParams(httpParameters);
 			
+			SchemeRegistry schemeRegistry = new SchemeRegistry();
+			boolean isSSL = false;
+			if (url.startsWith("https:"))
+				isSSL = true;
+			
+			//if (isSSL)				
+				schemeRegistry.register(new Scheme("https", SSLSocketFactory.getSocketFactory(), 443));
+			//else
+				schemeRegistry.register(new Scheme("http", PlainSocketFactory.getSocketFactory(), 80));
+
+			// not sure if these protocol params are needed
+			HttpProtocolParams.setVersion(httpParameters, HttpVersion.HTTP_1_1); 
+			HttpProtocolParams.setUseExpectContinue(httpParameters, false); 
+			
+			ClientConnectionManager cm = new ThreadSafeClientConnManager(httpParameters, schemeRegistry); 
+			
 			// send the request
-	        HttpClient httpClient = new DefaultHttpClient() {
+	        HttpClient httpClient = new DefaultHttpClient(cm, httpParameters) {
 	        	@Override
 				protected RedirectHandler createRedirectHandler()
 	        	{
@@ -161,6 +185,81 @@ public class HTTP {
 		return null;
 	}
 	
+	public static String get_old(String url, String token) {
+		String content = null;
+		
+		try {
+			HttpURLConnection.setFollowRedirects(false);
+			HttpURLConnection http = (HttpURLConnection)new URL(url).openConnection();
+			
+			http.setRequestProperty("User-Agent", "Android");
+			
+			http.setUseCaches(false);
+			http.setConnectTimeout(CONNECT_TIMEOUT);
+			http.setReadTimeout(READ_TIMEOUT);
+			//http.setRequestMethod("GET");
+			
+			String appVersion = "android_2.0.0";
+			
+			String timeUTC = "" + System.currentTimeMillis();
+			
+			String oauthConsumerKeyString = Crypto.encrypt(token + ":" + timeUTC);
+			String oauthTokenString = Crypto.encrypt(appVersion + ":" + timeUTC);
+			
+			http.setRequestProperty("oauth_consumer_key", oauthConsumerKeyString);
+			http.setRequestProperty("oauth_token", oauthTokenString);
+			
+			// TODO move these to hidden area in JNI
+	        String consumerSecret = "exmm2aecswPArbaB";
+			
+	        // sign the request
+	        OAuthConsumer consumer = new DefaultOAuthConsumer(oauthConsumerKeyString, consumerSecret);
+	        consumer.setTokenWithSecret(oauthTokenString, null);
+	        consumer.sign(http);
+			
+			http.connect();
+		
+			content = getStreamContents(http.getInputStream());
+        	
+        	int code = http.getResponseCode();
+        	if (code != HttpStatus.SC_OK)
+        	{
+        		if (code == HttpStatus.SC_MOVED_TEMPORARILY)
+        		{
+//        			String redirectUrl = response.getFirstHeader("Location").getValue();
+//        			response = getResponse(redirectUrl, token);
+//        			if (response != null)
+//        				code = response.getStatusLine().getStatusCode();
+        			String redirectUrl = http.getRequestProperty("location");
+        			
+        			
+        			int j = 9;
+        			++j;
+        		}
+        		else
+        		{
+//	        		HttpUriRequest currentReq = (HttpUriRequest) context.getAttribute(ExecutionContext.HTTP_REQUEST);
+//	                HttpHost currentHost = (HttpHost) context.getAttribute(ExecutionContext.HTTP_TARGET_HOST);
+//	                String currentUrl = currentHost.toURI() + currentReq.getURI();
+	                
+	                // TODO, handle errors here
+	        		int i = 9;
+	        		++i;
+        		}
+        	}
+        	
+        	http.disconnect();
+        	
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+			int i = 9;
+    		++i;
+		}
+			
+		return content;
+	}
+
 	public static String get(String url, String token) {
 
         	HttpResponse response = getResponse(url, token);
@@ -240,12 +339,11 @@ public class HTTP {
 		HttpPost httpPost = new HttpPost(url);
 
 		try {
-			if (token != null)
-			{
-				signRequest(httpPost, token);
-			}
+			if (postData != null && postData.size() > 0)
+				httpPost.setEntity(new UrlEncodedFormEntity(postData, "UTF-8"));
 			
-			httpPost.setEntity(new UrlEncodedFormEntity(postData, "UTF-8"));
+			signRequest(httpPost, token);
+			
 			HttpResponse response = httpclient.execute(httpPost);
 			int code = response.getStatusLine().getStatusCode();
         	if (code != HttpStatus.SC_OK)

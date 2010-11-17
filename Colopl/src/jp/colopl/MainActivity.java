@@ -48,6 +48,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private WakeLock wakelock;
 	private String locationToken;
 	private String checkinUrl;
+	private List<String> browserHistory;
 
 	private static final int MENU_ID_BACK		= (Menu.FIRST + 1);
 	private static final int MENU_ID_RELOAD		= (Menu.FIRST + 2);
@@ -67,6 +68,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private native String getLocations();
 	// LocationManagerのインスタンス取得
 	private native Object getLocationService();
+	
+	private String tempGetOauthToken()
+	{
+		String sessionName = getConfig().getSession().getName(); 
+		String sid = getConfig().getSession().getSid();
+		
+		return sid;
+	}
 	
 	private class webViewClient extends WebViewClient {
 		@Override
@@ -154,7 +163,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			} 
 			else {
 				
-				loadURLWithOauth(url, true);
+				loadURLWithOauth(url);
 				return true;
 			}
 		}
@@ -183,7 +192,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		});
 		
 		String mainUrl = intent.getStringExtra("url");
-		loadURLWithOauth(mainUrl, true);
+		loadURLWithOauth(mainUrl);
 	}
 
 	// メニューボタン押下時に実行
@@ -238,7 +247,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			return true;
 		case MENU_ID_HOME:
 			String home = getConfig().getStartUrl();
-			loadURLWithOauth(home, true);
+			loadURLWithOauth(home);
 			return true;
 		case MENU_ID_CHECK_IN:
 			//TODO check if main page, then do multicast checkin, else do single checkin.
@@ -407,7 +416,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				WebHistoryItem page = history.getItemAtIndex(pageIndex - 1);
 				if (page != null) {
 					String url = page.getUrl();
-					loadURLWithOauth(url, false);
+					loadURLWithOauth(url);
 				}
 			}
 		}
@@ -420,18 +429,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			WebHistoryItem page = history.getItemAtIndex(pageIndex + 1 );
 			if (page != null) {
 				String url = page.getUrl(); 
-				loadURLWithOauth(url, false);
+				loadURLWithOauth(url);
 			}
 		}
 	}	
 	
-	private void loadURLWithOauth(String url, boolean saveHistory) {
+	private void loadURLWithOauth(String url) {
 		String data = HTTP.get(url, getConfig().getOauthToken());
-		String historyUrl = null;
-		if (saveHistory) {
-			historyUrl = url;
-		}
-		webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", historyUrl);
+		webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", url);
 	}
 
 	// 位置情報をサーバーに送信
@@ -458,7 +463,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 					final String response = HTTP.post(checkinUrl, postData, getConfig().getOauthToken());
 					if (response.startsWith("http")) {
-						webView.loadUrl(response.trim());
+						loadURLWithOauth(response.trim());
 					} else {
 						progressDialog.dismiss();
 						webView.loadData(response, "text/html", "UTF-8");

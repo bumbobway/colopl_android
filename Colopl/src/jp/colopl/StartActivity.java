@@ -117,15 +117,19 @@ public class StartActivity extends ColoplActivity implements Runnable {
 //			}
 //		}
 		
-		String tokenName = getConfig().getTokenName();
-		if (tokenName != null)
+		String oauthToken = getConfig().getOauthToken();
+		
+		// if there is no stored oauth token and there is a cookie, use this to upgrade old users
+		if (oauthToken == null)
 		{
-			int i = 9;
-			++i;
+			String sessionName = getConfig().getSession().getName(); 
+			String sid = getConfig().getSession().getSid();
+			String cookie = sessionName + "=" + getConfig().getSession().getSid();
+			
+			oauthToken = cookie;
 		}
 		
-		String oathToken = getConfig().getOauthToken();
-		if (oathToken != null)
+		if (oauthToken != null)
 		{
 			Intent intent = new Intent(this, MainActivity.class);
 			String mainPage = getConfig().getStartUrl();

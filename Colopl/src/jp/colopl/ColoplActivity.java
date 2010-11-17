@@ -268,7 +268,8 @@ abstract class ColoplActivity extends Activity {
 	 * @return true:成功 / false:失敗
 	 */
 	public boolean requestToGetColony() throws ServerException {
-		String contents = HTTP.get(getConfig().getUrlOfGetColony(), getConfig().getOauthToken());
+		String cookie = getConfig().getSession().getName() + "=" + getConfig().getSession().getSid();
+		String contents = HTTP.get(getConfig().getUrlOfGetColony(), cookie);
 		if (contents == null) {
 			throw new ServerException();
 		}
