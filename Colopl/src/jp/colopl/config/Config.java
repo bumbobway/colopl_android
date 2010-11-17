@@ -94,6 +94,12 @@ public class Config {
 		return prefs.getString("tokenResponseHeaderName", null);
 	}
 	
+	public String getAndroidTokenCookieName() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("androidTokenCookieName", null);
+	}
+	
+	
 	public String getStartUrl() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("startUrl", null);	
@@ -262,9 +268,10 @@ public class Config {
 			
 			// Application validation settings
 			prefs.edit().putString("requiredVersionString", settings.getString("requiredVersion")).commit();
-			prefs.edit().putString("tokenResponseHeaderName", settings.getString("tokenResponseHeaderName")).commit();
+			prefs.edit().putString("androidTokenCookieName", settings.getString("androidTokenCookieName")).commit();
 			prefs.edit().putString("settingsUriAccessTime", settings.getString("time")).commit();
-
+			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();
+			
 			// Location Checkin specific settings
 			prefs.edit().putInt("validLocationAccuracy", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("accuracy"))).commit();
 			prefs.edit().putInt("validLocationTimestamp", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timestamp"))).commit();

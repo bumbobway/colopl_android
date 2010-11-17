@@ -27,9 +27,7 @@ import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.Window;
-import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
-import android.webkit.WebHistoryItem;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -48,14 +46,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private WakeLock wakelock;
 	private String locationToken;
 	private String checkinUrl;
-	private List<String> browserHistory;
 
-	private static final int MENU_ID_BACK		= (Menu.FIRST + 1);
-	private static final int MENU_ID_RELOAD		= (Menu.FIRST + 2);
-	private static final int MENU_ID_FORWARD	= (Menu.FIRST + 3);
-	private static final int MENU_ID_HOME		= (Menu.FIRST + 4);
-	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 5);
-	private static final int MENU_ID_MENU		= (Menu.FIRST + 6);
+	private static final int MENU_ID_HOME		= (Menu.FIRST + 1);
+	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 2);
+	private static final int MENU_ID_MENU		= (Menu.FIRST + 3);
+	private static final int MENU_ID_BACK		= (Menu.FIRST + 4);
+	private static final int MENU_ID_RELOAD		= (Menu.FIRST + 5);
+	private static final int MENU_ID_FORWARD	= (Menu.FIRST + 6);
 	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 7);
 
 	
@@ -68,25 +65,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private native String getLocations();
 	// LocationManagerのインスタンス取得
 	private native Object getLocationService();
-	
-	private String tempGetOauthToken()
-	{
-		String sessionName = getConfig().getSession().getName(); 
-		String sid = getConfig().getSession().getSid();
 		
-		return sid;
-	}
-	
 	private class webViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url){
-			
-			if (url.contains("&button=")){
-				String data = HTTP.get(url, getConfig().getOauthToken());
-				webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", url);
-				int i = 9;
-				++i;
-			}
 			
 		}
 		 
@@ -94,6 +76,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {			
 			
+			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 			if (url.startsWith("mailto:")) {
 				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
 				startActivity(intent);
@@ -141,31 +124,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 						}
 					}
 				}
-				
-				int i = 9;
-				++i;
-				
+								
 				return true;
-				//Intent = new Intent (Intent.ACTION_VIEW, )
 			}			
-			// TODO get a proper URL from kubo-san through the settings
-			// TODO single app checkin
-			else if (url.endsWith("multicastAppCheckin")) {
-				
-				// 位置登録のwebリンクを押下した場合
-				if (isEmulator()) {
-					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
-				} else 
-				{
-					requestLocationUpdates();
-				}
-				return true;
-			} 
-			else {
-				
-				loadURLWithOauth(url);
-				return true;
-			}
+
+			return false;
 		}
 	}
 
@@ -192,27 +155,39 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		});
 		
 		String mainUrl = intent.getStringExtra("url");
-		loadURLWithOauth(mainUrl);
+		String cookieDomain = getConfig().getCookieDomain();
+		String androidTokenCookieName = getConfig().getAndroidTokenCookieName();
+		String generateToken = getConfig().generateToken();
+		setCookie(cookieDomain, androidTokenCookieName, generateToken);
+		webView.loadUrl(mainUrl);
 	}
 
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-
-		menu.add(Menu.NONE, MENU_ID_BACK,	  	Menu.NONE, R.string.back).setIcon(R.drawable.back);
-		menu.add(Menu.NONE, MENU_ID_RELOAD,	  	Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
-		menu.add(Menu.NONE, MENU_ID_FORWARD, 	Menu.NONE, R.string.forward).setIcon(R.drawable.forward);
-		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);
-		menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
-		menu.add(Menu.NONE, MENU_ID_MENU,  		Menu.NONE, R.string.menu).setIcon(R.drawable.menu);
-		if (Config.debuggable) {
-			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
-		}
 		return super.onCreateOptionsMenu(menu); 
 	}
 
 	@Override
 	public boolean onPrepareOptionsMenu(Menu menu) {
+		menu.clear();
+		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);
+		String currentUrl = webView.getOriginalUrl();
+		String startUrl = getConfig().getStartUrl();
+		if (currentUrl.contentEquals(startUrl))
+			menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
+		else			
+			menu.add(Menu.NONE, MENU_ID_MENU,  		Menu.NONE, R.string.menu).setIcon(R.drawable.menu);
+
+		menu.add(Menu.NONE, MENU_ID_BACK,	  	Menu.NONE, R.string.back).setIcon(R.drawable.back);
+		menu.add(Menu.NONE, MENU_ID_RELOAD,	  	Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
+		menu.add(Menu.NONE, MENU_ID_FORWARD, 	Menu.NONE, R.string.forward).setIcon(R.drawable.forward);
+	
+		
+		if (Config.debuggable) {
+			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
+		}
+		
 		MenuItem backButton = menu.findItem(MENU_ID_BACK);
 		if (backButton != null)
 		{
@@ -220,9 +195,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 
 		MenuItem forwardButton = menu.findItem(MENU_ID_FORWARD);
-		if (backButton != null)
+		if (forwardButton != null)
 		{
-			backButton.setEnabled(webView.canGoBack());
+			forwardButton.setEnabled(webView.canGoForward());
 		}
 
 		
@@ -234,7 +209,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		switch (item.getItemId()) {
 		case MENU_ID_BACK:
 			if (webView.canGoBack()) {
-				goBackWithOauth();
+				webView.goBack();
 			}
 			return true;
 		case MENU_ID_RELOAD:
@@ -242,16 +217,15 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			return true;
 		case MENU_ID_FORWARD:
 			if (webView.canGoForward()) {
-				goForwardWithOauth();
+				webView.goForward();
 			}
 			return true;
 		case MENU_ID_HOME:
 			String home = getConfig().getStartUrl();
-			loadURLWithOauth(home);
+			webView.loadUrl(home);
 			return true;
 		case MENU_ID_CHECK_IN:
 			//TODO check if main page, then do multicast checkin, else do single checkin.
-			//TODO need way to get token for single checkin on any page
 			return true;
 		case MENU_ID_MENU:
 			webView.loadUrl("javascript:(showMenu())()"); 
@@ -399,7 +373,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			// 戻るボタン押下時
 			if (webView.canGoBack()) {
 				webView.goBack();
-				goBackWithOauth();
 			} else {
 				finish();
 			}
@@ -408,36 +381,36 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		return super.onKeyDown(keyCode, event);
 	}
 	
-	private void goBackWithOauth() {
-		WebBackForwardList history = webView.copyBackForwardList();
-		if (history != null) {
-			int pageIndex = history.getCurrentIndex();
-			if (pageIndex > 0) {
-				WebHistoryItem page = history.getItemAtIndex(pageIndex - 1);
-				if (page != null) {
-					String url = page.getUrl();
-					loadURLWithOauth(url);
-				}
-			}
-		}
-	}
-	
-	private void goForwardWithOauth() {
-		WebBackForwardList history = webView.copyBackForwardList();
-		if (history != null) {
-			int pageIndex = history.getCurrentIndex();
-			WebHistoryItem page = history.getItemAtIndex(pageIndex + 1 );
-			if (page != null) {
-				String url = page.getUrl(); 
-				loadURLWithOauth(url);
-			}
-		}
-	}	
-	
-	private void loadURLWithOauth(String url) {
-		String data = HTTP.get(url, getConfig().getOauthToken());
-		webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", url);
-	}
+//	private void goBackWithOauth() {
+//		WebBackForwardList history = webView.copyBackForwardList();
+//		if (history != null) {
+//			int pageIndex = history.getCurrentIndex();
+//			if (pageIndex > 0) {
+//				WebHistoryItem page = history.getItemAtIndex(pageIndex - 1);
+//				if (page != null) {
+//					String url = page.getUrl();
+//					loadURLWithOauth(url);
+//				}
+//			}
+//		}
+//	}
+//	
+//	private void goForwardWithOauth() {
+//		WebBackForwardList history = webView.copyBackForwardList();
+//		if (history != null) {
+//			int pageIndex = history.getCurrentIndex();
+//			WebHistoryItem page = history.getItemAtIndex(pageIndex + 1 );
+//			if (page != null) {
+//				String url = page.getUrl(); 
+//				loadURLWithOauth(url);
+//			}
+//		}
+//	}	
+//	
+//	private void loadURLWithOauth(String url) {
+//		String data = HTTP.get(url, getConfig().getOauthToken());
+//		webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", url);
+//	}
 
 	// 位置情報をサーバーに送信
 	private synchronized void sendLocations() {
@@ -458,12 +431,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
 				} else {
 					
+					String cookie = getConfig().getSession().getName()+"="+getConfig().getSession().getSid();
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
-
-					final String response = HTTP.post(checkinUrl, postData, getConfig().getOauthToken());
+					postData.add(new BasicNameValuePair(getConfig().getAndroidTokenCookieName(), getConfig().generateToken()));
+					final String response = HTTP.post(checkinUrl, postData, cookie);
 					if (response.startsWith("http")) {
-						loadURLWithOauth(response.trim());
+						webView.loadUrl(response.trim());
 					} else {
 						progressDialog.dismiss();
 						webView.loadData(response, "text/html", "UTF-8");

@@ -3,8 +3,6 @@ package jp.colopl;
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
 
-import org.apache.http.Header;
-import org.apache.http.HttpResponse;
 import org.json.JSONObject;
 
 import android.app.AlertDialog;
@@ -12,9 +10,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
-import android.net.Uri;
 import android.os.Bundle;
-import android.webkit.WebView;
 
 /**
  * アプリ起動時に実行するActivity
@@ -94,6 +90,12 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			finishAfterAlert(getString(R.string.error), getString(R.string.system_error_occurred));
 			return;
 		}
+		
+		String cookie = getConfig().getSession().getSid();
+		boolean signedIn = false;
+		if (cookie != null) {
+			setCookie(getConfig().getCookieDomain(), getConfig().getSession().getName(), cookie);
+		}
 
 		// 認証（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
 //		String cookie = getConfig().getSession().getSid();
@@ -117,29 +119,17 @@ public class StartActivity extends ColoplActivity implements Runnable {
 //			}
 //		}
 		
-		String oauthToken = getConfig().getOauthToken();
-		
-		// if there is no stored oauth token and there is a cookie, use this to upgrade old users
-		if (oauthToken == null)
-		{
-			String sessionName = getConfig().getSession().getName(); 
-			String sid = getConfig().getSession().getSid();
-			String cookie = sessionName + "=" + getConfig().getSession().getSid();
-			
-			oauthToken = cookie;
-		}
-		
-		if (oauthToken != null)
+		//if (cookie != null)
 		{
 			Intent intent = new Intent(this, MainActivity.class);
 			String mainPage = getConfig().getStartUrl();
 			intent.putExtra("url", mainPage);
 			startActivity(intent);
 		}
-		else
-		{
-			startActivity(new Intent(this, StartPageActivity.class));
-		}
+//		else
+//		{
+//			startActivity(new Intent(this, StartPageActivity.class));
+//		}
 
 		// 認証結果で分岐
 		dismissProgressDialog();
