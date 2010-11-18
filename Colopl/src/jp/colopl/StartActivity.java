@@ -57,14 +57,10 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			try { Thread.sleep(500); } catch(Exception e) {}
 		}
 		
-		// バージョンチェック
+		// バージョン取得
 		try {
 			String packegeName = getPackageName();
 			versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
-			if (getConfig().getMinimumVersion() > versionCode) {
-				finishAfterAlert(getString(R.string.version_error), getString(R.string.version_error_occurred));
-				return;
-			}
 		} catch (NameNotFoundException e) {
 			finishAfterAlert(getString(R.string.error), getString(R.string.system_error_occurred));
 			return;
@@ -76,11 +72,15 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		
 
 		Intent intent = new Intent(this, MainActivity.class);
-		// メールから起動した時
-		if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
-			intent.putExtra("url", getIntent().getDataString());
+		if (getConfig().getMinimumVersion() > versionCode) {
+			intent.putExtra("url", getConfig().getUrlOfUpgrade());
 		} else {
-			intent.putExtra("url", getConfig().getUrlOfStart());
+			// メールから起動した時
+			if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
+				intent.putExtra("url", getIntent().getDataString());
+			} else {
+				intent.putExtra("url", getConfig().getUrlOfStart());
+			}
 		}
 		startActivity(intent);
 

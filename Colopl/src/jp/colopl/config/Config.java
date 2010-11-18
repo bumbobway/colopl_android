@@ -14,7 +14,7 @@ public class Config {
 	public static boolean debuggable = false;
 	
 	// 設定情報を取得するURL
-	public static final String URL_SETTINGS = "http://fujita.colopl.jp/c/api/app/settings";
+	public static final String URL_SETTINGS = "http://stg.pl.colopl.jp/c/api/app/settings";
 	
 	private Context context;
 	
@@ -39,7 +39,7 @@ public class Config {
 	// アプリが動作する最低限のバージョン
 	public int getMinimumVersion() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getInt("minimumVersion", 0);
+		return prefs.getInt("requiredVersionString", 0);
 	}
 	
 	// クッキーを有効にするドメイン
@@ -72,12 +72,6 @@ public class Config {
 		return prefs.getInt("checkInWait", 0);
 	}
 	
-	// Request tokenのパラメーター名
-	public String getTokenName() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("tokenName", null);
-	}
-	
 	// Request tokenの生成
 	public String generateToken() {
 		try {
@@ -96,7 +90,7 @@ public class Config {
 		return getUrl("startUrl");
 	}
 	
-	public String getUrlOfUpgradeUrl() {
+	public String getUrlOfUpgrade() {
 		return getUrl("upgradeUrl");
 	}
 	
@@ -144,7 +138,7 @@ public class Config {
 			if (time < 1278509264436L) return false;
 			
 			// Application validation settings
-			prefs.edit().putString("requiredVersionString", settings.getString("requiredVersion")).commit();
+			prefs.edit().putFloat("requiredVersionString", Float.valueOf(settings.getString("requiredVersion"))).commit();
 			prefs.edit().putString("androidTokenCookieName", settings.getString("androidTokenCookieName")).commit();
 			prefs.edit().putString("settingsUriAccessTime", settings.getString("time")).commit();
 			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();

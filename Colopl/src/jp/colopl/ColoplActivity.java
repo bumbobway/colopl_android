@@ -1,32 +1,25 @@
 package jp.colopl;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import jp.colopl.config.Config;
-import jp.colopl.util.HTTP;
-
-import org.apache.http.NameValuePair;
-import org.apache.http.message.BasicNameValuePair;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
-import android.view.View;
-import android.view.inputmethod.InputMethodManager;
-import android.webkit.CookieManager;
-import android.webkit.CookieSyncManager;
-import android.widget.Toast;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.provider.Settings;
-import android.app.ProgressDialog;
+import android.view.View;
+import android.view.inputmethod.InputMethodManager;
+import android.webkit.CookieManager;
+import android.webkit.CookieSyncManager;
+import android.widget.Toast;
 
 /**
  * アプリ共通の抽象化Activityクラス (全てのActivityで継承)
@@ -53,7 +46,10 @@ abstract class ColoplActivity extends Activity {
 		// クッキーにリクエスト時間をセット
 		// （リクエスト時間を出来る限り最新に保つ念の為。）
 		if (getConfig().getCookieDomain() != null) {
-			setCookie(getConfig().getCookieDomain(), getConfig().getTokenName(), getConfig().generateToken());
+			String cookieDomain = getConfig().getCookieDomain();
+			String androidTokenCookieName = getConfig().getAndroidTokenCookieName();
+			String generateToken = getConfig().generateToken();
+			setCookie(cookieDomain, androidTokenCookieName, generateToken);
 		}
 	}
 

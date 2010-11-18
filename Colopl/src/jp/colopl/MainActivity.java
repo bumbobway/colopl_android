@@ -81,7 +81,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
 				startActivity(intent);
 				return true;
-			}else if (url.startsWith(getConfig().getUrlOfSingleCheckIn())) {
+			} else if (url.startsWith(getConfig().getUrlOfSingleCheckIn())) {
 				// 位置登録のwebリンクを押下した場合
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
@@ -89,7 +89,15 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					requestLocationUpdates();
 				} 							
 				return true;
-			}			
+			} else if (url.startsWith(getConfig().getUrlOfMulticastCheckIn())) {
+				// まとめて位置登録のwebリンクを押下した場合
+				if (isEmulator()) {
+					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
+				} else {
+					requestLocationUpdates();
+				} 							
+				return true;
+			}
 
 			return false;
 		}
@@ -342,37 +350,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 		return super.onKeyDown(keyCode, event);
 	}
-	
-//	private void goBackWithOauth() {
-//		WebBackForwardList history = webView.copyBackForwardList();
-//		if (history != null) {
-//			int pageIndex = history.getCurrentIndex();
-//			if (pageIndex > 0) {
-//				WebHistoryItem page = history.getItemAtIndex(pageIndex - 1);
-//				if (page != null) {
-//					String url = page.getUrl();
-//					loadURLWithOauth(url);
-//				}
-//			}
-//		}
-//	}
-//	
-//	private void goForwardWithOauth() {
-//		WebBackForwardList history = webView.copyBackForwardList();
-//		if (history != null) {
-//			int pageIndex = history.getCurrentIndex();
-//			WebHistoryItem page = history.getItemAtIndex(pageIndex + 1 );
-//			if (page != null) {
-//				String url = page.getUrl(); 
-//				loadURLWithOauth(url);
-//			}
-//		}
-//	}	
-//	
-//	private void loadURLWithOauth(String url) {
-//		String data = HTTP.get(url, getConfig().getOauthToken());
-//		webView.loadDataWithBaseURL(url, data, "text/html", "utf-8", url);
-//	}
 
 	// 位置情報をサーバーに送信
 	private synchronized void sendLocations() {
@@ -392,11 +369,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					progressDialog.dismiss();
 					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
 				} else {
-					
 					String cookie = getConfig().getSession().getName()+"="+getConfig().getSession().getSid();
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
 					postData.add(new BasicNameValuePair(getConfig().getAndroidTokenCookieName(), getConfig().generateToken()));
+					// TODO: まとめて位置登録の処理を追加
 					final String response = HTTP.post(getConfig().getUrlOfSingleCheckInPost(), postData, cookie);
 					progressDialog.dismiss();
 					webView.loadData(response, "text/html", "UTF-8");
