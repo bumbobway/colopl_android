@@ -76,7 +76,12 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		
 
 		Intent intent = new Intent(this, MainActivity.class);
-		intent.putExtra("url", getConfig().getUrlOfStart());
+		// メールから起動した時
+		if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
+			intent.putExtra("url", getIntent().getDataString());
+		} else {
+			intent.putExtra("url", getConfig().getUrlOfStart());
+		}
 		startActivity(intent);
 
 		finish();

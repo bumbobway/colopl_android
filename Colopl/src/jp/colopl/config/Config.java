@@ -14,7 +14,7 @@ public class Config {
 	public static boolean debuggable = false;
 	
 	// 設定情報を取得するURL
-	public static final String URL_SETTINGS = "http://stg.pl.colopl.jp/c/api/app/settings";
+	public static final String URL_SETTINGS = "http://fujita.colopl.jp/c/api/app/settings";
 	
 	private Context context;
 	

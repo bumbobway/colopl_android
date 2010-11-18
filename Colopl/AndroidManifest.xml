@@ -10,15 +10,14 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-                <data android:scheme="colopl" android:host="mail.colopl.jp"/>
             </intent-filter>
             
            	<intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="colopl"/>
-
+                <data android:scheme="http" android:host="pl.colopl.jp"/>
+                <data android:scheme="http" android:host="colopl.jp"/>
 		    </intent-filter>
         </activity>
         
