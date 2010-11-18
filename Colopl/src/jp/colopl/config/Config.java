@@ -206,12 +206,28 @@ public class Config {
 		return getUrl("captcha");
 	}
 	
-	public String getUrlOfCheckIn() {
+	/*public String getUrlOfCheckIn() {
 		return addColonyParams(getUrl("checkIn"));
 	}
 	
 	public String getUrlOfCheckInLink() {
 		return getUrl("checkInLink");
+	}*/
+	
+	public String getUrlOfSingleCheckIn() {
+		return addColonyParams(getUrl("singleCheckinUrl"));
+	}
+	
+	public String getUrlOfSingleCheckInPost() {
+		return getUrl("singleCheckinPostUrl");
+	}
+	
+	public String getUrlOfMulticastCheckIn() {
+		return addColonyParams(getUrl("multicastCheckinUrl"));
+	}
+	
+	public String getUrlOfMulticastCheckInPost() {
+		return getUrl("multicastCheckinPostUrl");
 	}
 	
 	public String getUrlOfIsValidTicket() {

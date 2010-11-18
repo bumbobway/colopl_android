@@ -44,8 +44,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private boolean sentLocationData;
 	/* HTC Desireのバグ回避のため */
 	private WakeLock wakelock;
-	private String locationToken;
-	private String checkinUrl;
+	//private String locationToken;
+	//private String checkinUrl;
 
 	private static final int MENU_ID_HOME		= (Menu.FIRST + 1);
 	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 2);
@@ -81,50 +81,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
 				startActivity(intent);
 				return true;
-			} 			
-			else if (url.startsWith("colopl:")) {
-				
-				// TODO figure out how to use intent filter effectively here. 
-				// for now I am going to manually determine the proper action
-				
-//				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
-//				startActivity(intent);
-				
-				
-				// TODO test for error conditions here and use toast error codes
-				
-				Uri uri = Uri.parse(url);
-				String host = uri.getHost();
-				if (host.startsWith("checkin.")) {
-					if (isEmulator()) {
-						toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
-					} 
-					else {
-						locationToken = uri.getQueryParameter("locationToken");
-						
-						String checkinType = uri.getLastPathSegment();
-						String postUrl = "";
-						if (checkinType.compareTo("multicastCheckin") == 0) {
-							postUrl = getConfig().getMulticastCheckinPostUrl();
-						}
-						else {
-							postUrl = getConfig().getSingleCheckinPostUrl();
-						}
-						
-						if (postUrl.length() > 0)
-						{
-							// TODO find a cleaner way to replace this, use a regular expression to find the pattern of either last slash or {abc*}
-							// aka: postUrl.lastIndexOf('/') or postUrl.split(expr, max) 
-							checkinUrl = postUrl.replace("{locationToken}", locationToken);
-						}
-						// use the most recent checkinUrl, whether the above has failed or not
-						if (checkinUrl.length() > 0)
-						{
-							requestLocationUpdates();
-						}
-					}
-				}
-								
+			}else if (url.startsWith(getConfig().getUrlOfSingleCheckIn())) {
+				// 位置登録のwebリンクを押下した場合
+				if (isEmulator()) {
+					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
+				} else {
+					requestLocationUpdates();
+				} 							
 				return true;
 			}			
 
@@ -435,14 +398,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
 					postData.add(new BasicNameValuePair(getConfig().getAndroidTokenCookieName(), getConfig().generateToken()));
-					final String response = HTTP.post(checkinUrl, postData, cookie);
-					if (response.startsWith("http")) {
-						webView.loadUrl(response.trim());
-					} else {
-						progressDialog.dismiss();
-						webView.loadData(response, "text/html", "UTF-8");
-						toast(errorCode("4-7")+getString(R.string.system_error_occurred));
-					}
+					final String response = HTTP.post(getConfig().getUrlOfSingleCheckInPost(), postData, cookie);
+					progressDialog.dismiss();
+					webView.loadData(response, "text/html", "UTF-8");
 				}
 				progressDialog.dismiss();
 			}
