@@ -18,11 +18,10 @@ import android.os.Bundle;
 public class StartActivity extends ColoplActivity implements Runnable {
 
 	private int versionCode;
-	
-	@Override
+
+    @Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-	       
 		setContentView(R.layout.start);
 		new Thread(this).start();
 	}
@@ -58,30 +57,10 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			try { Thread.sleep(500); } catch(Exception e) {}
 		}
 		
-		
-//		final Uri uri;
-//		try {
-//			uri = getIntent().getData();
-//			if (uri.compareTo(Uri.EMPTY) != 0) {
-//				// TODO this isn't working right now. Kubo-san and I need to
-//				// work on the email registration function
-//
-//				 String fakeUri = "http://mail.pl.colopl.jp/?guid=ON&mkey=QOMK9L1HBfenZK0oQYNEDVSlIwZxKDfwUqruTT8k0_4";
-//				 HttpResponse response = HTTP.getResponse(fakeUri, null);
-//				 Header[] headers = response.getAllHeaders();
-//
-//				int i = 0;
-//				i++;
-//			}
-//		} catch (Exception e) {
-//			// id is required
-//			e.printStackTrace();
-//		}
-		
 		// バージョンチェック
 		try {
-			String packageName = getPackageName();
-			versionCode = getPackageManager().getPackageInfo(packageName, PackageManager.GET_META_DATA).versionCode;
+			String packegeName = getPackageName();
+			versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
 			if (getConfig().getMinimumVersion() > versionCode) {
 				finishAfterAlert(getString(R.string.version_error), getString(R.string.version_error_occurred));
 				return;
@@ -90,56 +69,44 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			finishAfterAlert(getString(R.string.error), getString(R.string.system_error_occurred));
 			return;
 		}
-		
+
+		// 認証（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
 		String cookie = getConfig().getSession().getSid();
 		boolean signedIn = false;
 		if (cookie != null) {
 			setCookie(getConfig().getCookieDomain(), getConfig().getSession().getName(), cookie);
+			boolean exceptionOccurred = false;
+			for (int i=0; i<3; i++) {
+				try {
+					signedIn = requestToGetColony();
+					if (signedIn) break;
+					try { Thread.sleep(500); } catch(Exception e) {}
+				} catch(ServerException e) {
+					exceptionOccurred = true;
+				}
+			}
+			if (!signedIn && exceptionOccurred) {
+				finishAfterAlert(getString(R.string.server_connection_error),
+								 getString(R.string.server_connection_error_occurred));
+				return;
+			}
 		}
 
-		// 認証（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
-//		String cookie = getConfig().getSession().getSid();
-//		boolean signedIn = false;
-//		if (cookie != null) {
-//			//setCookie(getConfig().getCookieDomain(), getConfig().getSession().getName(), cookie);
-//			boolean exceptionOccurred = false;
-//			for (int i=0; i<3; i++) {
-//				try {
-//					signedIn = requestToGetColony();
-//					if (signedIn) break;
-//					try { Thread.sleep(500); } catch(Exception e) {}
-//				} catch(ServerException e) {
-//					exceptionOccurred = true;
-//				}
-//			}
-//			if (!signedIn && exceptionOccurred) {
-//				finishAfterAlert(getString(R.string.server_connection_error),
-//								 getString(R.string.server_connection_error_occurred));
-//				return;
-//			}
-//		}
+		Intent intent = new Intent(this, MainActivity.class);
+		intent.putExtra("url", getConfig().getUrlOfTop());
+		startActivity(intent);
 		
-		//if (cookie != null)
-		{
-			Intent intent = new Intent(this, MainActivity.class);
-			String mainPage = getConfig().getStartUrl();
-			intent.putExtra("url", mainPage);
-			startActivity(intent);
-		}
-//		else
-//		{
-//			startActivity(new Intent(this, StartPageActivity.class));
-//		}
-
+		
 		// 認証結果で分岐
+		/*
 		dismissProgressDialog();
-//		if (signedIn) { // ログイン済み
-//			Intent intent = new Intent(this, MainActivity.class);
-//			intent.putExtra("url", getConfig().getUrlOfTop());
-//			startActivity(intent); 
-//		} else {        // ログインしていない
-//			startActivity(new Intent(this, AuthActivity.class));
-//		}
+		if (signedIn) { // ログイン済み
+			Intent intent = new Intent(this, MainActivity.class);
+			intent.putExtra("url", getConfig().getUrlOfTop());
+			startActivity(intent); 
+		} else {        // ログインしていない
+			startActivity(new Intent(this, AuthActivity.class));
+		}*/
 
 		finish();
 	}
@@ -179,7 +146,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	 * @return 設定情報
 	 */
 	private JSONObject getSettings() {
-		String settings = HTTP.get(Config.URL_SETTINGS, null);
+		String settings = HTTP.get(Config.URL_SETTINGS+"?ver="+versionCode, null);
 		if (settings != null) {
 			try {
 				return new JSONObject(settings);
