@@ -136,7 +136,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		menu.clear();
 		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);
 		String currentUrl = webView.getOriginalUrl();
-		String startUrl = getConfig().getStartUrl();
+		String startUrl = getConfig().getUrlOfStart();
 		if (currentUrl.contentEquals(startUrl))
 			menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
 		else			
@@ -184,7 +184,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			}
 			return true;
 		case MENU_ID_HOME:
-			String home = getConfig().getStartUrl();
+			String home = getConfig().getUrlOfStart();
 			webView.loadUrl(home);
 			return true;
 		case MENU_ID_CHECK_IN:
@@ -196,7 +196,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		case MENU_ID_SIGN_OUT:
 			getConfig().getSession().signOut();
 			finish();
-			startActivity(new Intent(this, AuthActivity.class));
 			return true;
 		}
 		return super.onOptionsItemSelected(item);

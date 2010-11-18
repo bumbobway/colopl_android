@@ -99,7 +99,7 @@ public class StartPageActivity extends ColoplActivity {
 		});
 		
 		
-		String startUrl = getConfig().getStartUrl();
+		String startUrl = getConfig().getUrlOfStart();
 		webView.loadUrl(startUrl);
 	}
 

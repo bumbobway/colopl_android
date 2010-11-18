@@ -8,7 +8,6 @@ import jp.colopl.util.HTTP;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
-import org.json.JSONObject;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -232,20 +231,6 @@ abstract class ColoplActivity extends Activity {
 	}
 	
 	/**
-	 * 発生したエラーの内容をサーバに送る
-	 * @param response サーバで発生したエラー情報
-	 * @param exception クライアントで発生した例外情報
-	 */
-	protected void sendError(String response, Exception exception) {
-		List<NameValuePair> postData = new ArrayList<NameValuePair>(4);
-		postData.add(new BasicNameValuePair("url", ""));
-		postData.add(new BasicNameValuePair("message", response));
-		postData.add(new BasicNameValuePair("exception", exception.toString()));
-		postData.add(new BasicNameValuePair("version", getVersionNumber()));
-		HTTP.post(Config.URL_SEND_ERROR, postData, null);
-	}
-	
-	/**
 	 * アプリのバージョン番号を取得する
 	 * @return アプリのバージョン番号
 	 */
@@ -260,36 +245,4 @@ abstract class ColoplActivity extends Activity {
     	}
     	return versionName;
     }
-	
-	/**
-	 * コロニーのセット
-	 * 
-	 * @param  param URLに付与するGETパラメーター
-	 * @return true:成功 / false:失敗
-	 */
-	public boolean requestToGetColony() throws ServerException {
-		String cookie = getConfig().getSession().getName() + "=" + getConfig().getSession().getSid();
-		String contents = HTTP.get(getConfig().getUrlOfGetColony(), cookie);
-		if (contents == null) {
-			throw new ServerException();
-		}
-
-		try {
-			JSONObject json = new JSONObject(contents);
-			if (json != null && json.getString("result").equals("ok")) {
-				int id = json.getInt("id");
-				String uid = json.getString("uid");
-				if (id != 0 && uid != null) {
-					getConfig().getColony().setId(id);
-					getConfig().getColony().setUid(uid);
-					return true;
-				}
-			} else {
-				return false; // Platformにログインしていない
-			}
-		} catch(Exception e) {
-			throw new ServerException();
-		}
-		return false;
-	}
 }
