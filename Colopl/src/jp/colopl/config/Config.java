@@ -79,6 +79,10 @@ public class Config {
 		return prefs.getString("androidTokenCookieName", null);
 	}
 	
+	public String getBaseUrl() {
+		return getUrl("baseUrl");
+	}
+	
 	public String getUrlOfStart() {
 		return getUrl("startUrl");
 	}
@@ -133,6 +137,7 @@ public class Config {
 			// Application validation settings
 			prefs.edit().putInt("requiredVersion", Integer.valueOf(settings.getString("requiredVersion"))).commit();
 			prefs.edit().putString("androidTokenCookieName", settings.getString("androidTokenCookieName")).commit();
+			prefs.edit().putString("sessionName", settings.getString("authenticationCookieName")).commit();
 			prefs.edit().putString("settingsUriAccessTime", settings.getString("time")).commit();
 			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();
 			
@@ -143,6 +148,7 @@ public class Config {
 			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("wait"))).commit();
 
 			// URL Settings
+			prefs.edit().putString("baseUrl", settings.getJSONObject("urlSetting").getString("baseUrl")).commit();
 			prefs.edit().putString("startUrl", settings.getJSONObject("urlSetting").getString("startUrl")).commit();
 			prefs.edit().putString("upgradeUrl", settings.getJSONObject("urlSetting").getString("upgradeUrl")).commit();
 			prefs.edit().putString("singleCheckinUrl", settings.getJSONObject("urlSetting").getString("singleCheckinUrl")).commit();

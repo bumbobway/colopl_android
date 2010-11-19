@@ -70,8 +70,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		public void onLoadResource(WebView wv, String url){
 			
 		}
-		 
-		
+	
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {			
 			
@@ -102,6 +101,17 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 			return false;
 		}
+
+		@Override
+		public void onPageFinished(WebView view, String url) {
+			super.onPageFinished(view, url);
+			// 認証クッキーの取得
+			String cookie = getCookie(getConfig().getCookieDomain(), getConfig().getSession().getName());
+			if (cookie != null) {
+				getConfig().getSession().setSid(cookie);
+			}
+		}
+		
 	}
 
 	// 画面作成時に実行
@@ -307,9 +317,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		if (allowMockLocation()) return;
 
 		float accuracy = location.getAccuracy();
-		if (accuracy > getConfig().getValidLocationAccuracy()) return;
-
-		if ((System.currentTimeMillis() - location.getTime()) > getConfig().getValidLocationTimestamp()) return;
+		
+		// TODO: 見直し
+		//if (accuracy > getConfig().getValidLocationAccuracy()) return;
+		//if ((System.currentTimeMillis() - location.getTime()) > getConfig().getValidLocationTimestamp()) return;
 
 		locations.add(location);
 
@@ -370,14 +381,18 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					progressDialog.dismiss();
 					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
 				} else {
-					String cookie = getConfig().getSession().getName()+"="+getConfig().getSession().getSid();
+					List<String> cookies = new ArrayList<String>();
+					cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+					cookies.add(getConfig().getSession().getName()+"="+getConfig().getSession().getSid());
+					
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
-					postData.add(new BasicNameValuePair(getConfig().getAndroidTokenCookieName(), getConfig().generateToken()));
-					final String response = HTTP.post(checkinUrl, postData, cookie);
-					String pageData = response.replace("#", "%23").replace("%", "%25").replace("\\", "%27").replace("?", "%3f");
+					// POSTパラメータだとリダイレクト先でトークンを拾えないのでクッキーにセット
+					//postData.add(new BasicNameValuePair(getConfig().getAndroidTokenCookieName(), getConfig().generateToken()));
+					final String response = HTTP.post(checkinUrl, postData, cookies);
+					String pageData = response;//.replace("#", "%23").replace("%", "%25").replace("\\", "%27").replace("?", "%3f");
 					progressDialog.dismiss();
-					webView.loadData(pageData, "text/html", "UTF-8");
+					webView.loadDataWithBaseURL(getConfig().getBaseUrl(), pageData, "text/html", "UTF-8", null);
 				}
 				progressDialog.dismiss();
 			}

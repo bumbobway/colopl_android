@@ -99,7 +99,7 @@ public class HTTP {
 	 * @param postData 送信データ
 	 * @return 取得コンテンツ
 	 */
-	public static String post(String url, List<NameValuePair> postData, String cookie) {
+	public static String post(String url, List<NameValuePair> postData, List<String> cookies) {
 		HttpClient httpclient = new DefaultHttpClient();
 		httpclient.getParams().setParameter(CoreProtocolPNames.USE_EXPECT_CONTINUE, false);
 		HttpParams httpParams = httpclient.getParams();
@@ -107,8 +107,8 @@ public class HTTP {
 		HttpConnectionParams.setSoTimeout(httpParams, READ_TIMEOUT);
 		HttpProtocolParams.setUserAgent(httpParams, "Android");
 		HttpPost httpPost = new HttpPost(url);
-		if (cookie != null) {
-			httpPost.setHeader("Cookie", cookie);
+		for (String cookie : cookies) {
+			httpPost.addHeader("Cookie", cookie);
 		}
 
 		try {
