@@ -18,18 +18,11 @@ public class Config {
 	
 	private Context context;
 	
-	private Colony colony;
-	
 	private Session session;
 	
 	public Config(Context context) {
 		this.context = context;
-		colony = new Colony(context);
 		session = new Session(context);
-	}
-	
-	public Colony getColony() {
-		return colony;
 	}
 	
 	public Session getSession() {

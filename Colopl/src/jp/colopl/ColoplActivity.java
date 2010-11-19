@@ -6,9 +6,6 @@ import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.content.pm.PackageManager.NameNotFoundException;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
@@ -225,20 +222,4 @@ abstract class ColoplActivity extends Activity {
 	public boolean allowMockLocation() {
 		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
 	}
-	
-	/**
-	 * アプリのバージョン番号を取得する
-	 * @return アプリのバージョン番号
-	 */
-	private String getVersionNumber(){
-    	String versionName = "Version:";
-    	PackageManager pm = this.getApplicationContext().getPackageManager();
-    	try {
-    		PackageInfo info = pm.getPackageInfo(this.getApplicationContext().getPackageName(), PackageManager.GET_META_DATA);
-    		versionName += info.versionName;
-    	} catch (NameNotFoundException e) {
-    		versionName += "-1";
-    	}
-    	return versionName;
-    }
 }
