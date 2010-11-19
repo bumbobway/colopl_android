@@ -72,7 +72,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		
 
 		Intent intent = new Intent(this, MainActivity.class);
-		if (getConfig().getMinimumVersion() > versionCode) {
+		if (getConfig().getRequiredVersion() > versionCode) {
 			intent.putExtra("url", getConfig().getUrlOfUpgrade());
 		} else {
 			// メールから起動した時

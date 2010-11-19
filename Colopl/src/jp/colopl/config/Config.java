@@ -30,9 +30,9 @@ public class Config {
 	}
 	
 	// アプリが動作する最低限のバージョン
-	public int getMinimumVersion() {
+	public int getRequiredVersion() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getInt("requiredVersionString", 0);
+		return prefs.getInt("requiredVersion", 0);
 	}
 	
 	// クッキーを有効にするドメイン
@@ -131,7 +131,7 @@ public class Config {
 			if (time < 1278509264436L) return false;
 			
 			// Application validation settings
-			prefs.edit().putFloat("requiredVersionString", Float.valueOf(settings.getString("requiredVersion"))).commit();
+			prefs.edit().putInt("requiredVersion", Integer.valueOf("16")).commit();
 			prefs.edit().putString("androidTokenCookieName", settings.getString("androidTokenCookieName")).commit();
 			prefs.edit().putString("settingsUriAccessTime", settings.getString("time")).commit();
 			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();
