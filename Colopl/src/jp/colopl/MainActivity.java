@@ -44,8 +44,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private boolean sentLocationData;
 	/* HTC Desireのバグ回避のため */
 	private WakeLock wakelock;
-	//private String locationToken;
-	//private String checkinUrl;
+	private String checkinUrl;
 
 	private static final int MENU_ID_HOME		= (Menu.FIRST + 1);
 	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 2);
@@ -86,6 +85,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
 				} else {
+					checkinUrl = getConfig().getUrlOfSingleCheckInPost() + url.replace(getConfig().getUrlOfSingleCheckIn(), "");
 					requestLocationUpdates();
 				} 							
 				return true;
@@ -94,6 +94,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
 				} else {
+					checkinUrl = getConfig().getUrlOfMulticastCheckInPost() + url.replace(getConfig().getUrlOfMulticastCheckIn(), "");
 					requestLocationUpdates();
 				} 							
 				return true;
@@ -199,7 +200,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			//TODO check if main page, then do multicast checkin, else do single checkin.
 			return true;
 		case MENU_ID_MENU:
-			webView.loadUrl("javascript:(showMenu())()"); 
+			webView.loadUrl("javascript:showMenu()"); 
 			return true;			
 		case MENU_ID_SIGN_OUT:
 			getConfig().getSession().signOut();
@@ -373,10 +374,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
 					postData.add(new BasicNameValuePair(getConfig().getAndroidTokenCookieName(), getConfig().generateToken()));
-					// TODO: まとめて位置登録の処理を追加
-					final String response = HTTP.post(getConfig().getUrlOfSingleCheckInPost(), postData, cookie);
+					final String response = HTTP.post(checkinUrl, postData, cookie);
+					String pageData = response.replace("#", "%23").replace("%", "%25").replace("\\", "%27").replace("?", "%3f");
 					progressDialog.dismiss();
-					webView.loadData(response, "text/html", "UTF-8");
+					webView.loadData(pageData, "text/html", "UTF-8");
 				}
 				progressDialog.dismiss();
 			}

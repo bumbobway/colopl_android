@@ -131,7 +131,7 @@ public class Config {
 			if (time < 1278509264436L) return false;
 			
 			// Application validation settings
-			prefs.edit().putInt("requiredVersion", Integer.valueOf("16")).commit();
+			prefs.edit().putInt("requiredVersion", Integer.valueOf(settings.getString("requiredVersion"))).commit();
 			prefs.edit().putString("androidTokenCookieName", settings.getString("androidTokenCookieName")).commit();
 			prefs.edit().putString("settingsUriAccessTime", settings.getString("time")).commit();
 			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();
