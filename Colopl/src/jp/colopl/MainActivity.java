@@ -27,7 +27,9 @@ import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.Window;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
+import android.webkit.WebHistoryItem;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -190,9 +192,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public boolean onOptionsItemSelected(MenuItem item) {
 		switch (item.getItemId()) {
 		case MENU_ID_BACK:
-			if (webView.canGoBack()) {
-				webView.goBack();
-			}
+			handleBack();
 			return true;
 		case MENU_ID_RELOAD:
 			webView.reload();
@@ -352,14 +352,40 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
 		if (keyCode == KeyEvent.KEYCODE_BACK) {		
 			// 戻るボタン押下時
-			if (webView.canGoBack()) {
-				webView.goBack();
-			} else {
-				finish();
-			}
+			handleBack();
 			return true;
 		}
 		return super.onKeyDown(keyCode, event);
+	}
+	private void handleBack() {
+		if (webView.canGoBack()) {
+			String backUrl = null;
+			WebBackForwardList history = webView.copyBackForwardList();
+			if (history != null) {
+				int idx = history.getCurrentIndex();
+				WebHistoryItem historyItem = history.getItemAtIndex(idx - 1);
+				backUrl = historyItem.getUrl();
+			}
+			
+			if (backUrl != null) {
+				String singleCheckin = getConfig().getUrlOfSingleCheckIn();
+				String multiCheckin = getConfig().getUrlOfMulticastCheckIn();
+				
+				if (backUrl.startsWith(singleCheckin)){
+					webView.loadUrl(singleCheckin);
+				}
+				else if (backUrl.startsWith(multiCheckin)){
+					webView.loadUrl(multiCheckin);
+				}
+				else
+				{
+					webView.goBack();
+				}
+				
+			}
+		} else {
+			finish();
+		}
 	}
 
 	// 位置情報をサーバーに送信
