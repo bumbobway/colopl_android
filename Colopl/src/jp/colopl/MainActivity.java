@@ -376,11 +376,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				String singleCheckin = getConfig().getUrlOfSingleCheckIn();
 				String multiCheckin = getConfig().getUrlOfMulticastCheckIn();
 				
-				if (backUrl.startsWith(singleCheckin)){
-					webView.loadUrl(singleCheckin);
-				}
-				else if (backUrl.startsWith(multiCheckin)){
+				if (backUrl.startsWith(multiCheckin)){
 					webView.loadUrl(multiCheckin);
+				} else if (backUrl.startsWith(singleCheckin)){
+					webView.loadUrl(singleCheckin);
 				}
 				else
 				{
