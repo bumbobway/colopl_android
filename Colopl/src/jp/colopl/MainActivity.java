@@ -208,11 +208,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			webView.loadUrl(home);
 			return true;
 		case MENU_ID_CHECK_IN:
+			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
+			/*
 			if (webView.getUrl().startsWith(getConfig().getBaseUrl())) {
 				webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
 			} else {
 				webView.loadUrl(getConfig().getUrlOfSingleCheckIn());
-			}
+			}*/
 			return true;
 		case MENU_ID_MENU:
 			webView.loadUrl("javascript:showMenu()"); 
@@ -377,12 +379,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				String multiCheckin = getConfig().getUrlOfMulticastCheckIn();
 				
 				if (backUrl.startsWith(multiCheckin)){
-					webView.loadUrl(multiCheckin);
+					webView.loadUrl(backUrl);
 				} else if (backUrl.startsWith(singleCheckin)){
-					webView.loadUrl(singleCheckin);
-				}
-				else
-				{
+					webView.loadUrl(backUrl);
+				} else {
 					webView.goBack();
 				}
 				
