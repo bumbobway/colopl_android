@@ -11,12 +11,15 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.util.List;
 import javax.net.ssl.HttpsURLConnection;
+
+import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.HttpPost;
+import org.apache.http.client.params.ClientPNames;
 import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.params.CoreProtocolPNames;
 import org.apache.http.params.HttpConnectionParams;
@@ -101,6 +104,8 @@ public class HTTP {
 	 */
 	public static String post(String url, List<NameValuePair> postData, List<String> cookies) {
 		HttpClient httpclient = new DefaultHttpClient();
+		// オートリダイレクトオフ
+		httpclient.getParams().setBooleanParameter(ClientPNames.HANDLE_REDIRECTS, false);
 		httpclient.getParams().setParameter(CoreProtocolPNames.USE_EXPECT_CONTINUE, false);
 		HttpParams httpParams = httpclient.getParams();
 		HttpConnectionParams.setConnectionTimeout(httpParams, CONNECT_TIMEOUT);
@@ -116,6 +121,11 @@ public class HTTP {
 			HttpResponse response = httpclient.execute(httpPost);
 			if (response != null) {
 				HttpEntity entity = response.getEntity();
+				Header header = response.getFirstHeader("Location");
+				// リダイレクトの場合、リダイレクト先のアドレスをリターン
+				if (header != null) {
+					return header.getValue();
+				}
 				if (entity != null) {
 					return getStreamContents(entity.getContent());
 				}

@@ -316,9 +316,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public void onLocationChanged(Location location) {
 		if (allowMockLocation()) return;
 
-		float accuracy = location.getAccuracy();
-		
-		// TODO: 見直し
+		// 不要。サーバ側でチェック済み
+		//float accuracy = location.getAccuracy();
 		//if (accuracy > getConfig().getValidLocationAccuracy()) return;
 		//if ((System.currentTimeMillis() - location.getTime()) > getConfig().getValidLocationTimestamp()) return;
 
@@ -387,12 +386,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
-					// POSTパラメータだとリダイレクト先でトークンを拾えないのでクッキーにセット
-					//postData.add(new BasicNameValuePair(getConfig().getAndroidTokenCookieName(), getConfig().generateToken()));
 					final String response = HTTP.post(checkinUrl, postData, cookies);
-					String pageData = response;//.replace("#", "%23").replace("%", "%25").replace("\\", "%27").replace("?", "%3f");
 					progressDialog.dismiss();
-					webView.loadDataWithBaseURL(getConfig().getBaseUrl(), pageData, "text/html", "UTF-8", null);
+					if (response.startsWith("http://")) {
+						webView.loadUrl(response);
+						return;
+					}
+					webView.loadDataWithBaseURL(getConfig().getBaseUrl(), response, "text/html", "UTF-8", null);
 				}
 				progressDialog.dismiss();
 			}
