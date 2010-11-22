@@ -95,12 +95,20 @@ public class Config {
 		return getUrl("singleCheckinUrl");
 	}
 	
+	public String getUrlOfSingleCheckInLink() {
+		return getUrl("singleCheckinLinkUrl");
+	}
+	
 	public String getUrlOfSingleCheckInPost() {
 		return getUrl("singleCheckinPostUrl");
 	}
 	
 	public String getUrlOfMulticastCheckIn() {
 		return getUrl("multicastCheckinUrl");
+	}
+	
+	public String getUrlOfMulticastCheckInLink() {
+		return getUrl("multicastCheckinLinkUrl");
 	}
 	
 	public String getUrlOfMulticastCheckInPost() {
@@ -152,8 +160,10 @@ public class Config {
 			prefs.edit().putString("startUrl", settings.getJSONObject("urlSetting").getString("startUrl")).commit();
 			prefs.edit().putString("upgradeUrl", settings.getJSONObject("urlSetting").getString("upgradeUrl")).commit();
 			prefs.edit().putString("singleCheckinUrl", settings.getJSONObject("urlSetting").getString("singleCheckinUrl")).commit();
+			prefs.edit().putString("singleCheckinLinkUrl", settings.getJSONObject("urlSetting").getString("singleCheckinLinkUrl")).commit();
 			prefs.edit().putString("singleCheckinPostUrl", settings.getJSONObject("urlSetting").getString("singleCheckinPostUrl")).commit();
 			prefs.edit().putString("multicastCheckinUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinUrl")).commit();
+			prefs.edit().putString("multicastCheckinLinkUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinLinkUrl")).commit();
 			prefs.edit().putString("multicastCheckinPostUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinPostUrl")).commit();
 			
 		} catch (Exception e) {
