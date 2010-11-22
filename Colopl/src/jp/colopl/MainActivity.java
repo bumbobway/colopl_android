@@ -79,26 +79,25 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
 				startActivity(intent);
 				return true;
-			} else if (url.startsWith(getConfig().getUrlOfSingleCheckIn())) {
+			} else if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
 				} else {
-					checkinUrl = getConfig().getUrlOfSingleCheckInPost() + url.replace(getConfig().getUrlOfSingleCheckIn(), "");
+					checkinUrl = getConfig().getUrlOfSingleCheckInPost() + url.replace(getConfig().getUrlOfSingleCheckInLink(), "");
 					requestLocationUpdates();
 				} 							
 				return true;
-			} else if (url.startsWith(getConfig().getUrlOfMulticastCheckIn())) {
+			} else if (url.startsWith(getConfig().getUrlOfMulticastCheckInLink())) {
 				// まとめて位置登録のwebリンクを押下した場合
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
 				} else {
-					checkinUrl = getConfig().getUrlOfMulticastCheckInPost() + url.replace(getConfig().getUrlOfMulticastCheckIn(), "");
+					checkinUrl = getConfig().getUrlOfMulticastCheckInPost() + url.replace(getConfig().getUrlOfMulticastCheckInLink(), "");
 					requestLocationUpdates();
 				} 							
 				return true;
 			}
-
 			return false;
 		}
 
@@ -153,21 +152,23 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	@Override
 	public boolean onPrepareOptionsMenu(Menu menu) {
 		menu.clear();
-		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);
-		String currentUrl = webView.getOriginalUrl();
-		String startUrl = getConfig().getUrlOfStart();
-		if (currentUrl.contentEquals(startUrl))
-			menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
-		else			
-			menu.add(Menu.NONE, MENU_ID_MENU,  		Menu.NONE, R.string.menu).setIcon(R.drawable.menu);
+		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);		
+		menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
+	
+		// TODO: JS関数があればenable、なければdisable
+		menu.add(Menu.NONE, MENU_ID_MENU,  		Menu.NONE, R.string.menu).setIcon(R.drawable.menu);
 
 		menu.add(Menu.NONE, MENU_ID_BACK,	  	Menu.NONE, R.string.back).setIcon(R.drawable.back);
 		menu.add(Menu.NONE, MENU_ID_RELOAD,	  	Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
 		menu.add(Menu.NONE, MENU_ID_FORWARD, 	Menu.NONE, R.string.forward).setIcon(R.drawable.forward);
-	
-		
 		if (Config.debuggable) {
 			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
+		}
+		
+		MenuItem checkinButton = menu.findItem(MENU_ID_CHECK_IN);
+		if (webView.getUrl().startsWith(getConfig().getUrlOfMulticastCheckIn())
+				|| webView.getUrl().startsWith(getConfig().getUrlOfSingleCheckIn())) {
+			checkinButton.setEnabled(false);
 		}
 		
 		MenuItem backButton = menu.findItem(MENU_ID_BACK);
@@ -207,7 +208,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			webView.loadUrl(home);
 			return true;
 		case MENU_ID_CHECK_IN:
-			//TODO check if main page, then do multicast checkin, else do single checkin.
+			if (webView.getUrl().startsWith(getConfig().getBaseUrl())) {
+				webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
+			} else {
+				webView.loadUrl(getConfig().getUrlOfSingleCheckIn());
+			}
 			return true;
 		case MENU_ID_MENU:
 			webView.loadUrl("javascript:showMenu()"); 
