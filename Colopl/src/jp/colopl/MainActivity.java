@@ -264,7 +264,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		wakelock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, this.getClass().getName());
 		wakelock.acquire();
 		for (String provider : providers) {
-			locationManager.requestLocationUpdates(provider, 5000, 1, this);
+			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
 		
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
