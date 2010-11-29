@@ -81,6 +81,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		} else {
 			// メールから起動した時
 			if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
+				intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 				intent.putExtra("url", getIntent().getDataString());
 			} else {
 				intent.putExtra("url", getConfig().getUrlOfStart());
