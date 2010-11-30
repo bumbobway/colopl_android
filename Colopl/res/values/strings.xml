@@ -16,7 +16,7 @@
     <string name="cancel">キャンセル</string>
     <string name="cont">続ける</string>
     <string name="app_name">コロプラ+</string>
-    <string name="app_name_long">コロニーな生活☆PLUS</string>
+    <!-- <string name="app_name_long">コロニーな生活☆PLUS</string> -->
     <string name="build">建設</string>
     <string name="error">エラー</string>
     <string name="network_error">ネットワークエラー</string>
