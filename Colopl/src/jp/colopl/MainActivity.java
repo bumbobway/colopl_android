@@ -217,7 +217,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			}*/
 			return true;
 		case MENU_ID_MENU:
-			webView.loadUrl("javascript:showMenu()"); 
+			webView.loadUrl("javascript:toggleMenu()"); 
 			return true;			
 		case MENU_ID_SIGN_OUT:
 			getConfig().getSession().signOut();
