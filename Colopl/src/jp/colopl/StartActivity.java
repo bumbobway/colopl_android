@@ -67,7 +67,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		}
 
 		// 古いクッキーを削除
-		setCookie(getConfig().getCookieDomain(), "androidRequestToken", "");
+		setCookie(getConfig().getCookieDomain(), "androidRequestToken", null);
 		
 		// 認証（確実に永続化する為、ファイルに保存したクッキーの値を常に利用）
 		String cookie = getConfig().getSession().getSid();
