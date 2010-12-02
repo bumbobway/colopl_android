@@ -24,7 +24,6 @@ import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.params.CoreProtocolPNames;
 import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
-import org.apache.http.params.HttpProtocolParams;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
@@ -65,7 +64,7 @@ public class HTTP {
 		}
 		return null;
 	}
-
+	
 	/**
 	 * URLからHTTP経由でコンテンツを取得
 	 * 
@@ -77,7 +76,6 @@ public class HTTP {
 		try {
 			boolean isSSL = url.startsWith("https://");
 			URLConnection http = new URL(url).openConnection();
-			http.setRequestProperty("User-Agent", "Android");
 			(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).setRequestMethod("GET");
 			http.setUseCaches(false);
 			http.setConnectTimeout(CONNECT_TIMEOUT);
@@ -110,7 +108,6 @@ public class HTTP {
 		HttpParams httpParams = httpclient.getParams();
 		HttpConnectionParams.setConnectionTimeout(httpParams, CONNECT_TIMEOUT);
 		HttpConnectionParams.setSoTimeout(httpParams, READ_TIMEOUT);
-		HttpProtocolParams.setUserAgent(httpParams, "Android");
 		HttpPost httpPost = new HttpPost(url);
 		for (String cookie : cookies) {
 			httpPost.addHeader("Cookie", cookie);

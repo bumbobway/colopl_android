@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Bundle;
+import android.widget.ImageView;
 
 /**
  * アプリ起動時に実行するActivity
@@ -23,6 +24,10 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
+		if (isAUDevice()) {
+			ImageView img = (ImageView)findViewById(R.id.start_image);
+			img.setImageResource(R.drawable.start_au);
+		}
 		new Thread(this).start();
 	}
 

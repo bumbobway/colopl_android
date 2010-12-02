@@ -16,6 +16,8 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
 import android.widget.Toast;
 
 /**
@@ -221,5 +223,11 @@ abstract class ColoplActivity extends Activity {
 	 */
 	public boolean allowMockLocation() {
 		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
+	}
+	
+	public boolean isAUDevice() {
+		WebView webView = new WebView(this);
+		String agentString = webView.getSettings().getUserAgentString();
+		return agentString.matches(".*IS[0-9]{2}.*");
 	}
 }
