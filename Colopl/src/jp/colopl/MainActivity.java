@@ -111,6 +111,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			if (cookie != null) {
 				getConfig().getSession().setSid(cookie);
 			}
+			if (Config.debuggable) {
+				MainActivity.this.toast(url);
+			}
 		}
 		
 	}

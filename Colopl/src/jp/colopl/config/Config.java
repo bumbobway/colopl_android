@@ -14,7 +14,7 @@ public class Config {
 	public static boolean debuggable = false;
 	
 	// 設定情報を取得するURL ローカルでテストする時はサーバ側のAccessControlInterceptorを無効にすること
-	public static final String URL_SETTINGS = "http://chikara.colopl.jp/c/api/app/settings";
+	public static final String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
 	private Context context;
 	
