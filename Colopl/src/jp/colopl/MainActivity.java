@@ -70,7 +70,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private class webViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url){
-			
+			// 10分以上放置してリロードしたときにクッキー切れになるため
+			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 		}
 	
 		@Override
