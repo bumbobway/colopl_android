@@ -11,6 +11,9 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageView;
 
 /**
@@ -28,11 +31,30 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			ImageView img = (ImageView)findViewById(R.id.start_image);
 			img.setImageResource(R.drawable.start_au);
 		}
-		new Thread(this).start();
+		if (Config.debuggable) {
+			LayoutInflater factory = LayoutInflater.from(this);
+			final View entryView = factory.inflate(R.layout.dialog, null);
+			final EditText edit = (EditText) entryView.findViewById(R.id.dialog_text);
+			edit.setText(Config.URL_SETTINGS);
+			AlertDialog.Builder d =new AlertDialog.Builder(this);
+			d.setMessage("URL設定")
+			.setView(entryView)
+			.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+				@Override
+				public void onClick(DialogInterface dialog, int which) {
+					Config.URL_SETTINGS = edit.getText().toString();
+					new Thread(StartActivity.this).start();
+				}
+			}).create();
+			d.show();
+		} else {
+			new Thread(this).start();
+		}
 	}
 
 	@Override
 	public void run() {
+		try { Thread.sleep(2000); } catch(Exception e) {};
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、5秒待つ）
 		int times = 5;
 		for (int i=0; i<times; i++) {
