@@ -203,6 +203,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			handleBack();
 			return true;
 		case MENU_ID_RELOAD:
+			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 			webView.reload();
 			return true;
 		case MENU_ID_FORWARD:
