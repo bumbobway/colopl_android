@@ -78,7 +78,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {			
 			
 			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
-			if (url.startsWith("mailto:")) {
+			if (url.startsWith("tel:")) {
+				Intent intent = new Intent (Intent.ACTION_DIAL, Uri.parse(url));
+				startActivity(intent);
+				return true;
+			} else if (url.startsWith("mailto:")) {
 				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
 				startActivity(intent);
 				return true;
