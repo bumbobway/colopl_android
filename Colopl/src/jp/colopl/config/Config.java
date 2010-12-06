@@ -76,7 +76,7 @@ public class Config {
 	
 	public String getAndroidTokenCookieName() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("androidTokenCookieName", null);
+		return prefs.getString("smartphoneTokenCookieName", null);
 	}
 	
 	public String getBaseUrl() {
@@ -144,7 +144,7 @@ public class Config {
 			
 			// Application validation settings
 			prefs.edit().putInt("requiredVersion", Integer.valueOf(settings.getString("requiredVersion"))).commit();
-			prefs.edit().putString("androidTokenCookieName", settings.getString("androidTokenCookieName")).commit();
+			prefs.edit().putString("smartphoneTokenCookieName", settings.getString("smartphoneTokenCookieName")).commit();
 			prefs.edit().putString("sessionName", settings.getString("authenticationCookieName")).commit();
 			prefs.edit().putString("settingsUriAccessTime", settings.getString("time")).commit();
 			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();
