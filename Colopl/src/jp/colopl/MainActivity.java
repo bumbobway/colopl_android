@@ -152,24 +152,23 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
+		menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
+		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);		
+		menu.add(Menu.NONE, MENU_ID_FORWARD, 	Menu.NONE, R.string.forward).setIcon(R.drawable.forward);
+		
+		// TODO: JS関数があればenable、なければdisable
+		menu.add(Menu.NONE, MENU_ID_MENU,  		Menu.NONE, R.string.menu).setIcon(R.drawable.menu);
+		menu.add(Menu.NONE, MENU_ID_RELOAD,	  	Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
+		menu.add(Menu.NONE, MENU_ID_BACK,	  	Menu.NONE, R.string.back).setIcon(R.drawable.back);
+		if (Config.debuggable) {
+			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
+		}
+		
 		return super.onCreateOptionsMenu(menu); 
 	}
 
 	@Override
 	public boolean onPrepareOptionsMenu(Menu menu) {
-		menu.clear();
-		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);		
-		menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
-	
-		// TODO: JS関数があればenable、なければdisable
-		menu.add(Menu.NONE, MENU_ID_MENU,  		Menu.NONE, R.string.menu).setIcon(R.drawable.menu);
-
-		menu.add(Menu.NONE, MENU_ID_BACK,	  	Menu.NONE, R.string.back).setIcon(R.drawable.back);
-		menu.add(Menu.NONE, MENU_ID_RELOAD,	  	Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
-		menu.add(Menu.NONE, MENU_ID_FORWARD, 	Menu.NONE, R.string.forward).setIcon(R.drawable.forward);
-		if (Config.debuggable) {
-			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
-		}
 		
 		MenuItem checkinButton = menu.findItem(MENU_ID_CHECK_IN);
 		if (webView.getUrl().startsWith(getConfig().getUrlOfMulticastCheckIn())
