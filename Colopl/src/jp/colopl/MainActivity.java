@@ -76,17 +76,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {			
-			
 			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
-			if (url.startsWith("tel:")) {
-				Intent intent = new Intent (Intent.ACTION_DIAL, Uri.parse(url));
-				startActivity(intent);
-				return true;
-			} else if (url.startsWith("mailto:")) {
-				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
-				startActivity(intent);
-				return true;
-			} else if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
+			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
@@ -95,7 +86,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					requestLocationUpdates();
 				} 							
 				return true;
-			} else if (url.startsWith(getConfig().getUrlOfMulticastCheckInLink())) {
+			}
+			if (url.startsWith(getConfig().getUrlOfMulticastCheckInLink())) {
 				// まとめて位置登録のwebリンクを押下した場合
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
@@ -105,7 +97,21 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				} 							
 				return true;
 			}
-			return false;
+			// httpとhttps,javascript
+			if (url.startsWith("http") || url.startsWith("javascript:")) {
+				return false;
+			}
+			// 電話番号
+			if (url.startsWith("tel:")) {
+				Intent intent = new Intent (Intent.ACTION_DIAL, Uri.parse(url));
+				startActivity(intent);
+				return true;
+			} else {
+				// mail:とかmarket:その他インテント
+				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
+				startActivity(intent);
+				return true;
+			}
 		}
 
 		@Override
