@@ -27,7 +27,9 @@ import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.Window;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
+import android.webkit.WebHistoryItem;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
@@ -44,19 +46,17 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private boolean sentLocationData;
 	/* HTC Desireのバグ回避のため */
 	private WakeLock wakelock;
+	private String checkinUrl;
 
-	private static final int MENU_ID_TOP		= (Menu.FIRST + 1);
-	private static final int MENU_ID_MAIN		= (Menu.FIRST + 2);
-	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 3);
-	private static final int MENU_ID_HOOD		= (Menu.FIRST + 4);
-	private static final int MENU_ID_SPECIAL	= (Menu.FIRST + 5);
-	private static final int MENU_ID_SETTINGS	= (Menu.FIRST + 6);
-	private static final int MENU_ID_MARKET		= (Menu.FIRST + 7);
-	private static final int MENU_ID_BOARD		= (Menu.FIRST + 8);
-	private static final int MENU_ID_LINK		= (Menu.FIRST + 9);
-	private static final int MENU_ID_HELP		= (Menu.FIRST + 10);
-	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 11);
+	private static final int MENU_ID_HOME		= (Menu.FIRST + 1);
+	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 2);
+	private static final int MENU_ID_MENU		= (Menu.FIRST + 3);
+	private static final int MENU_ID_BACK		= (Menu.FIRST + 4);
+	private static final int MENU_ID_RELOAD		= (Menu.FIRST + 5);
+	private static final int MENU_ID_FORWARD	= (Menu.FIRST + 6);
+	private static final int MENU_ID_SIGN_OUT	= (Menu.FIRST + 7);
 
+	
 	/* Native Locationライブラリ */
 	static {
 		System.loadLibrary("location");
@@ -66,41 +66,74 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private native String getLocations();
 	// LocationManagerのインスタンス取得
 	private native Object getLocationService();
-	
+		
 	private class webViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url){
-			// クッキーにリクエスト時間をセット
-			// （リクエスト時間を出来る限り最新に保つ念の為。）
-			//setCookie(getConfig().getCookieDomain(), getConfig().getTokenName(), getConfig().generateToken());
+			// 10分以上放置してリロードしたときにクッキー切れになるため
+			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 		}
-
+	
 		@Override
-		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {
-			// クッキーにリクエスト時間をセット
-			setCookie(getConfig().getCookieDomain(), getConfig().getTokenName(), getConfig().generateToken());
-			if (url.startsWith("mailto:")) {
-				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
-				startActivity(intent);
-				return true;
-			} else if (url.startsWith(getConfig().getUrlOfCheckInLink())) {
+		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {			
+			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
+			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
 				if (isEmulator()) {
 					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
 				} else {
+					checkinUrl = getConfig().getUrlOfSingleCheckInPost() + url.replace(getConfig().getUrlOfSingleCheckInLink(), "");
 					requestLocationUpdates();
-				}
+				} 							
 				return true;
 			}
-			return false;
+			if (url.startsWith(getConfig().getUrlOfMulticastCheckInLink())) {
+				// まとめて位置登録のwebリンクを押下した場合
+				if (isEmulator()) {
+					toast(errorCode("4-1")+getString(R.string.emulator_is_not_allowed));
+				} else {
+					checkinUrl = getConfig().getUrlOfMulticastCheckInPost() + url.replace(getConfig().getUrlOfMulticastCheckInLink(), "");
+					requestLocationUpdates();
+				} 							
+				return true;
+			}
+			// httpとhttps,javascript
+			if (url.startsWith("http") || url.startsWith("javascript:")) {
+				return false;
+			}
+			// 電話番号
+			if (url.startsWith("tel:")) {
+				Intent intent = new Intent (Intent.ACTION_DIAL, Uri.parse(url));
+				startActivity(intent);
+				return true;
+			} else {
+				// mail:とかmarket:その他インテント
+				Intent intent = new Intent (Intent.ACTION_VIEW, Uri.parse(url));
+				startActivity(intent);
+				return true;
+			}
 		}
+
+		@Override
+		public void onPageFinished(WebView view, String url) {
+			super.onPageFinished(view, url);
+			// 認証クッキーの取得
+			String cookie = getCookie(getConfig().getCookieDomain(), getConfig().getSession().getName());
+			if (cookie != null) {
+				getConfig().getSession().setSid(cookie);
+			}
+			if (Config.debuggable) {
+				MainActivity.this.toast(url);
+			}
+		}
+		
 	}
 
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		setTitle(getString(R.string.app_name_long));
+		setTitle(getString(R.string.app_name));
 		Intent intent = getIntent();
 
 		getWindow().requestFeature(Window.FEATURE_PROGRESS);
@@ -112,75 +145,98 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new webViewClient());
 		webView.setWebChromeClient(new WebChromeClient() {
+			@Override
 			public void onProgressChanged(WebView view, int progress) {
 				MainActivity.this.setProgress(progress * 100);
 			}
 		});
-		webView.loadUrl(intent.getStringExtra("url"));
+		
+		String mainUrl = intent.getStringExtra("url");
+		String cookieDomain = getConfig().getCookieDomain();
+		String androidTokenCookieName = getConfig().getAndroidTokenCookieName();
+		String generateToken = getConfig().generateToken();
+		setCookie(cookieDomain, androidTokenCookieName, generateToken);
+		webView.loadUrl(mainUrl);
 	}
 
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-		menu.add(Menu.NONE, MENU_ID_TOP,	  Menu.NONE, R.string.top	  ).setIcon(R.drawable.top);
-		menu.add(Menu.NONE, MENU_ID_MAIN,	  Menu.NONE, R.string.main	  ).setIcon(R.drawable.main);
-		menu.add(Menu.NONE, MENU_ID_CHECK_IN, Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
-		menu.add(Menu.NONE, MENU_ID_HOOD,	  Menu.NONE, R.string.hood	  ).setIcon(R.drawable.hood);
-		menu.add(Menu.NONE, MENU_ID_SPECIAL,  Menu.NONE, R.string.special ).setIcon(R.drawable.special);
-		menu.add(Menu.NONE, MENU_ID_SETTINGS, Menu.NONE, R.string.settings);
-		menu.add(Menu.NONE, MENU_ID_MARKET,	  Menu.NONE, R.string.market  );
-		menu.add(Menu.NONE, MENU_ID_BOARD,	  Menu.NONE, R.string.board	  );
-		menu.add(Menu.NONE, MENU_ID_LINK,	  Menu.NONE, R.string.link	  );
-		menu.add(Menu.NONE, MENU_ID_HELP,	  Menu.NONE, R.string.help	  );
+		menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
+		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);		
+		menu.add(Menu.NONE, MENU_ID_FORWARD, 	Menu.NONE, R.string.forward).setIcon(R.drawable.forward);
+		
+		// TODO: JS関数があればenable、なければdisable
+		menu.add(Menu.NONE, MENU_ID_MENU,  		Menu.NONE, R.string.menu).setIcon(R.drawable.menu);
+		menu.add(Menu.NONE, MENU_ID_RELOAD,	  	Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
+		menu.add(Menu.NONE, MENU_ID_BACK,	  	Menu.NONE, R.string.back).setIcon(R.drawable.back);
 		if (Config.debuggable) {
 			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
 		}
+		
 		return super.onCreateOptionsMenu(menu); 
 	}
 
+	@Override
+	public boolean onPrepareOptionsMenu(Menu menu) {
+		
+		MenuItem checkinButton = menu.findItem(MENU_ID_CHECK_IN);
+		if (webView.getUrl().startsWith(getConfig().getUrlOfMulticastCheckIn())
+				|| webView.getUrl().startsWith(getConfig().getUrlOfSingleCheckIn())) {
+			checkinButton.setEnabled(false);
+		}
+		
+		MenuItem backButton = menu.findItem(MENU_ID_BACK);
+		if (backButton != null)
+		{
+			backButton.setEnabled(webView.canGoBack());
+		}
+
+		MenuItem forwardButton = menu.findItem(MENU_ID_FORWARD);
+		if (forwardButton != null)
+		{
+			forwardButton.setEnabled(webView.canGoForward());
+		}
+
+		
+		return super.onPrepareOptionsMenu(menu);
+	}
 	//メニューアイテム押下時に実行
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
 		switch (item.getItemId()) {
-			case MENU_ID_TOP:
-				webView.loadUrl(getConfig().getUrlOfTop());
-				return true;
-			case MENU_ID_MAIN:
-				webView.loadUrl(getConfig().getUrlOfMain());
-				return true;
-			case MENU_ID_CHECK_IN:
-				if (isEmulator()) {
-					toast(errorCode("4-2")+getString(R.string.emulator_is_not_allowed));
-				} else {
-					requestLocationUpdates();
-				}
-				return true;
-			case MENU_ID_HOOD:
-				webView.loadUrl(getConfig().getUrlOfHood());
-				return true;
-			case MENU_ID_SPECIAL:
-				webView.loadUrl(getConfig().getUrlOfSpecial());
-				return true;
-			case MENU_ID_SETTINGS:
-				webView.loadUrl(getConfig().getUrlOfSetting());
-				return true;
-			case MENU_ID_MARKET:
-				webView.loadUrl(getConfig().getUrlOfMarket());
-				return true;
-			case MENU_ID_BOARD:
-				webView.loadUrl(getConfig().getUrlOfBoard());
-				return true;
-			case MENU_ID_LINK:
-				webView.loadUrl(getConfig().getUrlOfLink());
-				return true;
-			case MENU_ID_HELP:
-				webView.loadUrl(getConfig().getUrlOfHelp());
-				return true;
-			case MENU_ID_SIGN_OUT:
-				getConfig().getSession().signOut();
-				finish();
-				startActivity(new Intent(this, AuthActivity.class));
-				return true;
+		case MENU_ID_BACK:
+			handleBack();
+			return true;
+		case MENU_ID_RELOAD:
+			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
+			webView.reload();
+			return true;
+		case MENU_ID_FORWARD:
+			if (webView.canGoForward()) {
+				webView.goForward();
+			}
+			return true;
+		case MENU_ID_HOME:
+			String home = getConfig().getUrlOfStart();
+			webView.loadUrl(home);
+			return true;
+		case MENU_ID_CHECK_IN:
+			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
+			/*
+			if (webView.getUrl().startsWith(getConfig().getBaseUrl())) {
+				webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
+			} else {
+				webView.loadUrl(getConfig().getUrlOfSingleCheckIn());
+			}*/
+			return true;
+		case MENU_ID_MENU:
+			webView.loadUrl("javascript:toggleMenu()"); 
+			return true;			
+		case MENU_ID_SIGN_OUT:
+			getConfig().getSession().signOut();
+			finish();
+			return true;
 		}
 		return super.onOptionsItemSelected(item);
 	}
@@ -210,6 +266,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			.setCancelable(true)
 			.setNeutralButton(R.string.ok,
 					new DialogInterface.OnClickListener() {
+						@Override
 						public void onClick(DialogInterface dialog, int whichButton){
 							dialog.dismiss();
 						}
@@ -221,7 +278,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		wakelock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, this.getClass().getName());
 		wakelock.acquire();
 		for (String provider : providers) {
-			locationManager.requestLocationUpdates(provider, 1000, 1, this);
+			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
 		
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
@@ -231,6 +288,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			public void run() {
 				// UIスレッドで実行
 				handler.post(new Runnable() {
+					@Override
 					public void run() {
 						if (locations.size() > 0) {
 							sendLocations();
@@ -242,12 +300,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 								.setCancelable(true)
 								.setNegativeButton(R.string.cancel,
 										new DialogInterface.OnClickListener() {
+											@Override
 											public void onClick(DialogInterface dialog, int whichButton){
 												dialog.dismiss();
 											}
 										}
 								).setNeutralButton(R.string.retry,
 										new DialogInterface.OnClickListener() {
+											@Override
 											public void onClick(DialogInterface dialog, int whichButton){
 												requestLocationUpdates();
 											}
@@ -263,6 +323,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		progressDialog.setIndeterminate(true);			
 		progressDialog.setMessage(getString(R.string.getting_loaction));
 		progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
+			@Override
 			public void onClick(DialogInterface dialog, int whichButton) {
 				timer.cancel();
 				removeLocationUpdates();
@@ -276,15 +337,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public void onLocationChanged(Location location) {
 		if (allowMockLocation()) return;
 
-		float accuracy = location.getAccuracy();
-		if (accuracy > getConfig().getValidLocationAccuracy()) return;
-
-		if ((System.currentTimeMillis() - location.getTime()) > getConfig().getValidLocationTimestamp()) return;
+		// 不要。サーバ側でチェック済み
+		//float accuracy = location.getAccuracy();
+		//if (accuracy > getConfig().getValidLocationAccuracy()) return;
+		//if ((System.currentTimeMillis() - location.getTime()) > getConfig().getValidLocationTimestamp()) return;
 
 		locations.add(location);
 
-		if (locations.size() >= 5 
-				|| (System.currentTimeMillis() - pressedLocationButtonAt) > getConfig().getCheckInWait()) {
+		if ((System.currentTimeMillis() - pressedLocationButtonAt) > getConfig().getCheckInWait()) {
 			timer.cancel();
 			sendLocations();
 		}
@@ -311,16 +371,39 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// キー押下時
 	@Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
-		if (keyCode == KeyEvent.KEYCODE_BACK) {
+		if (keyCode == KeyEvent.KEYCODE_BACK) {		
 			// 戻るボタン押下時
-			if (webView.canGoBack()) {
-				webView.goBack();
-			} else {
-				finish();
-			}
+			handleBack();
 			return true;
 		}
 		return super.onKeyDown(keyCode, event);
+	}
+	private void handleBack() {
+		if (webView.canGoBack()) {
+			String backUrl = null;
+			WebBackForwardList history = webView.copyBackForwardList();
+			if (history != null) {
+				int idx = history.getCurrentIndex();
+				WebHistoryItem historyItem = history.getItemAtIndex(idx - 1);
+				backUrl = historyItem.getUrl();
+			}
+			
+			if (backUrl != null) {
+				String singleCheckin = getConfig().getUrlOfSingleCheckIn();
+				String multiCheckin = getConfig().getUrlOfMulticastCheckIn();
+				
+				if (backUrl.startsWith(multiCheckin)){
+					webView.loadUrl(backUrl);
+				} else if (backUrl.startsWith(singleCheckin)){
+					webView.loadUrl(backUrl);
+				} else {
+					webView.goBack();
+				}
+				
+			}
+		} else {
+			finish();
+		}
 	}
 
 	// 位置情報をサーバーに送信
@@ -341,18 +424,19 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					progressDialog.dismiss();
 					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
 				} else {
-					String cookie = getConfig().getSession().getName()+"="+getConfig().getSession().getSid();
+					List<String> cookies = new ArrayList<String>();
+					cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+					cookies.add(getConfig().getSession().getName()+"="+getConfig().getSession().getSid());
+					
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 					postData.add(new BasicNameValuePair("location", getLocations()));
-					postData.add(new BasicNameValuePair(getConfig().getTokenName(), getConfig().generateToken()));
-					final String response = HTTP.post(getConfig().getUrlOfCheckIn(), postData, cookie);
-					if (response.startsWith("http")) {
-						webView.loadUrl(response.trim());
-					} else {
-						progressDialog.dismiss();
-						webView.loadData(response, "text/html", "UTF-8");
-						toast(errorCode("4-7")+getString(R.string.system_error_occurred));
+					final String response = HTTP.post(checkinUrl, postData, cookies);
+					progressDialog.dismiss();
+					if (response.startsWith("http://")) {
+						webView.loadUrl(response);
+						return;
 					}
+					webView.loadDataWithBaseURL(getConfig().getBaseUrl(), response, "text/html", "UTF-8", null);
 				}
 				progressDialog.dismiss();
 			}

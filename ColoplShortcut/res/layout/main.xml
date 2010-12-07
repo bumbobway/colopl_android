@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/LinearLayout01"
+	android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent" android:gravity="center"
+	android:background="@drawable/background">
+	<LinearLayout android:id="@+id/LinearLayout02" android:gravity="center" android:background="@drawable/top_bg_normal"
+		android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginLeft="20px"
+		android:layout_marginRight="20px" android:layout_marginBottom="5px" android:layout_marginTop="5px">
+	</LinearLayout>
+</LinearLayout>

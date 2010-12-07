@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
       package="jp.colopl"
-      android:versionCode="15"
-      android:versionName="1.1.5">
-    <uses-sdk android:minSdkVersion="3" />
+      android:versionCode="20"
+      android:versionName="2.0.0">
+    <uses-sdk android:minSdkVersion="4" />
     <application android:icon="@drawable/icon" android:label="@string/app_name" android:debuggable="false">
         <activity android:name=".StartActivity" android:label="@string/app_name" android:clearTaskOnLaunch="true"
                   android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar">
@@ -11,17 +11,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-        <activity android:name=".AuthActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
-        <activity android:name=".SignUpActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
-        <activity android:name=".SignInActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
-        <activity android:name=".TermsViewerActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
-        <activity android:name=".CreateColonyActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
-        <activity android:name=".ChangeDeviceActivity" android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar" />
-        <activity android:name=".MainActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
-        <activity android:name=".LocationStatusActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
-        <activity android:name=".ContactUsActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
-    </application>
+           	<intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" android:host="pl.colopl.jp"/>
+                <data android:scheme="http" android:host="colopl.jp"/>
+                <data android:scheme="http" android:host="stg.pl.colopl.jp"/>
+                <data android:scheme="http" android:host="stg.colopl.jp"/>
+		    </intent-filter>
+        </activity>        
+        <activity android:name=".MainActivity" android:configChanges="keyboardHidden|orientation" android:screenOrientation="portrait" android:theme="@style/customTheme" />
+	</application>
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>

@@ -15,8 +15,8 @@
     <string name="submit">送信</string>
     <string name="cancel">キャンセル</string>
     <string name="cont">続ける</string>
-    <string name="app_name">コロプラ</string>
-    <string name="app_name_long">コロニーな生活☆PLUS</string>
+    <string name="app_name">コロプラ+</string>
+    <!-- <string name="app_name_long">コロニーな生活☆PLUS</string> -->
     <string name="build">建設</string>
     <string name="error">エラー</string>
     <string name="network_error">ネットワークエラー</string>
@@ -28,7 +28,7 @@
     <string name="server_connection_error_occurred">サーバーとの通信に失敗しました。お手数ですが、時間をあけて再度実行して下さい。</string>
     <string name="location_error_title">位置情報取得失敗</string>
     <string name="cannot_access_location">位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。</string>
-    <string name="cannot_get_location">精度が低いため位置情報の取得に失敗しました。お手数ですが、場所移動して再度実行して下さい。</string>
+    <string name="cannot_get_location">精度が低いため位置情報の取得に失敗しました。お手数ですが、場所移動して再度実行して下さい。\n「設定」→「セキュリティ &amp; 位置登録」→「ワイヤレスネットワークを使用」のチェックをオンにすると位置情報がとれる場合があります。</string>
     <string name="getting_loaction">位置情報取得中</string>
     <string name="sending_loaction">位置情報送信中</string>
     <string name="sign_in">ログイン</string>
@@ -77,4 +77,10 @@
     <string name="error_code">エラーコード: %s</string>
     <string name="forget_password_information">パスワードを忘れてしまった場合はその旨と、コロニー番号・秘密の質問の答えを添えてchange@colopl.jpまでメールしてください。また、秘密の質問を忘れてしまった場合はその旨もお伝えください。\n誤って新しくコロニーを作成してしまった場合にはそのコロニー番号もお教えください。</string>
     <string name="forget_password">パスワードを忘れてしまった場合はこちら</string>
+<string name="user_agent">Android</string>
+<string name="back">前へ</string>
+<string name="forward">次へ</string>
+<string name="reload">リロード</string>
+<string name="home">マイパスポート</string>
+<string name="menu">メニュー</string>
 </resources>

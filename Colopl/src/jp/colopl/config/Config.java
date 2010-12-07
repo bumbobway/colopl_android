@@ -12,25 +12,17 @@ import android.preference.PreferenceManager;
 public class Config {
 	
 	public static boolean debuggable = false;
-	// 設定情報を取得するURL
-	public static final String URL_SETTINGS = "http://colopl.jp/s/c/smartphone/api/settings.json";
-	// エラー情報の送り先
-	public static final String URL_SEND_ERROR = "http://colopl.jp/s/c/smartphone/api/cliant/error";
+	
+	// 設定情報を取得するURL ローカルでテストする時はサーバ側のAccessControlInterceptorを無効にすること
+	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
 	private Context context;
-	
-	private Colony colony;
 	
 	private Session session;
 	
 	public Config(Context context) {
 		this.context = context;
-		colony = new Colony(context);
 		session = new Session(context);
-	}
-	
-	public Colony getColony() {
-		return colony;
 	}
 	
 	public Session getSession() {
@@ -38,9 +30,9 @@ public class Config {
 	}
 	
 	// アプリが動作する最低限のバージョン
-	public int getMinimumVersion() {
+	public int getRequiredVersion() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getInt("minimumVersion", 0);
+		return prefs.getInt("requiredVersion", 0);
 	}
 	
 	// クッキーを有効にするドメイン
@@ -73,12 +65,6 @@ public class Config {
 		return prefs.getInt("checkInWait", 0);
 	}
 	
-	// Request tokenのパラメーター名
-	public String getTokenName() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("tokenName", null);
-	}
-	
 	// Request tokenの生成
 	public String generateToken() {
 		try {
@@ -88,93 +74,45 @@ public class Config {
 		}
 	}
 	
-	// 引数のURLにTokenパラメーターを付与したものを返す
-	private String addToken(String url) {
-		return url += ((url.indexOf("?") == -1) ? "?" : "&") + getTokenName() + "=" + generateToken();
+	public String getAndroidTokenCookieName() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("smartphoneTokenCookieName", null);
 	}
 	
-	public String getUrlOfTop() {
-		return addColonyParams(getUrl("top"));
+	public String getBaseUrl() {
+		return getUrl("baseUrl");
 	}
 	
-	public String getUrlOfMain() {
-		return addColonyParams(getUrl("main"));
+	public String getUrlOfStart() {
+		return getUrl("startUrl");
 	}
 	
-	public String getUrlOfHood() {
-		return addColonyParams(getUrl("hood"));
+	public String getUrlOfUpgrade() {
+		return getUrl("upgradeUrl");
 	}
 	
-	public String getUrlOfSpecial() {
-		return addColonyParams(getUrl("special"));
+	public String getUrlOfSingleCheckIn() {
+		return getUrl("singleCheckinUrl");
 	}
 	
-	public String getUrlOfSetting() {
-		return addColonyParams(getUrl("setting"));
+	public String getUrlOfSingleCheckInLink() {
+		return getUrl("singleCheckinLinkUrl");
 	}
 	
-	public String getUrlOfMarket() {
-		return addColonyParams(getUrl("market"));
+	public String getUrlOfSingleCheckInPost() {
+		return getUrl("singleCheckinPostUrl");
 	}
 	
-	public String getUrlOfBoard() {
-		return addColonyParams(getUrl("board"));
+	public String getUrlOfMulticastCheckIn() {
+		return getUrl("multicastCheckinUrl");
 	}
 	
-	public String getUrlOfLink() {
-		return addColonyParams(getUrl("link"));
+	public String getUrlOfMulticastCheckInLink() {
+		return getUrl("multicastCheckinLinkUrl");
 	}
 	
-	public String getUrlOfHelp() {
-		return String.format(getUrlOfHelp(), colony.getId(), colony.getUid());
-	}
-	
-	public String getUrlOfJoin() {
-		return addToken(getUrl("join"));
-	}
-	
-	public String getUrlOfGetColony() {
-		return addToken(getUrl("getColony"));
-	}
-	
-	public String getUrlOfSignIn() {
-		return addToken(getUrl("signIn"));
-	}
-	
-	public String getUrlOfSignUp() {
-		return addToken(getUrl("signUp"));
-	}
-	
-	public String getUrlOfCaptcha() {
-		return getUrl("captcha");
-	}
-	
-	public String getUrlOfCheckIn() {
-		return addColonyParams(getUrl("checkIn"));
-	}
-	
-	public String getUrlOfCheckInLink() {
-		return getUrl("checkInLink");
-	}
-	
-	public String getUrlOfIsValidTicket() {
-		return addToken(getUrl("isValidTicket"));
-	}
-	
-	public String getUrlOfTerms() {
-		return addToken(getUrl("terms"));
-	}
-	
-	public String getUrlOfChangeDeviceStartsWith() {
-		return getUrl("changeDeviceStartsWith");
-	}
-	
-	public String getUrlOfChangeDeviceWithSettings() {
-		return addToken(getUrl("changeDeviceWithSettings"));
-	}
-	
-	public String getUrlOfChangeDeviceWithoutSettings() {
-		return addToken(getUrl("changeDeviceWithoutSettings"));
+	public String getUrlOfMulticastCheckInPost() {
+		return getUrl("multicastCheckinPostUrl");
 	}
 	
 	private String getUrl(String url) {
@@ -193,11 +131,6 @@ public class Config {
 		return (Config.debuggable && url.startsWith("https")) ? "http"+url.substring(5) : url;
 	}
 	
-	private String addColonyParams(String url) {
-		return url += ((url.indexOf("?") == -1) ? "?" : "&")
-			+"id="+String.valueOf(colony.getId())+"&uid="+String.valueOf(colony.getUid());
-	}
-	
 	/**
 	 * 引数の設定情報をフィールドにセット
 	 * 
@@ -208,29 +141,31 @@ public class Config {
 		try {
 			Long time = Long.parseLong(settings.getString("time"));
 			if (time < 1278509264436L) return false;
-
-			prefs.edit().putInt("validLocationAccuracy", Integer.valueOf(settings.getJSONObject("validLocation").getString("accuracy"))).commit();
-
-			prefs.edit().putInt("validLocationTimestamp", Integer.valueOf(settings.getJSONObject("validLocation").getString("timestamp"))).commit();
-
-			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkIn").getString("timeout"))).commit();
 			
-			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkIn").getString("wait"))).commit();
+			// Application validation settings
+			prefs.edit().putInt("requiredVersion", Integer.valueOf(settings.getString("requiredVersion"))).commit();
+			prefs.edit().putString("smartphoneTokenCookieName", settings.getString("smartphoneTokenCookieName")).commit();
+			prefs.edit().putString("sessionName", settings.getString("authenticationCookieName")).commit();
+			prefs.edit().putString("settingsUriAccessTime", settings.getString("time")).commit();
+			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();
+			
+			// Location Checkin specific settings
+			prefs.edit().putInt("validLocationAccuracy", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("accuracy"))).commit();
+			prefs.edit().putInt("validLocationTimestamp", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timestamp"))).commit();
+			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timeout"))).commit();
+			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("wait"))).commit();
 
-			prefs.edit().putInt("minimumVersion", Integer.valueOf(settings.getString("minimumVersion"))).commit();
-
-			prefs.edit().putString("sessionName", settings.getJSONObject("session").getString("name")).commit();
-			prefs.edit().putString("tokenName", settings.getJSONObject("token").getString("name")).commit();
-			prefs.edit().putString("cookieDomain", settings.getJSONObject("cookie").getString("domain")).commit();
-			JSONObject json = settings.getJSONObject("url");
-			String[] fields = {
-				"top", "main", "hood", "special", "setting", "market", "board", "link", "help", "join",
-				"getColony", "signIn", "signUp", "captcha", "checkIn", "checkInLink", "isValidTicket",
-				"terms", "changeDeviceStartsWith", "changeDeviceWithSettings", "changeDeviceWithoutSettings"
-			};
-			for (int i = 0; i < fields.length; i++) {
-				prefs.edit().putString(fields[i], json.getString(fields[i])).commit();
-			}
+			// URL Settings
+			prefs.edit().putString("baseUrl", settings.getJSONObject("urlSetting").getString("baseUrl")).commit();
+			prefs.edit().putString("startUrl", settings.getJSONObject("urlSetting").getString("startUrl")).commit();
+			prefs.edit().putString("upgradeUrl", settings.getJSONObject("urlSetting").getString("upgradeUrl")).commit();
+			prefs.edit().putString("singleCheckinUrl", settings.getJSONObject("urlSetting").getString("singleCheckinUrl")).commit();
+			prefs.edit().putString("singleCheckinLinkUrl", settings.getJSONObject("urlSetting").getString("singleCheckinLinkUrl")).commit();
+			prefs.edit().putString("singleCheckinPostUrl", settings.getJSONObject("urlSetting").getString("singleCheckinPostUrl")).commit();
+			prefs.edit().putString("multicastCheckinUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinUrl")).commit();
+			prefs.edit().putString("multicastCheckinLinkUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinLinkUrl")).commit();
+			prefs.edit().putString("multicastCheckinPostUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinPostUrl")).commit();
+			
 		} catch (Exception e) {
 			return false;
 		}

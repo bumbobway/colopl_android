@@ -11,17 +11,21 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.util.List;
 import javax.net.ssl.HttpsURLConnection;
+
+import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.HttpPost;
+import org.apache.http.client.params.ClientPNames;
 import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.params.CoreProtocolPNames;
 import org.apache.http.params.HttpConnectionParams;
 import org.apache.http.params.HttpParams;
 import org.apache.http.params.HttpProtocolParams;
+
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
@@ -62,7 +66,7 @@ public class HTTP {
 		}
 		return null;
 	}
-
+	
 	/**
 	 * URLからHTTP経由でコンテンツを取得
 	 * 
@@ -74,6 +78,7 @@ public class HTTP {
 		try {
 			boolean isSSL = url.startsWith("https://");
 			URLConnection http = new URL(url).openConnection();
+			// Android 2.x以前(1.5,1.6)はUAが設定されないので必須
 			http.setRequestProperty("User-Agent", "Android");
 			(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).setRequestMethod("GET");
 			http.setUseCaches(false);
@@ -99,16 +104,19 @@ public class HTTP {
 	 * @param postData 送信データ
 	 * @return 取得コンテンツ
 	 */
-	public static String post(String url, List<NameValuePair> postData, String cookie) {
+	public static String post(String url, List<NameValuePair> postData, List<String> cookies) {
 		HttpClient httpclient = new DefaultHttpClient();
+		// オートリダイレクトオフ
+		httpclient.getParams().setBooleanParameter(ClientPNames.HANDLE_REDIRECTS, false);
 		httpclient.getParams().setParameter(CoreProtocolPNames.USE_EXPECT_CONTINUE, false);
 		HttpParams httpParams = httpclient.getParams();
 		HttpConnectionParams.setConnectionTimeout(httpParams, CONNECT_TIMEOUT);
 		HttpConnectionParams.setSoTimeout(httpParams, READ_TIMEOUT);
+		// UAが設定されないので必須
 		HttpProtocolParams.setUserAgent(httpParams, "Android");
 		HttpPost httpPost = new HttpPost(url);
-		if (cookie != null) {
-			httpPost.setHeader("Cookie", cookie);
+		for (String cookie : cookies) {
+			httpPost.addHeader("Cookie", cookie);
 		}
 
 		try {
@@ -116,6 +124,11 @@ public class HTTP {
 			HttpResponse response = httpclient.execute(httpPost);
 			if (response != null) {
 				HttpEntity entity = response.getEntity();
+				Header header = response.getFirstHeader("Location");
+				// リダイレクトの場合、リダイレクト先のアドレスをリターン
+				if (header != null) {
+					return header.getValue();
+				}
 				if (entity != null) {
 					return getStreamContents(entity.getContent());
 				}
