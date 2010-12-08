@@ -47,6 +47,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	/* HTC Desireのバグ回避のため */
 	private WakeLock wakelock;
 	private String checkinUrl;
+	
+	private AlertDialog alert;
 
 	private static final int MENU_ID_HOME		= (Menu.FIRST + 1);
 	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 2);
@@ -67,7 +69,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// LocationManagerのインスタンス取得
 	private native Object getLocationService();
 		
-	private class webViewClient extends WebViewClient {
+	private class ColoplWebViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url){
 			// 10分以上放置してリロードしたときにクッキー切れになるため
@@ -129,6 +131,36 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		
 	}
 
+	private class LocationTimeoutTask implements Runnable {
+		@Override
+		public void run() {
+			if (locations.size() > 0) {
+				sendLocations();
+			} else {
+				alert = new AlertDialog.Builder(MainActivity.this)
+					.setTitle(getString(R.string.location_error_title))
+					.setMessage(getString(R.string.cannot_get_location))
+					.setCancelable(true)
+					.setNegativeButton(R.string.cancel,
+							new DialogInterface.OnClickListener() {
+								@Override
+								public void onClick(DialogInterface dialog, int whichButton){
+									removeLocationUpdates();
+								}
+							}
+					).setNeutralButton(R.string.keep_on,
+							new DialogInterface.OnClickListener() {
+								@Override
+								public void onClick(DialogInterface dialog, int whichButton){
+									startTimer();
+									dialog.dismiss();
+								}
+					}).create();
+				alert.show();
+			}
+		}
+	}
+	
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -143,7 +175,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		webView = (WebView)findViewById(R.id.webview);
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setJavaScriptEnabled(true);
-		webView.setWebViewClient(new webViewClient());
+		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.setWebChromeClient(new WebChromeClient() {
 			@Override
 			public void onProgressChanged(WebView view, int progress) {
@@ -245,6 +277,17 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		return super.onOptionsItemSelected(item);
 	}
 
+	private void startTimer() {
+		timer = new Timer();
+		timer.schedule(new TimerTask() {
+				@Override
+				public void run() {
+					// UIスレッドで実行
+					handler.post(new LocationTimeoutTask());
+				}
+			}, getConfig().getCheckInTimeout());
+	}
+	
 	// 現在位置をリクエスト
 	private void requestLocationUpdates() {
 		sentLocationData = false;
@@ -286,41 +329,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 		
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
-		timer = new Timer();
-		timer.schedule(new TimerTask() {
-			@Override
-			public void run() {
-				// UIスレッドで実行
-				handler.post(new Runnable() {
-					@Override
-					public void run() {
-						if (locations.size() > 0) {
-							sendLocations();
-						} else {
-							removeLocationUpdates();
-							new AlertDialog.Builder(MainActivity.this)
-								.setTitle(getString(R.string.location_error_title))
-								.setMessage(getString(R.string.cannot_get_location))
-								.setCancelable(true)
-								.setNegativeButton(R.string.cancel,
-										new DialogInterface.OnClickListener() {
-											@Override
-											public void onClick(DialogInterface dialog, int whichButton){
-												dialog.dismiss();
-											}
-										}
-								).setNeutralButton(R.string.retry,
-										new DialogInterface.OnClickListener() {
-											@Override
-											public void onClick(DialogInterface dialog, int whichButton){
-												requestLocationUpdates();
-											}
-								}).show();
-						}
-					}
-				});
-			}
-		}, getConfig().getCheckInTimeout());
+		startTimer();
 		
 		// ダイアログ表示
 		progressDialog = new ProgressDialog(this);
@@ -363,6 +372,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private void removeLocationUpdates() {
 		if (wakelock != null && wakelock.isHeld()) {
 			wakelock.release();
+		}
+		if (alert != null) {
+			alert.dismiss();
 		}
 		if (locationManager != null) {
 			locationManager.removeUpdates(this);

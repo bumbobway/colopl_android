@@ -21,6 +21,7 @@
     <string name="error">エラー</string>
     <string name="network_error">ネットワークエラー</string>
     <string name="retry">再試行</string>
+    <string name="keep_on">続行</string>
     <string name="waiting_for_network">ネットワーク接続中...</string>
     <string name="network_error_occurred">ネットワークに接続できません。ワイアレス設定を変更するか、電波の良い場所で再度お試し下さい。</string>
     <string name="system_error_occurred">システムエラーが発生しました</string>
@@ -28,7 +29,7 @@
     <string name="server_connection_error_occurred">サーバーとの通信に失敗しました。お手数ですが、時間をあけて再度実行して下さい。</string>
     <string name="location_error_title">位置情報取得失敗</string>
     <string name="cannot_access_location">位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。</string>
-    <string name="cannot_get_location">精度が低いため位置情報の取得に失敗しました。お手数ですが、場所移動して再度実行して下さい。\n「設定」→「セキュリティ &amp; 位置登録」→「ワイヤレスネットワークを使用」のチェックをオンにすると位置情報がとれる場合があります。</string>
+    <string name="cannot_get_location">精度が低いため位置情報の取得に失敗しました。お手数ですが場所移動してください。\n「設定」→「セキュリティ &amp; 位置登録」→「ワイヤレスネットワークを使用」のチェックをオンにすると位置情報がとれる場合があります。</string>
     <string name="getting_loaction">位置情報取得中</string>
     <string name="sending_loaction">位置情報送信中</string>
     <string name="sign_in">ログイン</string>
