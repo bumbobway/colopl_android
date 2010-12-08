@@ -181,10 +181,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public boolean onPrepareOptionsMenu(Menu menu) {
 		
 		MenuItem checkinButton = menu.findItem(MENU_ID_CHECK_IN);
-		if (webView.getUrl().startsWith(getConfig().getUrlOfMulticastCheckIn())
-				|| webView.getUrl().startsWith(getConfig().getUrlOfSingleCheckIn())) {
-			checkinButton.setEnabled(false);
+		String url = webView.getUrl();
+		boolean enableButton = true;
+		if (url.startsWith(getConfig().getUrlOfMulticastCheckIn())
+				|| url.startsWith(getConfig().getUrlOfSingleCheckIn())) {
+			enableButton = false;
 		}
+
+		checkinButton.setEnabled(enableButton);
 		
 		MenuItem backButton = menu.findItem(MENU_ID_BACK);
 		if (backButton != null)
