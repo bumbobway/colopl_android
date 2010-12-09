@@ -394,6 +394,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 		return super.onKeyDown(keyCode, event);
 	}
+	
 	private void handleBack() {
 		if (webView.canGoBack()) {
 			String backUrl = null;
@@ -403,19 +404,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				WebHistoryItem historyItem = history.getItemAtIndex(idx - 1);
 				backUrl = historyItem.getUrl();
 			}
-			
 			if (backUrl != null) {
 				String singleCheckin = getConfig().getUrlOfSingleCheckIn();
 				String multiCheckin = getConfig().getUrlOfMulticastCheckIn();
-				
-				if (backUrl.startsWith(multiCheckin)){
-					webView.loadUrl(backUrl);
-				} else if (backUrl.startsWith(singleCheckin)){
-					webView.loadUrl(backUrl);
-				} else {
-					webView.goBack();
+				webView.goBack();
+				if (backUrl.startsWith(multiCheckin) || backUrl.startsWith(singleCheckin)){
+					webView.reload();
 				}
-				
 			}
 		} else {
 			finish();
