@@ -27,6 +27,7 @@ import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.Window;
+import android.webkit.JsResult;
 import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
 import android.webkit.WebHistoryItem;
@@ -49,6 +50,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private String checkinUrl;
 	
 	private AlertDialog alert;
+	private MenuItem menuButton;
 
 	private static final int MENU_ID_HOME		= (Menu.FIRST + 1);
 	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 2);
@@ -181,6 +183,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			public void onProgressChanged(WebView view, int progress) {
 				MainActivity.this.setProgress(progress * 100);
 			}
+			@Override
+			public boolean onJsAlert(WebView view, String url, String message,
+					JsResult result) {
+				menuButton.setEnabled(Boolean.valueOf(message));
+				result.confirm();
+				return true;
+			}
 		});
 		
 		String mainUrl = intent.getStringExtra("url");
@@ -198,7 +207,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);		
 		menu.add(Menu.NONE, MENU_ID_FORWARD, 	Menu.NONE, R.string.forward).setIcon(R.drawable.forward);
 		
-		// TODO: JS関数があればenable、なければdisable
 		menu.add(Menu.NONE, MENU_ID_MENU,  		Menu.NONE, R.string.menu).setIcon(R.drawable.menu);
 		menu.add(Menu.NONE, MENU_ID_RELOAD,	  	Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
 		menu.add(Menu.NONE, MENU_ID_BACK,	  	Menu.NONE, R.string.back).setIcon(R.drawable.back);
@@ -211,6 +219,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 	@Override
 	public boolean onPrepareOptionsMenu(Menu menu) {
+		// toggleMenu関数があるかどうか判定関数実行
+		webView.loadUrl("javascript:alert(typeof toggleMenu == 'function')");
+		menuButton = menu.findItem(MENU_ID_MENU);
 		
 		MenuItem checkinButton = menu.findItem(MENU_ID_CHECK_IN);
 		String url = webView.getUrl();
