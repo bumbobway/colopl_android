@@ -42,6 +42,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private LocationManager locationManager;
 	private List<Location> locations;
 	private Timer timer;
+	private Timer messageTimer;
 	private long pressedLocationButtonAt;
 	/* 位置情報の2重送信防止 */
 	private boolean sentLocationData;
@@ -50,7 +51,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private String checkinUrl;
 	
 	private AlertDialog alert;
-	private MenuItem menuButton;
+	private boolean existsToggleMenu;
+	private int timerCounter;
 
 	private static final int MENU_ID_HOME		= (Menu.FIRST + 1);
 	private static final int MENU_ID_CHECK_IN	= (Menu.FIRST + 2);
@@ -79,7 +81,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 	
 		@Override
-		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {			
+		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {	
 			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
@@ -121,11 +123,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		@Override
 		public void onPageFinished(WebView view, String url) {
 			super.onPageFinished(view, url);
+			setTitle(view.getTitle());
 			// 認証クッキーの取得
 			String cookie = getCookie(getConfig().getCookieDomain(), getConfig().getSession().getName());
 			if (cookie != null) {
 				getConfig().getSession().setSid(cookie);
 			}
+			// toggleMenu関数があるかどうか判定関数実行
+			webView.loadUrl("javascript:alert(typeof toggleMenu == 'function')");
 			if (Config.debuggable) {
 				MainActivity.this.toast(url);
 			}
@@ -186,7 +191,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			@Override
 			public boolean onJsAlert(WebView view, String url, String message,
 					JsResult result) {
-				menuButton.setEnabled(Boolean.valueOf(message));
+				existsToggleMenu = Boolean.valueOf(message);
 				result.confirm();
 				return true;
 			}
@@ -219,9 +224,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 	@Override
 	public boolean onPrepareOptionsMenu(Menu menu) {
-		// toggleMenu関数があるかどうか判定関数実行
-		webView.loadUrl("javascript:alert(typeof toggleMenu == 'function')");
-		menuButton = menu.findItem(MENU_ID_MENU);
+		
+		MenuItem menuButton = menu.findItem(MENU_ID_MENU);
+		menuButton.setEnabled(existsToggleMenu);
 		
 		MenuItem checkinButton = menu.findItem(MENU_ID_CHECK_IN);
 		String url = webView.getUrl();
@@ -296,7 +301,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					// UIスレッドで実行
 					handler.post(new LocationTimeoutTask());
 				}
-			}, getConfig().getCheckInTimeout());
+			}, 60000);
+		//getConfig().getCheckInTimeout()
 	}
 	
 	// 現在位置をリクエスト
@@ -342,18 +348,37 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
 		startTimer();
 		
+		timerCounter = 0;
 		// ダイアログ表示
 		progressDialog = new ProgressDialog(this);
-		progressDialog.setIndeterminate(true);			
-		progressDialog.setMessage(getString(R.string.getting_loaction));
+		progressDialog.setIndeterminate(true);
 		progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
 			@Override
 			public void onClick(DialogInterface dialog, int whichButton) {
 				timer.cancel();
+				messageTimer.cancel();
 				removeLocationUpdates();
 			}
 		});
 		progressDialog.show();
+		messageTimer = new Timer();
+		messageTimer.schedule(new TimerTask() {
+				@Override
+				public void run() {
+					// UIスレッドで実行
+					handler.post(new Runnable() {
+						@Override
+						public void run() {
+							if (progressDialog.isShowing()) {
+								int res = getResources().getIdentifier("getting_loaction_" + (timerCounter % 6), "string", getPackageName());
+								progressDialog.setMessage(getString(res));
+								timerCounter++;
+							}
+						}
+					});
+				}
+			}, 0, 10000);
+		//getConfig().getCheckInWait()
 	}
 
 	// 現在位置取得時に実行
@@ -381,6 +406,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 	// Location listeningを中止
 	private void removeLocationUpdates() {
+		if (messageTimer != null) {
+			messageTimer.cancel();
+		}
 		if (wakelock != null && wakelock.isHeld()) {
 			wakelock.release();
 		}
