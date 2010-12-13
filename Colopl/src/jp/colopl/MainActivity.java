@@ -231,8 +231,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		MenuItem checkinButton = menu.findItem(MENU_ID_CHECK_IN);
 		String url = webView.getUrl();
 		boolean enableButton = true;
-		if (url.startsWith(getConfig().getUrlOfMulticastCheckIn())
-				|| url.startsWith(getConfig().getUrlOfSingleCheckIn())) {
+		if (url != null && (url.startsWith(getConfig().getUrlOfMulticastCheckIn())
+				|| url.startsWith(getConfig().getUrlOfSingleCheckIn()))) {
 			enableButton = false;
 		}
 
@@ -385,11 +385,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	@Override
 	public void onLocationChanged(Location location) {
 		if (allowMockLocation()) return;
-
-		// 不要。サーバ側でチェック済み
-		//float accuracy = location.getAccuracy();
-		//if (accuracy > getConfig().getValidLocationAccuracy()) return;
-		//if ((System.currentTimeMillis() - location.getTime()) > getConfig().getValidLocationTimestamp()) return;
 
 		locations.add(location);
 
