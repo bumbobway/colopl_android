@@ -15,10 +15,14 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" android:host="pl.colopl.jp"/>
                 <data android:scheme="http" android:host="colopl.jp"/>
-                <data android:scheme="http" android:host="stg.pl.colopl.jp"/>
+                <data android:scheme="http" android:host="pl.colopl.jp"/>
+                <data android:scheme="http" android:host="puzzle.colopl.jp"/>
+                <data android:scheme="http" android:host="carrist.colopl.jp"/>
                 <data android:scheme="http" android:host="stg.colopl.jp"/>
+                <data android:scheme="http" android:host="stg.pl.colopl.jp"/>
+                <data android:scheme="http" android:host="stg.puzzle.colopl.jp"/>
+                <data android:scheme="http" android:host="stg.carrist.colopl.jp"/>
 		    </intent-filter>
         </activity>        
         <activity android:name=".MainActivity" android:configChanges="keyboardHidden|orientation" android:screenOrientation="portrait" android:theme="@style/customTheme" />
