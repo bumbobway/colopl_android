@@ -173,7 +173,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setTitle(getString(R.string.app_name));
-		Intent intent = getIntent();
 
 		getWindow().requestFeature(Window.FEATURE_PROGRESS);
 		setContentView(R.layout.webview);
@@ -197,7 +196,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			}
 		});
 		
-		String mainUrl = intent.getStringExtra("url");
+		String mainUrl = getIntent().getStringExtra("url");
 		String cookieDomain = getConfig().getCookieDomain();
 		String androidTokenCookieName = getConfig().getAndroidTokenCookieName();
 		String generateToken = getConfig().generateToken();
@@ -279,8 +278,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			if (webView.getUrl().startsWith(getConfig().getBaseUrl())) {
 				webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
 			} else {
-				webView.loadUrl(getConfig().getUrlOfSingleCheckIn());
-			}*/
+				webView.loadUrl("javascript:redirect('linklocate')");
+			}
+			*/
 			return true;
 		case MENU_ID_MENU:
 			webView.loadUrl("javascript:toggleMenu()"); 
