@@ -79,7 +79,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			// 10分以上放置してリロードしたときにクッキー切れになるため
 			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 		}
-	
+
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {	
 			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
