@@ -41,18 +41,6 @@ public class Config {
 		return prefs.getString("cookieDomain", null);
 	}
 	
-	// 許容する位置情報の精度
-	public int getValidLocationAccuracy() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getInt("validLocationAccuracy", 0);
-	}
-	
-	// 許容するタイムスタンプの古さ
-	public int getValidLocationTimestamp() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getInt("validLocationTimestamp", 0);
-	}
-	
 	// 位置登録のタイムアウト時間
 	public int getCheckInTimeout() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
@@ -146,12 +134,9 @@ public class Config {
 			prefs.edit().putInt("requiredVersion", Integer.valueOf(settings.getString("requiredVersion"))).commit();
 			prefs.edit().putString("smartphoneTokenCookieName", settings.getString("smartphoneTokenCookieName")).commit();
 			prefs.edit().putString("sessionName", settings.getString("authenticationCookieName")).commit();
-			prefs.edit().putString("settingsUriAccessTime", settings.getString("time")).commit();
 			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();
 			
 			// Location Checkin specific settings
-			prefs.edit().putInt("validLocationAccuracy", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("accuracy"))).commit();
-			prefs.edit().putInt("validLocationTimestamp", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timestamp"))).commit();
 			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timeout"))).commit();
 			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("wait"))).commit();
 

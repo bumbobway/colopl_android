@@ -91,7 +91,7 @@ public class HTTP {
 			(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).disconnect();
 			return content;
 		} catch(Exception e) {
-			// ignore
+			
 		}
 		return null;
 	}
@@ -133,7 +133,7 @@ public class HTTP {
 				}
 			}
 		} catch (Exception e) {
-			// ignore
+			httpPost.abort();
 		}
 		return null;
 	}

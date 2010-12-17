@@ -38,19 +38,6 @@ abstract class ColoplActivity extends Activity {
 		config = new Config(this.getApplicationContext());
 	}
 
-	@Override
-	public void onResume() {
-		super.onResume();
-		// クッキーにリクエスト時間をセット
-		// （リクエスト時間を出来る限り最新に保つ念の為。）
-		if (getConfig().getCookieDomain() != null) {
-			String cookieDomain = getConfig().getCookieDomain();
-			String androidTokenCookieName = getConfig().getAndroidTokenCookieName();
-			String generateToken = getConfig().generateToken();
-			setCookie(cookieDomain, androidTokenCookieName, generateToken);
-		}
-	}
-
 	/**
 	 * 引数のエラーコードを表示用に整形して返す
 	 * 
@@ -80,10 +67,11 @@ abstract class ColoplActivity extends Activity {
 	 * @param title	  タイトル
 	 * @param message メッセージ
 	 */
-	public void alert(String title, String message) {
+	public void showAlert(int titleId, int messageId) {
 		new AlertDialog.Builder(this)
-			.setTitle(title)
-			.setMessage(message)
+			.setTitle(getString(titleId))
+			.setMessage(getString(messageId))
+			.setIcon(R.drawable.error_dog)
 			.setCancelable(true)
 			.setNeutralButton(android.R.string.ok,
 			  new DialogInterface.OnClickListener() {
