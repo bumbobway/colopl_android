@@ -231,13 +231,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
 		
-		menu.add(Menu.NONE, MENU_ID_BACK,	  	Menu.NONE, R.string.back).setIcon(R.drawable.back);
-		menu.add(Menu.NONE, MENU_ID_RELOAD,	  	Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
+		menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
+		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);
 		menu.add(Menu.NONE, MENU_ID_FORWARD, 	Menu.NONE, R.string.forward).setIcon(R.drawable.forward);
 		
 		menu.add(Menu.NONE, MENU_ID_MENU,  		Menu.NONE, R.string.menu).setIcon(R.drawable.menu);
-		menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
-		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);
+		menu.add(Menu.NONE, MENU_ID_RELOAD,	  	Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
+		menu.add(Menu.NONE, MENU_ID_BACK,	  	Menu.NONE, R.string.back).setIcon(R.drawable.back);
 		
 		if (Config.debuggable) {
 			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
@@ -279,12 +279,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	//メニューアイテム押下時に実行
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
+		// 10分以上放置すると対応してませんページに飛ばされるので。
+		setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 		switch (item.getItemId()) {
 		case MENU_ID_BACK:
 			handleBack();
 			return true;
 		case MENU_ID_RELOAD:
-			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 			webView.reload();
 			return true;
 		case MENU_ID_FORWARD:

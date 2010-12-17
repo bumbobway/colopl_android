@@ -67,16 +67,22 @@ abstract class ColoplActivity extends Activity {
 	 * @param title	  タイトル
 	 * @param message メッセージ
 	 */
-	public void showAlert(int titleId, int messageId) {
-		new AlertDialog.Builder(this)
-			.setTitle(getString(titleId))
-			.setMessage(getString(messageId))
-			.setIcon(R.drawable.error_dog)
-			.setCancelable(true)
-			.setNeutralButton(android.R.string.ok,
-			  new DialogInterface.OnClickListener() {
-				public void onClick(DialogInterface dialog, int whichButton){}
-		}).show();
+	public void showAlert(final int titleId, final int messageId) {
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				new AlertDialog.Builder(ColoplActivity.this)
+					.setTitle(getString(titleId))
+					.setMessage(getString(messageId))
+					.setIcon(R.drawable.error_dog)
+					.setCancelable(true)
+					.setNeutralButton(android.R.string.ok,
+					  new DialogInterface.OnClickListener() {
+						public void onClick(DialogInterface dialog, int whichButton){}
+					}).show();
+			}
+		});
+		
 	}
 
 	/**
