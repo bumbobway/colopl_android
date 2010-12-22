@@ -527,6 +527,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 									}).show();
 							}
 						});
+						return;
 					}
 					if (response.startsWith("http://")) {
 						webView.loadUrl(response);
