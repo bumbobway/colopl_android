@@ -139,11 +139,9 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				MainActivity.this.toast(url);
 			}
 			
-			// Prepare Button state 
-			
 			// Menu Button
 			if (menuButton != null) {
-				menuButton.setEnabled(existsToggleMenu);
+				enableToolbarButton(menuButton, existsToggleMenu);
 			}
 			boolean enableButton = true;
 			if (url != null
@@ -154,17 +152,17 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			
 			// Checkin button
 			if (checkinButton != null) {
-				checkinButton.setEnabled(enableButton);
+				enableToolbarButton(checkinButton, enableButton);
 			}
 
 			// Back Button
 			if (backButton != null) {
-				backButton.setEnabled(webView.canGoBack());
+				enableToolbarButton(backButton, webView.canGoBack());
 			}
 
 			// Forward Button
 			if (forwardButton != null) {
-				forwardButton.setEnabled(webView.canGoForward());
+				enableToolbarButton(backButton, webView.canGoForward());
 			}
 
 		}
@@ -232,14 +230,17 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
+		enableToolbarButton(backButton, false);
 		backButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
     			handleBack();
             }
+            
         });
 
 		// Forward Button
-        forwardButton= (ImageButton) findViewById(R.id.button_forward);
+        forwardButton = (ImageButton) findViewById(R.id.button_forward);
+        enableToolbarButton(forwardButton, false);
         forwardButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
             	if (webView.canGoForward()) {
@@ -249,8 +250,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
         });
 
 		// Home Button
-		final ImageButton button = (ImageButton) findViewById(R.id.button_home);
-        button.setOnClickListener(new View.OnClickListener() {
+		homeButton = (ImageButton) findViewById(R.id.button_home);
+		homeButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
             	String home = getConfig().getUrlOfStart();
     			webView.loadUrl(home);;
@@ -259,6 +260,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
         
 		// Location Register
         checkinButton = (ImageButton) findViewById(R.id.button_checkin);
+        enableToolbarButton(checkinButton, false);
         checkinButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
     			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
@@ -274,6 +276,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
         
 		// Menu Button
         menuButton = (ImageButton) findViewById(R.id.button_menu);
+        enableToolbarButton(menuButton, false);
         menuButton.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
             	webView.loadUrl("javascript:toggleMenu()");
@@ -483,6 +486,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			return true;
 		}
 		return super.onKeyDown(keyCode, event);
+	}
+	
+	protected void enableToolbarButton(ImageButton button, boolean enableButton) {
+		final int kDisableAlphaLevel = 25;
+		final int kEnableAlphaLevel = 255;
+		
+		button.setEnabled(enableButton);
+		button.setAlpha(enableButton ? kEnableAlphaLevel: kDisableAlphaLevel);
 	}
 	
 	private void handleBack() {
