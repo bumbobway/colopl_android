@@ -10,6 +10,9 @@
 		android:drawable="@android:color/transparent"
 		android:state_selected="true" />
 	<item
+		android:drawable="@android:color/white"
+		android:state_enabled="false" />
+	<item
 		android:drawable="@android:color/transparent"
 		android:state_window_focused="false" />
 	<item android:drawable="@color/toolbar_background" /> <!-- default -->
