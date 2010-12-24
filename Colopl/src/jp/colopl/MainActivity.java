@@ -23,6 +23,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -79,7 +80,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			// 10分以上放置してリロードしたときにクッキー切れになるため
 			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 		}
-	
+
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {	
 			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
@@ -123,7 +124,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		@Override
 		public void onPageFinished(WebView view, String url) {
 			super.onPageFinished(view, url);
-			setTitle(view.getTitle());
 			// 認証クッキーの取得
 			String cookie = getCookie(getConfig().getCookieDomain(), getConfig().getSession().getName());
 			if (cookie != null) {
@@ -136,6 +136,14 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			}
 		}
 		
+		@Override
+		public void onReceivedError(WebView view, int errorCode,
+				String description, String failingUrl) {
+			super.onReceivedError(view, errorCode, description, failingUrl);
+			if (errorCode == 408) {
+				showAlert(R.string.network_error, R.string.network_error_occurred);
+			}
+		}
 	}
 
 	private class LocationTimeoutTask implements Runnable {
@@ -147,6 +155,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				alert = new AlertDialog.Builder(MainActivity.this)
 					.setTitle(getString(R.string.location_error_title))
 					.setMessage(getString(R.string.cannot_get_location))
+					.setIcon(R.drawable.error_dog)
 					.setCancelable(true)
 					.setNegativeButton(R.string.cancel,
 							new DialogInterface.OnClickListener() {
@@ -155,7 +164,16 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 									removeLocationUpdates();
 								}
 							}
-					).setNeutralButton(R.string.keep_on,
+					).setNeutralButton(R.string.location_settings,
+							new DialogInterface.OnClickListener() {
+								@Override
+								public void onClick(DialogInterface dialog, int whichButton){
+									removeLocationUpdates();
+									Intent i = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+									startActivity(i);
+									dialog.dismiss();
+								}
+					}).setPositiveButton(R.string.keep_on, 
 							new DialogInterface.OnClickListener() {
 								@Override
 								public void onClick(DialogInterface dialog, int whichButton){
@@ -173,7 +191,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setTitle(getString(R.string.app_name));
-
 		getWindow().requestFeature(Window.FEATURE_PROGRESS);
 		setContentView(R.layout.webview);
 		getWindow().setFeatureInt(Window.FEATURE_PROGRESS, Window.PROGRESS_VISIBILITY_ON); 
@@ -186,6 +203,11 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			@Override
 			public void onProgressChanged(WebView view, int progress) {
 				MainActivity.this.setProgress(progress * 100);
+				if (progress == 100) {
+					setTitle(view.getTitle());
+				} else {
+					setTitle(R.string.loading);
+				}
 			}
 			@Override
 			public boolean onJsAlert(WebView view, String url, String message,
@@ -207,13 +229,15 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
+		
 		menu.add(Menu.NONE, MENU_ID_CHECK_IN,  	Menu.NONE, R.string.check_in).setIcon(R.drawable.checkin);
-		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);		
+		menu.add(Menu.NONE, MENU_ID_HOME,	  	Menu.NONE, R.string.home).setIcon(R.drawable.home);
 		menu.add(Menu.NONE, MENU_ID_FORWARD, 	Menu.NONE, R.string.forward).setIcon(R.drawable.forward);
 		
 		menu.add(Menu.NONE, MENU_ID_MENU,  		Menu.NONE, R.string.menu).setIcon(R.drawable.menu);
 		menu.add(Menu.NONE, MENU_ID_RELOAD,	  	Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
 		menu.add(Menu.NONE, MENU_ID_BACK,	  	Menu.NONE, R.string.back).setIcon(R.drawable.back);
+		
 		if (Config.debuggable) {
 			menu.add(Menu.NONE, MENU_ID_SIGN_OUT, Menu.NONE, R.string.sign_out);
 		}
@@ -248,19 +272,19 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		{
 			forwardButton.setEnabled(webView.canGoForward());
 		}
-
 		
 		return super.onPrepareOptionsMenu(menu);
 	}
 	//メニューアイテム押下時に実行
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
+		// 10分以上放置すると対応してませんページに飛ばされるので。
+		setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 		switch (item.getItemId()) {
 		case MENU_ID_BACK:
 			handleBack();
 			return true;
 		case MENU_ID_RELOAD:
-			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 			webView.reload();
 			return true;
 		case MENU_ID_FORWARD:
@@ -290,6 +314,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			finish();
 			return true;
 		}
+		
 		return super.onOptionsItemSelected(item);
 	}
 
@@ -301,7 +326,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					// UIスレッドで実行
 					handler.post(new LocationTimeoutTask());
 				}
-			}, 60000);
+			}, 120000);
 		//getConfig().getCheckInTimeout()
 	}
 	
@@ -316,26 +341,27 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			toast(errorCode("4-3")+getString(R.string.mock_location_not_allowed));
 			return;
 		}
-		
-		if (!networkIsConnected()) {
-			toast(errorCode("4-4")+getString(R.string.network_error_occurred));
-			return;
-		}
+
 		locationManager = (LocationManager)getLocationService();
 		List<String> providers = locationManager.getProviders(true);
 		if (providers.size() == 0) {
 			new AlertDialog.Builder(MainActivity.this)
-			.setTitle(getString(R.string.location_error_title))
-			.setMessage(getString(R.string.cannot_access_location))
-			.setCancelable(true)
-			.setNeutralButton(R.string.ok,
-					new DialogInterface.OnClickListener() {
-						@Override
-						public void onClick(DialogInterface dialog, int whichButton){
-							dialog.dismiss();
-						}
-					}
-			).show();
+				.setTitle(getString(R.string.location_error_title))
+				.setMessage(getString(R.string.cannot_access_location))
+				.setIcon(R.drawable.error_dog)
+				.setCancelable(true)
+				.setPositiveButton(R.string.location_settings,
+						new DialogInterface.OnClickListener() {
+							@Override
+							public void onClick(DialogInterface dialog, int whichButton){
+								Intent i = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+								startActivity(i);
+								dialog.dismiss();
+							}
+				}).setNeutralButton(R.string.ok, 
+						new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface dialog, int whichButton){}
+				}).show();
 			return;
 		}
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
@@ -370,7 +396,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 						@Override
 						public void run() {
 							if (progressDialog.isShowing()) {
-								int res = getResources().getIdentifier("getting_loaction_" + (timerCounter % 6), "string", getPackageName());
+								int res = getResources().getIdentifier("getting_loaction_" + (timerCounter % 12), "string", getPackageName());
 								progressDialog.setMessage(getString(res));
 								timerCounter++;
 							}
@@ -477,6 +503,32 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 					postData.add(new BasicNameValuePair("location", getLocations()));
 					final String response = HTTP.post(checkinUrl, postData, cookies);
 					progressDialog.dismiss();
+					// ネットワークトラブル等
+					if (response == null) {
+						// UIスレッドで実行
+						handler.post(new Runnable() {
+							@Override
+							public void run() {
+								new AlertDialog.Builder(MainActivity.this)
+									.setTitle(getString(R.string.network_error))
+									.setMessage(getString(R.string.network_error_occurred))
+									.setIcon(R.drawable.error_dog)
+									.setCancelable(true)
+									.setPositiveButton(R.string.retry,
+											new DialogInterface.OnClickListener() {
+												@Override
+												public void onClick(DialogInterface dialog, int whichButton){
+													sendLocations();
+													dialog.dismiss();
+												}
+									}).setNeutralButton(R.string.ok, 
+											new DialogInterface.OnClickListener() {
+												public void onClick(DialogInterface dialog, int whichButton){}
+									}).show();
+							}
+						});
+						return;
+					}
 					if (response.startsWith("http://")) {
 						webView.loadUrl(response);
 						return;

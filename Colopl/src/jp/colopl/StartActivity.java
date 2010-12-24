@@ -36,17 +36,18 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			final View entryView = factory.inflate(R.layout.dialog, null);
 			final EditText edit = (EditText) entryView.findViewById(R.id.dialog_text);
 			edit.setText(Config.URL_SETTINGS);
-			AlertDialog.Builder d =new AlertDialog.Builder(this);
-			d.setMessage("URL設定")
-			.setView(entryView)
-			.setPositiveButton("OK", new DialogInterface.OnClickListener() {
-				@Override
-				public void onClick(DialogInterface dialog, int which) {
-					Config.URL_SETTINGS = edit.getText().toString();
-					new Thread(StartActivity.this).start();
-				}
-			}).create();
-			d.show();
+			new AlertDialog.Builder(this)
+				.setTitle("URL設定")
+				.setIcon(R.drawable.spacedog)
+				.setMessage("サーバのURLを入力してください")
+				.setView(entryView)
+				.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog, int which) {
+						Config.URL_SETTINGS = edit.getText().toString();
+						new Thread(StartActivity.this).start();
+					}
+				}).show();
 		} else {
 			new Thread(this).start();
 		}
@@ -126,6 +127,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		@Override
 		public void run() {
 			new AlertDialog.Builder(StartActivity.this)
+				.setIcon(R.drawable.error_dog)
 				.setTitle(getString(R.string.network_error))
 				.setMessage(getString(R.string.network_error_occurred))
 				.setCancelable(true)
@@ -176,6 +178,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			@Override
 			public void run() {
 				new AlertDialog.Builder(StartActivity.this)
+					.setIcon(R.drawable.error_dog)
 					.setTitle(title)
 					.setMessage(message)
 					.setCancelable(true)
