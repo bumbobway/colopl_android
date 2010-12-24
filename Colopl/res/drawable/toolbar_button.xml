@@ -10,7 +10,7 @@
 		android:drawable="@android:color/transparent"
 		android:state_selected="true" />
 	<item
-		android:drawable="@android:color/white"
+		android:drawable="@android:color/darker_gray"
 		android:state_enabled="false" />
 	<item
 		android:drawable="@android:color/transparent"
