@@ -16,6 +16,7 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -62,6 +63,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private ImageButton homeButton;
 	private ImageButton checkinButton;
 	private ImageButton menuButton;
+	private boolean reloadOnStartLoad;
 	
 	private static final int MENU_ID_RELOAD					= (Menu.FIRST + 1);
 	private static final int MENU_ID_LOCATION_MENU			= (Menu.FIRST + 2);
@@ -86,7 +88,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 
 		@Override
-		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {	
+		public boolean shouldOverrideUrlLoading(WebView wv, String url)	 {
 			setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
@@ -126,6 +128,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 
 		@Override
+		public void onPageStarted(WebView view, String url, Bitmap favicon) {
+			// TODO Auto-generated method stub
+			super.onPageStarted(view, url, favicon);
+			updateToolBarButtons(url);
+		}
+
+		@Override
 		public void onPageFinished(WebView view, String url) {
 			super.onPageFinished(view, url);
 			// 認証クッキーの取得
@@ -139,32 +148,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				MainActivity.this.toast(url);
 			}
 			
-			// Menu Button
-			if (menuButton != null) {
-				enableToolbarButton(menuButton, existsToggleMenu);
-			}
-			boolean enableButton = true;
-			if (url != null
-					&& (url.startsWith(getConfig().getUrlOfMulticastCheckIn()) || 
-							url.startsWith(getConfig().getUrlOfSingleCheckIn()))) {
-				enableButton = false;
-			}
-			
-			// Checkin button
-			if (checkinButton != null) {
-				enableToolbarButton(checkinButton, enableButton);
-			}
-
-			// Back Button
-			if (backButton != null) {
-				enableToolbarButton(backButton, webView.canGoBack());
-			}
-
-			// Forward Button
-			if (forwardButton != null) {
-				enableToolbarButton(forwardButton, webView.canGoForward());
-			}
-
+			updateToolBarButtons(url);
 		}
 		
 		@Override
@@ -174,6 +158,34 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			if (errorCode == 408) {
 				showAlert(R.string.network_error, R.string.network_error_occurred);
 			}
+		}
+	}
+	
+	private void updateToolBarButtons(String url) {
+		// Menu Button
+		if (menuButton != null) {
+			enableToolbarButton(menuButton, existsToggleMenu);
+		}
+		boolean enableCheckin = true;
+		if (url != null
+				&& (url.startsWith(getConfig().getUrlOfMulticastCheckIn()) || 
+						url.startsWith(getConfig().getUrlOfSingleCheckIn()))) {
+			enableCheckin = false;
+		}
+		
+		// Checkin button
+		if (checkinButton != null) {
+			enableToolbarButton(checkinButton, enableCheckin);
+		}
+
+		// Back Button
+		if (backButton != null) {			
+			enableToolbarButton(backButton, webView.canGoBack());
+		}
+
+		// Forward Button
+		if (forwardButton != null) {
+			enableToolbarButton(forwardButton, webView.canGoForward());
 		}
 	}
 
@@ -232,7 +244,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		backButton = (ImageButton) findViewById(R.id.button_back);
 		enableToolbarButton(backButton, false);
 		backButton.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
+            @Override
+			public void onClick(View v) {
     			handleBack();
             }
             
@@ -242,7 +255,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
         forwardButton = (ImageButton) findViewById(R.id.button_forward);
         enableToolbarButton(forwardButton, false);
         forwardButton.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
+            @Override
+			public void onClick(View v) {
             	if (webView.canGoForward()) {
     				webView.goForward();
     			}
@@ -252,7 +266,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		// Home Button
 		homeButton = (ImageButton) findViewById(R.id.button_home);
 		homeButton.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
+            @Override
+			public void onClick(View v) {
             	String home = getConfig().getUrlOfStart();
     			webView.loadUrl(home);;
             }
@@ -262,7 +277,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
         checkinButton = (ImageButton) findViewById(R.id.button_checkin);
         enableToolbarButton(checkinButton, false);
         checkinButton.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
+            @Override
+			public void onClick(View v) {
     			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
     			/*
     			if (webView.getUrl().startsWith(getConfig().getBaseUrl())) {
@@ -278,7 +294,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
         menuButton = (ImageButton) findViewById(R.id.button_menu);
         enableToolbarButton(menuButton, false);
         menuButton.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
+            @Override
+			public void onClick(View v) {
             	webView.loadUrl("javascript:toggleMenu()");
             }
         });
@@ -301,6 +318,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			public boolean onJsAlert(WebView view, String url, String message,
 					JsResult result) {
 				existsToggleMenu = Boolean.valueOf(message);
+				// Menu Button
+				if (menuButton != null) {
+					enableToolbarButton(menuButton, existsToggleMenu);
+				}
 				result.confirm();
 				return true;
 			}
@@ -319,7 +340,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	public boolean onCreateOptionsMenu(Menu menu) {
 			
 		menu.add(Menu.NONE, MENU_ID_RELOAD,	  		Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
-		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU,	Menu.NONE, R.string.location_services).setIcon(R.drawable.special);
+		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU,	Menu.NONE, R.string.location_services).setIcon(R.drawable.locationsetting);
 		
 		
 		if (Config.debuggable) {
@@ -393,6 +414,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 							}
 				}).setNeutralButton(R.string.ok, 
 						new DialogInterface.OnClickListener() {
+							@Override
 							public void onClick(DialogInterface dialog, int whichButton){}
 				}).show();
 			return;
@@ -489,7 +511,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	}
 	
 	protected void enableToolbarButton(ImageButton button, boolean enableButton) {
-		final int kDisableAlphaLevel = 25;
+		final int kDisableAlphaLevel = 75;
 		final int kEnableAlphaLevel = 255;
 		
 		button.setEnabled(enableButton);
@@ -510,6 +532,8 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 				String multiCheckin = getConfig().getUrlOfMulticastCheckIn();
 				webView.goBack();
 				if (backUrl.startsWith(multiCheckin) || backUrl.startsWith(singleCheckin)){
+					// do a short sleep to give the Back some time to run
+					try { Thread.sleep(500); } catch(Exception e) {};
 					webView.reload();
 				}
 			}
@@ -564,6 +588,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 												}
 									}).setNeutralButton(R.string.ok, 
 											new DialogInterface.OnClickListener() {
+												@Override
 												public void onClick(DialogInterface dialog, int whichButton){}
 									}).show();
 							}

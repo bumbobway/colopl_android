@@ -134,6 +134,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				// 再試行
 				.setNeutralButton(R.string.retry,
 				  new DialogInterface.OnClickListener() {
+					@Override
 					public void onClick(DialogInterface dialog, int whichButton){
 						showProgressDialog(getString(R.string.waiting_for_network));
 						new Thread(StartActivity.this).start();
@@ -142,6 +143,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				// アプリ終了
 				.setNegativeButton(R.string.quit_app,
 				  new DialogInterface.OnClickListener() {
+					@Override
 					public void onClick(DialogInterface dialog, int whichButton){
 						finish();
 					}
@@ -184,6 +186,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 					.setCancelable(true)
 					.setNeutralButton(R.string.quit_app,
 					  new DialogInterface.OnClickListener() {
+						@Override
 						public void onClick(DialogInterface dialog, int whichButton){
 							finish();
 						}

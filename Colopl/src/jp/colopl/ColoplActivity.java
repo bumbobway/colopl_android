@@ -78,6 +78,7 @@ abstract class ColoplActivity extends Activity {
 					.setCancelable(true)
 					.setNeutralButton(android.R.string.ok,
 					  new DialogInterface.OnClickListener() {
+						@Override
 						public void onClick(DialogInterface dialog, int whichButton){}
 					}).show();
 			}
