@@ -55,7 +55,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	private String checkinUrl;
 	
 	private AlertDialog alert;
-	private boolean existsToggleMenu;
 	private int timerCounter;
 	
 	private ImageButton backButton;
@@ -128,13 +127,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 
 		@Override
-		public void onPageStarted(WebView view, String url, Bitmap favicon) {
-			// TODO Auto-generated method stub
-			super.onPageStarted(view, url, favicon);
-			updateToolBarButtons(url);
-		}
-
-		@Override
 		public void onPageFinished(WebView view, String url) {
 			super.onPageFinished(view, url);
 			// 認証クッキーの取得
@@ -142,6 +134,17 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			if (cookie != null) {
 				getConfig().getSession().setSid(cookie);
 			}
+			
+			// Home button
+			if (homeButton != null) {
+				enableToolbarButton(homeButton, cookie != null);
+			}
+			
+			// Checkin button
+			if (checkinButton != null) {
+				enableToolbarButton(checkinButton, cookie != null);
+			}
+			
 			// toggleMenu関数があるかどうか判定関数実行
 			webView.loadUrl("javascript:alert(typeof toggleMenu == 'function')");
 			if (Config.debuggable) {
@@ -162,22 +165,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	}
 	
 	private void updateToolBarButtons(String url) {
-		// Menu Button
-		if (menuButton != null) {
-			enableToolbarButton(menuButton, existsToggleMenu);
-		}
-		boolean enableCheckin = true;
-		if (url != null
-				&& (url.startsWith(getConfig().getUrlOfMulticastCheckIn()) || 
-						url.startsWith(getConfig().getUrlOfSingleCheckIn()))) {
-			enableCheckin = false;
-		}
-		
-		// Checkin button
-		if (checkinButton != null) {
-			enableToolbarButton(checkinButton, enableCheckin);
-		}
-
 		// Back Button
 		if (backButton != null) {			
 			enableToolbarButton(backButton, webView.canGoBack());
@@ -265,6 +252,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 		// Home Button
 		homeButton = (ImageButton) findViewById(R.id.button_home);
+		enableToolbarButton(homeButton, false);
 		homeButton.setOnClickListener(new View.OnClickListener() {
             @Override
 			public void onClick(View v) {
@@ -317,7 +305,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 			@Override
 			public boolean onJsAlert(WebView view, String url, String message,
 					JsResult result) {
-				existsToggleMenu = Boolean.valueOf(message);
+				boolean existsToggleMenu = Boolean.valueOf(message);
 				// Menu Button
 				if (menuButton != null) {
 					enableToolbarButton(menuButton, existsToggleMenu);
