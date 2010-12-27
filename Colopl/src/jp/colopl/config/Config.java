@@ -103,6 +103,15 @@ public class Config {
 		return getUrl("multicastCheckinPostUrl");
 	}
 	
+	public void setUrlOfLastVisited(String url) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		prefs.edit().putString("lastVisitedUrl", url).commit();
+	}
+	
+	public String getUrlOfLastVisited() {
+		return getUrl("lastVisitedUrl");
+	}
+	
 	private String getUrl(String url) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return urlOf(prefs.getString(url, null));
