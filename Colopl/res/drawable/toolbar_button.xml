@@ -2,6 +2,7 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
 	<item
 		android:drawable="@android:color/transparent"
+		android:dither="false"
 		android:state_pressed="true" />
 	<item
 		android:drawable="@android:color/transparent"
@@ -15,5 +16,5 @@
 	--><item
 		android:drawable="@android:color/transparent"
 		android:state_window_focused="false" />
-	<item android:drawable="@color/toolbar_background" /> <!-- default -->
+	<item android:drawable="@drawable/toolbar_back" /> <!-- default -->
 </selector>

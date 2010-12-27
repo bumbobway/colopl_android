@@ -4,4 +4,8 @@
         <item name="android:background">@color/titleBackground</item>                   
     </style>
     <color name="toolbar_background">#e6e6e6</color>
+    
+    
+	
+
 </resources>
