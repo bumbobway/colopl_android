@@ -162,7 +162,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 
 			// Forward Button
 			if (forwardButton != null) {
-				enableToolbarButton(backButton, webView.canGoForward());
+				enableToolbarButton(forwardButton, webView.canGoForward());
 			}
 
 		}
