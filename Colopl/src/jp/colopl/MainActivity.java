@@ -317,6 +317,17 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		webView.loadUrl(mainUrl);
 	}
 
+	@Override
+	protected void onRestoreInstanceState(Bundle savedInstanceState) {
+		super.onRestoreInstanceState(savedInstanceState);
+		webView.restoreState(savedInstanceState);
+	}
+	@Override
+	protected void onSaveInstanceState(Bundle outState) {
+		super.onSaveInstanceState(outState);
+		webView.saveState(outState);
+	}
+	
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
@@ -569,7 +580,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	@Override
 	protected void onStop() {
 		super.onStop();
-		getConfig().setUrlOfLastVisited(webView.getUrl());
+		//getConfig().setUrlOfLastVisited(webView.getUrl());
 	}
 	@Override
 	protected void onDestroy() {
