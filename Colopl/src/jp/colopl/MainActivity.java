@@ -487,6 +487,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	}
 
 	// キー押下時
+	/*
 	@Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
 		if (keyCode == KeyEvent.KEYCODE_BACK) {		
@@ -496,6 +497,7 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		}
 		return super.onKeyDown(keyCode, event);
 	}
+	*/
 	
 	protected void enableToolbarButton(ImageButton button, boolean enableButton) {
 		final int kDisableAlphaLevel = 75;
