@@ -24,6 +24,7 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
+import android.text.style.BackgroundColorSpan;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -232,9 +233,10 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		backButton.setOnClickListener(new View.OnClickListener() {
             @Override
 			public void onClick(View v) {
-    			handleBack();
+            	if (webView.canGoBack()) {
+        			webView.goBack();			
+        		}
             }
-            
         });
 
 		// Forward Button
@@ -267,13 +269,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
             @Override
 			public void onClick(View v) {
     			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
-    			/*
-    			if (webView.getUrl().startsWith(getConfig().getBaseUrl())) {
-    				webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
-    			} else {
-    				webView.loadUrl("javascript:redirect('linklocate')");
-    			}
-    			*/            
     		}
         });
         
@@ -505,30 +500,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		
 		button.setEnabled(enableButton);
 		button.setAlpha(enableButton ? kEnableAlphaLevel: kDisableAlphaLevel);
-	}
-	
-	private void handleBack() {
-		if (webView.canGoBack()) {
-			String backUrl = null;
-			WebBackForwardList history = webView.copyBackForwardList();
-			if (history != null) {
-				int idx = history.getCurrentIndex();
-				WebHistoryItem historyItem = history.getItemAtIndex(idx - 1);
-				backUrl = historyItem.getUrl();
-			}
-			if (backUrl != null) {
-				String singleCheckin = getConfig().getUrlOfSingleCheckIn();
-				String multiCheckin = getConfig().getUrlOfMulticastCheckIn();
-				webView.goBack();
-				if (backUrl.startsWith(multiCheckin) || backUrl.startsWith(singleCheckin)){
-					// do a short sleep to give the Back some time to run
-					try { Thread.sleep(500); } catch(Exception e) {};
-					webView.reload();
-				}
-			}
-		} else {
-			finish();
-		}
 	}
 
 	// 位置情報をサーバーに送信
