@@ -24,6 +24,7 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
+
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
