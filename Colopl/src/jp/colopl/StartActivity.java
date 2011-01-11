@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageView;
 
 /**
  * アプリ起動時に実行するActivity
@@ -26,11 +27,11 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
-		/* AU one Marketに乗るまで表示しちゃだめ
+		// AU one Marketに乗るまで表示しちゃだめ
 		if (isAUDevice()) {
 			ImageView img = (ImageView)findViewById(R.id.start_image);
 			img.setImageResource(R.drawable.start_au);
-		}*/
+		}
 		if (Config.debuggable) {
 			LayoutInflater factory = LayoutInflater.from(this);
 			final View entryView = factory.inflate(R.layout.dialog, null);
@@ -119,7 +120,11 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				}
 				intent.putExtra("url", startUrl);
 				*/
-				intent.putExtra("url", getConfig().getUrlOfStart());
+				if (getConfig().getSession().getSid() != null || Config.debuggable) {
+					intent.putExtra("url", getConfig().getUrlOfStart());
+				} else {
+					intent.putExtra("url", "http://pc.colopl.jp/pages/ld/app/index.html");
+				}
 			}
 		}
 		startActivity(intent);

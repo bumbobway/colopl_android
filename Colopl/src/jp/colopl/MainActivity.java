@@ -24,16 +24,13 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
-import android.text.style.BackgroundColorSpan;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JsResult;
-import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
-import android.webkit.WebHistoryItem;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ImageButton;
@@ -41,7 +38,7 @@ import android.widget.ImageButton;
 /**
  * webViewでコロプラを表示するメインActivity
  */
-public class MainActivity extends ColoplActivity implements LocationListener {
+public class MainActivity extends ColoplActivity implements LocationListener, View.OnClickListener {
 	private WebView webView;
 	private LocationManager locationManager;
 	private List<Location> locations;
@@ -226,61 +223,30 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		getWindow().setFeatureInt(Window.FEATURE_PROGRESS, Window.PROGRESS_VISIBILITY_ON); 
 		
 		// Button Creation
-		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
 		enableToolbarButton(backButton, false);
-		backButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-			public void onClick(View v) {
-            	if (webView.canGoBack()) {
-        			webView.goBack();			
-        		}
-            }
-        });
+		backButton.setOnClickListener(this);
 
 		// Forward Button
         forwardButton = (ImageButton) findViewById(R.id.button_forward);
         enableToolbarButton(forwardButton, false);
-        forwardButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-			public void onClick(View v) {
-            	if (webView.canGoForward()) {
-    				webView.goForward();
-    			}
-            }
-        });
+        forwardButton.setOnClickListener(this);
 
 		// Home Button
 		homeButton = (ImageButton) findViewById(R.id.button_home);
 		enableToolbarButton(homeButton, false);
-		homeButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-			public void onClick(View v) {
-            	String home = getConfig().getUrlOfStart();
-    			webView.loadUrl(home);;
-            }
-        });
+		homeButton.setOnClickListener(this);
         
 		// Location Register
         checkinButton = (ImageButton) findViewById(R.id.button_checkin);
         enableToolbarButton(checkinButton, false);
-        checkinButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-			public void onClick(View v) {
-    			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
-    		}
-        });
+        checkinButton.setOnClickListener(this);
         
 		// Menu Button
         menuButton = (ImageButton) findViewById(R.id.button_menu);
         enableToolbarButton(menuButton, false);
-        menuButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-			public void onClick(View v) {
-            	webView.loadUrl("javascript:toggleMenu()");
-            }
-        });
+        menuButton.setOnClickListener(this);
         
 		webView = (WebView)findViewById(R.id.webview);
 		webView.getSettings().setDefaultFontSize(20);
@@ -318,6 +284,35 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	}
 
 	@Override
+	public void onClick(View v) {
+		// 10分以上放置すると対応してませんページに飛ばされるので。
+		setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
+		switch (v.getId()) {
+		case R.id.button_back:
+			if (webView.canGoBack()) {
+    			webView.goBack();			
+    		}
+			break;
+		case R.id.button_forward:
+			if (webView.canGoForward()) {
+				webView.goForward();
+			}
+			break;
+		case R.id.button_menu:
+			webView.loadUrl("javascript:toggleMenu()");
+			break;
+		case R.id.button_home:
+			webView.loadUrl(getConfig().getUrlOfStart());
+			break;
+		case R.id.button_checkin:
+			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
+			break;
+		default:
+			break;
+		}
+		
+	}
+	@Override
 	protected void onRestoreInstanceState(Bundle savedInstanceState) {
 		super.onRestoreInstanceState(savedInstanceState);
 		webView.restoreState(savedInstanceState);
@@ -349,7 +344,6 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 		// 10分以上放置すると対応してませんページに飛ばされるので。
 		setCookie(getConfig().getCookieDomain(), getConfig().getAndroidTokenCookieName(), getConfig().generateToken());
 		switch (item.getItemId()) {
-
 		case MENU_ID_RELOAD:
 			webView.reload();
 			return true;
@@ -493,17 +487,19 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	}
 
 	// キー押下時
-	/*
 	@Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
 		if (keyCode == KeyEvent.KEYCODE_BACK) {		
 			// 戻るボタン押下時
-			handleBack();
+			if (webView.canGoBack()) {
+    			webView.goBack();
+    		} else {
+    			this.finish();
+    		}
 			return true;
 		}
 		return super.onKeyDown(keyCode, event);
 	}
-	*/
 	
 	protected void enableToolbarButton(ImageButton button, boolean enableButton) {
 		final int kDisableAlphaLevel = 75;
@@ -580,13 +576,13 @@ public class MainActivity extends ColoplActivity implements LocationListener {
 	@Override
 	protected void onStop() {
 		super.onStop();
-		//getConfig().setUrlOfLastVisited(webView.getUrl());
+		webView.clearCache(true);
 	}
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
 		removeLocationUpdates();
-		webView.clearCache(true);
+		//webView.clearCache(true);
 		webView.destroy();
 		webView = null;
 		locationManager = null;
