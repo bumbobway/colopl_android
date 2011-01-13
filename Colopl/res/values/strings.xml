@@ -2,7 +2,7 @@
 <resources>
     <string name="ok">OK</string>
     <string name="check_in">位置登録</string>
-    <string name="sign_out">ログアウト</string>
+    <string name="app_end">終了</string>
     <string name="cancel">キャンセル</string>
     <string name="app_name">コロプラ+</string>
     <string name="error">エラー</string>
