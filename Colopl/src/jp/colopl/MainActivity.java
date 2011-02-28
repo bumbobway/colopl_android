@@ -250,7 +250,6 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
         menuButton.setOnClickListener(this);
         
 		webView = (WebView)findViewById(R.id.webview);
-		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.setWebChromeClient(new WebChromeClient() {

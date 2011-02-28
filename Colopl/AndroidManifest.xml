@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
       package="jp.colopl"
-      android:versionCode="27"
-      android:versionName="2.0.7">
+      android:versionCode="29"
+      android:versionName="2.0.9">
     <uses-sdk android:minSdkVersion="4" />
     <application android:icon="@drawable/icon" android:label="@string/app_name" android:debuggable="true">
         <activity android:name=".StartActivity" android:label="@string/app_name" android:clearTaskOnLaunch="true"
@@ -16,13 +16,17 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="http" android:host="colopl.jp"/>
+                <data android:scheme="http" android:host="*.colopl.jp"/>
                 <data android:scheme="http" android:host="pl.colopl.jp"/>
                 <data android:scheme="http" android:host="puzzle.colopl.jp"/>
                 <data android:scheme="http" android:host="carrist.colopl.jp"/>
+                <data android:scheme="http" android:host="clpt.colopl.jp"/>
                 <data android:scheme="http" android:host="stg.colopl.jp"/>
+                <data android:scheme="http" android:host="stg.*.colopl.jp"/>
                 <data android:scheme="http" android:host="stg.pl.colopl.jp"/>
                 <data android:scheme="http" android:host="stg.puzzle.colopl.jp"/>
                 <data android:scheme="http" android:host="stg.carrist.colopl.jp"/>
+                <data android:scheme="http" android:host="stg.clpt.colopl.jp"/>
 		    </intent-filter>
         </activity>        
         <activity android:name=".MainActivity" android:configChanges="keyboardHidden|orientation" android:screenOrientation="portrait" android:theme="@style/customTheme" />

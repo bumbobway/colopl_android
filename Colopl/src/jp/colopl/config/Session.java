@@ -56,10 +56,8 @@ public class Session {
 	 * サインアウトの実行
 	 */
 	public void signOut() {
-		SharedPreferences preferences = context.getSharedPreferences(PREFERENCE_NAME, Context.MODE_PRIVATE);
-		preferences.edit().clear().commit();
 		CookieSyncManager.createInstance(context);
-		CookieSyncManager.getInstance().sync();
 		CookieManager.getInstance().removeAllCookie();
+		CookieSyncManager.getInstance().sync();
 	}
 }
