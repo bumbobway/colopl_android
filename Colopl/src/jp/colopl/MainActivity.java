@@ -30,7 +30,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.Window;
-import android.webkit.JsResult;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -76,7 +75,23 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 	private native String getLocations();
 	// LocationManagerのインスタンス取得
 	private native Object getLocationService();
-		
+	
+	private class JavascriptInterface {
+		@SuppressWarnings("unused")
+		public void enableMenuButton(String defined) {
+			final boolean existsToggleMenu = Boolean.valueOf(defined);
+			// Menu Button
+			if (menuButton != null) {
+				handler.post(new Runnable() {
+					@Override
+					public void run() {
+						enableToolbarButton(menuButton, existsToggleMenu);
+					}
+				});
+			}
+		}
+	}
+	
 	private class ColoplWebViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url){
@@ -144,7 +159,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 			}
 			
 			// toggleMenu関数があるかどうか判定関数実行
-			webView.loadUrl("javascript:alert(typeof toggleMenu == 'function')");
+			webView.loadUrl("javascript:android.enableMenuButton(typeof toggleMenu == 'function')");
 			if (Config.debuggable) {
 				MainActivity.this.toast(url);
 			}
@@ -262,19 +277,8 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 					setTitle(R.string.loading);
 				}
 			}
-			@Override
-			public boolean onJsAlert(WebView view, String url, String message,
-					JsResult result) {
-				boolean existsToggleMenu = Boolean.valueOf(message);
-				// Menu Button
-				if (menuButton != null) {
-					enableToolbarButton(menuButton, existsToggleMenu);
-				}
-				result.confirm();
-				return true;
-			}
 		});
-		
+		webView.addJavascriptInterface(new JavascriptInterface(), "android");
 		String mainUrl = getIntent().getStringExtra("url");
 		String cookieDomain = getConfig().getCookieDomain();
 		String androidTokenCookieName = getConfig().getAndroidTokenCookieName();
