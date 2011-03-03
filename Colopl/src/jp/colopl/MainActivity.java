@@ -123,7 +123,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 				return true;
 			}
 			// httpとhttps,javascript
-			if (url.startsWith("http") || url.startsWith("javascript:")) {
+			if (url.startsWith("http") || url.startsWith("javascript:") && !url.contains("youtube.com")) {
 				return false;
 			}
 			// 電話番号
