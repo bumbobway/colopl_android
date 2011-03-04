@@ -1,6 +1,7 @@
 package jp.colopl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -13,7 +14,6 @@ import org.apache.http.message.BasicNameValuePair;
 
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.location.Location;
@@ -21,8 +21,6 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.PowerManager;
-import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
 
 import android.view.KeyEvent;
@@ -47,8 +45,6 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 	private long pressedLocationButtonAt;
 	/* 位置情報の2重送信防止 */
 	private boolean sentLocationData;
-	/* HTC Desireのバグ回避のため */
-	private WakeLock wakelock;
 	private String checkinUrl;
 	
 	private AlertDialog alert;
@@ -123,7 +119,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 				return true;
 			}
 			// httpとhttps,javascript
-			if (url.startsWith("http") || url.startsWith("javascript:") && !url.contains("youtube.com")) {
+			if ((url.startsWith("http") || url.startsWith("javascript:")) && !url.contains("youtube.com")) {
 				return false;
 			}
 			// 電話番号
@@ -265,6 +261,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
         menuButton.setOnClickListener(this);
         
 		webView = (WebView)findViewById(R.id.webview);
+		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.setWebChromeClient(new WebChromeClient() {
@@ -406,13 +403,22 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 				}).show();
 			return;
 		}
-		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
-		wakelock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, this.getClass().getName());
-		wakelock.acquire();
+		for (String provider : providers) {
+			Location loc = locationManager.getLastKnownLocation(provider);
+			if (loc != null) {
+				// 誤差5分以内なら使う
+				if (new Date().getTime() - loc.getTime() < 300000) {
+					locations.add(loc);
+				}
+			}
+		}
+		if (locations.size() > 0) {
+			sendLocations();
+			return;
+		}
 		for (String provider : providers) {
 			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
-		
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
 		startTimer();
 		
@@ -472,9 +478,6 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 		if (messageTimer != null) {
 			messageTimer.cancel();
 		}
-		if (wakelock != null && wakelock.isHeld()) {
-			wakelock.release();
-		}
 		if (alert != null) {
 			alert.dismiss();
 		}
@@ -524,7 +527,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 			public void run() {
 				String locations = getLocations();
 				if (locations == null) {
-					progressDialog.dismiss();
+					progressDialog.dismiss(); 
 					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
 				} else {
 					List<String> cookies = new ArrayList<String>();
