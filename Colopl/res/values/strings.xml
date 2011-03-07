@@ -2,7 +2,6 @@
 <resources>
     <string name="ok">OK</string>
     <string name="check_in">位置登録</string>
-    <string name="app_end">終了</string>
     <string name="cancel">キャンセル</string>
     <string name="app_name">コロプラ+</string>
     <string name="error">エラー</string>
@@ -31,18 +30,16 @@
     <string name="getting_loaction_10">あと20秒、位置情報を取得するため処理を継続しますが失敗する可能性が高いです</string>
     <string name="getting_loaction_11">最後10秒、一心不乱に頑張ります</string>
     <string name="sending_loaction">位置情報を送信中です</string>
-    <string name="quit_app">アプリを終了</string>
     <string name="emulator_is_not_allowed">エミュレーターでこの処理は行えません</string>
     <string name="version_error">バージョンエラー</string>
     <string name="version_error_occurred">インストールされているアプリケーションのバージョンが最新版ではありません。お手数ですが、最新版にアップグレードしてからご利用下さい。</string>
     <string name="mock_location_not_allowed">位置登録をするには、アプリケーション設定の「疑似ロケーションの許可」を無効にして下さい</string>
     <string name="error_code">エラーコード: %s</string>
 	<string name="user_agent">Android</string>
-	<string name="back">前へ</string>
-	<string name="forward">次へ</string>
-	<string name="reload">リロード</string>
-	<string name="home">マイパスポート</string>
-	<string name="menu">メニュー</string>
 	<string name="loading">読み込み中...</string>
-<string name="location_services">位置登録設定</string>
+	<string name="menu_reload">リロード</string>
+	<string name="menu_location_services">位置登録設定</string>
+	<string name="menu_map">現在地を確認</string>
+	<string name="menu_quit_app">アプリを終了</string>
+	<string name="quit_app">アプリを終了</string>
 </resources>

@@ -1,7 +1,6 @@
 package jp.colopl;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -14,6 +13,7 @@ import org.apache.http.message.BasicNameValuePair;
 
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.location.Location;
@@ -21,6 +21,8 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
 
 import android.view.KeyEvent;
@@ -45,6 +47,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 	private long pressedLocationButtonAt;
 	/* 位置情報の2重送信防止 */
 	private boolean sentLocationData;
+	private WakeLock wakelock;
 	private String checkinUrl;
 	
 	private AlertDialog alert;
@@ -57,9 +60,10 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 	private ImageButton menuButton;
 	private boolean reloadOnStartLoad;
 	
-	private static final int MENU_ID_RELOAD					= (Menu.FIRST + 1);
-	private static final int MENU_ID_LOCATION_MENU			= (Menu.FIRST + 2);
-	private static final int MENU_ID_APP_END				= (Menu.FIRST + 3);
+	private static final int MENU_ID_RELOAD	= (Menu.FIRST + 1);
+	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 2);
+	private static final int MENU_ID_MAP = (Menu.FIRST + 3);
+	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 
 	
 	/* Native Locationライブラリ */
@@ -261,6 +265,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
         menuButton.setOnClickListener(this);
         
 		webView = (WebView)findViewById(R.id.webview);
+		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new ColoplWebViewClient());
@@ -328,10 +333,10 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
 			
-		menu.add(Menu.NONE, MENU_ID_RELOAD,	  		Menu.NONE, R.string.reload).setIcon(R.drawable.reload);
-		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU,	Menu.NONE, R.string.location_services).setIcon(R.drawable.locationsetting);
-	
-		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.app_end).setIcon(R.drawable.main);
+		menu.add(Menu.NONE, MENU_ID_RELOAD,	  		Menu.NONE, R.string.menu_reload).setIcon(R.drawable.reload);
+		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU,	Menu.NONE, R.string.menu_location_services).setIcon(R.drawable.locationsetting);
+		menu.add(Menu.NONE, MENU_ID_MAP,	Menu.NONE, R.string.menu_map).setIcon(R.drawable.near);
+		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app).setIcon(R.drawable.main);
 		
 		return super.onCreateOptionsMenu(menu); 
 	}
@@ -347,6 +352,9 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 			return true;
 		case MENU_ID_LOCATION_MENU:
 			startActivityForResult(new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS), 0);
+			return true;
+		case MENU_ID_MAP:
+			startActivityForResult(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), 0);
 			return true;
 		case MENU_ID_APP_END:
 			finish();
@@ -403,14 +411,19 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 				}).show();
 			return;
 		}
+		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
+		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
+		wakelock.acquire();
 		for (String provider : providers) {
 			Location loc = locationManager.getLastKnownLocation(provider);
+			/* 実装見送り
 			if (loc != null) {
-				// 誤差5分以内なら使う
-				if (new Date().getTime() - loc.getTime() < 300000) {
+				// 誤差1分以内なら使う
+				if (new Date().getTime() - loc.getTime() < 60000) {
 					locations.add(loc);
 				}
 			}
+			*/
 		}
 		if (locations.size() > 0) {
 			sendLocations();
@@ -477,6 +490,9 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 	private void removeLocationUpdates() {
 		if (messageTimer != null) {
 			messageTimer.cancel();
+		}
+		if (wakelock != null && wakelock.isHeld()) {
+			wakelock.release();
 		}
 		if (alert != null) {
 			alert.dismiss();

@@ -11,7 +11,7 @@ import android.preference.PreferenceManager;
 // 設定保持クラス
 public class Config {
 	
-	public static boolean debuggable = true;
+	public static boolean debuggable = false;
 	
 	// 設定情報を取得するURL
 	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
