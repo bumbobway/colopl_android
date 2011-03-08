@@ -4,52 +4,98 @@
 	android:orientation="vertical"
 	android:layout_width="fill_parent"
 	android:layout_height="fill_parent"
-	>
-	<WebView
-		android:id="@+id/webview"
- 		android:layout_width="fill_parent"
-		android:layout_height="wrap_content"
-		android:layout_weight="1"
- 		/>
-  	<LinearLayout
- 		android:orientation="horizontal"
- 		android:layout_width="fill_parent" android:layout_height="48dip">
-   		<ImageButton
-   			android:id="@+id/button_back"
-        	android:layout_width="wrap_content"
-        	android:layout_height="wrap_content"
-        	android:src="@drawable/back"
-        	android:background="@drawable/toolbar_button"
-        	android:layout_weight="1" android:maxWidth="72dip" android:minHeight="72dip"/>
-        <ImageButton 
-        	android:id="@+id/button_forward" 
-        	android:layout_width="wrap_content" 
-        	android:layout_height="wrap_content" 
-        	android:src="@drawable/forward" 
-        	android:background="@drawable/toolbar_button" 
-        	android:layout_weight="1" />
-       	<ImageButton 
-       		android:id="@+id/button_home"
-       		android:layout_width="wrap_content" 
-       		android:layout_height="wrap_content" 
-       		android:background="@drawable/toolbar_button" 
-       		android:src="@drawable/home"
-       		android:layout_weight="1" />
-       	<ImageButton
-   			android:id="@+id/button_checkin"
-        	android:layout_width="wrap_content"
-        	android:layout_height="wrap_content"
-        	android:src="@drawable/checkin"
-        	android:background="@drawable/toolbar_button"
-        	android:layout_weight="1"/>
-        <ImageButton
-   			android:id="@+id/button_menu"
-        	android:layout_width="wrap_content"
-        	android:layout_height="wrap_content"
-        	android:src="@drawable/menu"
-        	android:background="@drawable/toolbar_button"
-        	android:layout_weight="1"/>
-        
-   
-</LinearLayout>
+	android:layout_gravity="right">
+	<LinearLayout android:layout_height="48dip"
+		android:layout_width="fill_parent" android:id="@+id/linearLayout1"
+		android:orientation="horizontal">
+		<ImageButton android:layout_weight="1" android:src="@drawable/menu"
+			android:id="@+id/button_menu"
+			android:layout_gravity="right" android:layout_height="48dip" android:layout_width="48dip"></ImageButton>
+	</LinearLayout>
+	<WebView android:id="@+id/webview" android:layout_width="fill_parent"
+		android:layout_height="wrap_content" android:layout_weight="1" />
+	<LinearLayout android:layout_height="wrap_content"
+		xmlns:droidfu="http://github.com/droidfu/schema" android:layout_width="fill_parent"
+		android:id="@+id/footerMenu">
+		
+		<ImageButton
+			android:id="@+id/button_checkin"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" 
+			android:src="@drawable/checkin">
+		</ImageButton>
+		
+		<jp.colopl.RichImageView
+			android:id="@+id/footerbutton1" 
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" 
+			android:background="#000"
+			droidfu:autoLoad="true" 
+			droidfu:progressDrawable="..." />
+
+		<jp.colopl.RichImageView
+			android:id="@+id/footerbutton2" 
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" 
+			android:background="#000"
+			droidfu:autoLoad="true" 
+			droidfu:progressDrawable="..." />
+
+		<jp.colopl.RichImageView
+			android:id="@+id/footerbutton3" 
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" 
+			android:background="#000"
+			droidfu:autoLoad="true" 
+			droidfu:progressDrawable="..." />		
+		
+		<!--
+		
+		<ImageButton
+			android:id="@+id/footerbutton1"
+			android:background="#000"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"> 
+		</ImageButton>
+		
+		<ImageButton
+			android:id="@+id/footerbutton2" 
+			android:background="#000"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"> 
+		</ImageButton>
+		
+		<ImageButton
+			android:id="@+id/footerbutton3" 
+			android:background="#000"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content">
+		</ImageButton>
+		
+		
+		--><!--
+		
+		<com.github.droidfu.widgets.WebImageView
+			android:id="@+id/footerbutton1" 
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" 
+			android:background="#000"
+			droidfu:autoLoad="true" 
+			droidfu:progressDrawable="..." />
+		<com.github.droidfu.widgets.WebImageView
+			android:id="@+id/footerbutton2" 
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" 
+			android:background="#000"
+			droidfu:autoLoad="true" 
+			droidfu:progressDrawable="..." />
+		<com.github.droidfu.widgets.WebImageView
+			android:id="@+id/footerbutton3" 
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" 
+			android:background="#000"
+			droidfu:autoLoad="true" 
+			droidfu:progressDrawable="..." />
+
+	--></LinearLayout>
 </LinearLayout>

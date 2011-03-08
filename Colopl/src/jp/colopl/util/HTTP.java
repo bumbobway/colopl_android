@@ -52,6 +52,9 @@ public class HTTP {
 			StringBuilder builder = new StringBuilder();
 			for (String line = null; (line = bufferReader.readLine()) != null;) {
 				builder.append(line).append("\n");
+				//if (!bufferReader.ready()) {
+				//	break;
+				//}
 			}
 			return builder.toString();
 		} catch(UnsupportedEncodingException e) {
