@@ -43,15 +43,10 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 	private LocationManager locationManager;
 	private List<Location> locations;
 	private Timer timer;
-	private Timer messageTimer;
-	private long pressedLocationButtonAt;
 	/* 位置情報の2重送信防止 */
 	private boolean sentLocationData;
 	private WakeLock wakelock;
 	private String checkinUrl;
-	
-	private AlertDialog alert;
-	private int timerCounter;
 	
 	private ImageButton backButton;
 	private ImageButton forwardButton;
@@ -186,46 +181,6 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 		// Forward Button
 		if (forwardButton != null) {
 			enableToolbarButton(forwardButton, webView.canGoForward());
-		}
-	}
-
-	private class LocationTimeoutTask implements Runnable {
-		@Override
-		public void run() {
-			if (locations.size() > 0) {
-				sendLocations();
-			} else {
-				alert = new AlertDialog.Builder(MainActivity.this)
-					.setTitle(getString(R.string.location_error_title))
-					.setMessage(getString(R.string.cannot_get_location))
-					.setIcon(R.drawable.error_dog)
-					.setCancelable(true)
-					.setNegativeButton(R.string.cancel,
-							new DialogInterface.OnClickListener() {
-								@Override
-								public void onClick(DialogInterface dialog, int whichButton){
-									removeLocationUpdates();
-								}
-							}
-					).setNeutralButton(R.string.location_settings,
-							new DialogInterface.OnClickListener() {
-								@Override
-								public void onClick(DialogInterface dialog, int whichButton){
-									removeLocationUpdates();
-									Intent i = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
-									startActivity(i);
-									dialog.dismiss();
-								}
-					}).setPositiveButton(R.string.keep_on, 
-							new DialogInterface.OnClickListener() {
-								@Override
-								public void onClick(DialogInterface dialog, int whichButton){
-									startTimer();
-									dialog.dismiss();
-								}
-					}).create();
-				alert.show();
-			}
 		}
 	}
 	
@@ -369,18 +324,23 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 		timer.schedule(new TimerTask() {
 				@Override
 				public void run() {
-					// UIスレッドで実行
-					handler.post(new LocationTimeoutTask());
+					if (locations.size() > 0) {
+						handler.post(new Runnable() {
+							@Override
+							public void run() {
+								timer.cancel();
+								sendLocations();
+							}
+						});
+					}
 				}
-			}, 120000);
-		//getConfig().getCheckInTimeout()
+			}, 3000, 1);
 	}
 	
 	// 現在位置をリクエスト
 	private void requestLocationUpdates() {
 		sentLocationData = false;
 		locations = new ArrayList<Location>();
-		pressedLocationButtonAt = System.currentTimeMillis();
 		removeLocationUpdates();
 
 		if (allowMockLocation()) {
@@ -415,70 +375,31 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		wakelock.acquire();
 		for (String provider : providers) {
-			Location loc = locationManager.getLastKnownLocation(provider);
-			/* 実装見送り
-			if (loc != null) {
-				// 誤差1分以内なら使う
-				if (new Date().getTime() - loc.getTime() < 60000) {
-					locations.add(loc);
-				}
-			}
-			*/
-		}
-		if (locations.size() > 0) {
-			sendLocations();
-			return;
-		}
-		for (String provider : providers) {
 			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
 		startTimer();
 		
-		timerCounter = 0;
 		// ダイアログ表示
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);
+		progressDialog.setMessage(getString(R.string.getting_loaction));
 		progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
 			@Override
 			public void onClick(DialogInterface dialog, int whichButton) {
 				timer.cancel();
-				messageTimer.cancel();
 				removeLocationUpdates();
 			}
 		});
 		progressDialog.show();
-		messageTimer = new Timer();
-		messageTimer.schedule(new TimerTask() {
-				@Override
-				public void run() {
-					// UIスレッドで実行
-					handler.post(new Runnable() {
-						@Override
-						public void run() {
-							if (progressDialog.isShowing()) {
-								int res = getResources().getIdentifier("getting_loaction_" + (timerCounter % 12), "string", getPackageName());
-								progressDialog.setMessage(getString(res));
-								timerCounter++;
-							}
-						}
-					});
-				}
-			}, 0, 10000);
-		//getConfig().getCheckInWait()
 	}
 
 	// 現在位置取得時に実行
 	@Override
 	public void onLocationChanged(Location location) {
 		if (allowMockLocation()) return;
-
+		if ((System.currentTimeMillis() - location.getTime()) > 5000) return;
 		locations.add(location);
-
-		if ((System.currentTimeMillis() - pressedLocationButtonAt) > getConfig().getCheckInWait()) {
-			timer.cancel();
-			sendLocations();
-		}
 	}
 
 	// LocationListenerの実装に必要なメソッド
@@ -488,14 +409,8 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 
 	// Location listeningを中止
 	private void removeLocationUpdates() {
-		if (messageTimer != null) {
-			messageTimer.cancel();
-		}
 		if (wakelock != null && wakelock.isHeld()) {
 			wakelock.release();
-		}
-		if (alert != null) {
-			alert.dismiss();
 		}
 		if (locationManager != null) {
 			locationManager.removeUpdates(this);
@@ -595,6 +510,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 	@Override
 	protected void onStop() {
 		super.onStop();
+		if (timer != null) timer.cancel();
 		webView.clearCache(true);
 	}
 	@Override
