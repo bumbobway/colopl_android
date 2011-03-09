@@ -50,11 +50,17 @@ public class HTTP {
 			streamReader = new InputStreamReader(stream, "UTF-8");
 			bufferReader = new BufferedReader(streamReader);
 			StringBuilder builder = new StringBuilder();
+<<<<<<< Updated upstream
 			for (String line = null; (line = bufferReader.readLine()) != null;) {
 				builder.append(line).append("\n");
 				//if (!bufferReader.ready()) {
 				//	break;
 				//}
+=======
+
+			for (int bt = 0; (bt = streamReader.read()) != -1;) {
+				builder.append((char)bt);
+>>>>>>> Stashed changes
 			}
 			return builder.toString();
 		} catch(UnsupportedEncodingException e) {

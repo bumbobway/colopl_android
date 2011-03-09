@@ -17,6 +17,9 @@ public class RichImageView extends LinearLayout {
 	
 	public RichImageView(Context context, AttributeSet attrs) {
 		super(context, attrs);
+		
+		textView = new TextView(context, attrs);
+		imageView = new ImageView(context, attrs);
 	}
 
 	@Override

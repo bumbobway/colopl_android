@@ -17,85 +17,23 @@
 	<LinearLayout android:layout_height="wrap_content"
 		xmlns:droidfu="http://github.com/droidfu/schema" android:layout_width="fill_parent"
 		android:id="@+id/footerMenu">
-		
-		<ImageButton
-			android:id="@+id/button_checkin"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content" 
+
+		<ImageButton android:id="@+id/button_checkin"
+			android:layout_width="wrap_content" android:layout_height="48dip"
 			android:src="@drawable/checkin">
 		</ImageButton>
-		
-		<jp.colopl.RichImageView
-			android:id="@+id/footerbutton1" 
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content" 
-			android:background="#000"
-			droidfu:autoLoad="true" 
-			droidfu:progressDrawable="..." />
 
-		<jp.colopl.RichImageView
-			android:id="@+id/footerbutton2" 
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content" 
-			android:background="#000"
-			droidfu:autoLoad="true" 
-			droidfu:progressDrawable="..." />
+		<jp.colopl.RichImageView android:id="@+id/footerbutton1"
+			android:layout_width="48dip" android:layout_height="48dip"
+			android:background="#000" />
 
-		<jp.colopl.RichImageView
-			android:id="@+id/footerbutton3" 
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content" 
-			android:background="#000"
-			droidfu:autoLoad="true" 
-			droidfu:progressDrawable="..." />		
-		
-		<!--
-		
-		<ImageButton
-			android:id="@+id/footerbutton1"
-			android:background="#000"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"> 
-		</ImageButton>
-		
-		<ImageButton
-			android:id="@+id/footerbutton2" 
-			android:background="#000"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"> 
-		</ImageButton>
-		
-		<ImageButton
-			android:id="@+id/footerbutton3" 
-			android:background="#000"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content">
-		</ImageButton>
-		
-		
-		--><!--
-		
-		<com.github.droidfu.widgets.WebImageView
-			android:id="@+id/footerbutton1" 
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content" 
-			android:background="#000"
-			droidfu:autoLoad="true" 
-			droidfu:progressDrawable="..." />
-		<com.github.droidfu.widgets.WebImageView
-			android:id="@+id/footerbutton2" 
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content" 
-			android:background="#000"
-			droidfu:autoLoad="true" 
-			droidfu:progressDrawable="..." />
-		<com.github.droidfu.widgets.WebImageView
-			android:id="@+id/footerbutton3" 
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content" 
-			android:background="#000"
-			droidfu:autoLoad="true" 
-			droidfu:progressDrawable="..." />
+		<jp.colopl.RichImageView android:id="@+id/footerbutton2"
+			android:layout_width="48dip" android:layout_height="48dip"
+			android:background="#000" />
 
-	--></LinearLayout>
+		<jp.colopl.RichImageView android:id="@+id/footerbutton3"
+			android:layout_width="48dip" android:layout_height="48dip"
+			android:background="#000" />
+
+	</LinearLayout>
 </LinearLayout>

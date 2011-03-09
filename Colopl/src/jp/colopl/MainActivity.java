@@ -40,7 +40,6 @@ import android.webkit.WebViewClient;
 import android.widget.ImageButton;
 
 import com.github.droidfu.imageloader.ImageLoader;
-import com.github.droidfu.widgets.WebImageView;
 
 /**
  * webViewでコロプラを表示するメインActivity
@@ -68,14 +67,13 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 	private ImageButton checkinButton;
 	private ImageButton menuButton;
 	private boolean reloadOnStartLoad;
-
-	//private List<WebImageView> footerButtons;
-	//private List<ImageButton> footerButtons;
-	private List<RichImageView> footerButtons;
-
+	
 	private static final int MENU_ID_RELOAD = (Menu.FIRST + 1);
 	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 2);
-	private static final int MENU_ID_APP_END = (Menu.FIRST + 3);
+	private static final int MENU_ID_MAP = (Menu.FIRST + 3);
+	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
+	
+	private List<RichImageView> footerButtons;
 
 	/* Native Locationライブラリ */
 	static {
@@ -87,7 +85,46 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 
 	// LocationManagerのインスタンス取得
 	private native Object getLocationService();
-
+	
+	private class JavascriptInterface {
+		@SuppressWarnings("unused")
+		public void enableMenuButton(String defined) {
+			final boolean existsToggleMenu = Boolean.valueOf(defined);
+			// Menu Button
+			if (menuButton != null) {
+				handler.post(new Runnable() {
+					@Override
+					public void run() {
+						enableToolbarButton(menuButton, existsToggleMenu);
+					}
+				});
+			}
+		}
+		@SuppressWarnings("unused")
+		public void getFooterMenuData(String data) {
+			try {
+				JSONArray footerArray = new JSONArray(data);
+				//WebImageView footerItem;
+				
+				RichImageView button;
+				JSONObject footerJSON;
+				for (int iItem = 0; iItem < footerArray.length(); ++iItem) {
+					//footerItem = footerButtons.get(iItem);
+					button = footerButtons.get(iItem);
+					
+					footerJSON = (JSONObject) footerArray.get(iItem);
+					String icon = footerJSON.getString("icon");
+					ImageLoader.start(icon, button.imageView); 
+					
+					String text = footerJSON.getString("label");
+					button.textView.setText(text);
+				}
+			} catch (JSONException e) {
+				e.printStackTrace();
+			}
+		}
+	}
+	
 	private class ColoplWebViewClient extends WebViewClient {
 		@Override
 		public void onLoadResource(WebView wv, String url) {
@@ -169,8 +206,8 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 				MainActivity.this.toast(url);
 			}
 			
-			webView.loadUrl("javascript:alert(footermenu.getData())");
-
+			webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
+			
 			updateToolBarButtons(url);
 		}
 
@@ -315,6 +352,8 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 				return true;
 			}
 		});
+		
+		webView.addJavascriptInterface(new JavascriptInterface(), "android");
 
 		String mainUrl = getIntent().getStringExtra("url");
 		String cookieDomain = getConfig().getCookieDomain();
@@ -322,11 +361,6 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 		String generateToken = getConfig().generateToken();
 		setCookie(cookieDomain, androidTokenCookieName, generateToken);
 		webView.loadUrl(mainUrl);
-		
-//		footerButtons = new ArrayList<WebImageView>();
-//		footerButtons.add((WebImageView)findViewById(R.id.footerbutton1));
-//		footerButtons.add((WebImageView)findViewById(R.id.footerbutton2));
-//		footerButtons.add((WebImageView)findViewById(R.id.footerbutton3));
 		
 		//initialize the droid-fu cache
 		ImageLoader.initialize(this.getApplicationContext());
@@ -372,15 +406,12 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
 
-		menu.add(Menu.NONE, MENU_ID_RELOAD, Menu.NONE, R.string.reload)
-				.setIcon(R.drawable.reload);
-		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU, Menu.NONE,
-				R.string.location_services).setIcon(R.drawable.locationsetting);
-
-		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.app_end)
-				.setIcon(R.drawable.main);
-
-		return super.onCreateOptionsMenu(menu);
+//		menu.add(Menu.NONE, MENU_ID_RELOAD,	  		Menu.NONE, R.string.menu_reload).setIcon(R.drawable.reload);
+//		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU,	Menu.NONE, R.string.menu_location_services).setIcon(R.drawable.locationsetting);
+//		menu.add(Menu.NONE, MENU_ID_MAP,	Menu.NONE, R.string.menu_map).setIcon(R.drawable.near);
+//		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app).setIcon(R.drawable.main);
+		
+		return super.onCreateOptionsMenu(menu); 
 	}
 
 	// メニューアイテム押下時に実行
@@ -397,6 +428,9 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 			startActivityForResult(new Intent(
 					android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS),
 					0);
+			return true;
+		case MENU_ID_MAP:
+			startActivityForResult(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), 0);
 			return true;
 		case MENU_ID_APP_END:
 			finish();
@@ -592,9 +626,9 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 			public void run() {
 				String locations = getLocations();
 				if (locations == null) {
-					progressDialog.dismiss();
-					toast(errorCode("4-6")
-							+ getString(R.string.system_error_occurred));
+					progressDialog.dismiss(); 
+					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
+
 				} else {
 					List<String> cookies = new ArrayList<String>();
 					cookies.add(getConfig().getAndroidTokenCookieName() + "="
