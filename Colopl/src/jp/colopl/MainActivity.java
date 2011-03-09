@@ -33,7 +33,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.Window;
-import android.webkit.JsResult;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -54,7 +53,6 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 	private long pressedLocationButtonAt;
 	/* 位置情報の2重送信防止 */
 	private boolean sentLocationData;
-	/* HTC Desireのバグ回避のため */
 	private WakeLock wakelock;
 	private String checkinUrl;
 
@@ -104,7 +102,6 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 		public void getFooterMenuData(String data) {
 			try {
 				JSONArray footerArray = new JSONArray(data);
-				//WebImageView footerItem;
 				
 				RichImageView button;
 				JSONObject footerJSON;
@@ -164,7 +161,7 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 				return true;
 			}
 			// httpとhttps,javascript
-			if (url.startsWith("http") || url.startsWith("javascript:")) {
+			if ((url.startsWith("http") || url.startsWith("javascript:")) && !url.contains("youtube.com")) {
 				return false;
 			}
 			// 電話番号
@@ -201,7 +198,7 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 			}
 
 			// toggleMenu関数があるかどうか判定関数実行
-			webView.loadUrl("javascript:alert(typeof toggleMenu == 'function')");
+			webView.loadUrl("javascript:android.enableMenuButton(typeof toggleMenu == 'function')");
 			if (Config.debuggable) {
 				MainActivity.this.toast(url);
 			}
@@ -301,6 +298,7 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 
 		webView = (WebView) findViewById(R.id.webview);
 		webView.getSettings().setDefaultFontSize(20);
+		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.setWebChromeClient(new WebChromeClient() {
@@ -313,48 +311,8 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 					setTitle(R.string.loading);
 				}
 			}
-
-			@Override
-			public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
-				
-				if (!message.equalsIgnoreCase("true") && !message.equalsIgnoreCase("false")) {
-					try {
-						JSONArray footerArray = new JSONArray(message);
-						//WebImageView footerItem;
-						
-						RichImageView button;
-						JSONObject footerJSON;
-						for (int iItem = 0; iItem < footerArray.length(); ++iItem) {
-							//footerItem = footerButtons.get(iItem);
-							button = footerButtons.get(iItem);
-							
-							footerJSON = (JSONObject) footerArray.get(iItem);
-							String icon = footerJSON.getString("icon");
-							ImageLoader.start(icon, button.imageView); 
-							
-							String text = footerJSON.getString("label");
-							button.textView.setText(text);
-						}
-					} catch (JSONException e) {
-						e.printStackTrace();
-					}
-					//json.getString("")
-					result.confirm();
-					return true;
-				}
-				
-				boolean existsToggleMenu = Boolean.valueOf(message);
-				// Menu Button
-				if (menuButton != null) {
-					enableToolbarButton(menuButton, existsToggleMenu);
-				}
-				result.confirm();
-				return true;
-			}
 		});
-		
 		webView.addJavascriptInterface(new JavascriptInterface(), "android");
-
 		String mainUrl = getIntent().getStringExtra("url");
 		String cookieDomain = getConfig().getCookieDomain();
 		String androidTokenCookieName = getConfig().getAndroidTokenCookieName();
@@ -405,11 +363,11 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-
-//		menu.add(Menu.NONE, MENU_ID_RELOAD,	  		Menu.NONE, R.string.menu_reload).setIcon(R.drawable.reload);
-//		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU,	Menu.NONE, R.string.menu_location_services).setIcon(R.drawable.locationsetting);
-//		menu.add(Menu.NONE, MENU_ID_MAP,	Menu.NONE, R.string.menu_map).setIcon(R.drawable.near);
-//		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app).setIcon(R.drawable.main);
+			
+		menu.add(Menu.NONE, MENU_ID_RELOAD,	  		Menu.NONE, R.string.menu_reload).setIcon(R.drawable.reload);
+		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU,	Menu.NONE, R.string.menu_location_services).setIcon(R.drawable.locationsetting);
+		menu.add(Menu.NONE, MENU_ID_MAP,	Menu.NONE, R.string.menu_map).setIcon(R.drawable.near);
+		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app).setIcon(R.drawable.main);
 		
 		return super.onCreateOptionsMenu(menu); 
 	}
@@ -493,10 +451,24 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 							}).show();
 			return;
 		}
-		PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-		wakelock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, this
-				.getClass().getName());
+		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
+		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		wakelock.acquire();
+		for (String provider : providers) {
+			Location loc = locationManager.getLastKnownLocation(provider);
+			/* 実装見送り
+			if (loc != null) {
+				// 誤差1分以内なら使う
+				if (new Date().getTime() - loc.getTime() < 60000) {
+					locations.add(loc);
+				}
+			}
+			*/
+		}
+		if (locations.size() > 0) {
+			sendLocations();
+			return;
+		}
 		for (String provider : providers) {
 			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}

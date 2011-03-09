@@ -1,6 +1,5 @@
 package jp.colopl.util;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -10,7 +9,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.List;
-import javax.net.ssl.HttpsURLConnection;
 
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
@@ -28,6 +26,7 @@ import org.apache.http.params.HttpProtocolParams;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.util.Log;
 
 // HTTP utility class
 public class HTTP {
@@ -45,32 +44,22 @@ public class HTTP {
 	 */
 	private static String getStreamContents(InputStream stream) {
 		InputStreamReader streamReader = null;
-		BufferedReader bufferReader = null;
 		try {
+			// workaround android 2.3
 			streamReader = new InputStreamReader(stream, "UTF-8");
-			bufferReader = new BufferedReader(streamReader);
 			StringBuilder builder = new StringBuilder();
-<<<<<<< Updated upstream
-			for (String line = null; (line = bufferReader.readLine()) != null;) {
-				builder.append(line).append("\n");
-				//if (!bufferReader.ready()) {
-				//	break;
-				//}
-=======
 
 			for (int bt = 0; (bt = streamReader.read()) != -1;) {
 				builder.append((char)bt);
->>>>>>> Stashed changes
 			}
 			return builder.toString();
 		} catch(UnsupportedEncodingException e) {
-			// ignore
+			Log.e("HTTP Error:", e.getMessage());
 		} catch(IOException e) {
-			// ignore
+			Log.e("HTTP Error:", e.toString());
 		} finally {
 			try { stream.close(); } catch(IOException e) {}
 			if (streamReader != null) try { streamReader.close(); } catch(IOException e) {}
-			if (bufferReader != null) try { bufferReader.close(); } catch(IOException e) {}
 		}
 		return null;
 	}
@@ -84,11 +73,10 @@ public class HTTP {
 	 */
 	public static String get(String url, String cookie) {
 		try {
-			boolean isSSL = url.startsWith("https://");
 			URLConnection http = new URL(url).openConnection();
 			// Android 2.x以前(1.5,1.6)はUAが設定されないので必須
 			http.setRequestProperty("User-Agent", "Android");
-			(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).setRequestMethod("GET");
+			((HttpURLConnection)http).setRequestMethod("GET");
 			http.setUseCaches(false);
 			http.setConnectTimeout(CONNECT_TIMEOUT);
 			http.setReadTimeout(READ_TIMEOUT);
@@ -97,10 +85,10 @@ public class HTTP {
 			}
 			http.connect();
 			String content = getStreamContents(http.getInputStream());
-			(isSSL ? (HttpsURLConnection)http : (HttpURLConnection)http).disconnect();
+			((HttpURLConnection)http).disconnect();
 			return content;
 		} catch(Exception e) {
-			
+			Log.e("HTTP Error:", e.getMessage());
 		}
 		return null;
 	}

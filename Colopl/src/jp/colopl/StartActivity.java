@@ -27,12 +27,12 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
-		// AU one Marketに乗るまで表示しちゃだめ
 		if (isAUDevice()) {
 			ImageView img = (ImageView) findViewById(R.id.start_image);
 			img.setImageResource(R.drawable.start_au);
 		}
 		if (Config.debuggable) {
+			getConfig().getSession().signOut();
 			LayoutInflater factory = LayoutInflater.from(this);
 			final View entryView = factory.inflate(R.layout.dialog, null);
 			final EditText edit = (EditText) entryView
@@ -130,13 +130,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 				intent.putExtra("url", getIntent().getDataString());
 			} else {
-				/*
-				 * String startUrl = getConfig().getUrlOfLastVisited(); if
-				 * (startUrl == null) { startUrl = getConfig().getUrlOfStart();
-				 * } intent.putExtra("url", startUrl);
-				 */
-				if (getConfig().getSession().getSid() != null
-						|| Config.debuggable) {
+				if (getConfig().getSession().getSid() != null || Config.debuggable) {
 					intent.putExtra("url", getConfig().getUrlOfStart());
 				} else {
 					intent.putExtra("url",
