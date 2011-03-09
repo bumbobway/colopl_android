@@ -334,7 +334,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 						});
 					}
 				}
-			}, 3000, 1);
+			}, 3000);
 	}
 	
 	// 現在位置をリクエスト
