@@ -15,23 +15,31 @@
 	<WebView android:id="@+id/webview" android:layout_width="fill_parent"
 		android:layout_height="wrap_content" android:layout_weight="1" />
 	<LinearLayout android:layout_height="wrap_content"
+		android:layout_width="fill_parent"
 		android:id="@+id/footerMenu">
 
-		<ImageButton android:id="@+id/button_checkin"
-			android:layout_width="wrap_content" android:layout_height="fill_parent"
+		<ImageButton
+			android:id="@+id/button_checkin"
+			android:layout_width="wrap_content" android:layout_height="48dip"
 			android:src="@drawable/checkin">
 		</ImageButton>
 
-		<jp.colopl.RichImageView android:id="@+id/footerbutton1"
-			android:layout_width="48dip" android:layout_height="fill_parent"
+		<jp.colopl.RichImageView
+			xmlns:droidfu="http://github.com/droidfu/schema"  
+			android:id="@+id/footerbutton1"
+			android:layout_width="48dip" android:layout_height="48dip"
 			android:background="#000" />
 
-		<jp.colopl.RichImageView android:id="@+id/footerbutton2"
-			android:layout_width="48dip" android:layout_height="fill_parent"
+		<jp.colopl.RichImageView
+			xmlns:droidfu="http://github.com/droidfu/schema"  
+			android:id="@+id/footerbutton2"
+			android:layout_width="48dip" android:layout_height="48dip"
 			android:background="#000" />
 
-		<jp.colopl.RichImageView android:id="@+id/footerbutton3"
-			android:layout_width="48dip" android:layout_height="fill_parent"
+		<jp.colopl.RichImageView
+			xmlns:droidfu="http://github.com/droidfu/schema"  
+			android:id="@+id/footerbutton3"
+			android:layout_width="48dip" android:layout_height="48dip"
 			android:background="#000" />
 
 	</LinearLayout>

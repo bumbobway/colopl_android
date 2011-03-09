@@ -72,6 +72,10 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 	
 	private List<RichImageView> footerButtons;
+		
+	private static final String FOOTER_JSON_ICON = "icon";
+	private static final String FOOTER_JSON_LABEL = "label";
+	private static final String FOOTER_JSON_LINK = "link";
 
 	/* Native Locationライブラリ */
 	static {
@@ -106,15 +110,18 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 				RichImageView button;
 				JSONObject footerJSON;
 				for (int iItem = 0; iItem < footerArray.length(); ++iItem) {
-					//footerItem = footerButtons.get(iItem);
+					//Get the RichImageView
 					button = footerButtons.get(iItem);
 					
 					footerJSON = (JSONObject) footerArray.get(iItem);
-					String icon = footerJSON.getString("icon");
+					String icon = footerJSON.getString(FOOTER_JSON_ICON);
 					ImageLoader.start(icon, button.imageView); 
 					
-					String text = footerJSON.getString("label");
+					String text = footerJSON.getString(FOOTER_JSON_LABEL);
 					button.textView.setText(text);
+					
+					String url = footerJSON.getString(FOOTER_JSON_LINK);
+					button.setTargetUrl(url);
 				}
 			} catch (JSONException e) {
 				e.printStackTrace();
