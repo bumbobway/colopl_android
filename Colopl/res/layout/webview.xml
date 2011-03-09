@@ -5,13 +5,11 @@
 	android:layout_width="fill_parent"
 	android:layout_height="fill_parent"
 	android:layout_gravity="right">
-	<LinearLayout android:layout_height="48dip"
-		android:layout_width="fill_parent" android:id="@+id/linearLayout1"
-		android:orientation="horizontal">
-		<ImageButton android:layout_weight="1" android:src="@drawable/menu"
-			android:id="@+id/button_menu"
-			android:layout_gravity="right" android:layout_height="48dip" android:layout_width="48dip"></ImageButton>
-	</LinearLayout>
+    <LinearLayout android:layout_height="48dip" android:orientation="horizontal" android:layout_width="fill_parent" android:id="@+id/linearLayout1">
+        <ImageButton android:id="@+id/button_reload" android:layout_height="wrap_content" android:layout_width="wrap_content" android:layout_gravity="left" android:src="@drawable/reload"></ImageButton>
+        <TextView android:layout_width="wrap_content" android:layout_height="fill_parent" android:id="@+id/text_title" android:layout_weight="1" android:text="コロプラ＋" android:ellipsize="end" android:gravity="center_vertical|center" android:cursorVisible="false" android:focusable="false" android:textStyle="bold"></TextView>
+        <ImageButton android:id="@+id/button_menu" android:src="@drawable/menu" android:layout_gravity="right" android:layout_height="wrap_content" android:layout_width="wrap_content" android:visibility="visible"></ImageButton>
+    </LinearLayout>
 	<WebView android:id="@+id/webview" android:layout_width="fill_parent"
 		android:layout_height="wrap_content" android:layout_weight="1" />
 	<LinearLayout android:layout_height="wrap_content"
