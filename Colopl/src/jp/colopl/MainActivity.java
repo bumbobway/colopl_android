@@ -1,6 +1,7 @@
 package jp.colopl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -60,6 +61,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 	private static final int MENU_ID_MAP = (Menu.FIRST + 3);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 
+	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
 	
 	/* Native Locationライブラリ */
 	static {
@@ -329,7 +331,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 							@Override
 							public void run() {
 								timer.cancel();
-								sendLocations();
+								startActivityForLocationConfirm();
 							}
 						});
 					}
@@ -444,6 +446,14 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 	}
 
 	// 位置情報をサーバーに送信
+	private synchronized void startActivityForLocationConfirm() {
+		// 位置情報のアップデート中止
+		removeLocationUpdates();
+
+		Location locForMap = locations.get(0);
+		transitionActivityToLocationConfirm(locForMap);
+	}
+		
 	private synchronized void sendLocations() {
 		// 位置情報のアップデート中止
 		removeLocationUpdates();
@@ -507,6 +517,25 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 		}).start();
 	}
 
+	private void transitionActivityToLocationConfirm(Location locationForMap ){
+		Location locationToBeSent = new Location(locationForMap);
+		Intent intent = new Intent(this, LocationConfirmActivity.class);
+		intent.putExtra(LocationConfirmActivity.EXTRAS_KEY_LOCATION, locationToBeSent);
+		startActivityForResult(intent, REQUEST_CODE_SHOW_LOCATION_CONFIRM);
+	}
+
+	protected void onActivityResult (int requestCode, int resultCode, Intent data){
+		if( requestCode != REQUEST_CODE_SHOW_LOCATION_CONFIRM){
+			return;
+		}
+		if( resultCode == RESULT_OK ){
+			sendLocations();
+		}
+		else if( resultCode == RESULT_CANCELED ){
+			// TODO: to be implemented
+		}
+	}
+	
 	@Override
 	protected void onStop() {
 		super.onStop();

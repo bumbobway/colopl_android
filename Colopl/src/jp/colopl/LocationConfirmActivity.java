@@ -1,0 +1,125 @@
+package jp.colopl;
+
+import jp.colopl.R;
+import jp.colopl.overlay.PinItemizedOverlay;
+
+import android.content.Intent;
+import android.graphics.drawable.Drawable;
+import android.location.Location;
+import android.os.Bundle;
+import android.view.View;
+import android.view.View.OnClickListener;
+import android.widget.Button;
+import android.widget.TextView;
+
+import com.google.android.maps.GeoPoint;
+import com.google.android.maps.MapActivity;
+import com.google.android.maps.MapView;
+
+public class LocationConfirmActivity extends MapActivity implements OnClickListener {
+
+	static final String EXTRAS_KEY_LOCATION = "location";
+	private MapView map;
+	private Button okButton;
+	private Button cancelButton;
+
+	private float accuracy;
+	private double latitude;
+	private double longitude;
+	private long   time;
+	
+	private Location locationToShow;
+	
+	// 画面作成時に実行
+	@Override
+	public void onCreate(Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		setTitle(getString(R.string.app_name));
+		setContentView(R.layout.locationconfirm);
+
+		// Cancel Button
+		cancelButton = (Button) findViewById(R.id.button_location_cancel);
+		cancelButton.setOnClickListener(this);
+		
+		// OK Button
+		okButton = (Button) findViewById(R.id.button_location_ok);
+		okButton.setOnClickListener(this);
+		
+		// Map
+		map = (MapView)findViewById(R.id.map);
+		map.getController().setZoom(18);
+		
+		// 起動元から位置情報を取得
+		Intent intent = getIntent();
+		Location location = intent.getParcelableExtra(EXTRAS_KEY_LOCATION);
+		
+		latitude = location.getLatitude();
+		longitude = location.getLongitude();
+		accuracy = location.getAccuracy();
+		time = location.getTime();
+		setLocationText();
+		
+		addPin(location);
+				
+	}
+
+	private void setLocationText() {
+
+		String date = android.text.format.DateFormat.format("yyyy年MM月dd日 hh時mm分", time).toString();
+
+		String format = getString(R.string.location_confirm);
+		String latStr = formatDegMinSec(latitude);
+		String lonStr = formatDegMinSec(longitude);
+		int ceiledAccuracy =  (int)Math.ceil(accuracy); // 精度は小数点以下切り上げ
+		String text = String.format(format, latStr, lonStr, date, ceiledAccuracy );
+
+		TextView tv = (TextView) findViewById(R.id.text_location_title);
+		tv.setText(text);
+
+	}
+
+	// 小数表現の座標を度分秒表現の文字列に変換する
+	private String formatDegMinSec(double coordinate){
+		String str = Location.convert(coordinate, Location.FORMAT_SECONDS);
+		String deg = "";
+		String min = "";
+		String sec = "";
+		int endOfDegree = str.indexOf(':');
+		deg = str.substring(0, endOfDegree);
+		int endOfMinute = str.indexOf(':', endOfDegree + 1);
+		min = str.substring(endOfDegree + 1, endOfMinute);
+		int endOfSecond = str.indexOf('.', endOfMinute + 1);
+		if( endOfSecond == -1 ){ // 秒に小数点以下がないとき
+			endOfSecond = str.length();
+		}
+		sec = str.substring(endOfMinute + 1, endOfSecond);
+		return String.format("%s°%s'%s\"", deg, min, sec);
+	}
+
+	private void addPin(Location location) {
+		GeoPoint point = new GeoPoint((int)(location.getLatitude() * 1E6), 
+				(int)(location.getLongitude() * 1E6));
+		Drawable pin = getResources().getDrawable(R.drawable.pin);
+		PinItemizedOverlay overlay = new PinItemizedOverlay(pin);
+		map.getOverlays().add(overlay);
+		overlay.addPin(point, "", "");
+		map.getController().setCenter(point);
+		map.invalidate();
+	}
+	
+	@Override
+	public void onClick(View v) {
+		if( v == okButton ){
+			setResult(RESULT_OK);
+		}
+		else if( v == cancelButton ){
+			setResult(RESULT_CANCELED);
+		}
+		finish();
+	}
+
+	@Override
+	protected boolean isRouteDisplayed() {
+		return false;
+	}
+}
