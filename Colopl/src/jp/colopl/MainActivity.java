@@ -8,6 +8,7 @@ import java.util.TimerTask;
 
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
+import jp.colopl.util.LocationUtil;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
@@ -450,7 +451,7 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 		// 位置情報のアップデート中止
 		removeLocationUpdates();
 
-		Location locForMap = locations.get(0);
+		Location locForMap = LocationUtil.getMostAccurateLocation(locations);
 		transitionActivityToLocationConfirm(locForMap);
 	}
 		
