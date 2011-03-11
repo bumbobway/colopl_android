@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
 	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/panel_root" 
 	android:orientation="vertical"
 	android:layout_width="fill_parent"
 	android:layout_height="fill_parent"
 	android:layout_gravity="right" 
 	android:background="@drawable/header_back">
-    <LinearLayout android:id="@+id/linearLayout1" 
+    <LinearLayout android:id="@+id/navigationbar" 
     	android:layout_height="48dip" 
     	android:orientation="horizontal" 
     	android:layout_width="fill_parent" 
@@ -14,7 +15,6 @@
         <ImageView android:id="@+id/button_reload" 
         	android:layout_height="wrap_content"
         	android:layout_width="wrap_content" 
-        	android:layout_gravity="left" 
         	android:src="@drawable/reload" 
         	android:background="@drawable/header_back"/>
         <ImageView
@@ -38,10 +38,8 @@
         	android:src="@drawable/divider"/>
         <ImageView android:id="@+id/button_menu" 
         	android:src="@drawable/menu" 
-        	android:layout_gravity="right" 
         	android:layout_height="wrap_content" 
         	android:layout_width="wrap_content" 
-        	android:visibility="visible" 
         	android:background="@drawable/header_back"/>
     </LinearLayout>
 	<WebView android:id="@+id/webview" 
@@ -49,13 +47,21 @@
 		android:layout_height="wrap_content"
 		android:layout_weight="1"
 		android:background="@drawable/toolbar_back"/>
-	<LinearLayout android:id="@+id/footerMenu"
+	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="wrap_content"
 		android:layout_width="fill_parent">
-		<ImageView android:id="@+id/button_checkin"
-			android:layout_width="wrap_content"
-			android:layout_height="48dip"
-			android:src="@drawable/checkin"
-			android:background="@drawable/checkin_back"/>
+		<LinearLayout android:id="@+id/button_checkin_panel"
+			android:layout_height="wrap_content"
+			android:layout_width="wrap_content">
+			<ImageView android:id="@+id/button_checkin"
+				android:layout_width="fill_parent"
+				android:layout_height="48dip"
+				android:src="@drawable/checkin"
+				android:background="@drawable/checkin_back"/>
+		</LinearLayout>
+		<LinearLayout android:id="@+id/footer_buttons"
+			android:layout_height="wrap_content"
+			android:layout_width="fill_parent">
+		</LinearLayout>
 	</LinearLayout>
 </LinearLayout>

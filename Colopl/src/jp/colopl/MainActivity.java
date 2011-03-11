@@ -27,14 +27,19 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
+import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -93,26 +98,33 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 			}
 		}
 		@SuppressWarnings("unused")
-		public void getFooterMenuData(String data) {
-			try {
-				JSONArray footerArray = new JSONArray(data);
-				for (int iItem = 0; iItem < footerArray.length(); ++iItem) {
-					JSONObject footerJSON = (JSONObject) footerArray.get(iItem);
-					final String title = footerJSON.getString(FOOTER_JSON_LABEL);
-					final String iconUrl = footerJSON.getString(FOOTER_JSON_ICON);
-					final String targetUrl = footerJSON.getString(FOOTER_JSON_LINK);
-					handler.post(new Runnable() {
-						@Override
-						public void run() {
-							final FooterButton button = new FooterButton(MainActivity.this, title, iconUrl, targetUrl);
-							LinearLayout layout = (LinearLayout)findViewById(R.id.footerMenu);
+		public void getFooterMenuData(final String data) {
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					LinearLayout root = (LinearLayout)findViewById(R.id.panel_root);
+					int displayWidth = root.getWidth();
+					try {
+						LinearLayout layout = (LinearLayout)findViewById(R.id.footer_buttons);
+						layout.removeAllViews();
+						JSONArray footerArray = new JSONArray(data);
+						int width = displayWidth / (footerArray.length() + 1);
+						LinearLayout checkinPanel = (LinearLayout)findViewById(R.id.button_checkin_panel);
+						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, 96));
+						for (int iItem = 0; iItem < footerArray.length(); ++iItem) {
+							JSONObject footerJSON = (JSONObject) footerArray.get(iItem);
+							String title = footerJSON.getString(FOOTER_JSON_LABEL);
+							String iconUrl = footerJSON.getString(FOOTER_JSON_ICON);
+							String targetUrl = footerJSON.getString(FOOTER_JSON_LINK);
+							FooterButton button = new FooterButton(MainActivity.this, title, iconUrl, targetUrl);
+							button.setLayoutParams(new FrameLayout.LayoutParams(width, 96));
 							layout.addView(button);
 						}
-					});
+					} catch (JSONException e) {
+						e.printStackTrace();
+					}
 				}
-			} catch (JSONException e) {
-				e.printStackTrace();
-			}
+			});
 		}
 	}
 	
