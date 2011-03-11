@@ -1,5 +1,7 @@
 package jp.colopl;
 
+import java.util.Date;
+
 import jp.colopl.R;
 import jp.colopl.overlay.PinItemizedOverlay;
 
@@ -11,6 +13,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.google.android.maps.GeoPoint;
@@ -20,16 +23,18 @@ import com.google.android.maps.MapView;
 public class LocationConfirmActivity extends MapActivity implements OnClickListener {
 
 	static final String EXTRAS_KEY_LOCATION = "location";
+	static final int DEFAULT_MAP_ZOOM_LEVEL = 18;
 	private MapView map;
 	private Button okButton;
 	private Button cancelButton;
-
+	private Button resetButton;
+	
 	private float accuracy;
 	private double latitude;
 	private double longitude;
 	private long   time;
-	
-	private Location locationToShow;
+
+	private PinItemizedOverlay overlayPins;
 	
 	// 画面作成時に実行
 	@Override
@@ -47,12 +52,24 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		okButton.setOnClickListener(this);
 		
 		// Map
-		map = (MapView)findViewById(R.id.map);
-		map.getController().setZoom(18);
+		map = (MapView)findViewById(R.id.map_location_confirm);
+		map.getController().setZoom(DEFAULT_MAP_ZOOM_LEVEL);
+		
+		// Map reset Button
+		resetButton = (Button) findViewById(R.id.button_map_reset);
+		resetButton.setOnClickListener(this);
 		
 		// 起動元から位置情報を取得
 		Intent intent = getIntent();
 		Location location = intent.getParcelableExtra(EXTRAS_KEY_LOCATION);
+		
+		if( location == null ){
+			location = new Location("dummy");
+			location.setLatitude(35.6699877372057);
+			location.setLongitude(139.70266342163086);
+			location.setTime((new Date().getTime()));
+			location.setAccuracy(1234.0f);
+		}
 		
 		latitude = location.getLatitude();
 		longitude = location.getLongitude();
@@ -64,6 +81,25 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 				
 	}
 
+	@Override
+	public void onWindowFocusChanged(boolean hasFocus) {
+		super.onWindowFocusChanged(hasFocus);
+
+		// テキストとボタンの領域は確保しておいて残りの領域はすべて mapView にする
+		LinearLayout rootContainer = (LinearLayout)findViewById(R.id.root_location_confirm);
+		int rootHeight = rootContainer.getHeight();
+
+		LinearLayout infoContainer = (LinearLayout)findViewById(R.id.info_container_location_confirm);
+		int infoHeight = infoContainer.getHeight();	
+
+		View mapFrame = findViewById(R.id.map_frame_location_confirm);
+		int heightForMap = rootHeight - infoHeight;
+		LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mapFrame.getLayoutParams();
+		mapFrame.getLayoutParams().height = heightForMap - lp.topMargin - lp.bottomMargin;
+		infoContainer.requestLayout();
+
+	}
+	
 	private void setLocationText() {
 
 		String date = android.text.format.DateFormat.format("yyyy年MM月dd日 hh時mm分", time).toString();
@@ -101,22 +137,35 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		GeoPoint point = new GeoPoint((int)(location.getLatitude() * 1E6), 
 				(int)(location.getLongitude() * 1E6));
 		Drawable pin = getResources().getDrawable(R.drawable.pin);
-		PinItemizedOverlay overlay = new PinItemizedOverlay(pin);
-		map.getOverlays().add(overlay);
-		overlay.addPin(point, "", "");
+		overlayPins = new PinItemizedOverlay(pin);
+		map.getOverlays().add(overlayPins);
+		overlayPins.add(point, "", "");
 		map.getController().setCenter(point);
 		map.invalidate();
+	}
+	
+	private void resetMap(){
+		if( overlayPins == null || overlayPins.size() == 0 ){
+			return;
+		}
+		GeoPoint point = overlayPins.getItem(0).getPoint();
+		map.getController().setCenter(point);
+//		map.getController().setZoom(DEFAULT_MAP_ZOOM_LEVEL);
 	}
 	
 	@Override
 	public void onClick(View v) {
 		if( v == okButton ){
 			setResult(RESULT_OK);
+			finish();
 		}
 		else if( v == cancelButton ){
 			setResult(RESULT_CANCELED);
+			finish();
 		}
-		finish();
+		else if( v == resetButton ){
+			resetMap();
+		}
 	}
 
 	// キー押下時

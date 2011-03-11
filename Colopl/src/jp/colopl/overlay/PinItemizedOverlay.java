@@ -34,7 +34,7 @@ public class PinItemizedOverlay extends ItemizedOverlay<OverlayItem> {
 		return super.onTap(p, mapView);
 	}
 
-	public void addPin(GeoPoint point, String title, String snippet) {
+	public void add(GeoPoint point, String title, String snippet) {
 		items.add(new OverlayItem(point, title, snippet));
 		populate();
 	}
