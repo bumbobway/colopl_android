@@ -36,6 +36,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 import com.github.droidfu.imageloader.ImageLoader;
@@ -54,11 +55,8 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 	private WakeLock wakelock;
 	private String checkinUrl;
 	
-	private ImageButton backButton;
-	private ImageButton forwardButton;
-	private ImageButton homeButton;
-	private ImageButton checkinButton;
-	private ImageButton menuButton;
+	private ImageView checkinButton;
+	private ImageView menuButton;
 	private boolean reloadOnStartLoad;
 	
 	private static final int MENU_ID_RELOAD = (Menu.FIRST + 1);
@@ -89,7 +87,7 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
-						enableToolbarButton(menuButton, existsToggleMenu);
+						//enableToolbarButton(menuButton, existsToggleMenu);
 					}
 				});
 			}
@@ -183,14 +181,9 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 				getConfig().getSession().setSid(cookie);
 			}
 
-			// Home button
-			if (homeButton != null) {
-				enableToolbarButton(homeButton, cookie != null);
-			}
-
 			// Checkin button
 			if (checkinButton != null) {
-				enableToolbarButton(checkinButton, cookie != null);
+				//enableToolbarButton(checkinButton, cookie != null);
 			}
 
 			// toggleMenu関数があるかどうか判定関数実行
@@ -200,8 +193,6 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 			}
 			
 			webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
-			
-			updateToolBarButtons(url);
 		}
 
 		@Override
@@ -212,18 +203,6 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 				showAlert(R.string.network_error,
 						R.string.network_error_occurred);
 			}
-		}
-	}
-
-	private void updateToolBarButtons(String url) {
-		// Back Button
-		if (backButton != null) {
-			enableToolbarButton(backButton, webView.canGoBack());
-		}
-
-		// Forward Button
-		if (forwardButton != null) {
-			enableToolbarButton(forwardButton, webView.canGoForward());
 		}
 	}
 	
@@ -238,13 +217,13 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 				Window.PROGRESS_VISIBILITY_ON);
 
 		// Location Register
-		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
-		enableToolbarButton(checkinButton, false);
+		checkinButton = (ImageView) findViewById(R.id.button_checkin);
+		//enableToolbarButton(checkinButton, false);
 		checkinButton.setOnClickListener(this);
 
 		// Menu Button
-		menuButton = (ImageButton) findViewById(R.id.button_menu);
-		enableToolbarButton(menuButton, false);
+		menuButton = (ImageView) findViewById(R.id.button_menu);
+		//enableToolbarButton(menuButton, false);
 		menuButton.setOnClickListener(this);
 
 		webView = (WebView) findViewById(R.id.webview);

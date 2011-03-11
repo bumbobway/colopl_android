@@ -4,31 +4,58 @@
 	android:orientation="vertical"
 	android:layout_width="fill_parent"
 	android:layout_height="fill_parent"
-	android:layout_gravity="right" android:background="@drawable/header_back">
-    <LinearLayout android:layout_height="48dip" android:orientation="horizontal" android:layout_width="fill_parent" android:id="@+id/linearLayout1" android:background="@drawable/header_back">
-        <ImageView android:layout_height="wrap_content" android:layout_width="wrap_content" android:layout_gravity="left" android:id="@+id/button_reload" android:src="@drawable/reload" android:background="@drawable/header_back"></ImageView>
-        <ImageView android:id="@+id/imageView1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/divider"></ImageView>
-        
-        <TextView android:layout_width="wrap_content" android:layout_height="fill_parent" android:id="@+id/text_title" android:layout_weight="1" android:text="コロプラ＋" android:ellipsize="end" android:gravity="center_vertical|center" android:cursorVisible="false" android:focusable="false" android:textStyle="bold" android:background="@drawable/header_back"></TextView>
-        <ImageView android:id="@+id/imageView2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/divider"></ImageView>
-        
-        <ImageView android:id="@+id/button_menu" android:src="@drawable/menu" android:layout_gravity="right" android:layout_height="wrap_content" android:layout_width="wrap_content" android:visibility="visible" android:background="@drawable/header_back"></ImageView>
+	android:layout_gravity="right" 
+	android:background="@drawable/header_back">
+    <LinearLayout android:id="@+id/linearLayout1" 
+    	android:layout_height="48dip" 
+    	android:orientation="horizontal" 
+    	android:layout_width="fill_parent" 
+		android:background="@drawable/header_back">
+        <ImageView android:id="@+id/button_reload" 
+        	android:layout_height="wrap_content"
+        	android:layout_width="wrap_content" 
+        	android:layout_gravity="left" 
+        	android:src="@drawable/reload" 
+        	android:background="@drawable/header_back"/>
+        <ImageView
+        	android:layout_width="wrap_content" 
+        	android:layout_height="wrap_content" 
+        	android:src="@drawable/divider"/>
+        <TextView android:id="@+id/text_title"
+        	android:layout_width="wrap_content" 
+        	android:layout_height="fill_parent" 
+        	android:layout_weight="1" 
+        	android:text="コロプラ＋" 
+        	android:ellipsize="end" 
+        	android:gravity="center_vertical|center" 
+        	android:cursorVisible="false" 
+        	android:focusable="false" 
+        	android:textStyle="bold" 
+        	android:background="@drawable/header_back"/>
+        <ImageView 
+        	android:layout_width="wrap_content" 
+        	android:layout_height="wrap_content" 
+        	android:src="@drawable/divider"/>
+        <ImageView android:id="@+id/button_menu" 
+        	android:src="@drawable/menu" 
+        	android:layout_gravity="right" 
+        	android:layout_height="wrap_content" 
+        	android:layout_width="wrap_content" 
+        	android:visibility="visible" 
+        	android:background="@drawable/header_back"/>
     </LinearLayout>
 	<WebView android:id="@+id/webview" 
 		android:layout_width="fill_parent"
 		android:layout_height="wrap_content"
 		android:layout_weight="1"
 		android:background="@drawable/toolbar_back"/>
-	<LinearLayout
+	<LinearLayout android:id="@+id/footerMenu"
 		android:layout_height="wrap_content"
-		android:layout_width="fill_parent"
-		android:id="@+id/footerMenu">
-		<ImageView
-			android:id="@+id/button_checkin"
+		android:layout_width="fill_parent">
+		<ImageView android:id="@+id/button_checkin"
 			android:layout_width="wrap_content"
 			android:layout_height="48dip"
 			android:src="@drawable/checkin"
-			android:background="@drawable/checkin_back">
-		</ImageView>
+			android:background="@drawable/checkin_back"/>
 	</LinearLayout>
 </LinearLayout>
