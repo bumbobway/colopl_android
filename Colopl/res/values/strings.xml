@@ -43,4 +43,6 @@
 	<string name="menu_quit_app">アプリを終了</string>
 	<string name="quit_app">アプリを終了</string>
 	<string name="location_confirm" formatted="false">緯度:%s 経度:%s\n時間:%s\n精度:±%sm</string>
+	<string name="dialog_title_location_retry">位置登録について</string>
+	<string name="dialog_message_location_retry">位置情報を再取得するには、もう一度位置登録のリンクをタッチしてください</string>
 </resources>

@@ -64,6 +64,8 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 
 	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
 	
+	private boolean isToShowLocationRetryDialog = false;
+	
 	/* Native Locationライブラリ */
 	static {
 		System.loadLibrary("location");
@@ -533,16 +535,40 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 			sendLocations();
 		}
 		else if( resultCode == RESULT_CANCELED ){
-			// TODO: to be implemented
+			isToShowLocationRetryDialog = true;
 		}
 	}
 	
+	protected void showLocationRetryDialog(){
+		new AlertDialog.Builder(this)
+		.setTitle(R.string.dialog_title_location_retry)
+		.setIcon(R.drawable.spacedog)
+		.setMessage(R.string.dialog_message_location_retry)
+		.setPositiveButton(android.R.string.ok,
+				new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog, int whichButton){
+						dialog.dismiss();
+					}
+		}).show();
+	}
+
 	@Override
 	protected void onStop() {
 		super.onStop();
 		if (timer != null) timer.cancel();
 		webView.clearCache(true);
 	}
+
+	@Override
+	protected void onResume(){
+		super.onResume();
+		if( isToShowLocationRetryDialog ){
+			showLocationRetryDialog();
+			isToShowLocationRetryDialog = false;
+		}
+	}
+	
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
