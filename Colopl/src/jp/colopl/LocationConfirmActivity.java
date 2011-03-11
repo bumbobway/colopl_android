@@ -96,7 +96,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		int heightForMap = rootHeight - infoHeight;
 		LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mapFrame.getLayoutParams();
 		mapFrame.getLayoutParams().height = heightForMap - lp.topMargin - lp.bottomMargin;
-		infoContainer.requestLayout();
+		rootContainer.requestLayout();
 
 	}
 	
