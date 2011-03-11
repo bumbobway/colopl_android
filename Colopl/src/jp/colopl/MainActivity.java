@@ -27,7 +27,6 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
-
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -37,6 +36,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 
 import com.github.droidfu.imageloader.ImageLoader;
 
@@ -66,7 +66,7 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 	private static final int MENU_ID_MAP = (Menu.FIRST + 3);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 	
-	private List<RichImageView> footerButtons;
+	private List<FooterButton> footerButtons;
 		
 	private static final String FOOTER_JSON_ICON = "icon";
 	private static final String FOOTER_JSON_LABEL = "label";
@@ -79,9 +79,6 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 
 	// 送信するロケーションデータの取得
 	private native String getLocations();
-
-	// LocationManagerのインスタンス取得
-	private native Object getLocationService();
 	
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
@@ -101,22 +98,19 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 		public void getFooterMenuData(String data) {
 			try {
 				JSONArray footerArray = new JSONArray(data);
-				
-				RichImageView button;
-				JSONObject footerJSON;
 				for (int iItem = 0; iItem < footerArray.length(); ++iItem) {
-					//Get the RichImageView
-					button = footerButtons.get(iItem);
-					
-					footerJSON = (JSONObject) footerArray.get(iItem);
-					String icon = footerJSON.getString(FOOTER_JSON_ICON);
-					ImageLoader.start(icon, button.imageView); 
-					
-					String text = footerJSON.getString(FOOTER_JSON_LABEL);
-					button.textView.setText(text);
-					
-					String url = footerJSON.getString(FOOTER_JSON_LINK);
-					button.setTargetUrl(url);
+					JSONObject footerJSON = (JSONObject) footerArray.get(iItem);
+					final String title = footerJSON.getString(FOOTER_JSON_LABEL);
+					final String iconUrl = footerJSON.getString(FOOTER_JSON_ICON);
+					final String targetUrl = footerJSON.getString(FOOTER_JSON_LINK);
+					handler.post(new Runnable() {
+						@Override
+						public void run() {
+							final FooterButton button = new FooterButton(MainActivity.this, title, iconUrl, targetUrl);
+							LinearLayout layout = (LinearLayout)findViewById(R.id.footerMenu);
+							layout.addView(button);
+						}
+					});
 				}
 			} catch (JSONException e) {
 				e.printStackTrace();
@@ -279,12 +273,6 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 		
 		//initialize the droid-fu cache
 		ImageLoader.initialize(this.getApplicationContext());
-		
-		// create footerbutton array, we will load images into it using droid-fu
-		footerButtons = new ArrayList<RichImageView>();
-		footerButtons.add((RichImageView)findViewById(R.id.footerbutton1));
-		footerButtons.add((RichImageView)findViewById(R.id.footerbutton2));
-		footerButtons.add((RichImageView)findViewById(R.id.footerbutton3));
 	}
 
 	@Override
@@ -385,7 +373,7 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 			return;
 		}
 
-		locationManager = (LocationManager) getLocationService();
+		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
 		List<String> providers = locationManager.getProviders(true);
 		if (providers.size() == 0) {
 			new AlertDialog.Builder(MainActivity.this)
