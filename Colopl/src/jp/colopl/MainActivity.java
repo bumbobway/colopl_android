@@ -544,11 +544,19 @@ public class MainActivity extends ColoplActivity implements LocationListener, Vi
 		.setTitle(R.string.dialog_title_location_retry)
 		.setIcon(R.drawable.spacedog)
 		.setMessage(R.string.dialog_message_location_retry)
-		.setPositiveButton(android.R.string.ok,
+		.setCancelable(true)
+		.setPositiveButton(R.string.reload,
 				new DialogInterface.OnClickListener() {
 					@Override
 					public void onClick(DialogInterface dialog, int whichButton){
 						dialog.dismiss();
+						webView.reload();
+					}
+		}).setNeutralButton(R.string.cancel, 
+				new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog, int whichButton){
+						//dialog.dismiss();
 					}
 		}).show();
 	}
