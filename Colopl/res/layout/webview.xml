@@ -12,11 +12,25 @@
     	android:orientation="horizontal" 
     	android:layout_width="fill_parent" 
 		android:background="@drawable/header_back">
-        <ImageButton android:id="@+id/button_reload" 
+		<ImageButton
+			android:id="@+id/button_back"
+			android:src="@drawable/back" 
+			android:layout_height="wrap_content" 
+			android:layout_width="wrap_content" 
+			android:layout_gravity="center_vertical|center_horizontal|center"
+			android:background="@drawable/navigationbar_button" />
+		<ImageView
+			android:src="@drawable/divider" 
+			android:layout_height="wrap_content" 
+			android:layout_width="wrap_content">
+		</ImageView>
+        <ImageButton
+        	android:id="@+id/button_reload" 
         	android:layout_height="wrap_content"
         	android:layout_width="wrap_content" 
-        	android:src="@drawable/reload" 
-        	android:background="@drawable/navigationbar_button"/>
+        	android:src="@drawable/refreash_btn" 
+        	android:layout_gravity="left|center_vertical|center_horizontal"
+        	android:background="@drawable/navigationbar_button" />
         <ImageView
         	android:layout_width="wrap_content" 
         	android:layout_height="wrap_content" 
