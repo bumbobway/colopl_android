@@ -12,11 +12,11 @@
     	android:orientation="horizontal" 
     	android:layout_width="fill_parent" 
 		android:background="@drawable/header_back">
-        <ImageView android:id="@+id/button_reload" 
+        <ImageButton android:id="@+id/button_reload" 
         	android:layout_height="wrap_content"
         	android:layout_width="wrap_content" 
         	android:src="@drawable/reload" 
-        	android:background="@drawable/header_back"/>
+        	android:background="@drawable/navigationbar_button"/>
         <ImageView
         	android:layout_width="wrap_content" 
         	android:layout_height="wrap_content" 
@@ -36,28 +36,27 @@
         	android:layout_width="wrap_content" 
         	android:layout_height="wrap_content" 
         	android:src="@drawable/divider"/>
-        <ImageView android:id="@+id/button_menu" 
+        <ImageButton android:id="@+id/button_menu" 
         	android:src="@drawable/menu" 
         	android:layout_height="wrap_content" 
         	android:layout_width="wrap_content" 
-        	android:background="@drawable/header_back"/>
+        	android:background="@drawable/navigationbar_button"/>
     </LinearLayout>
 	<WebView android:id="@+id/webview" 
 		android:layout_width="fill_parent"
 		android:layout_height="wrap_content"
-		android:layout_weight="1"
-		android:background="@drawable/toolbar_back"/>
+		android:layout_weight="1"/>
 	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="wrap_content"
 		android:layout_width="fill_parent">
 		<LinearLayout android:id="@+id/button_checkin_panel"
 			android:layout_height="wrap_content"
 			android:layout_width="wrap_content">
-			<ImageView android:id="@+id/button_checkin"
+			<ImageButton android:id="@+id/button_checkin"
 				android:layout_width="fill_parent"
 				android:layout_height="48dip"
 				android:src="@drawable/checkin"
-				android:background="@drawable/checkin_back"/>
+				android:background="@drawable/checkin_button"/>
 		</LinearLayout>
 		<LinearLayout android:id="@+id/footer_buttons"
 			android:layout_height="wrap_content"

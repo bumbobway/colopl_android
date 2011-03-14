@@ -7,6 +7,8 @@ import java.util.TimerTask;
 
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
+import jp.colopl.view.FooterButton;
+import jp.colopl.view.FooterButtonContainer;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
@@ -27,30 +29,26 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
-import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.Window;
-import android.view.WindowManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import com.github.droidfu.imageloader.ImageLoader;
 
 /**
  * webViewでコロプラを表示するメインActivity
  */
-public class MainActivity extends ColoplActivity implements LocationListener,
-		View.OnClickListener {
+public class MainActivity extends ColoplActivity
+		implements LocationListener, View.OnClickListener {
 	private WebView webView;
 	private LocationManager locationManager;
 	private List<Location> locations;
@@ -60,8 +58,8 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 	private WakeLock wakelock;
 	private String checkinUrl;
 	
-	private ImageView checkinButton;
-	private ImageView menuButton;
+	private ImageButton checkinButton;
+	private ImageButton menuButton;
 	private boolean reloadOnStartLoad;
 	
 	private static final int MENU_ID_RELOAD = (Menu.FIRST + 1);
@@ -69,7 +67,7 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 	private static final int MENU_ID_MAP = (Menu.FIRST + 3);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 	
-	private List<FooterButton> footerButtons;
+	private List<FooterButtonContainer> footerButtons;
 		
 	private static final String FOOTER_JSON_ICON = "icon";
 	private static final String FOOTER_JSON_LABEL = "label";
@@ -111,18 +109,29 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 						int width = displayWidth / (footerArray.length() + 1);
 						LinearLayout checkinPanel = (LinearLayout)findViewById(R.id.button_checkin_panel);
 						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, 96));
-						for (int iItem = 0; iItem < footerArray.length(); ++iItem) {
-							JSONObject footerJSON = (JSONObject) footerArray.get(iItem);
+						for (int i = 0; i < footerArray.length(); i++) {
+							JSONObject footerJSON = (JSONObject) footerArray.get(i);
 							String title = footerJSON.getString(FOOTER_JSON_LABEL);
 							String iconUrl = footerJSON.getString(FOOTER_JSON_ICON);
 							String targetUrl = footerJSON.getString(FOOTER_JSON_LINK);
-							FooterButton button = new FooterButton(MainActivity.this, title, iconUrl, targetUrl);
+							FooterButtonContainer button = new FooterButtonContainer(MainActivity.this, title, iconUrl, targetUrl);
 							button.setLayoutParams(new FrameLayout.LayoutParams(width, 96));
+							button.setOnClickListener(MainActivity.this);
 							layout.addView(button);
 						}
 					} catch (JSONException e) {
 						e.printStackTrace();
 					}
+				}
+			});
+		}
+		@SuppressWarnings("unused")
+		public void setTitle(final String title) {
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					TextView tv = (TextView)findViewById(R.id.text_title);
+					tv.setText(title);
 				}
 			});
 		}
@@ -200,11 +209,11 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 
 			// toggleMenu関数があるかどうか判定関数実行
 			webView.loadUrl("javascript:android.enableMenuButton(typeof toggleMenu == 'function')");
+			webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
+			webView.loadUrl("javascript:android.setTitle(document.title)");
 			if (Config.debuggable) {
 				MainActivity.this.toast(url);
 			}
-			
-			webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 		}
 
 		@Override
@@ -229,12 +238,12 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 				Window.PROGRESS_VISIBILITY_ON);
 
 		// Location Register
-		checkinButton = (ImageView) findViewById(R.id.button_checkin);
+		checkinButton = (ImageButton)findViewById(R.id.button_checkin);
 		//enableToolbarButton(checkinButton, false);
 		checkinButton.setOnClickListener(this);
 
 		// Menu Button
-		menuButton = (ImageView) findViewById(R.id.button_menu);
+		menuButton = (ImageButton)findViewById(R.id.button_menu);
 		//enableToolbarButton(menuButton, false);
 		menuButton.setOnClickListener(this);
 
@@ -279,6 +288,8 @@ public class MainActivity extends ColoplActivity implements LocationListener,
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
 			break;
 		default:
+			FooterButton b = (FooterButton)v;
+			webView.loadUrl(b.getTargetUrl());
 			break;
 		}
 
