@@ -216,7 +216,7 @@ public class MainActivity extends ColoplActivity
 			}
 
 			// toggleMenu関数があるかどうか判定関数実行
-			webView.loadUrl("javascript:android.enableMenuButton(typeof toggleMenu == 'function')");
+			webView.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			webView.loadUrl("javascript:android.setTitle(document.title)");
 			if (Config.debuggable) {
@@ -302,7 +302,7 @@ public class MainActivity extends ColoplActivity
 			if (webView.canGoBack()) webView.goBack();
 			break;
 		case R.id.button_menu:
-			webView.loadUrl("javascript:toggleMenu()");
+			webView.loadUrl("javascript:mainmenu.switchMenu()");
 			break;
 		case R.id.button_checkin:
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
