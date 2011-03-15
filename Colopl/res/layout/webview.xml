@@ -15,8 +15,8 @@
 		<ImageButton
 			android:id="@+id/button_back"
 			android:src="@drawable/back" 
-			android:layout_height="wrap_content" 
-			android:layout_width="wrap_content" 
+			android:layout_height="fill_parent" 
+			android:layout_width="48dip" 
 			android:layout_gravity="center_vertical|center_horizontal|center"
 			android:background="@drawable/navigationbar_button" />
 		<ImageView
@@ -26,8 +26,8 @@
 		</ImageView>
         <ImageButton
         	android:id="@+id/button_reload" 
-        	android:layout_height="wrap_content"
-        	android:layout_width="wrap_content" 
+        	android:layout_height="fill_parent"
+        	android:layout_width="48dip" 
         	android:src="@drawable/refreash_btn" 
         	android:layout_gravity="left|center_vertical|center_horizontal"
         	android:background="@drawable/navigationbar_button" />
