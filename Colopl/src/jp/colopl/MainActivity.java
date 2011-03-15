@@ -1,7 +1,6 @@
 package jp.colopl;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -60,8 +59,11 @@ public class MainActivity extends ColoplActivity
 	private WakeLock wakelock;
 	private String checkinUrl;
 	
-	private ImageButton checkinButton;
+	private ImageButton backButton;
+	private ImageButton reloadButton;
 	private ImageButton menuButton;
+	private ImageButton checkinButton;
+	
 	private boolean reloadOnStartLoad;
 	
 	private static final int MENU_ID_RELOAD = (Menu.FIRST + 1);
@@ -243,15 +245,21 @@ public class MainActivity extends ColoplActivity
 		getWindow().setFeatureInt(Window.FEATURE_PROGRESS,
 				Window.PROGRESS_VISIBILITY_ON);
 
-		// Location Register
-		checkinButton = (ImageButton)findViewById(R.id.button_checkin);
-		//enableToolbarButton(checkinButton, false);
-		checkinButton.setOnClickListener(this);
-
+		// Back Button
+		backButton = (ImageButton)findViewById(R.id.button_back);
+		backButton.setOnClickListener(this);
+		
+		// Reload Button
+		reloadButton = (ImageButton)findViewById(R.id.button_reload);
+		reloadButton.setOnClickListener(this);
+		
 		// Menu Button
 		menuButton = (ImageButton)findViewById(R.id.button_menu);
-		//enableToolbarButton(menuButton, false);
 		menuButton.setOnClickListener(this);
+		
+		// Location Register
+		checkinButton = (ImageButton)findViewById(R.id.button_checkin);
+		checkinButton.setOnClickListener(this);
 
 		webView = (WebView) findViewById(R.id.webview);
 		webView.getSettings().setDefaultFontSize(20);
@@ -287,6 +295,12 @@ public class MainActivity extends ColoplActivity
 		setCookie(getConfig().getCookieDomain(), getConfig()
 				.getAndroidTokenCookieName(), getConfig().generateToken());
 		switch (v.getId()) {
+		case R.id.button_reload:
+			webView.reload();
+			break;
+		case R.id.button_back:
+			if (webView.canGoBack()) webView.goBack();
+			break;
 		case R.id.button_menu:
 			webView.loadUrl("javascript:toggleMenu()");
 			break;
