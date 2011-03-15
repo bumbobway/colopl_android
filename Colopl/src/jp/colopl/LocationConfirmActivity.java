@@ -28,11 +28,6 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private Button okButton;
 	private Button cancelButton;
 	private Button resetButton;
-	
-	private float accuracy;
-	private double latitude;
-	private double longitude;
-	private long   time;
 
 	private PinItemizedOverlay overlayPins;
 	
@@ -71,11 +66,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			location.setAccuracy(1234.0f);
 		}
 		
-		latitude = location.getLatitude();
-		longitude = location.getLongitude();
-		accuracy = location.getAccuracy();
-		time = location.getTime();
-		setLocationText();
+		setLocationText(location);
 		
 		addPin(location);
 				
@@ -100,14 +91,14 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 
 	}
 	
-	private void setLocationText() {
+	private void setLocationText(Location location) {
 
-		String date = android.text.format.DateFormat.format("yyyy年MM月dd日 hh時mm分", time).toString();
+		String date = android.text.format.DateFormat.format("yyyy年MM月dd日 hh時mm分", location.getTime()).toString();
 
 		String format = getString(R.string.location_confirm);
-		String latStr = formatDegMinSec(latitude);
-		String lonStr = formatDegMinSec(longitude);
-		int ceiledAccuracy =  (int)Math.ceil(accuracy); // 精度は小数点以下切り上げ
+		String latStr = formatDegMinSec(location.getLatitude());
+		String lonStr = formatDegMinSec(location.getLongitude());
+		int ceiledAccuracy =  (int)Math.ceil(location.getAccuracy()); // 精度は小数点以下切り上げ
 		String text = String.format(format, latStr, lonStr, date, ceiledAccuracy );
 
 		TextView tv = (TextView) findViewById(R.id.text_location_title);
