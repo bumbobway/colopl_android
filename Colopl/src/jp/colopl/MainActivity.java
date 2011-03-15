@@ -292,7 +292,6 @@ public class MainActivity extends ColoplActivity
 			webView.loadUrl(b.getTargetUrl());
 			break;
 		}
-
 	}
 
 	@Override
