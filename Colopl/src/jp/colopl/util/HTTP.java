@@ -48,6 +48,7 @@ public class HTTP {
 			// workaround android 2.3
 			streamReader = new InputStreamReader(stream, "UTF-8");
 			StringBuilder builder = new StringBuilder();
+
 			for (int bt = 0; (bt = streamReader.read()) != -1;) {
 				builder.append((char)bt);
 			}

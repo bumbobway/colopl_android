@@ -26,7 +26,7 @@ abstract class ColoplActivity extends Activity {
 	protected Handler handler = new Handler();
 	protected ProgressDialog progressDialog;
 	private Config config;
-	
+
 	protected Config getConfig() {
 		return config;
 	}
@@ -44,19 +44,21 @@ abstract class ColoplActivity extends Activity {
 	 * @param errorCode
 	 */
 	public String errorCode(String errorCode) {
-		return String.format(getString(R.string.error_code), errorCode)+"\n";
+		return String.format(getString(R.string.error_code), errorCode) + "\n";
 	}
 
 	/**
 	 * Toastの表示
 	 * 
-	 * @param message メッセージ
+	 * @param message
+	 *            メッセージ
 	 */
 	public void toast(final String message) {
 		handler.post(new Runnable() {
 			@Override
 			public void run() {
-				Toast.makeText(ColoplActivity.this, message, Toast.LENGTH_LONG).show();
+				Toast.makeText(ColoplActivity.this, message, Toast.LENGTH_LONG)
+						.show();
 			}
 		});
 	}
@@ -64,42 +66,48 @@ abstract class ColoplActivity extends Activity {
 	/**
 	 * Alertダイアログの表示
 	 * 
-	 * @param title	  タイトル
-	 * @param message メッセージ
+	 * @param title
+	 *            タイトル
+	 * @param message
+	 *            メッセージ
 	 */
 	public void showAlert(final int titleId, final int messageId) {
 		handler.post(new Runnable() {
 			@Override
 			public void run() {
 				new AlertDialog.Builder(ColoplActivity.this)
-					.setTitle(getString(titleId))
-					.setMessage(getString(messageId))
-					.setIcon(R.drawable.error_dog)
-					.setCancelable(true)
-					.setNeutralButton(android.R.string.ok,
-					  new DialogInterface.OnClickListener() {
-						@Override
-						public void onClick(DialogInterface dialog, int whichButton){}
-					}).show();
+						.setTitle(getString(titleId))
+						.setMessage(getString(messageId))
+						.setIcon(R.drawable.error_dog)
+						.setCancelable(true)
+						.setNeutralButton(android.R.string.ok,
+								new DialogInterface.OnClickListener() {
+									@Override
+									public void onClick(DialogInterface dialog,
+											int whichButton) {
+									}
+								}).show();
 			}
 		});
-		
+
 	}
 
 	/**
 	 * 引数のurlとクッキーの名前から、該当するクッキーを返す
 	 * 
-	 * @param url  クッキードメインURL
-	 * @param name クッキー名
+	 * @param url
+	 *            クッキードメインURL
+	 * @param name
+	 *            クッキー名
 	 * @return クッキーの値
 	 */
 	public String getCookie(String url, String name) {
 		CookieManager cookieManager = CookieManager.getInstance();
 		String[] cookies = cookieManager.getCookie(url).split(";");
-		for (int i=0; i<cookies.length; i++) {
+		for (int i = 0; i < cookies.length; i++) {
 			String cookie = cookies[i].trim();
-			if (cookie.startsWith(name+"=")) {
-				return cookie.substring(name.length()+1);
+			if (cookie.startsWith(name + "=")) {
+				return cookie.substring(name.length() + 1);
 			}
 		}
 		return null;
@@ -108,35 +116,38 @@ abstract class ColoplActivity extends Activity {
 	/**
 	 * クッキーをセット
 	 * 
-	 * @param  domain  クッキーのドメイン
-	 * @param  name    クッキーの名前
-	 * @param  value   クッキーの値
+	 * @param domain
+	 *            クッキーのドメイン
+	 * @param name
+	 *            クッキーの名前
+	 * @param value
+	 *            クッキーの値
 	 */
 	public void setCookie(String domain, String name, String value) {
 		CookieManager cookieManager = CookieManager.getInstance();
-		String cookieString = name+"="+value+"; path=/;";
+		String cookieString = name + "=" + value + "; path=/;";
 		CookieSyncManager.createInstance(this);
-		cookieManager.setCookie(domain, cookieString); 
+		cookieManager.setCookie(domain, cookieString);
 		CookieSyncManager.getInstance().sync();
 	}
 
 	/**
 	 * viewにソフトウェアキーボードを表示
 	 * 
-	 * @param  view
+	 * @param view
 	 */
 	public void showSoftInput(View view) {
-		InputMethodManager im = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+		InputMethodManager im = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
 		im.showSoftInput(view, 0);
 	}
 
 	/**
 	 * ソフトウェアキーボードを画面から取り除く
 	 * 
-	 * @param  view
+	 * @param view
 	 */
 	public void hideSoftInput(View view) {
-		InputMethodManager im = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+		InputMethodManager im = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
 		im.hideSoftInputFromWindow(view.getWindowToken(), 0);
 	}
 
@@ -146,31 +157,34 @@ abstract class ColoplActivity extends Activity {
 	 * @return true if the current device is an emulator and false otherwise
 	 */
 	public static boolean isEmulator() {
-		return (Build.PRODUCT.equals("sdk") || Build.PRODUCT.equals("google_sdk"));
+		return (Build.PRODUCT.equals("sdk") || Build.PRODUCT
+				.equals("google_sdk"));
 	}
 
 	/**
-	 * JSON配列形式のエラーメッセージを文字列に整形して返す
-	 * before: ["msg1", "msg2", "msg3"]
-	 * after : "msg1\nmsg2\nmsg3"
+	 * JSON配列形式のエラーメッセージを文字列に整形して返す before: ["msg1", "msg2", "msg3"] after :
+	 * "msg1\nmsg2\nmsg3"
 	 * 
-	 * @param msgs JSON配列形式のエラーメッセージ
+	 * @param msgs
+	 *            JSON配列形式のエラーメッセージ
 	 * @return 文字列として整形したエラーメッセージ
 	 */
 	public String getMessages(String msgs) {
 		int len = msgs.length();
-		if (len <= 4) return null;
+		if (len <= 4)
+			return null;
 
-		if (!msgs.substring(0, 2).equals("[\"") || !msgs.substring(len-2, len).equals("\"]")) {
+		if (!msgs.substring(0, 2).equals("[\"")
+				|| !msgs.substring(len - 2, len).equals("\"]")) {
 			return null;
 		}
 
-		 String messages = "";
-		 for (String m : msgs.substring(1, msgs.length()-1).split(",")) {
-			 m = m.trim();
-			 messages += m.substring(1, m.length()-1)+"\n";
-		 }
-		 return messages.trim();
+		String messages = "";
+		for (String m : msgs.substring(1, msgs.length() - 1).split(",")) {
+			m = m.trim();
+			messages += m.substring(1, m.length() - 1) + "\n";
+		}
+		return messages.trim();
 	}
 
 	/**
@@ -205,7 +219,7 @@ abstract class ColoplActivity extends Activity {
 	 * @return true if network is connected and false otherwise
 	 */
 	protected boolean networkIsConnected() {
-		ConnectivityManager con = (ConnectivityManager)getSystemService(Context.CONNECTIVITY_SERVICE);
+		ConnectivityManager con = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
 		NetworkInfo net = con.getActiveNetworkInfo();
 		return (net != null && net.isConnected());
 	}
@@ -216,9 +230,10 @@ abstract class ColoplActivity extends Activity {
 	 * @return 疑似ロケーション許可設定が有効かどうか
 	 */
 	public boolean allowMockLocation() {
-		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
+		return (Settings.Secure.getInt(getContentResolver(),
+				Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
 	}
-	
+
 	public boolean isAUDevice() {
 		WebView webView = new WebView(this);
 		String agentString = webView.getSettings().getUserAgentString();
