@@ -79,6 +79,10 @@ public class Config {
 		return getUrl("upgradeUrl");
 	}
 	
+	public String getUrlOfApplicationsUrl() {
+		return getUrl("applicationsUrl");
+	}
+	
 	public String getUrlOfSingleCheckIn() {
 		return getUrl("singleCheckinUrl");
 	}
@@ -101,15 +105,6 @@ public class Config {
 	
 	public String getUrlOfMulticastCheckInPost() {
 		return getUrl("multicastCheckinPostUrl");
-	}
-	
-	public void setUrlOfLastVisited(String url) {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		prefs.edit().putString("lastVisitedUrl", url).commit();
-	}
-	
-	public String getUrlOfLastVisited() {
-		return getUrl("lastVisitedUrl");
 	}
 	
 	private String getUrl(String url) {
@@ -153,13 +148,13 @@ public class Config {
 			prefs.edit().putString("baseUrl", settings.getJSONObject("urlSetting").getString("baseUrl")).commit();
 			prefs.edit().putString("startUrl", settings.getJSONObject("urlSetting").getString("startUrl")).commit();
 			prefs.edit().putString("upgradeUrl", settings.getJSONObject("urlSetting").getString("upgradeUrl")).commit();
+			prefs.edit().putString("applicationsUrl", settings.getJSONObject("urlSetting").getString("applicationsUrl")).commit();
 			prefs.edit().putString("singleCheckinUrl", settings.getJSONObject("urlSetting").getString("singleCheckinUrl")).commit();
 			prefs.edit().putString("singleCheckinLinkUrl", settings.getJSONObject("urlSetting").getString("singleCheckinLinkUrl")).commit();
 			prefs.edit().putString("singleCheckinPostUrl", settings.getJSONObject("urlSetting").getString("singleCheckinPostUrl")).commit();
 			prefs.edit().putString("multicastCheckinUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinUrl")).commit();
 			prefs.edit().putString("multicastCheckinLinkUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinLinkUrl")).commit();
 			prefs.edit().putString("multicastCheckinPostUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinPostUrl")).commit();
-			
 		} catch (Exception e) {
 			return false;
 		}

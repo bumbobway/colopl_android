@@ -330,9 +330,9 @@ public class MainActivity extends ColoplActivity
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
 			
-		menu.add(Menu.NONE, MENU_ID_RELOAD,	  		Menu.NONE, R.string.menu_reload).setIcon(R.drawable.reload);
-		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU,	Menu.NONE, R.string.menu_location_services).setIcon(R.drawable.locationsetting);
-		menu.add(Menu.NONE, MENU_ID_MAP,	Menu.NONE, R.string.menu_map).setIcon(R.drawable.near);
+		menu.add(Menu.NONE, MENU_ID_RELOAD, Menu.NONE, R.string.menu_reload).setIcon(R.drawable.reload);
+		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU, Menu.NONE, R.string.menu_location_services).setIcon(R.drawable.locationsetting);
+		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map).setIcon(R.drawable.near);
 		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app).setIcon(R.drawable.main);
 		
 		return super.onCreateOptionsMenu(menu); 
