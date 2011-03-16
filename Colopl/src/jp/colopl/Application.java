@@ -6,6 +6,6 @@ package jp.colopl;
 import com.github.droidfu.DroidFuApplication;
 
 
-public class ColoplApplication extends DroidFuApplication {
+public class Application extends DroidFuApplication {
 
 }
