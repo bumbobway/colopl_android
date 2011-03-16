@@ -287,6 +287,9 @@ public class MainActivity extends ColoplActivity
 		
 		//initialize the droid-fu cache
 		ImageLoader.initialize(this.getApplicationContext());
+		
+		// アプリ一覧の取得
+		getAppConfig().updateConfig(getConfig().getUrlOfApplicationsUrl());
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import jp.colopl.config.AppConfig;
 import jp.colopl.config.Config;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -26,9 +27,14 @@ abstract class ColoplActivity extends Activity {
 	protected Handler handler = new Handler();
 	protected ProgressDialog progressDialog;
 	private Config config;
+	private AppConfig appConfig;
 
 	protected Config getConfig() {
 		return config;
+	}
+
+	public AppConfig getAppConfig() {
+		return appConfig;
 	}
 
 	@Override
@@ -36,6 +42,7 @@ abstract class ColoplActivity extends Activity {
 		super.onCreate(savedInstanceState);
 		// 必ずgetApplicationContextの戻り値を渡すことメモリリークやマルチスレッド環境でのヌルポ防止のため
 		config = new Config(this.getApplicationContext());
+		appConfig = new AppConfig(this.getApplicationContext());
 	}
 
 	/**
