@@ -75,7 +75,7 @@ public class MainActivity extends ColoplActivity
 	
 	private boolean isToShowLocationRetryDialog = false;
 	
-	private List<FooterButtonContainer> footerButtons;
+	private List<FooterButtonContainer> appButtons;
 		
 	private static final String FOOTER_JSON_ICON = "icon";
 	private static final String FOOTER_JSON_LABEL = "label";
@@ -306,6 +306,13 @@ public class MainActivity extends ColoplActivity
 			break;
 		case R.id.button_menu:
 			webView.loadUrl("javascript:mainmenu.switchMenu()");
+			if (isFooterVisible()) {
+				showAppPicker(true);
+				showFooter(false);
+			} else {
+				showAppPicker(false);
+				showFooter(true);
+			}
 			break;
 		case R.id.button_checkin:
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
@@ -612,6 +619,63 @@ public class MainActivity extends ColoplActivity
 		}
 		else if( resultCode == RESULT_CANCELED ){
 			isToShowLocationRetryDialog = true;
+		}
+	}
+
+	protected boolean isFooterVisible() {
+		boolean visible = false;
+		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
+		if (layout != null)
+			visible = layout.getVisibility() != View.GONE;
+		return visible;
+	}
+	
+	protected boolean isAppPickerVisible() {
+		boolean visible = false;
+		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
+		if (layout != null)
+			visible = layout.getVisibility() != View.GONE;
+		return visible;
+	}
+	
+	protected void showFooter(boolean show) {
+		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
+		if (layout != null)
+			layout.setVisibility(show ? View.VISIBLE : View.GONE);
+	}
+	
+	protected void showAppPicker(boolean show) {
+		
+		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
+		if (layout != null)
+			layout.setVisibility(show ? View.VISIBLE : View.GONE);
+		
+		if (show) {
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					LinearLayout root = (LinearLayout) findViewById(R.id.panel_root);
+					int displayWidth = root.getWidth();
+					LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
+					layout.removeAllViews();
+					List<ColoplApp> apps = getAppConfig().getApps();
+					int width = displayWidth / (apps.size() + 1);
+					for (int i = 0; i < apps.size(); i++) {
+						ColoplApp app = apps.get(i);
+						
+						String appName = app.getName();
+						String appId = app.getId();
+						String appIconUrl = app.getIconUrl();
+						String appTargetUrl = app.getUrl();
+						FooterButtonContainer button = new FooterButtonContainer(
+								MainActivity.this, appName, appIconUrl, appTargetUrl);
+						button.setLayoutParams(new FrameLayout.LayoutParams(
+								width, 128));
+						button.setOnClickListener(MainActivity.this);
+						layout.addView(button);
+					}
+				}
+			});
 		}
 	}
 	
