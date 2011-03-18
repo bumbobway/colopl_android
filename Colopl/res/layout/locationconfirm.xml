@@ -16,6 +16,8 @@
 		android:layout_width="fill_parent"
 		android:layout_height="120dip"
 	 	>
+		<!-- apikey for tsuyuguchi -->
+		<!--
 		<com.google.android.maps.MapView
 			android:id="@+id/map_location_confirm"
 			android:layout_width="fill_parent"
@@ -24,6 +26,16 @@
 			android:clickable="true"
 			android:apiKey="0b5kjsIFXLpmyrfdiZm_svnRA9y4KKnO3f6pMzg"
 	 	/>
+		-->
+		<!-- apikey for prodcution generated from colopl_android.git/keystore  -->
+		<com.google.android.maps.MapView
+			android:id="@+id/map_location_confirm"
+			android:layout_width="fill_parent"
+			android:layout_height="fill_parent"
+			android:enabled="true"
+			android:clickable="true"
+			android:apiKey="0b5kjsIFXLplzwWEvQMT75IF_t8KFaf6JWlaBLg"
+		/>
 	 	<LinearLayout
 	 		android:paddingTop="5dip"
 	 		android:paddingLeft="5dip"
