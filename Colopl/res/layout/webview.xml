@@ -61,19 +61,19 @@
 		android:layout_height="wrap_content"
 		android:layout_weight="1"/>
 	<LinearLayout android:id="@+id/toolbar"
-		android:layout_height="wrap_content"
+		android:layout_height="49dip"
 		android:layout_width="fill_parent">
 		<LinearLayout android:id="@+id/button_checkin_panel"
 			android:layout_height="wrap_content"
 			android:layout_width="wrap_content">
 			<ImageButton android:id="@+id/button_checkin"
 				android:layout_width="fill_parent"
-				android:layout_height="48dip"
+				android:layout_height="fill_parent"
 				android:src="@drawable/checkin"
 				android:background="@drawable/checkin_button"/>
 		</LinearLayout>
 		<LinearLayout android:id="@+id/footer_buttons"
-			android:layout_height="wrap_content"
+			android:layout_height="fill_parent"
 			android:layout_width="fill_parent">
 		</LinearLayout>
 	</LinearLayout>
