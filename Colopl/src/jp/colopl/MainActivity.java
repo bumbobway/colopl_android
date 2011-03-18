@@ -64,8 +64,6 @@ public class MainActivity extends ColoplActivity
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
 	
-	private boolean reloadOnStartLoad;
-	
 	private static final int MENU_ID_RELOAD = (Menu.FIRST + 1);
 	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 2);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 3);
@@ -659,12 +657,11 @@ public class MainActivity extends ColoplActivity
 					LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
 					layout.removeAllViews();
 					List<ColoplApp> apps = getAppConfig().getApps();
-					int width = displayWidth / (apps.size() + 1);
+					int width = displayWidth / (apps.size());
 					for (int i = 0; i < apps.size(); i++) {
 						ColoplApp app = apps.get(i);
 						
 						String appName = app.getName();
-						String appId = app.getId();
 						String appIconUrl = app.getIconUrl();
 						String appTargetUrl = app.getUrl();
 						FooterButtonContainer button = new FooterButtonContainer(
