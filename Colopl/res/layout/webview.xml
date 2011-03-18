@@ -28,9 +28,8 @@
         	android:id="@+id/button_reload" 
         	android:layout_height="fill_parent"
         	android:layout_width="48dip" 
-        	android:src="@drawable/refreash_btn" 
         	android:layout_gravity="left|center_vertical|center_horizontal"
-        	android:background="@drawable/navigationbar_button" />
+        	android:background="@drawable/navigationbar_button" android:src="@drawable/reload"/>
         <ImageView
         	android:layout_width="wrap_content" 
         	android:layout_height="wrap_content" 
