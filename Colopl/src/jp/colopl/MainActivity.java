@@ -72,8 +72,6 @@ public class MainActivity extends ColoplActivity
 	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
 	
 	private boolean isToShowLocationRetryDialog = false;
-	
-	private List<FooterButtonContainer> appButtons;
 		
 	private static final String FOOTER_JSON_ICON = "icon";
 	private static final String FOOTER_JSON_LABEL = "label";
