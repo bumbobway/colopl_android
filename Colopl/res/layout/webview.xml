@@ -41,7 +41,7 @@
         	android:layout_weight="1" 
         	android:text="コロプラ＋" 
         	android:ellipsize="end" 
-        	android:gravity="center_vertical|center" 
+        	android:gravity="center_vertical" 
         	android:cursorVisible="false" 
         	android:focusable="false" 
         	android:textStyle="bold" 
@@ -51,9 +51,10 @@
         	android:layout_height="wrap_content" 
         	android:src="@drawable/divider"/>
         <ImageButton android:id="@+id/button_menu" 
-        	android:src="@drawable/menu" 
-        	android:layout_height="wrap_content" 
-        	android:layout_width="wrap_content" 
+        	android:src="@drawable/menu_btn" 
+        	android:layout_height="fill_parent" 
+        	android:layout_width="48dip" 
+        	android:layout_gravity="left|center_vertical|center_horizontal"
         	android:background="@drawable/navigationbar_button"/>
     </LinearLayout>
 	<WebView android:id="@+id/webview" 

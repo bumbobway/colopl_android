@@ -64,10 +64,9 @@ public class MainActivity extends ColoplActivity
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
 	
-	private static final int MENU_ID_RELOAD = (Menu.FIRST + 1);
-	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 2);
-	private static final int MENU_ID_MAP = (Menu.FIRST + 3);
-	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
+	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 1);
+	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
+	private static final int MENU_ID_APP_END = (Menu.FIRST + 3);
 
 	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
 	
@@ -336,7 +335,6 @@ public class MainActivity extends ColoplActivity
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
 			
-		menu.add(Menu.NONE, MENU_ID_RELOAD, Menu.NONE, R.string.menu_reload).setIcon(R.drawable.reload);
 		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU, Menu.NONE, R.string.menu_location_services).setIcon(R.drawable.locationsetting);
 		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map).setIcon(R.drawable.near);
 		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app).setIcon(R.drawable.main);
@@ -351,9 +349,6 @@ public class MainActivity extends ColoplActivity
 		setCookie(getConfig().getCookieDomain(), getConfig()
 				.getAndroidTokenCookieName(), getConfig().generateToken());
 		switch (item.getItemId()) {
-		case MENU_ID_RELOAD:
-			webView.reload();
-			return true;
 		case MENU_ID_LOCATION_MENU:
 			startActivityForResult(new Intent(
 					android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS),
