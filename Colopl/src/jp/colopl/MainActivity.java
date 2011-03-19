@@ -31,7 +31,6 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -328,6 +327,10 @@ public class MainActivity extends ColoplActivity
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
 			break;
 		default:
+			if (isAppPickerVisible()) {
+				showAppPicker(false);
+				showFooter(true);
+			}
 			FooterButton b = (FooterButton)v;
 			webView.loadUrl(b.getTargetUrl());
 			break;
