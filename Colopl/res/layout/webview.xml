@@ -71,10 +71,14 @@
 		android:layout_width="fill_parent"
 		android:layout_height="wrap_content"
 		android:layout_weight="1"/>
-	<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-		android:id="@+id/scroller" android:layout_width="fill_parent"
-		android:layout_height="wrap_content" android:fillViewport="true" >
-		<LinearLayout android:layout_height="wrap_content" android:layout_width="fill_parent" android:orientation="horizontal" android:id="@+id/app_picker"/>
+	<HorizontalScrollView android:id="@+id/scroller"
+		android:layout_width="fill_parent"
+		android:layout_height="wrap_content" 
+		android:fillViewport="true" >
+		<LinearLayout android:id="@+id/app_picker"
+			android:layout_height="wrap_content" 
+			android:layout_width="fill_parent" 
+			android:orientation="horizontal"/>
 	</HorizontalScrollView>
 	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="49dip"
