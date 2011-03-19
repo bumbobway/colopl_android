@@ -64,10 +64,9 @@ public class MainActivity extends ColoplActivity
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
 	
-	private static final int MENU_ID_RELOAD = (Menu.FIRST + 1);
-	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 2);
-	private static final int MENU_ID_MAP = (Menu.FIRST + 3);
-	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
+	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 1);
+	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
+	private static final int MENU_ID_APP_END = (Menu.FIRST + 3);
 
 	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
 	
@@ -336,7 +335,6 @@ public class MainActivity extends ColoplActivity
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
 			
-		menu.add(Menu.NONE, MENU_ID_RELOAD, Menu.NONE, R.string.menu_reload).setIcon(R.drawable.reload);
 		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU, Menu.NONE, R.string.menu_location_services).setIcon(R.drawable.locationsetting);
 		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map).setIcon(R.drawable.near);
 		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app).setIcon(R.drawable.main);
@@ -351,9 +349,6 @@ public class MainActivity extends ColoplActivity
 		setCookie(getConfig().getCookieDomain(), getConfig()
 				.getAndroidTokenCookieName(), getConfig().generateToken());
 		switch (item.getItemId()) {
-		case MENU_ID_RELOAD:
-			webView.reload();
-			return true;
 		case MENU_ID_LOCATION_MENU:
 			startActivityForResult(new Intent(
 					android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS),
@@ -501,14 +496,6 @@ public class MainActivity extends ColoplActivity
 		return super.onKeyDown(keyCode, event);
 	}
 
-	protected void enableToolbarButton(ImageButton button, boolean enableButton) {
-		final int kDisableAlphaLevel = 75;
-		final int kEnableAlphaLevel = 255;
-
-		button.setEnabled(enableButton);
-		button.setAlpha(enableButton ? kEnableAlphaLevel : kDisableAlphaLevel);
-	}
-
 	// 位置情報をサーバーに送信
 	private synchronized void startActivityForLocationConfirm() {
 		// 位置情報のアップデート中止
@@ -606,6 +593,7 @@ public class MainActivity extends ColoplActivity
 		startActivityForResult(intent, REQUEST_CODE_SHOW_LOCATION_CONFIRM);
 	}
 
+	@Override
 	protected void onActivityResult (int requestCode, int resultCode, Intent data){
 		if( requestCode != REQUEST_CODE_SHOW_LOCATION_CONFIRM){
 			return;
@@ -618,7 +606,7 @@ public class MainActivity extends ColoplActivity
 		}
 	}
 
-	protected boolean isFooterVisible() {
+	private boolean isFooterVisible() {
 		boolean visible = false;
 		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
 		if (layout != null)
@@ -626,7 +614,7 @@ public class MainActivity extends ColoplActivity
 		return visible;
 	}
 	
-	protected boolean isAppPickerVisible() {
+	private boolean isAppPickerVisible() {
 		boolean visible = false;
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
 		if (layout != null)
@@ -634,13 +622,13 @@ public class MainActivity extends ColoplActivity
 		return visible;
 	}
 	
-	protected void showFooter(boolean show) {
+	private void showFooter(boolean show) {
 		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
 	
-	protected void showAppPicker(boolean show) {
+	private void showAppPicker(boolean show) {
 		
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
 		if (layout != null)
@@ -674,7 +662,7 @@ public class MainActivity extends ColoplActivity
 		}
 	}
 	
-	protected void showLocationRetryDialog(){
+	private void showLocationRetryDialog(){
 		new AlertDialog.Builder(this)
 		.setTitle(R.string.dialog_title_location_retry)
 		.setIcon(R.drawable.spacedog)
