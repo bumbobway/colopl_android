@@ -30,7 +30,7 @@
 	        	android:id="@+id/button_stop" 
 	        	android:layout_height="fill_parent"
 	        	android:layout_width="fill_parent" 
-	        	android:src="@drawable/stop_btn" 
+	        	android:src="@drawable/stop" 
 	        	android:layout_gravity="center_vertical|center_horizontal"
 	        	android:background="@drawable/navigationbar_button_background" />
 	        <ImageButton
