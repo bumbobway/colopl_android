@@ -37,7 +37,7 @@
 	        	android:id="@+id/button_reload" 
 	        	android:layout_height="fill_parent"
 	        	android:layout_width="fill_parent" 
-	        	android:src="@drawable/refreash_btn" 
+	        	android:src="@drawable/reload" 
 	        	android:layout_gravity="center_vertical|center_horizontal"
 	        	android:background="@drawable/navigationbar_button" />
 		</FrameLayout>
