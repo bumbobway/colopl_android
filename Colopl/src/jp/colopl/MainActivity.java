@@ -112,6 +112,10 @@ public class MainActivity extends ColoplActivity
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
+					if (data.equals("undefined") || data.equals("")) {
+						
+						return;
+					}
 					LinearLayout root = (LinearLayout)findViewById(R.id.panel_root);
 					int displayWidth = root.getWidth();
 					try {
