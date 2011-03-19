@@ -501,14 +501,6 @@ public class MainActivity extends ColoplActivity
 		return super.onKeyDown(keyCode, event);
 	}
 
-	protected void enableToolbarButton(ImageButton button, boolean enableButton) {
-		final int kDisableAlphaLevel = 75;
-		final int kEnableAlphaLevel = 255;
-
-		button.setEnabled(enableButton);
-		button.setAlpha(enableButton ? kEnableAlphaLevel : kDisableAlphaLevel);
-	}
-
 	// 位置情報をサーバーに送信
 	private synchronized void startActivityForLocationConfirm() {
 		// 位置情報のアップデート中止
