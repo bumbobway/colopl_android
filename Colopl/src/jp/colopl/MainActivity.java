@@ -598,6 +598,7 @@ public class MainActivity extends ColoplActivity
 		startActivityForResult(intent, REQUEST_CODE_SHOW_LOCATION_CONFIRM);
 	}
 
+	@Override
 	protected void onActivityResult (int requestCode, int resultCode, Intent data){
 		if( requestCode != REQUEST_CODE_SHOW_LOCATION_CONFIRM){
 			return;
@@ -610,7 +611,7 @@ public class MainActivity extends ColoplActivity
 		}
 	}
 
-	protected boolean isFooterVisible() {
+	private boolean isFooterVisible() {
 		boolean visible = false;
 		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
 		if (layout != null)
@@ -618,7 +619,7 @@ public class MainActivity extends ColoplActivity
 		return visible;
 	}
 	
-	protected boolean isAppPickerVisible() {
+	private boolean isAppPickerVisible() {
 		boolean visible = false;
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
 		if (layout != null)
@@ -626,13 +627,13 @@ public class MainActivity extends ColoplActivity
 		return visible;
 	}
 	
-	protected void showFooter(boolean show) {
+	private void showFooter(boolean show) {
 		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
 	
-	protected void showAppPicker(boolean show) {
+	private void showAppPicker(boolean show) {
 		
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
 		if (layout != null)
@@ -666,7 +667,7 @@ public class MainActivity extends ColoplActivity
 		}
 	}
 	
-	protected void showLocationRetryDialog(){
+	private void showLocationRetryDialog(){
 		new AlertDialog.Builder(this)
 		.setTitle(R.string.dialog_title_location_retry)
 		.setIcon(R.drawable.spacedog)
