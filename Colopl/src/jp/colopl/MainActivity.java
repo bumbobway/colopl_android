@@ -22,6 +22,7 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -35,7 +36,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.Window;
-import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
@@ -61,8 +61,10 @@ public class MainActivity extends ColoplActivity
 	
 	private ImageButton backButton;
 	private ImageButton reloadButton;
+	private ImageButton stopButton;
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
+	private TextView titleView;
 	
 	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
@@ -84,6 +86,13 @@ public class MainActivity extends ColoplActivity
 	// 送信するロケーションデータの取得
 	private native String getLocations();
 	
+	public enum AppState {
+		LOADING,
+		LOADED,
+		MENU_VISIBLE,
+		ERROR
+	}
+	
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
 		public void enableMenuButton(String defined) {
@@ -93,7 +102,7 @@ public class MainActivity extends ColoplActivity
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
-						//enableToolbarButton(menuButton, existsToggleMenu);
+						enableButton(menuButton, existsToggleMenu);
 					}
 				});
 			}
@@ -133,14 +142,20 @@ public class MainActivity extends ColoplActivity
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					TextView tv = (TextView)findViewById(R.id.text_title);
-					tv.setText(title);
+					titleView.setText(title);
 				}
 			});
 		}
 	}
 	
 	private class ColoplWebViewClient extends WebViewClient {
+		
+		@Override
+		public void onPageStarted(WebView view, String url, Bitmap favicon) {
+			super.onPageStarted(view, url, favicon);
+			switchState(AppState.LOADING);
+		}
+
 		@Override
 		public void onLoadResource(WebView wv, String url) {
 			// 10分以上放置してリロードしたときにクッキー切れになるため
@@ -201,13 +216,9 @@ public class MainActivity extends ColoplActivity
 			// 認証クッキーの取得
 			String cookie = getCookie(getConfig().getCookieDomain(),
 					getConfig().getSession().getName());
+			switchState(AppState.LOADED);
 			if (cookie != null) {
 				getConfig().getSession().setSid(cookie);
-			}
-
-			// Checkin button
-			if (checkinButton != null) {
-				//enableToolbarButton(checkinButton, cookie != null);
 			}
 
 			// toggleMenu関数があるかどうか判定関数実行
@@ -223,6 +234,7 @@ public class MainActivity extends ColoplActivity
 		public void onReceivedError(WebView view, int errorCode,
 				String description, String failingUrl) {
 			super.onReceivedError(view, errorCode, description, failingUrl);
+			switchState(AppState.ERROR);
 			if (errorCode == 408) {
 				showAlert(R.string.network_error,
 						R.string.network_error_occurred);
@@ -235,10 +247,8 @@ public class MainActivity extends ColoplActivity
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setTitle(getString(R.string.app_name));
-		getWindow().requestFeature(Window.FEATURE_PROGRESS);
+		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.webview);
-		getWindow().setFeatureInt(Window.FEATURE_PROGRESS,
-				Window.PROGRESS_VISIBILITY_ON);
 
 		// Back Button
 		backButton = (ImageButton)findViewById(R.id.button_back);
@@ -248,6 +258,10 @@ public class MainActivity extends ColoplActivity
 		reloadButton = (ImageButton)findViewById(R.id.button_reload);
 		reloadButton.setOnClickListener(this);
 		
+		// Stop Button
+		stopButton = (ImageButton)findViewById(R.id.button_stop);
+		stopButton.setOnClickListener(this);
+		
 		// Menu Button
 		menuButton = (ImageButton)findViewById(R.id.button_menu);
 		menuButton.setOnClickListener(this);
@@ -256,22 +270,13 @@ public class MainActivity extends ColoplActivity
 		checkinButton = (ImageButton)findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
 
+		titleView = (TextView)findViewById(R.id.text_title);
+		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new ColoplWebViewClient());
-		webView.setWebChromeClient(new WebChromeClient() {
-			@Override
-			public void onProgressChanged(WebView view, int progress) {
-				MainActivity.this.setProgress(progress * 100);
-				if (progress == 100) {
-					setTitle(view.getTitle());
-				} else {
-					setTitle(R.string.loading);
-				}
-			}
-		});
 		webView.addJavascriptInterface(new JavascriptInterface(), "android");
 		String mainUrl = getIntent().getStringExtra("url");
 		String cookieDomain = getConfig().getCookieDomain();
@@ -296,15 +301,20 @@ public class MainActivity extends ColoplActivity
 		case R.id.button_reload:
 			webView.reload();
 			break;
+		case R.id.button_stop:
+			webView.stopLoading();
+			break;
 		case R.id.button_back:
 			if (webView.canGoBack()) webView.goBack();
 			break;
 		case R.id.button_menu:
 			webView.loadUrl("javascript:mainmenu.switchMenu()");
 			if (isFooterVisible()) {
+				switchState(AppState.MENU_VISIBLE);
 				showAppPicker(true);
 				showFooter(false);
 			} else {
+				switchState(AppState.LOADED);
 				showAppPicker(false);
 				showFooter(true);
 			}
@@ -684,6 +694,43 @@ public class MainActivity extends ColoplActivity
 		}).show();
 	}
 
+	private void switchState(AppState state) {
+		enableButton(reloadButton, true);
+		enableButton(stopButton, true);
+		switch (state) {
+		case LOADING:
+			reloadButton.setVisibility(View.GONE);
+			stopButton.setVisibility(View.VISIBLE);
+			enableButton(backButton, false);
+			enableButton(menuButton, false);
+			titleView.setText(R.string.loading);
+			break;
+		case LOADED:
+		case ERROR:
+			reloadButton.setVisibility(View.VISIBLE);
+			stopButton.setVisibility(View.GONE);
+			if (state == AppState.LOADED) {
+				enableButton(backButton, webView.canGoBack());
+			} else {
+				titleView.setText(R.string.loading_error);
+			}
+			break;
+		case MENU_VISIBLE:
+			enableButton(backButton, false);
+			enableButton(reloadButton, false);
+			enableButton(stopButton, false);
+			break;
+		}
+	}
+	
+	private void enableButton(ImageButton button, boolean enableButton) {
+		final int kDisableAlphaLevel = 75;
+		final int kEnableAlphaLevel = 255;
+		
+		button.setEnabled(enableButton);
+		button.setAlpha(enableButton ? kEnableAlphaLevel : kDisableAlphaLevel);
+	}
+	
 	@Override
 	protected void onStop() {
 		super.onStop();
@@ -704,7 +751,6 @@ public class MainActivity extends ColoplActivity
 	protected void onDestroy() {
 		super.onDestroy();
 		removeLocationUpdates();
-		// webView.clearCache(true);
 		webView.destroy();
 		webView = null;
 		locationManager = null;
