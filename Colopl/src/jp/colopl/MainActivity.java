@@ -31,6 +31,7 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -653,7 +654,8 @@ public class MainActivity extends ColoplActivity
 					LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
 					layout.removeAllViews();
 					List<ColoplApp> apps = getAppConfig().getApps();
-					int width = displayWidth / (apps.size());
+					final int MAX_SHOW = 4;
+					int width = displayWidth / MAX_SHOW;
 					for (int i = 0; i < apps.size(); i++) {
 						ColoplApp app = apps.get(i);
 						
@@ -662,8 +664,10 @@ public class MainActivity extends ColoplActivity
 						String appTargetUrl = app.getUrl();
 						FooterButtonContainer button = new FooterButtonContainer(
 								MainActivity.this, appName, appIconUrl, appTargetUrl);
-						button.setLayoutParams(new FrameLayout.LayoutParams(
-								width, 128));
+						FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+								width, 128);
+						button.setLayoutParams(lp);
+						
 						button.setOnClickListener(MainActivity.this);
 						layout.addView(button);
 					}
