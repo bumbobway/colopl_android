@@ -22,15 +22,25 @@
 		<ImageView
 			android:src="@drawable/divider" 
 			android:layout_height="wrap_content" 
-			android:layout_width="wrap_content">
-		</ImageView>
-        <ImageButton
-        	android:id="@+id/button_reload" 
-        	android:layout_height="fill_parent"
-        	android:layout_width="48dip" 
-        	android:src="@drawable/refreash_btn" 
-        	android:layout_gravity="left|center_vertical|center_horizontal"
-        	android:background="@drawable/navigationbar_button" />
+			android:layout_width="wrap_content"/>
+		<FrameLayout
+            android:layout_height="fill_parent"
+        	android:layout_width="48dip">
+	        <ImageButton
+	        	android:id="@+id/button_stop" 
+	        	android:layout_height="fill_parent"
+	        	android:layout_width="fill_parent" 
+	        	android:src="@drawable/stop_btn" 
+	        	android:layout_gravity="center_vertical|center_horizontal"
+	        	android:background="@drawable/navigationbar_button" />
+	        <ImageButton
+	        	android:id="@+id/button_reload" 
+	        	android:layout_height="fill_parent"
+	        	android:layout_width="fill_parent" 
+	        	android:src="@drawable/refreash_btn" 
+	        	android:layout_gravity="center_vertical|center_horizontal"
+	        	android:background="@drawable/navigationbar_button" />
+		</FrameLayout>
         <ImageView
         	android:layout_width="wrap_content" 
         	android:layout_height="wrap_content" 
