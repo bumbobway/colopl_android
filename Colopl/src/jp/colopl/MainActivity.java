@@ -409,7 +409,7 @@ public class MainActivity extends ColoplActivity
 						});
 					}
 				}
-			}, 3000);
+			}, 3000, 3000);
 	}
 
 	// 現在位置をリクエスト
