@@ -4,7 +4,15 @@
 	android:layout_width="fill_parent"   
 	android:layout_height="fill_parent"   
 	android:gravity="center"  
-	> 
+	>
+	<ImageView 
+		android:id="@+id/activeapp_indicator"
+		android:src="@drawable/selection"
+		android:layout_width="wrap_content"  
+		android:layout_height="wrap_content" 
+		android:layout_gravity="top|center_horizontal"
+		android:visibility="invisible"
+		/>
 	<jp.colopl.view.FooterButton  
 		android:id="@+id/footerbutton"  
 		android:layout_width="fill_parent"  

@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;
@@ -668,6 +669,7 @@ public class MainActivity extends ColoplActivity
 					List<ColoplApp> apps = getAppConfig().getApps();
 					final int MAX_SHOW = 4;
 					int width = displayWidth / MAX_SHOW;
+					String nowUrl = webView.getUrl();
 					for (int i = 0; i < apps.size(); i++) {
 						ColoplApp app = apps.get(i);
 						
@@ -679,7 +681,9 @@ public class MainActivity extends ColoplActivity
 						FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
 								width, layout.getHeight());
 						button.setLayoutParams(lp);
-						
+						if( isSameDomain( appTargetUrl, nowUrl )  ){
+							button.setActiveAppIndicatorEnabled( true );
+						}
 						button.setOnClickListener(MainActivity.this);
 						layout.addView(button);
 					}
@@ -688,6 +692,21 @@ public class MainActivity extends ColoplActivity
 		}
 	}
 	
+	private boolean isSameDomain(String appUrlStr, String nowUrlStr) {
+		URL appUrl = null;
+		URL nowUrl = null;
+		try{
+			appUrl = new URL(appUrlStr);
+			nowUrl = new URL(nowUrlStr);
+		} catch ( Exception e){
+			return false;
+		}
+		if( appUrl == null || nowUrl == null ){
+			return false;
+		}
+		return appUrl.getHost().equals(nowUrl.getHost());
+	}
+
 	private void showLocationRetryDialog(){
 		new AlertDialog.Builder(this)
 		.setTitle(R.string.dialog_title_location_retry)
