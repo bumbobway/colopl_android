@@ -78,11 +78,11 @@
 		<LinearLayout android:id="@+id/app_picker"
 			android:layout_height="72dip"
 			android:layout_width="fill_parent" 
-			android:orientation="horizontal"/>
+			android:orientation="horizontal" android:visibility="gone"/>
 	</HorizontalScrollView>
 	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="48dip"
-		android:layout_width="fill_parent">
+		android:layout_width="fill_parent" android:visibility="gone">
 		<LinearLayout android:id="@+id/button_checkin_panel"
 			android:layout_height="fill_parent"
 			android:layout_width="wrap_content">
