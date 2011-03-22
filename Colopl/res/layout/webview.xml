@@ -15,6 +15,8 @@
 		<ImageButton
 			android:id="@+id/button_back"
 			android:src="@drawable/back" 
+        	android:padding="8dip"
+        	android:scaleType="centerInside"
 			android:layout_height="fill_parent" 
 			android:layout_width="48dip" 
 			android:layout_gravity="center_vertical|center_horizontal|center"
@@ -30,6 +32,8 @@
 	        	android:id="@+id/button_stop" 
 	        	android:layout_height="fill_parent"
 	        	android:layout_width="fill_parent" 
+            	android:padding="8dip"
+            	android:scaleType="centerInside"
 	        	android:src="@drawable/stop" 
 	        	android:layout_gravity="center_vertical|center_horizontal"
 	        	android:background="@drawable/navigationbar_button_background" />
@@ -37,6 +41,8 @@
 	        	android:id="@+id/button_reload" 
 	        	android:layout_height="fill_parent"
 	        	android:layout_width="fill_parent" 
+            	android:padding="8dip"
+            	android:scaleType="centerInside"
 	        	android:src="@drawable/reload" 
 	        	android:layout_gravity="center_vertical|center_horizontal"
 	        	android:background="@drawable/navigationbar_button_background" />
@@ -62,7 +68,9 @@
         	android:src="@drawable/divider"/>
         <ImageButton android:id="@+id/button_menu" 
         	android:src="@drawable/menu" 
-        	android:layout_height="fill_parent" 
+        	android:layout_height="fill_parent"
+        	android:padding="8dip"
+        	android:scaleType="centerInside"
         	android:layout_width="48dip" 
         	android:layout_gravity="left|center_vertical|center_horizontal"
         	android:background="@drawable/navigationbar_button_background"/>
