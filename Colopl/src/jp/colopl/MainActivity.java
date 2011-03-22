@@ -56,6 +56,8 @@ public class MainActivity extends ColoplActivity
 	private LocationManager locationManager;
 	private List<Location> locations;
 	private Timer timer;
+	private Timer messageTimer;
+	private int timerCounter = 0;
 	/* 位置情報の2重送信防止 */
 	private boolean sentLocationData;
 	private WakeLock wakelock;
@@ -460,18 +462,37 @@ public class MainActivity extends ColoplActivity
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
 		startTimer();
 		
+		timerCounter = 0;
 		// ダイアログ表示
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);
-		progressDialog.setMessage(getString(R.string.getting_loaction));
+		progressDialog.setMessage(getString(R.string.getting_loaction_0));
 		progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
 			@Override
 			public void onClick(DialogInterface dialog, int whichButton) {
 				timer.cancel();
+				messageTimer.cancel();
 				removeLocationUpdates();
 			}
 		});
 		progressDialog.show();
+		messageTimer = new Timer();
+		messageTimer.schedule(new TimerTask() {
+			@Override
+		    public void run() {
+				// UIスレッドで実行
+		        handler.post(new Runnable() {
+                   @Override
+                   public void run() {
+                	   if (progressDialog.isShowing()) {
+                           int res = getResources().getIdentifier("getting_loaction_" + (timerCounter % 12), "string", getPackageName());
+                           progressDialog.setMessage(getString(res));
+                           timerCounter++;
+                	   }
+                   }
+		        });
+            }
+		}, 0, 10000);
 	}
 
 	// 現在位置取得時に実行
@@ -497,6 +518,9 @@ public class MainActivity extends ColoplActivity
 
 	// Location listeningを中止
 	private void removeLocationUpdates() {
+		if (messageTimer != null) {
+			messageTimer.cancel();
+		}
 		if (wakelock != null && wakelock.isHeld()) {
 			wakelock.release();
 		}

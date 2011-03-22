@@ -18,7 +18,7 @@
     <string name="location_error_title">位置情報取得失敗</string>
     <string name="cannot_access_location">位置情報が取得できません。携帯電話の設定画面から位置情報通知機能を有効にして下さい。</string>
     <string name="cannot_get_location">精度が低いため位置情報の取得に失敗しました。お手数ですが場所移動してください。\nメニューボタン→「位置登録設定」→「ワイヤレスネットワークを使用」のチェックをオンにすると位置情報がとれる場合があります。</string>
-    <string name="getting_loaction">位置情報を取得中です</string>
+    <string name="getting_loaction_0">位置情報を取得中です</string>
     <string name="getting_loaction_1">位置情報の取得に時間がかかっております</string>
     <string name="getting_loaction_2">位置情報を取得しておりますが屋内だと時間がかかる場合があります</string>
     <string name="getting_loaction_3">位置情報の取得に時間がかかっております</string>
