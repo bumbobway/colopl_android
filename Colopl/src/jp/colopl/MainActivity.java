@@ -119,7 +119,7 @@ public class MainActivity extends ColoplActivity
 						return;
 					}
 					
-					showFooter(true );
+					showFooter(true);
 					showAppPicker(false);
 					
 					LinearLayout root = (LinearLayout)findViewById(R.id.panel_root);
