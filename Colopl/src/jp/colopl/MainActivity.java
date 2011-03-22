@@ -677,7 +677,7 @@ public class MainActivity extends ColoplActivity
 						FooterButtonContainer button = new FooterButtonContainer(
 								MainActivity.this, appName, appIconUrl, appTargetUrl);
 						FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-								width, 128);
+								width, layout.getHeight());
 						button.setLayoutParams(lp);
 						
 						button.setOnClickListener(MainActivity.this);
