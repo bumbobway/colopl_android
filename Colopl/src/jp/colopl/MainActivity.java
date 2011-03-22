@@ -117,6 +117,10 @@ public class MainActivity extends ColoplActivity
 						showAppPicker(false);
 						return;
 					}
+					
+					showFooter(true );
+					showAppPicker(false);
+					
 					LinearLayout root = (LinearLayout)findViewById(R.id.panel_root);
 					int displayWidth = root.getWidth();
 					try {
