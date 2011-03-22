@@ -459,7 +459,6 @@ public class MainActivity extends ColoplActivity
 						handler.post(new Runnable() {
 							@Override
 							public void run() {
-								timer.cancel();
 								startActivityForLocationConfirm();
 							}
 						});
@@ -526,8 +525,6 @@ public class MainActivity extends ColoplActivity
 		progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
 			@Override
 			public void onClick(DialogInterface dialog, int whichButton) {
-				timer.cancel();
-				messageTimer.cancel();
 				removeLocationUpdates();
 			}
 		});
@@ -559,6 +556,9 @@ public class MainActivity extends ColoplActivity
 
 	// Location listeningを中止
 	private void removeLocationUpdates() {
+		if (timer != null) {
+			timer.cancel();
+		}
 		if (messageTimer != null) {
 			messageTimer.cancel();
 		}
@@ -592,7 +592,6 @@ public class MainActivity extends ColoplActivity
 	private synchronized void startActivityForLocationConfirm() {
 		// 位置情報のアップデート中止
 		removeLocationUpdates();
-
 		Location locForMap = LocationUtil.getMostAccurateLocation(locations);
 		transitionActivityToLocationConfirm(locForMap);
 	}
