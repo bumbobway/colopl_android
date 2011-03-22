@@ -129,7 +129,7 @@ public class MainActivity extends ColoplActivity
 						layout.removeAllViews();
 						JSONArray footerArray = new JSONArray(data);
 						int width = displayWidth / (footerArray.length() + 1);
-						LinearLayout checkinPanel = (LinearLayout)findViewById(R.id.button_checkin_panel);
+						FrameLayout checkinPanel = (FrameLayout)findViewById(R.id.button_checkin_panel);
 						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, layout.getHeight()));
 						for (int i = 0; i < footerArray.length(); i++) {
 							JSONObject footerJSON = (JSONObject) footerArray.get(i);
