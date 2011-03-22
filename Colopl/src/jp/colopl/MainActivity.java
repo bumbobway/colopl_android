@@ -793,7 +793,7 @@ public class MainActivity extends ColoplActivity
 		.setIcon(R.drawable.spacedog)
 		.setMessage(R.string.dialog_message_location_retry)
 		.setCancelable(true)
-		.setPositiveButton(R.string.reload,
+		.setPositiveButton(R.string.retry,
 				new DialogInterface.OnClickListener() {
 					@Override
 					public void onClick(DialogInterface dialog, int whichButton){
