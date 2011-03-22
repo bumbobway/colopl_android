@@ -3,13 +3,13 @@
 	android:id="@+id/footerbutton_panel"
 	android:layout_width="fill_parent"   
 	android:layout_height="fill_parent"   
-	android:gravity="center"  
-	> 
+	android:gravity="center"
+	android:paddingTop="2dip"
+	android:paddingBottom="2dip"> 
 	<jp.colopl.view.FooterButton  
 		android:id="@+id/footerbutton"  
 		android:layout_width="fill_parent"  
-		android:layout_height="wrap_content"
-		android:layout_margin="2dip" />  
+		android:layout_height="wrap_content"/>  
 	<TextView   
 		android:id="@+id/footerbutton_title"  
 		android:layout_width="wrap_content"  
