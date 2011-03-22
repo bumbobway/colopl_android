@@ -35,6 +35,7 @@ import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.webkit.WebChromeClient;
@@ -290,6 +291,12 @@ public class MainActivity extends ColoplActivity
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new ColoplWebViewClient());
+        webView.setOnTouchListener(new View.OnTouchListener() {
+            public boolean onTouch(View v, MotionEvent event) {
+                return (isAppPickerVisible() && event.getAction() == MotionEvent.ACTION_MOVE);
+            }
+        });
+
 		webView.addJavascriptInterface(new JavascriptInterface(), "android");
 		// この設定がないとJavascriptのAlertやConfirmが表示できない
 		webView.setWebChromeClient(new WebChromeClient());
@@ -328,12 +335,10 @@ public class MainActivity extends ColoplActivity
 				switchState(AppState.MENU_VISIBLE);
 				showAppPicker(true);
 				showFooter(false);
-				webView.setVerticalScrollBarEnabled(false);
 			} else {
 				switchState(AppState.LOADED);
 				showAppPicker(false);
 				showFooter(true);
-				webView.setVerticalScrollBarEnabled(true);
 			}
 			break;
 		case R.id.button_checkin:
