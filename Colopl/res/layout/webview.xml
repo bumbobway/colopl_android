@@ -82,7 +82,7 @@
 	</HorizontalScrollView>
 	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="48dip"
-		android:layout_width="fill_parent" android:visibility="gone">
+		android:layout_width="fill_parent" android:visibility="invisible">
 		<LinearLayout android:id="@+id/button_checkin_panel"
 			android:layout_height="fill_parent"
 			android:layout_width="wrap_content">
