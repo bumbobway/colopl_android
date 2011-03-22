@@ -5,6 +5,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.github.droidfu.imageloader.ImageLoader;
@@ -14,6 +15,7 @@ public class FooterButtonContainer extends FrameLayout {
 	private LayoutInflater inflater = (LayoutInflater)getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
 	private String targetUrl;
 	private FooterButton button;
+	private ImageView indicator;
 	
 	public FooterButtonContainer(Context context) {
 		super(context);
@@ -23,6 +25,7 @@ public class FooterButtonContainer extends FrameLayout {
 		this(context);
 		this.targetUrl = targetUrl;
 		View view = inflater.inflate(R.layout.footer_button, null);
+		indicator = (ImageView)view.findViewById(R.id.activeapp_indicator);
 		TextView tv = (TextView)view.findViewById(R.id.footerbutton_title);
 		tv.setText(title);
 		button = (FooterButton)view.findViewById(R.id.footerbutton);
@@ -43,5 +46,9 @@ public class FooterButtonContainer extends FrameLayout {
 	@Override
 	public void setOnClickListener(OnClickListener l) {
 		button.setOnClickListener(l);
+	}
+	
+	public void setActiveAppIndicatorEnabled(boolean enable){
+		indicator.setVisibility( enable ? VISIBLE : INVISIBLE);
 	}
 }
