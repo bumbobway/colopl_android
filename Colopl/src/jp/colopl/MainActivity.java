@@ -328,10 +328,12 @@ public class MainActivity extends ColoplActivity
 				switchState(AppState.MENU_VISIBLE);
 				showAppPicker(true);
 				showFooter(false);
+				webView.setVerticalScrollBarEnabled(false);
 			} else {
 				switchState(AppState.LOADED);
 				showAppPicker(false);
 				showFooter(true);
+				webView.setVerticalScrollBarEnabled(true);
 			}
 			break;
 		case R.id.button_checkin:
