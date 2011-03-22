@@ -37,6 +37,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.Window;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
@@ -288,6 +289,8 @@ public class MainActivity extends ColoplActivity
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.addJavascriptInterface(new JavascriptInterface(), "android");
+		// この設定がないとJavascriptのAlertやConfirmが表示できない
+		webView.setWebChromeClient(new WebChromeClient());
 		String mainUrl = getIntent().getStringExtra("url");
 		String cookieDomain = getConfig().getCookieDomain();
 		String androidTokenCookieName = getConfig().getAndroidTokenCookieName();
