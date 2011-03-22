@@ -669,6 +669,7 @@ public class MainActivity extends ColoplActivity
 					List<ColoplApp> apps = getAppConfig().getApps();
 					final int MAX_SHOW = 4;
 					int width = displayWidth / MAX_SHOW;
+					String nowUrl = webView.getUrl();
 					for (int i = 0; i < apps.size(); i++) {
 						ColoplApp app = apps.get(i);
 						
@@ -680,7 +681,9 @@ public class MainActivity extends ColoplActivity
 						FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
 								width, layout.getHeight());
 						button.setLayoutParams(lp);
-						button.setActiveAppIndicatorEnabled( isSameDomain( app.getUrl(), webView.getUrl() ) );
+						if( isSameDomain( appTargetUrl, nowUrl )  ){
+							button.setActiveAppIndicatorEnabled( true );
+						}
 						button.setOnClickListener(MainActivity.this);
 						layout.addView(button);
 					}
