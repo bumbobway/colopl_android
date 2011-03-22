@@ -124,14 +124,14 @@ public class MainActivity extends ColoplActivity
 						JSONArray footerArray = new JSONArray(data);
 						int width = displayWidth / (footerArray.length() + 1);
 						LinearLayout checkinPanel = (LinearLayout)findViewById(R.id.button_checkin_panel);
-						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, 96));
+						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, layout.getHeight()));
 						for (int i = 0; i < footerArray.length(); i++) {
 							JSONObject footerJSON = (JSONObject) footerArray.get(i);
 							String title = footerJSON.getString(FOOTER_JSON_LABEL);
 							String iconUrl = footerJSON.getString(FOOTER_JSON_ICON);
 							String targetUrl = footerJSON.getString(FOOTER_JSON_LINK);
 							FooterButtonContainer button = new FooterButtonContainer(MainActivity.this, title, iconUrl, targetUrl);
-							button.setLayoutParams(new FrameLayout.LayoutParams(width, 96));
+							button.setLayoutParams(new FrameLayout.LayoutParams(width, layout.getHeight()));
 							button.setOnClickListener(MainActivity.this);
 							layout.addView(button);
 						}
