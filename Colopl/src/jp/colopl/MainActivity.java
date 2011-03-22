@@ -161,6 +161,55 @@ public class MainActivity extends ColoplActivity
 		}
 	}
 	
+	private class MessageChangeTask extends TimerTask {
+		@Override
+		public void run() {
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					if (progressDialog.isShowing()) {
+			     		   if (timerCounter > 0 && (timerCounter % 12) == 0) {
+			     			   timerCounter = 0;
+			     			   removeLocationUpdates();
+			     			   AlertDialog alert = new AlertDialog.Builder(MainActivity.this)
+			         			   .setTitle(getString(R.string.location_error_title))
+			         			   .setMessage(getString(R.string.cannot_get_location))
+			         			   .setIcon(R.drawable.error_dog)
+			         			   .setCancelable(true)
+			         			   .setNegativeButton(R.string.cancel,
+			         					   new DialogInterface.OnClickListener() {
+			         				   @Override
+			         				   public void onClick(DialogInterface dialog, int whichButton){
+			         					   dialog.dismiss();
+			         				   }
+										}
+			         			   ).setNeutralButton(R.string.location_settings,
+			         					   new DialogInterface.OnClickListener() {
+			         				   @Override
+			         				   public void onClick(DialogInterface dialog, int whichButton){
+			         					   startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+			         					   dialog.dismiss();
+			         				   }
+			         			   }).setPositiveButton(R.string.retry, 
+			         					   new DialogInterface.OnClickListener() {
+			         				   @Override
+			         				   public void onClick(DialogInterface dialog, int whichButton){
+			         					   requestLocationUpdates();
+			         					   dialog.dismiss();
+			         				   }
+			         			   }).create();
+			     			   alert.show();
+			     		   } else {
+			     			   int res = getResources().getIdentifier("getting_loaction_" + (timerCounter % 12), "string", getPackageName());
+			                    progressDialog.setMessage(getString(res));
+			                    timerCounter++;
+			     		   }
+			     	   }
+				}
+			});
+		}
+	}
+	
 	private class ColoplWebViewClient extends WebViewClient {
 		
 		@Override
@@ -477,22 +526,7 @@ public class MainActivity extends ColoplActivity
 		});
 		progressDialog.show();
 		messageTimer = new Timer();
-		messageTimer.schedule(new TimerTask() {
-			@Override
-		    public void run() {
-				// UIスレッドで実行
-		        handler.post(new Runnable() {
-                   @Override
-                   public void run() {
-                	   if (progressDialog.isShowing()) {
-                           int res = getResources().getIdentifier("getting_loaction_" + (timerCounter % 12), "string", getPackageName());
-                           progressDialog.setMessage(getString(res));
-                           timerCounter++;
-                	   }
-                   }
-		        });
-            }
-		}, 0, 10000);
+		messageTimer.schedule(new MessageChangeTask(), 0, 10000);
 	}
 
 	// 現在位置取得時に実行
