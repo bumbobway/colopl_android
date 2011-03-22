@@ -681,7 +681,7 @@ public class MainActivity extends ColoplActivity
 						FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
 								width, layout.getHeight());
 						button.setLayoutParams(lp);
-						if( isSameDomain( appTargetUrl, nowUrl )  ){
+						if( isSameHost( appTargetUrl, nowUrl )  ){
 							button.setActiveAppIndicatorEnabled( true );
 						}
 						button.setOnClickListener(MainActivity.this);
@@ -692,7 +692,7 @@ public class MainActivity extends ColoplActivity
 		}
 	}
 	
-	private boolean isSameDomain(String appUrlStr, String nowUrlStr) {
+	private boolean isSameHost(String appUrlStr, String nowUrlStr) {
 		URL appUrl = null;
 		URL nowUrl = null;
 		try{
