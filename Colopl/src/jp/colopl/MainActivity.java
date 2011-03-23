@@ -73,9 +73,6 @@ public class MainActivity extends ColoplActivity
 	private ImageButton checkinButton;
 	private TextView titleView;
 	
-	private int webViewScrollX;
-	private int webViewScrollY;
-	
 	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 3);
@@ -296,8 +293,6 @@ public class MainActivity extends ColoplActivity
 			if (Config.debuggable) {
 				MainActivity.this.toast(url);
 			}
-			webViewScrollX = 0;
-			webViewScrollY = 0;
 		}
 
 		@Override
@@ -407,8 +402,6 @@ public class MainActivity extends ColoplActivity
 		case R.id.button_menu:
 			webView.loadUrl("javascript:mainmenu.switchMenu()");
 			if (isFooterVisible()) {
-				webViewScrollX = webView.getScrollX();
-				webViewScrollY = webView.getScrollY();
 				switchState(AppState.MENU_VISIBLE);
 				showAppPicker(true);
 				showFooter(false);
@@ -419,7 +412,6 @@ public class MainActivity extends ColoplActivity
 				switchState(AppState.LOADED);
 				showAppPicker(false);
 				showFooter(true);
-				webView.scrollTo(webViewScrollX, webViewScrollY);
 				webView.setVerticalScrollBarEnabled(true);
 				webView.setHorizontalScrollBarEnabled(true);
 			}
