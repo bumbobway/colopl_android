@@ -818,6 +818,8 @@ public class MainActivity extends ColoplActivity
 				new DialogInterface.OnClickListener() {
 					@Override
 					public void onClick(DialogInterface dialog, int whichButton){
+						setCookie(getConfig().getCookieDomain(), getConfig()
+								.getAndroidTokenCookieName(), getConfig().generateToken());
 						dialog.dismiss();
 						webView.reload();
 					}
@@ -825,6 +827,8 @@ public class MainActivity extends ColoplActivity
 				new DialogInterface.OnClickListener() {
 					@Override
 					public void onClick(DialogInterface dialog, int whichButton){
+						setCookie(getConfig().getCookieDomain(), getConfig()
+								.getAndroidTokenCookieName(), getConfig().generateToken());
 						//dialog.dismiss();
 					}
 		}).show();
