@@ -7,7 +7,7 @@
     <string name="app_name">コロプラ+</string>
     <string name="error">エラー</string>
     <string name="network_error">ネットワークエラー</string>
-    <string name="retry">再試行</string>
+    <string name="retry">もう一度</string>
     <string name="keep_on">続ける</string>
     <string name="location_settings">設定を確認</string>
     <string name="waiting_for_network">ネットワーク接続中...</string>
@@ -46,5 +46,5 @@
 	<string name="quit_app">アプリを終了</string>
 	<string name="location_confirm" formatted="false">緯度:%s 経度:%s\n時間:%s\n精度:±%sm</string>
 	<string name="dialog_title_location_retry">位置登録について</string>
-	<string name="dialog_message_location_retry">位置情報を再取得するには、ページをリロード後もう一度位置登録のリンクをタッチしてください</string>
+	<string name="dialog_message_location_retry">位置情報を再取得するには「もう一度」をタッチしてください</string>
 </resources>

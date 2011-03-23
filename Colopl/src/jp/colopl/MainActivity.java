@@ -73,6 +73,9 @@ public class MainActivity extends ColoplActivity
 	private ImageButton checkinButton;
 	private TextView titleView;
 	
+	private int webViewScrollX;
+	private int webViewScrollY;
+	
 	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 3);
@@ -293,6 +296,8 @@ public class MainActivity extends ColoplActivity
 			if (Config.debuggable) {
 				MainActivity.this.toast(url);
 			}
+			webViewScrollX = 0;
+			webViewScrollY = 0;
 		}
 
 		@Override
@@ -402,13 +407,21 @@ public class MainActivity extends ColoplActivity
 		case R.id.button_menu:
 			webView.loadUrl("javascript:mainmenu.switchMenu()");
 			if (isFooterVisible()) {
+				webViewScrollX = webView.getScrollX();
+				webViewScrollY = webView.getScrollY();
 				switchState(AppState.MENU_VISIBLE);
 				showAppPicker(true);
 				showFooter(false);
+				webView.scrollTo(0, 0);
+				webView.setVerticalScrollBarEnabled(false);
+				webView.setHorizontalScrollBarEnabled(false);
 			} else {
 				switchState(AppState.LOADED);
 				showAppPicker(false);
 				showFooter(true);
+				webView.scrollTo(webViewScrollX, webViewScrollY);
+				webView.setVerticalScrollBarEnabled(true);
+				webView.setHorizontalScrollBarEnabled(true);
 			}
 			break;
 		case R.id.button_checkin:
@@ -480,7 +493,6 @@ public class MainActivity extends ColoplActivity
 						handler.post(new Runnable() {
 							@Override
 							public void run() {
-								timer.cancel();
 								startActivityForLocationConfirm();
 							}
 						});
@@ -547,8 +559,6 @@ public class MainActivity extends ColoplActivity
 		progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
 			@Override
 			public void onClick(DialogInterface dialog, int whichButton) {
-				timer.cancel();
-				messageTimer.cancel();
 				removeLocationUpdates();
 			}
 		});
@@ -580,6 +590,9 @@ public class MainActivity extends ColoplActivity
 
 	// Location listeningを中止
 	private void removeLocationUpdates() {
+		if (timer != null) {
+			timer.cancel();
+		}
 		if (messageTimer != null) {
 			messageTimer.cancel();
 		}
@@ -613,7 +626,6 @@ public class MainActivity extends ColoplActivity
 	private synchronized void startActivityForLocationConfirm() {
 		// 位置情報のアップデート中止
 		removeLocationUpdates();
-
 		Location locForMap = LocationUtil.getMostAccurateLocation(locations);
 		transitionActivityToLocationConfirm(locForMap);
 	}
@@ -802,7 +814,7 @@ public class MainActivity extends ColoplActivity
 		.setIcon(R.drawable.spacedog)
 		.setMessage(R.string.dialog_message_location_retry)
 		.setCancelable(true)
-		.setPositiveButton(R.string.reload,
+		.setPositiveButton(R.string.retry,
 				new DialogInterface.OnClickListener() {
 					@Override
 					public void onClick(DialogInterface dialog, int whichButton){
