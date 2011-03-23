@@ -32,6 +32,7 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -42,6 +43,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -355,6 +357,25 @@ public class MainActivity extends ColoplActivity
 		String generateToken = getConfig().generateToken();
 		setCookie(cookieDomain, androidTokenCookieName, generateToken);
 		webView.loadUrl(mainUrl);
+		
+		HorizontalScrollView appPickerHScroll = (HorizontalScrollView)findViewById(R.id.app_picker_hscroll);
+		appPickerHScroll.setHorizontalScrollBarEnabled(false);
+		appPickerHScroll.setOnTouchListener(new View.OnTouchListener() {
+            public boolean onTouch(View v, MotionEvent event) {
+            	int action = event.getAction();
+            	if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
+            		v.setHorizontalScrollBarEnabled(true);
+            		return false;
+            	}
+            	else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            		v.onTouchEvent(event);
+            		v.setHorizontalScrollBarEnabled(false);
+            		return true;
+            	}
+            
+            	return false;
+            }
+        });
 		
 		//initialize the droid-fu cache
 		ImageLoader.initialize(this.getApplicationContext());
