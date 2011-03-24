@@ -32,7 +32,6 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
-import android.util.Log;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -80,6 +79,8 @@ public class MainActivity extends ColoplActivity
 	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
 	
 	private boolean isToShowLocationRetryDialog = false;
+	
+	private AppState state;
 		
 	private static final String FOOTER_JSON_ICON = "icon";
 	private static final String FOOTER_JSON_LABEL = "label";
@@ -281,14 +282,13 @@ public class MainActivity extends ColoplActivity
 			// 認証クッキーの取得
 			String cookie = getCookie(getConfig().getCookieDomain(),
 					getConfig().getSession().getName());
-			switchState(AppState.LOADED);
 			if (cookie != null) {
 				getConfig().getSession().setSid(cookie);
 			}
 
+			switchState(AppState.LOADED);
 			// toggleMenu関数があるかどうか判定関数実行
 			webView.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
-			webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			webView.loadUrl("javascript:android.setTitle(document.title)");
 			if (Config.debuggable) {
 				MainActivity.this.toast(url);
@@ -401,19 +401,10 @@ public class MainActivity extends ColoplActivity
 			break;
 		case R.id.button_menu:
 			webView.loadUrl("javascript:mainmenu.switchMenu()");
-			if (isFooterVisible()) {
+			if (state == AppState.LOADED) {
 				switchState(AppState.MENU_VISIBLE);
-				showAppPicker(true);
-				showFooter(false);
-				webView.scrollTo(0, 0);
-				webView.setVerticalScrollBarEnabled(false);
-				webView.setHorizontalScrollBarEnabled(false);
 			} else {
 				switchState(AppState.LOADED);
-				showAppPicker(false);
-				showFooter(true);
-				webView.setVerticalScrollBarEnabled(true);
-				webView.setHorizontalScrollBarEnabled(true);
 			}
 			break;
 		case R.id.button_checkin:
@@ -819,7 +810,6 @@ public class MainActivity extends ColoplActivity
 				new DialogInterface.OnClickListener() {
 					@Override
 					public void onClick(DialogInterface dialog, int whichButton){
-						//dialog.dismiss();
 					}
 		}).show();
 	}
@@ -835,22 +825,32 @@ public class MainActivity extends ColoplActivity
 			enableButton(menuButton, false);
 			titleView.setText(R.string.loading);
 			break;
-		case LOADED:
 		case ERROR:
+			titleView.setText(R.string.loading_error);
+			// fall throw
+		case LOADED:
+			showAppPicker(false);
+			webView.setVerticalScrollBarEnabled(true);
+			webView.setHorizontalScrollBarEnabled(true);
 			reloadButton.setVisibility(View.VISIBLE);
 			stopButton.setVisibility(View.GONE);
+			enableButton(backButton, webView.canGoBack());
 			if (state == AppState.LOADED) {
-				enableButton(backButton, webView.canGoBack());
-			} else {
-				titleView.setText(R.string.loading_error);
+				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
 			break;
 		case MENU_VISIBLE:
 			enableButton(backButton, false);
 			enableButton(reloadButton, false);
 			enableButton(stopButton, false);
+			showAppPicker(true);
+			showFooter(false);
+			webView.scrollTo(0, 0);
+			webView.setVerticalScrollBarEnabled(false);
+			webView.setHorizontalScrollBarEnabled(false);
 			break;
 		}
+		this.state = state;
 	}
 	
 	private void enableButton(ImageButton button, boolean enableButton) {

@@ -30,11 +30,8 @@ public class FooterButtonContainer extends FrameLayout {
 		tv.setText(title);
 		button = (FooterButton)view.findViewById(R.id.footerbutton);
 		ImageLoader.start(iconUrl, button);
-		button.setBackgroundResource(R.drawable.toolbar_button);
+		button.setBackgroundResource(R.drawable.toolbar_button_background);
 		button.setTargetUrl(targetUrl);
-		FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.FILL_PARENT, 
-				FrameLayout.LayoutParams.WRAP_CONTENT);
-		button.setLayoutParams(lp);
 		addView(view);
 	}
 
