@@ -75,6 +75,7 @@ public class MainActivity extends ColoplActivity
 	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 3);
+	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 4);
 
 	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
 	
@@ -436,6 +437,7 @@ public class MainActivity extends ColoplActivity
 			
 		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU, Menu.NONE, R.string.menu_location_services).setIcon(R.drawable.locationsetting);
 		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map).setIcon(R.drawable.near);
+		menu.add(Menu.NONE, MENU_ID_INQUIRY, Menu.NONE, R.string.menu_inquiry).setIcon(android.R.drawable.ic_menu_help);
 		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app).setIcon(R.drawable.main);
 		
 		return super.onCreateOptionsMenu(menu); 
@@ -455,6 +457,9 @@ public class MainActivity extends ColoplActivity
 			return true;
 		case MENU_ID_MAP:
 			startActivityForResult(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), 0);
+			return true;
+		case MENU_ID_INQUIRY:
+			startActivity(new Intent(this, InquiryActivity.class));
 			return true;
 		case MENU_ID_APP_END:
 			finish();

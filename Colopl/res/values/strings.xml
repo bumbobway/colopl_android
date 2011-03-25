@@ -43,6 +43,7 @@
 	<string name="menu_location_services">位置登録設定</string>
 	<string name="menu_map">現在地を確認</string>
 	<string name="menu_quit_app">アプリを終了</string>
+	<string name="menu_inquiry">お問い合わせ</string>
 	<string name="quit_app">アプリを終了</string>
 	<string name="location_confirm" formatted="false">緯度:%s 経度:%s\n時間:%s\n精度:±%sm</string>
 	<string name="dialog_title_location_retry">位置登録について</string>
