@@ -122,29 +122,26 @@ public class MainActivity extends ColoplActivity
 				public void run() {
 					if (data.equals("undefined") || data.equals("\"\"")) {
 						showFooter(false);
-						showAppPicker(false);
 						return;
 					}
-					
 					showFooter(true);
-					showAppPicker(false);
-					
-					LinearLayout root = (LinearLayout)findViewById(R.id.panel_root);
-					int displayWidth = root.getWidth();
+					LinearLayout toolbar = (LinearLayout)findViewById(R.id.toolbar);
+					int displayWidth = toolbar.getWidth();
+					int displayHeight = toolbar.getHeight();
 					try {
 						LinearLayout layout = (LinearLayout)findViewById(R.id.footer_buttons);
 						layout.removeAllViews();
 						JSONArray footerArray = new JSONArray(data);
 						int width = displayWidth / (footerArray.length() + 1);
 						FrameLayout checkinPanel = (FrameLayout)findViewById(R.id.button_checkin_panel);
-						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, layout.getHeight()));
+						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, displayHeight));
 						for (int i = 0; i < footerArray.length(); i++) {
 							JSONObject footerJSON = (JSONObject) footerArray.get(i);
 							String title = footerJSON.getString(FOOTER_JSON_LABEL);
 							String iconUrl = footerJSON.getString(FOOTER_JSON_ICON);
 							String targetUrl = footerJSON.getString(FOOTER_JSON_LINK);
 							FooterButtonContainer button = new FooterButtonContainer(MainActivity.this, title, iconUrl, targetUrl);
-							button.setLayoutParams(new FrameLayout.LayoutParams(width, layout.getHeight()));
+							button.setLayoutParams(new FrameLayout.LayoutParams(width, displayHeight));
 							button.setOnClickListener(MainActivity.this);
 							layout.addView(button);
 						}
@@ -843,8 +840,8 @@ public class MainActivity extends ColoplActivity
 			enableButton(backButton, false);
 			enableButton(reloadButton, false);
 			enableButton(stopButton, false);
-			showAppPicker(true);
 			showFooter(false);
+			showAppPicker(true);
 			webView.scrollTo(0, 0);
 			webView.setVerticalScrollBarEnabled(false);
 			webView.setHorizontalScrollBarEnabled(false);
