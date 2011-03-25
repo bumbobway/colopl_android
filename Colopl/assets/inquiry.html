@@ -11,57 +11,9 @@ li{
 Android アプリに関するお問い合わせは、下記のリンクからメールにてお願いします。コロプラ+ に登録済みのメールアドレスからお送りください。<br /><br />
 ※件名は変更せずに送信してください。<br />
 <ul>
-<li><a id="mail1" href="mailto:help@colopl.jp">アプリに関するお問い合わせ</a></li>
-<li><a id="mail2" href="mailto:help@colopl.jp">位置登録に関するお問い合わせ</a></li>
+<li><a id="mail1" onclick="android.startMailer(0);return false;" href="#">アプリに関するお問い合わせ</a></li>
+<li><a id="mail2" onclick="android.startMailer(1);return false;" href="#">位置登録に関するお問い合わせ</a></li>
 </ul>
 
-<script type="text/javascript">
-var query = location.search.replace(/^\?/, '');
-var params = query.split('&');
-var query_parameter = {};
-
-for(var i = 0; i < params.length; i++){
-	var entry = params[i].split("=", 2);
-	var key = decodeURIComponent(entry[0]);
-	var val = decodeURIComponent(entry[1]);
-	val = val.replace(/\+/g, ' ');
-	query_parameter[key] = val;
-}
-
-var mailLink = {
-	'mail1' : {
-		'subject' : '[android]アプリに関するお問い合わせ',
-		'body' : 'コロニー番号:\nお問い合わせ内容:\n\n--- ※以下は消さないでください ---\n'
-	},
-	'mail2' : {
-		'subject' : '[android]位置登録に関するお問い合わせ',
-		'body' : 'コロニー番号:\nお問い合わせ内容:\n\n--- ※以下は消さないでください ---\n'
-	}
-};
-
-for( var key in mailLink ){
-	var element = document.getElementById(key);
-	var info = mailLink[key];
-	var mailto = element.getAttribute("href");
-	var query = [];
-	for( var param in info ){
-		var value = info[param];
-		if( param == 'body' ){
-			value += '製品名: ' + query_parameter['product'] + "\n";
-			value += 'モデル名: ' + query_parameter['model'] + "\n";
-			value += 'version: ' + query_parameter['version'] + "\n";
-		}
-		else if( param == 'subject' ){
-			value += ':vc= ' + query_parameter['versionCode'];
-		}
-		value = encodeURIComponent(value);
-		query.push( encodeURIComponent(param) + '=' + value );
-	}
-	var queryStr = query.join('&');
-	element.setAttribute("href", mailto + '?' + queryStr);
-}
-
-
-</script>
 </body>
 </html>
