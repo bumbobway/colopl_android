@@ -11,6 +11,7 @@ import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
+import jp.colopl.view.ObservableHorizontalScrollView;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
@@ -362,7 +363,7 @@ public class MainActivity extends ColoplActivity
 		//initialize the droid-fu cache
 		ImageLoader.initialize(this.getApplicationContext());
 		
-		HorizontalScrollView appPickerHScroll = (HorizontalScrollView)findViewById(R.id.app_picker_hscroll);
+		ObservableHorizontalScrollView appPickerHScroll = (ObservableHorizontalScrollView)findViewById(R.id.app_picker_hscroll);
 		appPickerHScroll.setHorizontalScrollBarEnabled(false);
 		appPickerHScroll.setOnTouchListener(new View.OnTouchListener() {
             public boolean onTouch(View v, MotionEvent event) {
@@ -726,7 +727,7 @@ public class MainActivity extends ColoplActivity
 	
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
-		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
+		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
 		if (layout != null)
 			visible = layout.getVisibility() != View.GONE;
 		return visible;
@@ -740,7 +741,7 @@ public class MainActivity extends ColoplActivity
 	
 	private void showAppPicker(boolean show) {
 		
-		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
+		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 		
