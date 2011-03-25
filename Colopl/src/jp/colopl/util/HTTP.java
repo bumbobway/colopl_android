@@ -72,8 +72,9 @@ public class HTTP {
 	 * @return 取得コンテンツ
 	 */
 	public static String get(String url, String cookie) {
+		URLConnection http = null;
 		try {
-			URLConnection http = new URL(url).openConnection();
+			http = new URL(url).openConnection();
 			// Android 2.x以前(1.5,1.6)はUAが設定されないので必須
 			http.setRequestProperty("User-Agent", "Android");
 			((HttpURLConnection)http).setRequestMethod("GET");
@@ -88,7 +89,7 @@ public class HTTP {
 			((HttpURLConnection)http).disconnect();
 			return content;
 		} catch(Exception e) {
-			Log.e("HTTP Error:", e.getMessage());
+			if (http != null ) ((HttpURLConnection)http).disconnect();
 		}
 		return null;
 	}
