@@ -48,4 +48,6 @@
 	<string name="location_confirm" formatted="false">緯度:%s 経度:%s\n時間:%s\n精度:±%sm</string>
 	<string name="dialog_title_location_retry">位置登録について</string>
 	<string name="dialog_message_location_retry">位置情報を再取得するには「もう一度」をタッチしてください</string>
+	<string name="inquiry_body_template">コロニー番号:\nお問い合わせ内容:\n\n--- ※以下は消さないでください ---\n</string>
+	<string name="inquiry_mailto">mailto:help@colopl.jp</string>
 </resources>
