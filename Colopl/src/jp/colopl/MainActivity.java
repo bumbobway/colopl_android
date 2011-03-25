@@ -337,6 +337,9 @@ public class MainActivity extends ColoplActivity
 
 		titleView = (TextView)findViewById(R.id.text_title);
 		
+		// アプリ一覧の取得
+		getAppConfig().updateConfig(getConfig().getUrlOfApplicationsUrl());
+		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
@@ -358,6 +361,9 @@ public class MainActivity extends ColoplActivity
 		setCookie(cookieDomain, androidTokenCookieName, generateToken);
 		webView.loadUrl(mainUrl);
 		
+		//initialize the droid-fu cache
+		ImageLoader.initialize(this.getApplicationContext());
+		
 		HorizontalScrollView appPickerHScroll = (HorizontalScrollView)findViewById(R.id.app_picker_hscroll);
 		appPickerHScroll.setHorizontalScrollBarEnabled(false);
 		appPickerHScroll.setOnTouchListener(new View.OnTouchListener() {
@@ -376,12 +382,6 @@ public class MainActivity extends ColoplActivity
             	return false;
             }
         });
-		
-		//initialize the droid-fu cache
-		ImageLoader.initialize(this.getApplicationContext());
-		
-		// アプリ一覧の取得
-		getAppConfig().updateConfig(getConfig().getUrlOfApplicationsUrl());
 	}
 
 	@Override
