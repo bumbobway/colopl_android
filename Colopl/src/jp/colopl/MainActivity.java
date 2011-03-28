@@ -749,8 +749,9 @@ public class MainActivity extends ColoplActivity
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					LinearLayout root = (LinearLayout) findViewById(R.id.panel_root);
-					int displayWidth = root.getWidth();
+					LinearLayout root = (LinearLayout) findViewById(R.id.app_picker_root);
+					View scroll = findViewById(R.id.app_picker_hscroll);
+					int displayWidth = root.getWidth() - scroll.getPaddingLeft() - scroll.getPaddingRight();
 					LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
 					layout.removeAllViews();
 					List<ColoplApp> apps = getAppConfig().getApps();

@@ -81,7 +81,7 @@
 		android:layout_weight="1"/>
 	<LinearLayout android:id="@+id/app_picker_root" 
     	android:layout_height="72dip" 
-    	android:layout_width="wrap_content" 
+    	android:layout_width="fill_parent" 
     	android:orientation="horizontal" 
     	android:background="@drawable/header_back"
 		android:visibility="gone">
