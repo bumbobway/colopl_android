@@ -121,7 +121,7 @@ public class MainActivity extends ColoplActivity
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					if (data.equals("undefined") || data.equals("\"\"")) {
+					if (data.equals("undefined") || data.equals("\"\"") || data.equals("")) {
 						showFooter(false);
 						return;
 					}
