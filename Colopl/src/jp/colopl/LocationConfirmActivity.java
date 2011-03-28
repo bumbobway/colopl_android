@@ -3,6 +3,7 @@ package jp.colopl;
 import java.util.Date;
 
 import jp.colopl.R;
+import jp.colopl.config.Config;
 import jp.colopl.overlay.PinItemizedOverlay;
 
 import android.content.Intent;
@@ -19,6 +20,7 @@ import android.widget.TextView;
 import com.google.android.maps.GeoPoint;
 import com.google.android.maps.MapActivity;
 import com.google.android.maps.MapView;
+import com.google.android.maps.MyLocationOverlay;
 
 public class LocationConfirmActivity extends MapActivity implements OnClickListener {
 
@@ -28,7 +30,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private Button okButton;
 	private Button cancelButton;
 	private Button resetButton;
-
+	
+	private MyLocationOverlay overlay;
 	private PinItemizedOverlay overlayPins;
 	
 	// 画面作成時に実行
@@ -101,6 +104,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		int ceiledAccuracy =  (int)Math.ceil(location.getAccuracy()); // 精度は小数点以下切り上げ
 		String text = String.format(format, latStr, lonStr, date, ceiledAccuracy );
 
+		if (Config.debuggable) {
+			text += "(" + location.getProvider() + ")";
+		}
+		
 		TextView tv = (TextView) findViewById(R.id.text_location_title);
 		tv.setText(text);
 
@@ -132,6 +139,11 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		map.getOverlays().add(overlayPins);
 		overlayPins.add(point, "", "");
 		map.getController().setCenter(point);
+		if (Config.debuggable) {
+			overlay = new MyLocationOverlay(this, map);
+			overlay.enableMyLocation();
+			map.getOverlays().add(overlay);
+		}
 		map.invalidate();
 	}
 	
@@ -147,10 +159,16 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	@Override
 	public void onClick(View v) {
 		if( v == okButton ){
+			if (Config.debuggable) {
+				overlay.disableMyLocation();
+			}
 			setResult(RESULT_OK);
 			finish();
 		}
 		else if( v == cancelButton ){
+			if (Config.debuggable) {
+				overlay.disableMyLocation();
+			}
 			setResult(RESULT_CANCELED);
 			finish();
 		}
