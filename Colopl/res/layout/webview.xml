@@ -89,7 +89,7 @@
 				android:id="@+id/app_picker_hscroll"
 				android:layout_width="fill_parent"
 				android:layout_height="fill_parent" 
-				android:fillViewport="true" android:paddingLeft="10dip" android:paddingRight="10dip">
+				android:fillViewport="true" android:paddingLeft="10dip" android:paddingRight="10dip" android:fadingEdge="none">
 				<LinearLayout android:id="@+id/app_picker"
 					android:layout_height="fill_parent"
 					android:layout_width="fill_parent" 
