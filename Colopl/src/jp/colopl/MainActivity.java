@@ -500,7 +500,8 @@ public class MainActivity extends ColoplActivity
 
 		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
 		List<String> providers = locationManager.getProviders(true);
-		if (providers.size() == 0) {
+		if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+				&& !locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
 			new AlertDialog.Builder(MainActivity.this)
 					.setTitle(getString(R.string.location_error_title))
 					.setMessage(getString(R.string.cannot_access_location))
