@@ -140,7 +140,7 @@ public class MainActivity extends ColoplActivity
 							JSONObject footerJSON = (JSONObject) footerArray.get(i);
 							String title = footerJSON.getString(FOOTER_JSON_LABEL);
 							String iconUrl = footerJSON.getString(FOOTER_JSON_ICON);
-							String targetUrl = footerJSON.getString(FOOTER_JSON_LINK);
+							String targetUrl = footerJSON.getString(FOOTER_JSON_LINK).replaceAll("&amp;", "&");
 							FooterButtonContainer button = new FooterButtonContainer(MainActivity.this, title, iconUrl, targetUrl);
 							button.setLayoutParams(new FrameLayout.LayoutParams(width, displayHeight));
 							button.setOnClickListener(MainActivity.this);
