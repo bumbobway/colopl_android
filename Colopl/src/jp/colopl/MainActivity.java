@@ -312,7 +312,7 @@ public class MainActivity extends ColoplActivity
 		setTitle(getString(R.string.app_name));
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.webview);
-
+		
 		// Back Button
 		backButton = (ImageButton)findViewById(R.id.button_back);
 		backButton.setOnClickListener(this);
@@ -339,6 +339,7 @@ public class MainActivity extends ColoplActivity
 		getAppConfig().updateConfig(getConfig().getUrlOfApplicationsUrl());
 		
 		webView = (WebView) findViewById(R.id.webview);
+		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
