@@ -517,13 +517,6 @@ public class MainActivity extends ColoplActivity
 									startActivity(i);
 									dialog.dismiss();
 								}
-							})
-					.setNeutralButton(R.string.ok,
-							new DialogInterface.OnClickListener() {
-								@Override
-								public void onClick(DialogInterface dialog,
-										int whichButton) {
-								}
 							}).show();
 			return;
 		}
