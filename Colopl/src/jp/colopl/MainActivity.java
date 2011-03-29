@@ -38,6 +38,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
@@ -131,7 +132,6 @@ public class MainActivity extends ColoplActivity
 					int displayHeight = toolbar.getHeight();
 					try {
 						LinearLayout layout = (LinearLayout)findViewById(R.id.footer_buttons);
-						layout.removeAllViews();
 						JSONArray footerArray = new JSONArray(data);
 						int width = displayWidth / (footerArray.length() + 1);
 						FrameLayout checkinPanel = (FrameLayout)findViewById(R.id.button_checkin_panel);
@@ -141,11 +141,36 @@ public class MainActivity extends ColoplActivity
 							String title = footerJSON.getString(FOOTER_JSON_LABEL);
 							String iconUrl = footerJSON.getString(FOOTER_JSON_ICON);
 							String targetUrl = footerJSON.getString(FOOTER_JSON_LINK).replaceAll("&amp;", "&");
-							FooterButtonContainer button = new FooterButtonContainer(MainActivity.this, title, iconUrl, targetUrl);
-							button.setLayoutParams(new FrameLayout.LayoutParams(width, displayHeight));
-							button.setOnClickListener(MainActivity.this);
-							layout.addView(button);
+							FooterButtonContainer button = (FooterButtonContainer)layout.getChildAt(i);
+							if (button == null) {
+								button = new FooterButtonContainer(MainActivity.this, title, iconUrl, targetUrl);
+								button.setLayoutParams(new FrameLayout.LayoutParams(width, displayHeight));
+								button.setOnClickListener(MainActivity.this);
+								layout.addView(button);
+							}
+							else {
+								button.updateButton(title, iconUrl, targetUrl);
+								ViewGroup.LayoutParams params = button.getLayoutParams();
+								params.height = displayHeight;
+								params.width = width;
+								button.setLayoutParams(params);
+								button.setVisibility(View.VISIBLE);
+							}
 						}
+						
+						for (int i = footerArray.length(); i < layout.getChildCount(); ++i) {
+							FooterButtonContainer button = (FooterButtonContainer)layout.getChildAt(i);
+							if (button != null) {
+								ViewGroup.LayoutParams params = button.getLayoutParams();
+								params.height = displayHeight;
+								params.width = 0;
+								button.setLayoutParams(params);
+								button.setVisibility(View.GONE);						
+							}
+						}
+						
+						layout.forceLayout();
+							
 					} catch (JSONException e) {
 						e.printStackTrace();
 					}

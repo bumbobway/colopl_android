@@ -16,6 +16,7 @@ public class FooterButtonContainer extends FrameLayout {
 	private String targetUrl;
 	private FooterButton button;
 	private ImageView indicator;
+	private View childView;
 	
 	public FooterButtonContainer(Context context) {
 		super(context);
@@ -24,21 +25,30 @@ public class FooterButtonContainer extends FrameLayout {
 	public FooterButtonContainer(Context context, String title, String iconUrl, String targetUrl) {
 		this(context);
 		this.targetUrl = targetUrl;
-		View view = inflater.inflate(R.layout.footer_button, null);
-		indicator = (ImageView)view.findViewById(R.id.activeapp_indicator);
-		TextView tv = (TextView)view.findViewById(R.id.footerbutton_title);
+		childView = inflater.inflate(R.layout.footer_button, null);
+		indicator = (ImageView)childView.findViewById(R.id.activeapp_indicator);
+		TextView tv = (TextView)childView.findViewById(R.id.footerbutton_title);
 		tv.setText(title);
-		button = (FooterButton)view.findViewById(R.id.footerbutton);
+		button = (FooterButton)childView.findViewById(R.id.footerbutton);
 		ImageLoader.start(iconUrl, button);
 		button.setBackgroundResource(R.drawable.toolbar_button_background);
 		button.setTargetUrl(targetUrl);
-		addView(view);
+		addView(childView);
 	}
 
 	public String getTargetUrl() {
 		return targetUrl;
 	}
-
+	
+	public void updateButton(String title, String iconUrl, String targetUrl) {
+		TextView tv = (TextView)childView.findViewById(R.id.footerbutton_title);
+		tv.setText(title);
+		button = (FooterButton)childView.findViewById(R.id.footerbutton);
+		ImageLoader.start(iconUrl, button);
+		button.setBackgroundResource(R.drawable.toolbar_button_background);
+		button.setTargetUrl(targetUrl);		
+	}
+	
 	@Override
 	public void setOnClickListener(OnClickListener l) {
 		button.setOnClickListener(l);
