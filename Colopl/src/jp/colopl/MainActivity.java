@@ -40,6 +40,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.ViewGroup.LayoutParams;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -771,8 +772,7 @@ public class MainActivity extends ColoplActivity
 					LinearLayout root = (LinearLayout) findViewById(R.id.app_picker_root);
 					View scroll = findViewById(R.id.app_picker_hscroll);
 					int displayWidth = root.getWidth() - scroll.getPaddingLeft() - scroll.getPaddingRight();
-					LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
-					layout.removeAllViews();
+					LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);					
 					List<ColoplApp> apps = getAppConfig().getApps();
 					final int MAX_SHOW = 4;
 					int width = displayWidth / MAX_SHOW;
@@ -783,22 +783,55 @@ public class MainActivity extends ColoplActivity
 						String appName = app.getName();
 						String appIconUrl = app.getIconUrl();
 						String appTargetUrl = app.getUrl();
-						FooterButtonContainer button = new FooterButtonContainer(
-								MainActivity.this, appName, appIconUrl, appTargetUrl);
-						FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-								width, layout.getHeight());
-						button.setLayoutParams(lp);
-						if( isSameHost( appTargetUrl, nowUrl )  ){
-							button.setActiveAppIndicatorEnabled( true );
+						
+						FooterButtonContainer button = (FooterButtonContainer)layout.getChildAt(i);
+						if (button == null) {
+							
+							button = new FooterButtonContainer(
+									MainActivity.this, appName, appIconUrl, appTargetUrl);
+							FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+									width, layout.getHeight());
+							button.setLayoutParams(lp);
+							button.setOnClickListener(MainActivity.this);
+							layout.addView(button);
 						}
-						button.setOnClickListener(MainActivity.this);
-						layout.addView(button);
+						else {
+							button = (FooterButtonContainer)layout.getChildAt(i);
+							button.updateButton(appName, appIconUrl, appTargetUrl);
+							ViewGroup.LayoutParams params = button.getLayoutParams();
+							params.height = LayoutParams.FILL_PARENT;
+							params.width = width;
+							button.setLayoutParams(params);
+							button.setVisibility(View.VISIBLE);
+						}
+						
+						if (button != null &&  isSameHost(appTargetUrl, nowUrl)){
+							button.setActiveAppIndicatorEnabled(true);
+						}
+						else {
+							button.setActiveAppIndicatorEnabled(false);
+						}
 					}
+					
+					// Hide remaining apps
+					for (int i = apps.size(); i < layout.getChildCount(); ++i) {
+						FooterButtonContainer button = (FooterButtonContainer) layout
+								.getChildAt(i);
+						if (button != null) {
+							ViewGroup.LayoutParams params = button.getLayoutParams();
+							params.height = 0;
+							params.width = 0;
+							button.setLayoutParams(params);
+							button.setVisibility(View.GONE);
+						}
+					}
+					
+					layout.forceLayout();
 				}
 			});
 		}
 	}
-	
+		
 	private boolean isSameHost(String appUrlStr, String nowUrlStr) {
 		URL appUrl = null;
 		URL nowUrl = null;
