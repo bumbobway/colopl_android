@@ -1,6 +1,6 @@
 package jp.colopl.config;
 
-import jp.colopl.Crypto;
+import jp.colopl.util.Crypto;
 
 import org.json.JSONObject;
 

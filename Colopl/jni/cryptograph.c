@@ -4,7 +4,7 @@
 #define ALGORITHM "AES"
 #define KEY "0lqGTyfyK9I2kv5.YWnSYvcywHLbZbzJ"
 
-jobject Java_jp_colopl_Crypto_getKeySpec (JNIEnv* env, jobject thiz) {
+jobject Java_jp_colopl_util_Crypto_getKeySpec (JNIEnv* env, jobject thiz) {
   jstring algorithm = (*env)->NewStringUTF(env, ALGORITHM);
   jstring key = (*env)->NewStringUTF(env, KEY);
   jclass string = (*env)->FindClass(env, "java/lang/String");

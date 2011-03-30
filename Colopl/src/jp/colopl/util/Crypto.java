@@ -1,4 +1,4 @@
-package jp.colopl;
+package jp.colopl.util;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
