@@ -42,6 +42,7 @@ import android.view.Window;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -71,11 +72,13 @@ public class MainActivity extends ColoplActivity
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
 	private TextView titleView;
+	private View errorView;
 	
 	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 3);
 	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 4);
+	
 
 	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
 	
@@ -286,8 +289,8 @@ public class MainActivity extends ColoplActivity
 
 			switchState(AppState.LOADED);
 			// toggleMenu関数があるかどうか判定関数実行
-			webView.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
-			webView.loadUrl("javascript:android.setTitle(document.title)");
+			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
+			view.loadUrl("javascript:android.setTitle(document.title)");
 			if (Config.debuggable) {
 				MainActivity.this.toast(url);
 			}
@@ -297,10 +300,8 @@ public class MainActivity extends ColoplActivity
 		public void onReceivedError(WebView view, int errorCode,
 				String description, String failingUrl) {
 			super.onReceivedError(view, errorCode, description, failingUrl);
-			switchState(AppState.ERROR);
-			if (errorCode == 408) {
-				showAlert(R.string.network_error,
-						R.string.network_error_occurred);
+			if (errorCode == -6 || errorCode == -8) {
+				switchState(AppState.ERROR);
 			}
 		}
 	}
@@ -321,6 +322,10 @@ public class MainActivity extends ColoplActivity
 		reloadButton = (ImageButton)findViewById(R.id.button_reload);
 		reloadButton.setOnClickListener(this);
 		
+		// Reload Button for Error page
+		Button b = (Button)findViewById(R.id.button_reload_error);
+		b.setOnClickListener(this);
+		
 		// Stop Button
 		stopButton = (ImageButton)findViewById(R.id.button_stop);
 		stopButton.setOnClickListener(this);
@@ -334,6 +339,8 @@ public class MainActivity extends ColoplActivity
 		checkinButton.setOnClickListener(this);
 
 		titleView = (TextView)findViewById(R.id.text_title);
+		
+		errorView = findViewById(R.id.panel_error);
 		
 		// アプリ一覧の取得
 		getAppConfig().updateConfig(getConfig().getUrlOfApplicationsUrl());
@@ -389,6 +396,9 @@ public class MainActivity extends ColoplActivity
 		setCookie(getConfig().getCookieDomain(), getConfig()
 				.getAndroidTokenCookieName(), getConfig().generateToken());
 		switch (v.getId()) {
+		case R.id.button_reload_error:
+			switchState(AppState.LOADING);
+			// fall throw
 		case R.id.button_reload:
 			webView.reload();
 			break;
@@ -435,7 +445,7 @@ public class MainActivity extends ColoplActivity
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-			
+		
 		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU, Menu.NONE, R.string.menu_location_services).setIcon(R.drawable.locationsetting);
 		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map).setIcon(R.drawable.near);
 		menu.add(Menu.NONE, MENU_ID_INQUIRY, Menu.NONE, R.string.menu_inquiry).setIcon(android.R.drawable.ic_menu_help);
@@ -817,6 +827,8 @@ public class MainActivity extends ColoplActivity
 		enableButton(stopButton, true);
 		switch (state) {
 		case LOADING:
+			webView.setVisibility(View.VISIBLE);
+			errorView.setVisibility(View.GONE);
 			reloadButton.setVisibility(View.GONE);
 			stopButton.setVisibility(View.VISIBLE);
 			enableButton(backButton, false);
@@ -825,6 +837,9 @@ public class MainActivity extends ColoplActivity
 			break;
 		case ERROR:
 			titleView.setText(R.string.loading_error);
+			errorView.setVisibility(View.VISIBLE);
+			webView.setVisibility(View.GONE);
+			showFooter(false);
 			// fall throw
 		case LOADED:
 			showAppPicker(false);
