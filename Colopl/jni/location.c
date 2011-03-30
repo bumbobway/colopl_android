@@ -1,19 +1,6 @@
 #include <string.h>
 #include <jni.h>
 
-jobject Java_jp_colopl_MainActivity_getLocationService 
-(JNIEnv* env, jobject thiz) {
-  jclass context = (*env)->FindClass(env, "android/content/Context");
-  jfieldID locationServiceField = (*env)->GetStaticFieldID(env, context, "LOCATION_SERVICE", "Ljava/lang/String;");
-  jstring locationService = (*env)->GetStaticObjectField(env, context, locationServiceField);
-
-  jclass mainActivity = (*env)->GetObjectClass(env, thiz);
-  jmethodID getSystemService = (*env)->GetMethodID(env, mainActivity, "getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;");
-  jobject locationManagerObj = (*env)->CallObjectMethod(env, thiz, getSystemService, locationService);
-  
-  return locationManagerObj;
-}
-
 jstring Java_jp_colopl_MainActivity_getLocations (JNIEnv* env, jobject thiz) {
   jclass mainActivity = (*env)->GetObjectClass(env, thiz);
   jfieldID locationsField = (*env)->GetFieldID(env, mainActivity, "locations", "Ljava/util/List;");
@@ -66,7 +53,7 @@ jstring Java_jp_colopl_MainActivity_getLocations (JNIEnv* env, jobject thiz) {
   json = (*env)->CallObjectMethod(env, json, substring, 0, (*env)->CallIntMethod(env, json, length)-1);
   json = (*env)->CallObjectMethod(env, json, concat, (*env)->NewStringUTF(env, "]"));
 
-  jclass crypto = (*env)->FindClass(env, "jp/colopl/Crypto");
+  jclass crypto = (*env)->FindClass(env, "jp/colopl/util/Crypto");
   jmethodID encrypt = (*env)->GetStaticMethodID(env, crypto, "encrypt", "(Ljava/lang/String;)Ljava/lang/String;");
   return (*env)->CallStaticObjectMethod(env, crypto, encrypt, json);
 }
