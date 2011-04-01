@@ -173,8 +173,6 @@ public class MainActivity extends ColoplActivity
 								button.setVisibility(View.GONE);						
 							}
 						}
-						
-						layout.forceLayout();
 							
 					} catch (JSONException e) {
 						e.printStackTrace();
@@ -849,8 +847,6 @@ public class MainActivity extends ColoplActivity
 								button.setVisibility(View.GONE);
 							}
 						}
-						
-						layout.forceLayout();
 					}
 				}
 			});
