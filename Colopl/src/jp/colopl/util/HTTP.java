@@ -1,5 +1,7 @@
 package jp.colopl.util;
 
+import java.io.BufferedReader;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -28,6 +30,30 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
 
+
+/**
+ * This input stream won't read() after the underlying stream is exhausted.
+ * http://code.google.com/p/android/issues/detail?id=14562
+ */
+final class DoneHandlerInputStream extends FilterInputStream {
+    private boolean done;
+
+    public DoneHandlerInputStream(InputStream stream) {
+        super(stream);
+    }
+
+    @Override public int read(byte[] bytes, int offset, int count) throws IOException {
+        if (!done) {
+            int result = super.read(bytes, offset, count);
+            if (result != -1) {
+                return result;
+            }
+        }
+        done = true;
+        return -1;
+    }
+}
+
 // HTTP utility class
 public class HTTP {
 
@@ -42,27 +68,30 @@ public class HTTP {
 	 * @param in ストリーム
 	 * @return 取得コンテンツ
 	 */
-	private static String getStreamContents(InputStream stream) {
-		InputStreamReader streamReader = null;
-		try {
-			// workaround android 2.3
-			streamReader = new InputStreamReader(stream, "UTF-8");
-			StringBuilder builder = new StringBuilder();
+    private static String getStreamContents(InputStream stream) {
+        InputStreamReader streamReader = null;
+        BufferedReader bufferReader = null;
+        try {
+            streamReader = new InputStreamReader(stream, "UTF-8");
+            bufferReader = new BufferedReader(streamReader);
+            StringBuilder builder = new StringBuilder();
+            for (String line = null; (line = bufferReader.readLine()) != null;) {
+               builder.append(line).append("\n");
+            }
+            return builder.toString();
+        } catch(UnsupportedEncodingException e) {
+           Log.e("HTTP Error:", e.getMessage());
+        } catch(IOException e) {
+           Log.e("HTTP Error:", e.toString());
+        } finally {
+            try { stream.close(); } catch(IOException e) {}
+            if (bufferReader != null) try { bufferReader.close(); } catch(IOException e) {
+            	Log.e("HTTP Error:", e.toString());
+            }
+       }
+        return null;
+    }
 
-			for (int bt = 0; (bt = streamReader.read()) != -1;) {
-				builder.append((char)bt);
-			}
-			return builder.toString();
-		} catch(UnsupportedEncodingException e) {
-			Log.e("HTTP Error:", e.getMessage());
-		} catch(IOException e) {
-			Log.e("HTTP Error:", e.toString());
-		} finally {
-			try { stream.close(); } catch(IOException e) {}
-			if (streamReader != null) try { streamReader.close(); } catch(IOException e) {}
-		}
-		return null;
-	}
 	
 	/**
 	 * URLからHTTP経由でコンテンツを取得
@@ -73,6 +102,7 @@ public class HTTP {
 	 */
 	public static String get(String url, String cookie) {
 		URLConnection http = null;
+		String content = null;
 		try {
 			http = new URL(url).openConnection();
 			// Android 2.x以前(1.5,1.6)はUAが設定されないので必須
@@ -85,13 +115,16 @@ public class HTTP {
 				http.setRequestProperty("Cookie", cookie);
 			}
 			http.connect();
-			String content = getStreamContents(http.getInputStream());
+			InputStream stream = http.getInputStream();
+			stream = new DoneHandlerInputStream(stream);
+			content = getStreamContents(stream);
 			((HttpURLConnection)http).disconnect();
 			return content;
 		} catch(Exception e) {
-			if (http != null ) ((HttpURLConnection)http).disconnect();
+			if (http != null ) 
+				((HttpURLConnection)http).disconnect();
 		}
-		return null;
+		return content;
 	}
 
 	/**

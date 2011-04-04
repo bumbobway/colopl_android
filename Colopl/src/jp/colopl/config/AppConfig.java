@@ -26,17 +26,27 @@ public class AppConfig {
 		this.context = context;
 	}
 	
-	public void updateConfig(String applicationsUrl) {
+	
+	public boolean updateConfig(String applicationsUrl) {
+		
+		boolean updatedConfig = false;
 		String data = HTTP.get(applicationsUrl, null);
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		prefs.edit().putString("applicationsUrl", data).commit();
+		
+		if (data != null) {
+			updatedConfig = true; 
+			SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+			prefs.edit().putString("applicationsUrl", data).commit();
+		}
+		
+		return updatedConfig;
 	}
 	
 	public List<ColoplApp>getApps() {
+		List<ColoplApp> apps = null;
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		String data = prefs.getString("applicationsUrl", null);
-		List<ColoplApp> apps = new ArrayList<ColoplApp>(); 
 		try {
+			apps = new ArrayList<ColoplApp>();
 			JSONObject jsonObj = new JSONObject(data);
 			JSONArray jsonArray = jsonObj.getJSONArray("entry");
 			for (int i = 0; i < jsonArray.length(); i++) {
@@ -49,8 +59,6 @@ public class AppConfig {
 				apps.add(app);
 			}
 		} catch (JSONException e) {
-			e.printStackTrace();
-		} catch (NullPointerException e){
 			e.printStackTrace();
 		}
 		return apps;

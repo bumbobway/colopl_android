@@ -3,6 +3,7 @@ package jp.colopl;
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.app.AlertDialog;
@@ -60,11 +61,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 
 	@Override
 	public void run() {
-		try {
-			Thread.sleep(1500);
-		} catch (Exception e) {
-		}
-		;
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、5秒待つ）
 		int times = 5;
 		for (int i = 0; i < times; i++) {
@@ -76,7 +72,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				return;
 			}
 			try {
-				Thread.sleep(1000);
+				Thread.sleep(500);
 			} catch (Exception e) {
 			}
 		}
@@ -130,7 +126,8 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 				intent.putExtra("url", getIntent().getDataString());
 			} else {
-				if (getConfig().getSession().getSid() != null || Config.debuggable) {
+				if (getConfig().getSession().getSid() != null
+						|| Config.debuggable) {
 					intent.putExtra("url", getConfig().getUrlOfStart());
 				} else {
 					intent.putExtra("url",
@@ -183,14 +180,15 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	 */
 	private JSONObject getSettings() {
 		String settings = HTTP.get(Config.URL_SETTINGS,	null);
+		JSONObject json = null;
 		if (settings != null) {
 			try {
-				return new JSONObject(settings);
-			} catch (Exception e) {
-				// ignore
+				json = new JSONObject(settings);
+			} catch (JSONException e) {
+				e.printStackTrace();
 			}
 		}
-		return null;
+		return json;
 	}
 
 	/**
