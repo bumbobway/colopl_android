@@ -11,6 +11,7 @@ import jp.colopl.ColoplApp;
 import jp.colopl.util.HTTP;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.preference.PreferenceManager;
 
 public class AppConfig {
 
@@ -18,7 +19,6 @@ public class AppConfig {
 	private static String JSON_APP_NAME = "shortName";
 	private static String JSON_APP_URL = "url";
 	private static String JSON_APP_ICON_URL = "imageUrl";
-	private static String PREFERENCE_NAME = "jp.colopl.appconfig";
 	
 	private Context context;
 
@@ -28,12 +28,12 @@ public class AppConfig {
 	
 	public void updateConfig(String applicationsUrl) {
 		String data = HTTP.get(applicationsUrl, null);
-		SharedPreferences prefs = context.getSharedPreferences(PREFERENCE_NAME, Context.MODE_PRIVATE);
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		prefs.edit().putString("applicationsUrl", data).commit();
 	}
 	
 	public List<ColoplApp>getApps() {
-		SharedPreferences prefs = context.getSharedPreferences(PREFERENCE_NAME, Context.MODE_PRIVATE);
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		String data = prefs.getString("applicationsUrl", null);
 		List<ColoplApp> apps = new ArrayList<ColoplApp>(); 
 		try {
