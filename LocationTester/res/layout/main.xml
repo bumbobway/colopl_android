@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent">
+    <TextView
+    	android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+    	android:text="測定場所"/>
+    <RadioGroup android:id="@+id/location_type"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <RadioButton android:id="@+id/location_type_indoor"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="建物の中" />
+        <RadioButton android:id="@+id/location_type_outdoor"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="屋外" />
+        <RadioButton android:id="@+id/location_type_transportation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="乗り物の中" />
+    </RadioGroup>
+	<TextView
+    	android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+    	android:text="測定方法"/>
+    <RadioGroup android:id="@+id/data_type"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <RadioButton android:id="@+id/data_type_app"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="コロプラ＋アプリと同じ方法" />
+        <RadioButton android:id="@+id/data_type_continue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="位置情報を継続して計測" />
+    </RadioGroup>
+	<Button
+        android:id="@+id/button_start"
+        android:layout_width="fill_parent" 
+        android:layout_height="wrap_content"
+        android:text="位置情報取得開始"
+         />
+    <Button
+        android:id="@+id/button_show_map"
+        android:layout_width="fill_parent" 
+        android:layout_height="wrap_content"
+        android:text="取得した位置情報を確認する >>"
+         />
+</LinearLayout>
