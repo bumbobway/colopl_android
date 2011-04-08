@@ -57,7 +57,8 @@ public class MainActivity extends Activity
 	private WakeLock wakelock;
 	private int mesurementId;
 	private int sentCount;
-	private boolean sentData;
+	private boolean sentData = true;
+	private String memo;
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -114,13 +115,28 @@ public class MainActivity extends Activity
 	public void onClick(View v) {
     	if (v.getId() == R.id.button_start) {
     		if (!validate()) return;
-    		locationsToSend.clear();
-    		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        	mesurementId =  prefs.getInt("mesurementId", 0);
-        	mesurementId = mesurementId + 1;
-        	prefs.edit().putInt("mesurementId", mesurementId).commit();
-        	startMesurement();
-        	startLocationMesurement();
+    		if (!sentData) {
+    			new AlertDialog.Builder(MainActivity.this)
+		   		.setTitle("確認")
+		   		.setMessage("前回の測定データがサーバに送信されていません。新しく測定すると前回の測定データはなくなります。\nよろしいですか？")
+		   		.setCancelable(true)
+		   		.setPositiveButton("新しく測定する", new DialogInterface.OnClickListener() {
+		   			@Override
+		   			public void onClick(DialogInterface dialog, int whichButton){
+		   				startMesurement();
+		   	        	startLocationMesurement();
+		   			}
+		   		})
+		   		.setNegativeButton("前回のﾃﾞｰﾀを送信する", new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog, int which) {
+						sendLocations();
+					}
+		   		}).show();
+    		} else {
+    			startMesurement();
+            	startLocationMesurement();
+    		}
     	} else {
     		showConfirmBeforeSendingDialog();
     	}
@@ -247,6 +263,11 @@ public class MainActivity extends Activity
 	}
 	
 	private void startMesurement() {
+		locationsToSend.clear();
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+    	mesurementId =  prefs.getInt("mesurementId", 0);
+    	mesurementId = mesurementId + 1;
+    	prefs.edit().putInt("mesurementId", mesurementId).commit();
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		wakelock.acquire();
@@ -266,7 +287,6 @@ public class MainActivity extends Activity
 	}
 	
 	private void stopMesurement() {
-		Toast.makeText(getApplicationContext(), "計測が終了しました。", Toast.LENGTH_LONG).show();
 		textMessage.setText("計測ID:" + mesurementId + " 計測終了");
 		buttonStart.setEnabled(true);
 		buttonSendData.setEnabled(true);
@@ -284,6 +304,7 @@ public class MainActivity extends Activity
 		mesurementCount++;
 		textMessage.setText("計測ID:" + mesurementId + " 位置情報計測中...\n(" + mesurementCount + "/10)");
 		if (mesurementCount == 10) {
+			Toast.makeText(getApplicationContext(), "計測が終了しました。", Toast.LENGTH_LONG).show();
 			stopLocationMesurement();
 			stopMesurement();
 		} else {
@@ -295,7 +316,7 @@ public class MainActivity extends Activity
 		}
 	}
 	
-	private void sendLocations(final String memo) {
+	private void sendLocations() {
 		buttonSendData.setEnabled(false);
 		final int count = locationsToSend.size();
 		sentCount = 0;
@@ -386,8 +407,8 @@ public class MainActivity extends Activity
 				 .setPositiveButton("送信する", new DialogInterface.OnClickListener(){
 					@Override
 					public void onClick(DialogInterface dialog, int which) {
-						 String memoToSend = ((EditText) confirmDialogView.findViewById(R.id.record_memo_text)).getText().toString();
-						 sendLocations(memoToSend);
+						 memo = ((EditText) confirmDialogView.findViewById(R.id.record_memo_text)).getText().toString();
+						 sendLocations();
 					}
 				 }).setNeutralButton("送信しない", null)
 				 ).show();
