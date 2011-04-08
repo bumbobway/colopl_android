@@ -14,7 +14,6 @@ import org.apache.http.message.BasicNameValuePair;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -45,15 +44,15 @@ public class MainActivity extends Activity
 	private List<Location> sentLocations = new ArrayList<Location>();
 	private Timer timer;
 	private int sentLocationCount;
-	private ProgressDialog progressDialog;
 	private Handler handler = new Handler();
-	private RadioGroup locationTypeRadio;
-	private RadioGroup dataTypeRadio;
+	private RadioGroup radioLocationType;
+	private RadioGroup radioDataType;
 	private Button buttonStart;
 	private Button buttonShowMap;
 	private TextView textMessage;
 	private Date startMesurementDate;
 	private WakeLock wakelock;
+	private int mesurementId;
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -62,8 +61,8 @@ public class MainActivity extends Activity
 		buttonStart.setOnClickListener(this);
 		buttonShowMap = (Button)findViewById(R.id.button_show_map);
 		buttonShowMap.setOnClickListener(this);
-		locationTypeRadio = (RadioGroup)findViewById(R.id.location_type);
-		dataTypeRadio = (RadioGroup)findViewById(R.id.data_type);
+		radioLocationType = (RadioGroup)findViewById(R.id.location_type);
+		radioDataType = (RadioGroup)findViewById(R.id.data_type);
 		textMessage = (TextView)findViewById(R.id.text_message);
 		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
     }
@@ -89,8 +88,8 @@ public class MainActivity extends Activity
 	}
 	
     @Override
-	protected void onPause() {
-		super.onPause();
+	protected void onStop() {
+		super.onStop();
 		stopLocationMesurement();
 		stopMesurement();
 		if (wakelock != null && wakelock.isHeld()) {
@@ -101,10 +100,12 @@ public class MainActivity extends Activity
     @Override
 	public void onClick(View v) {
     	if (v.getId() == R.id.button_start) {
+    		if (!validate()) return;
     		sentLocations.clear();
     		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        	int mesurementId =  prefs.getInt("mesurementId", 0);
-        	prefs.edit().putInt("mesurementId", mesurementId + 1).commit();
+        	mesurementId =  prefs.getInt("mesurementId", 0);
+        	mesurementId = mesurementId + 1;
+        	prefs.edit().putInt("mesurementId", mesurementId).commit();
         	startMesurement();
         	startLocationMesurement();
     	} else {
@@ -134,11 +135,11 @@ public class MainActivity extends Activity
     
 	@Override
 	public void onLocationChanged(Location location) {
-		if (dataTypeRadio.getCheckedRadioButtonId() == R.id.data_type_app) {
+		if (radioDataType.getCheckedRadioButtonId() == R.id.data_type_app) {
 			if ((System.currentTimeMillis() - location.getTime()) > 5000) return;
 		}
 		locations.add(location);
-		if (dataTypeRadio.getCheckedRadioButtonId() == R.id.data_type_continue) {
+		if (radioDataType.getCheckedRadioButtonId() == R.id.data_type_continue) {
 			sendLocation();
 		}
 	}
@@ -162,7 +163,7 @@ public class MainActivity extends Activity
 		handler.post(new Runnable() {
 			@Override
 			public void run() {
-				Toast.makeText(getApplicationContext(), provider + "が" + message + "なりました", Toast.LENGTH_LONG);
+				Toast.makeText(getApplicationContext(), provider + "が" + message + "なりました", Toast.LENGTH_LONG).show();
 			}
 		});
 	}
@@ -184,7 +185,7 @@ public class MainActivity extends Activity
 		   alert.show();
 		   return false;
 		}
-		if (locationTypeRadio.getCheckedRadioButtonId() == -1) {
+		if (radioLocationType.getCheckedRadioButtonId() == -1) {
 			AlertDialog alert = new AlertDialog.Builder(MainActivity.this)
 			   .setTitle("エラー")
 			   .setMessage("測定場所を選択してください。")
@@ -199,7 +200,7 @@ public class MainActivity extends Activity
 		   alert.show();
 		   return false;
 		}
-		if (dataTypeRadio.getCheckedRadioButtonId() == -1) {
+		if (radioDataType.getCheckedRadioButtonId() == -1) {
 			AlertDialog alert = new AlertDialog.Builder(MainActivity.this)
 			   .setTitle("エラー")
 			   .setMessage("測定方法を選択してください。")
@@ -223,13 +224,13 @@ public class MainActivity extends Activity
 		for (String provider : providers) {
 			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
-		if (dataTypeRadio.getCheckedRadioButtonId() == R.id.data_type_app) {
+		if (radioDataType.getCheckedRadioButtonId() == R.id.data_type_app) {
 			startTimer();
 		}
 	}
 	
 	private void stopLocationMesurement() {
-		if (dataTypeRadio.getCheckedRadioButtonId() == R.id.data_type_app) {
+		if (radioDataType.getCheckedRadioButtonId() == R.id.data_type_app) {
 			if (timer != null) timer.cancel();
 		}
 		if (locationManager != null) locationManager.removeUpdates(this);
@@ -240,17 +241,28 @@ public class MainActivity extends Activity
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		wakelock.acquire();
 		sentLocationCount = 0;
-		if (!validate()) return;
-		progressDialog = new ProgressDialog(this);
-		progressDialog.setIndeterminate(true);
-		progressDialog.setMessage("位置情報計測中...\n(0/10)");
-		progressDialog.setCancelable(false);
-		progressDialog.show();
+		buttonStart.setEnabled(false);
+		buttonShowMap.setEnabled(false);
+		for (int i = 0; i < radioLocationType.getChildCount(); i++) {
+			radioLocationType.getChildAt(i).setEnabled(false);
+		}
+		for (int i = 0; i < radioDataType.getChildCount(); i++) {
+			radioDataType.getChildAt(i).setEnabled(false);
+		}
+		Toast.makeText(getApplicationContext(), "位置情報の計測を開始します。", Toast.LENGTH_LONG).show();
+		textMessage.setText("計測ID:" + mesurementId + " 位置情報計測中...\n(0/10)");
 	}
 	
 	private void stopMesurement() {
-		if (progressDialog != null && progressDialog.isShowing()) {
-			progressDialog.dismiss();
+		Toast.makeText(getApplicationContext(), "計測が終了しました。", Toast.LENGTH_LONG).show();
+		textMessage.setText("計測ID:" + mesurementId + " 計測終了");
+		buttonStart.setEnabled(true);
+		buttonShowMap.setEnabled(true);
+		for (int i = 0; i < radioLocationType.getChildCount(); i++) {
+			radioLocationType.getChildAt(i).setEnabled(true);
+		}
+		for (int i = 0; i < radioDataType.getChildCount(); i++) {
+			radioDataType.getChildAt(i).setEnabled(true);
 		}
 	}
 	
@@ -270,14 +282,14 @@ public class MainActivity extends Activity
 		postData.add(new BasicNameValuePair("enabledProvider",
 				"GPS:" + locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) + " NETWORK:" + locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)));
 		String dataType = "0";
-		if (dataTypeRadio.getCheckedRadioButtonId() == R.id.data_type_continue) {
+		if (radioDataType.getCheckedRadioButtonId() == R.id.data_type_continue) {
 			dataType = "1";
 		}
 		postData.add(new BasicNameValuePair("dataType", dataType));
 		String locationType = "0";
-		if (locationTypeRadio.getCheckedRadioButtonId() == R.id.location_type_outdoor) {
+		if (radioLocationType.getCheckedRadioButtonId() == R.id.location_type_outdoor) {
 			locationType = "1";
-		} else if (locationTypeRadio.getCheckedRadioButtonId() == R.id.location_type_transportation) {
+		} else if (radioLocationType.getCheckedRadioButtonId() == R.id.location_type_transportation) {
 			locationType = "2";
 		}
 		postData.add(new BasicNameValuePair("locationType", locationType));
@@ -290,10 +302,11 @@ public class MainActivity extends Activity
 			sentLocations.add(location);
 		}
 		sentLocationCount++;
-		progressDialog.setMessage("位置情報計測中...\n(" + sentLocationCount + "/10)");
+		textMessage.setText("計測ID:" + mesurementId + " 位置情報計測中...\n(" + sentLocationCount + "/10)");
 		if (sentLocationCount == 10) {
 			stopLocationMesurement();
 			stopMesurement();
+			/*
 			AlertDialog alert = new AlertDialog.Builder(MainActivity.this)
 			   .setTitle("位置情報テスター")
 			   .setMessage("測定が完了しました。")
@@ -308,9 +321,9 @@ public class MainActivity extends Activity
 					   dialog.dismiss();
 				   }
 			   }).create();
-			alert.show();
+			alert.show();*/
 		} else {
-			if (dataTypeRadio.getCheckedRadioButtonId() == R.id.data_type_app) {
+			if (radioDataType.getCheckedRadioButtonId() == R.id.data_type_app) {
 				// 位置情報再取得
 				stopLocationMesurement();
 				startLocationMesurement();
