@@ -73,8 +73,8 @@ public class LogActivity extends MapActivity {
 			};
 			map.getOverlays().add(overlay);
 			overlay.addPin(point,
-					"位置情報:" + new Date(location.getTime()).toLocaleString(),
-					"緯度:" + location.getLatitude()  + "経度:" + location.getLongitude() + "\n精度(" + location.getProvider() + "):±" + location.getAccuracy() + "m");
+					"菴咲ｽｮ諠�蝣ｱ:" + new Date(location.getTime()).toLocaleString(),
+					"邱ｯ蠎ｦ:" + location.getLatitude()  + "邨悟ｺｦ:" + location.getLongitude() + "\n邊ｾ蠎ｦ(" + location.getProvider() + "):ﾂｱ" + location.getAccuracy() + "m");
 			map.getController().setCenter(point);
 		}
 		map.invalidate();
