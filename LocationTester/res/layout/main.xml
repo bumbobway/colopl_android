@@ -51,4 +51,8 @@
         android:layout_height="wrap_content"
         android:text="取得した位置情報を確認する >>"
          />
+	<TextView
+		android:id="@+id/text_message"
+    	android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
 </LinearLayout>

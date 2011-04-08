@@ -35,6 +35,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity 
@@ -48,18 +49,22 @@ public class MainActivity extends Activity
 	private Handler handler = new Handler();
 	private RadioGroup locationTypeRadio;
 	private RadioGroup dataTypeRadio;
+	private Button buttonStart;
+	private Button buttonShowMap;
+	private TextView textMessage;
 	private Date startMesurementDate;
 	private WakeLock wakelock;
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main);
-        Button buttonStart = (Button)findViewById(R.id.button_start);
+        buttonStart = (Button)findViewById(R.id.button_start);
 		buttonStart.setOnClickListener(this);
-		Button buttonShowMap = (Button)findViewById(R.id.button_show_map);
+		buttonShowMap = (Button)findViewById(R.id.button_show_map);
 		buttonShowMap.setOnClickListener(this);
 		locationTypeRadio = (RadioGroup)findViewById(R.id.location_type);
 		dataTypeRadio = (RadioGroup)findViewById(R.id.data_type);
+		textMessage = (TextView)findViewById(R.id.text_message);
 		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
     }
 
