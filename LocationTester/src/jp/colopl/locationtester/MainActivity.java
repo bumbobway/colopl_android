@@ -29,10 +29,12 @@ import android.os.PowerManager.WakeLock;
 import android.preference.PreferenceManager;
 import android.provider.Settings.Secure;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -48,7 +50,7 @@ public class MainActivity extends Activity
 	private RadioGroup radioLocationType;
 	private RadioGroup radioDataType;
 	private Button buttonStart;
-	private Button buttonShowMap;
+	private Button buttonSendData;
 	private TextView textMessage;
 	private Date startMesurementDate;
 	private WakeLock wakelock;
@@ -59,8 +61,8 @@ public class MainActivity extends Activity
         setContentView(R.layout.main);
         buttonStart = (Button)findViewById(R.id.button_start);
 		buttonStart.setOnClickListener(this);
-		buttonShowMap = (Button)findViewById(R.id.button_show_map);
-		buttonShowMap.setOnClickListener(this);
+		buttonSendData = (Button)findViewById(R.id.button_send_data);
+		buttonSendData.setOnClickListener(this);
 		radioLocationType = (RadioGroup)findViewById(R.id.location_type);
 		radioDataType = (RadioGroup)findViewById(R.id.data_type);
 		textMessage = (TextView)findViewById(R.id.text_message);
@@ -72,6 +74,8 @@ public class MainActivity extends Activity
 		
 		menu.add(Menu.NONE, Menu.FIRST, Menu.NONE, "位置情報の設定").setIcon(R.drawable.settings);
 		
+		menu.add(Menu.NONE, Menu.FIRST + 1, Menu.NONE, "取得した位置情報を確認する").setIcon(R.drawable.settings);
+		
 		return super.onCreateOptionsMenu(menu); 
 	}
 
@@ -82,6 +86,12 @@ public class MainActivity extends Activity
 			startActivityForResult(new Intent(
 					android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS),
 					0);
+			return true;
+		case Menu.FIRST + 1:
+			Intent intent = new Intent(this, LogActivity.class);
+    		ArrayList<Location> al = new ArrayList<Location>(sentLocations);
+    		intent.putParcelableArrayListExtra(LogActivity.EXTRAS_KEY_LOCATIONS, al);
+    		startActivityForResult(intent, 0);
 			return true;
 		}
 		return super.onOptionsItemSelected(item);
@@ -109,10 +119,7 @@ public class MainActivity extends Activity
         	startMesurement();
         	startLocationMesurement();
     	} else {
-    		Intent intent = new Intent(this, LogActivity.class);
-    		ArrayList<Location> al = new ArrayList<Location>(sentLocations);
-    		intent.putParcelableArrayListExtra(LogActivity.EXTRAS_KEY_LOCATIONS, al);
-    		startActivityForResult(intent, 0);
+    		showConfirmBeforeSendingDialog();
     	}
 	}
     
@@ -125,7 +132,7 @@ public class MainActivity extends Activity
 						handler.post(new Runnable() {
 							@Override
 							public void run() {
-								sendLocation();
+								recordLocation();
 							}
 						});
 					}
@@ -140,7 +147,7 @@ public class MainActivity extends Activity
 		}
 		locations.add(location);
 		if (radioDataType.getCheckedRadioButtonId() == R.id.data_type_continue) {
-			sendLocation();
+			recordLocation();
 		}
 	}
 
@@ -242,7 +249,7 @@ public class MainActivity extends Activity
 		wakelock.acquire();
 		sentLocationCount = 0;
 		buttonStart.setEnabled(false);
-		buttonShowMap.setEnabled(false);
+		buttonSendData.setEnabled(false);
 		for (int i = 0; i < radioLocationType.getChildCount(); i++) {
 			radioLocationType.getChildAt(i).setEnabled(false);
 		}
@@ -257,7 +264,7 @@ public class MainActivity extends Activity
 		Toast.makeText(getApplicationContext(), "計測が終了しました。", Toast.LENGTH_LONG).show();
 		textMessage.setText("計測ID:" + mesurementId + " 計測終了");
 		buttonStart.setEnabled(true);
-		buttonShowMap.setEnabled(true);
+		buttonSendData.setEnabled(true);
 		for (int i = 0; i < radioLocationType.getChildCount(); i++) {
 			radioLocationType.getChildAt(i).setEnabled(true);
 		}
@@ -266,62 +273,14 @@ public class MainActivity extends Activity
 		}
 	}
 	
-	private void sendLocation() {
+	private void recordLocation() {
 		Location location = LocationUtil.getMostAccurateLocation(locations);
-		List<NameValuePair> postData = new ArrayList<NameValuePair>();
-		postData.add(new BasicNameValuePair("startDateTime", startMesurementDate.toLocaleString()));
-		postData.add(new BasicNameValuePair("endDateTime", new Date(System.currentTimeMillis()).toLocaleString()));
-		postData.add(new BasicNameValuePair("provider", location.getProvider()));
-		postData.add(new BasicNameValuePair("latitude", "" + location.getLatitude()));
-		postData.add(new BasicNameValuePair("longitude", "" + location.getLongitude()));
-		postData.add(new BasicNameValuePair("accuracy", "" + location.getAccuracy()));
-		postData.add(new BasicNameValuePair("locationDateTime", new Date(location.getTime()).toLocaleString()));
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-    	int mesurementId =  prefs.getInt("mesurementId", 0);
-		postData.add(new BasicNameValuePair("androidId", Secure.getString(getContentResolver(), Secure.ANDROID_ID) + "_" + mesurementId));
-		postData.add(new BasicNameValuePair("enabledProvider",
-				"GPS:" + locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) + " NETWORK:" + locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)));
-		String dataType = "0";
-		if (radioDataType.getCheckedRadioButtonId() == R.id.data_type_continue) {
-			dataType = "1";
-		}
-		postData.add(new BasicNameValuePair("dataType", dataType));
-		String locationType = "0";
-		if (radioLocationType.getCheckedRadioButtonId() == R.id.location_type_outdoor) {
-			locationType = "1";
-		} else if (radioLocationType.getCheckedRadioButtonId() == R.id.location_type_transportation) {
-			locationType = "2";
-		}
-		postData.add(new BasicNameValuePair("locationType", locationType));
-		postData.add(new BasicNameValuePair("deviceName", Build.MODEL));
-		postData.add(new BasicNameValuePair("carrier", Build.BRAND));
-		postData.add(new BasicNameValuePair("androidVer", Build.VERSION.RELEASE));
-		String response = HTTP.post("http://crisis.colopl.jp/gps/locate/", postData);
-		if (response != null) {
-			Log.d("送信結果", response);
-			sentLocations.add(location);
-		}
+		sentLocations.add(location);
 		sentLocationCount++;
 		textMessage.setText("計測ID:" + mesurementId + " 位置情報計測中...\n(" + sentLocationCount + "/10)");
 		if (sentLocationCount == 10) {
 			stopLocationMesurement();
 			stopMesurement();
-			/*
-			AlertDialog alert = new AlertDialog.Builder(MainActivity.this)
-			   .setTitle("位置情報テスター")
-			   .setMessage("測定が完了しました。")
-			   .setCancelable(true)
-			   .setPositiveButton("OK", 
-					   new DialogInterface.OnClickListener() {
-				   @Override
-				   public void onClick(DialogInterface dialog, int whichButton){
-					   if (wakelock != null && wakelock.isHeld()) {
-							wakelock.release();
-						}
-					   dialog.dismiss();
-				   }
-			   }).create();
-			alert.show();*/
 		} else {
 			if (radioDataType.getCheckedRadioButtonId() == R.id.data_type_app) {
 				// 位置情報再取得
@@ -329,5 +288,66 @@ public class MainActivity extends Activity
 				startLocationMesurement();
 			}
 		}
+	}
+	
+	private void sendLocations(String memo) {
+		for (Location location : sentLocations) {
+			List<NameValuePair> postData = new ArrayList<NameValuePair>();
+			postData.add(new BasicNameValuePair("startDateTime", startMesurementDate.toLocaleString()));
+			postData.add(new BasicNameValuePair("endDateTime", new Date(System.currentTimeMillis()).toLocaleString()));
+			postData.add(new BasicNameValuePair("provider", location.getProvider()));
+			postData.add(new BasicNameValuePair("latitude", "" + location.getLatitude()));
+			postData.add(new BasicNameValuePair("longitude", "" + location.getLongitude()));
+			postData.add(new BasicNameValuePair("accuracy", "" + location.getAccuracy()));
+			postData.add(new BasicNameValuePair("locationDateTime", new Date(location.getTime()).toLocaleString()));
+			SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+	    	int mesurementId =  prefs.getInt("mesurementId", 0);
+			postData.add(new BasicNameValuePair("androidId", getAndroidId() + "_" + mesurementId));
+			postData.add(new BasicNameValuePair("enabledProvider",
+					"GPS:" + locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) + " NETWORK:" + locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)));
+			String dataType = "0";
+			if (radioDataType.getCheckedRadioButtonId() == R.id.data_type_continue) {
+				dataType = "1";
+			}
+			postData.add(new BasicNameValuePair("dataType", dataType));
+			String locationType = "0";
+			if (radioLocationType.getCheckedRadioButtonId() == R.id.location_type_outdoor) {
+				locationType = "1";
+			} else if (radioLocationType.getCheckedRadioButtonId() == R.id.location_type_transportation) {
+				locationType = "2";
+			}
+			postData.add(new BasicNameValuePair("locationType", locationType));
+			postData.add(new BasicNameValuePair("deviceName", Build.MODEL));
+			postData.add(new BasicNameValuePair("carrier", Build.BRAND));
+			postData.add(new BasicNameValuePair("androidVer", Build.VERSION.RELEASE));
+			String response = HTTP.post("http://crisis.colopl.jp/gps/locate/", postData);
+			if (response != null) {
+				Log.d("送信結果", response);
+				
+			}
+		}
+	}
+	
+	private void showConfirmBeforeSendingDialog(){
+		//コンテキストからインフレータを取得
+		LayoutInflater inflater = LayoutInflater.from(this);
+
+		//レイアウトXMLからビュー(レイアウト)をインフレート
+		final View confirmDialogView = inflater.inflate(R.layout.confirm_dialog, null);
+		(new AlertDialog.Builder(this).setView(confirmDialogView)
+				 .setTitle("位置情報テスター")
+				 .setMessage("測定が完了しました。メモ(ex.電車で移動中)を記入して送信してください")
+				 .setPositiveButton("送信する", new DialogInterface.OnClickListener(){
+					@Override
+					public void onClick(DialogInterface dialog, int which) {
+						 String memoToSend = ((EditText) confirmDialogView.findViewById(R.id.record_memo_text)).getText().toString();
+						 sendLocations(memoToSend);
+					}
+				 }).setNeutralButton("送信しない", null)
+				 ).show();
+	}
+	
+	private String getAndroidId() {
+		return Secure.getString(getContentResolver(), Secure.ANDROID_ID);
 	}
 }

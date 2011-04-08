@@ -46,10 +46,10 @@
         android:text="位置情報取得開始"
          />
     <Button
-        android:id="@+id/button_show_map"
+        android:id="@+id/button_send_data"
         android:layout_width="fill_parent" 
         android:layout_height="wrap_content"
-        android:text="取得した位置情報を確認する >>"
+        android:text="取得した位置情報を送信する"
          />
 	<TextView
 		android:id="@+id/text_message"
