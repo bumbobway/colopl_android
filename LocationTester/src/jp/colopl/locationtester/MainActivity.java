@@ -71,7 +71,7 @@ public class MainActivity extends Activity
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
 		
-		menu.add(Menu.NONE, Menu.FIRST, Menu.NONE, "ˆÊ’uî•ñ‚Ìİ’è").setIcon(R.drawable.settings);
+		menu.add(Menu.NONE, Menu.FIRST, Menu.NONE, "ä½ç½®æƒ…å ±ã®è¨­å®š").setIcon(R.drawable.settings);
 		
 		return super.onCreateOptionsMenu(menu); 
 	}
@@ -153,16 +153,16 @@ public class MainActivity extends Activity
 	public void onStatusChanged(final String provider, int status, Bundle extras) {
 		final String message;
 		if (status == 0) {
-			message = "g—p‚Å‚«‚È‚­";
+			message = "ä½¿ç”¨ã§ããªã";
 		} else if (status == 1) {
-			message = "ˆê“I‚Ég—p‚Å‚«‚È‚­";
+			message = "ä¸€æ™‚çš„ã«ä½¿ç”¨ã§ããªã";
 		} else {
-			message = "g—p‚Å‚«‚é‚æ‚¤‚É";
+			message = "ä½¿ç”¨ã§ãã‚‹ã‚ˆã†ã«";
 		}
 		handler.post(new Runnable() {
 			@Override
 			public void run() {
-				Toast.makeText(getApplicationContext(), provider + "‚ª" + message + "‚È‚è‚Ü‚µ‚½", Toast.LENGTH_LONG);
+				Toast.makeText(getApplicationContext(), provider + "ãŒ" + message + "ãªã‚Šã¾ã—ãŸ", Toast.LENGTH_LONG);
 			}
 		});
 	}
@@ -171,8 +171,8 @@ public class MainActivity extends Activity
 		if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
 				&& !locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
 			AlertDialog alert = new AlertDialog.Builder(MainActivity.this)
-			   .setTitle("ƒGƒ‰[")
-			   .setMessage("ˆÊ’uî•ñ‚ğæ“¾‚Å‚«‚Ü‚¹‚ñB")
+			   .setTitle("ã‚¨ãƒ©ãƒ¼")
+			   .setMessage("ä½ç½®æƒ…å ±ã‚’å–å¾—ã§ãã¾ã›ã‚“ã€‚")
 			   .setCancelable(true)
 			   .setPositiveButton("OK", 
 					   new DialogInterface.OnClickListener() {
@@ -186,8 +186,8 @@ public class MainActivity extends Activity
 		}
 		if (locationTypeRadio.getCheckedRadioButtonId() == -1) {
 			AlertDialog alert = new AlertDialog.Builder(MainActivity.this)
-			   .setTitle("ƒGƒ‰[")
-			   .setMessage("‘ª’èêŠ‚ğ‘I‘ğ‚µ‚Ä‚­‚¾‚³‚¢B")
+			   .setTitle("ã‚¨ãƒ©ãƒ¼")
+			   .setMessage("æ¸¬å®šå ´æ‰€ã‚’é¸æŠã—ã¦ãã ã•ã„ã€‚")
 			   .setCancelable(true)
 			   .setPositiveButton("OK", 
 					   new DialogInterface.OnClickListener() {
@@ -201,8 +201,8 @@ public class MainActivity extends Activity
 		}
 		if (dataTypeRadio.getCheckedRadioButtonId() == -1) {
 			AlertDialog alert = new AlertDialog.Builder(MainActivity.this)
-			   .setTitle("ƒGƒ‰[")
-			   .setMessage("‘ª’è•û–@‚ğ‘I‘ğ‚µ‚Ä‚­‚¾‚³‚¢B")
+			   .setTitle("ã‚¨ãƒ©ãƒ¼")
+			   .setMessage("æ¸¬å®šæ–¹æ³•ã‚’é¸æŠã—ã¦ãã ã•ã„ã€‚")
 			   .setCancelable(true)
 			   .setPositiveButton("OK", 
 					   new DialogInterface.OnClickListener() {
@@ -243,7 +243,7 @@ public class MainActivity extends Activity
 		if (!validate()) return;
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);
-		progressDialog.setMessage("ˆÊ’uî•ñŒv‘ª’†...\n(0/10)");
+		progressDialog.setMessage("ä½ç½®æƒ…å ±è¨ˆæ¸¬ä¸­...\n(0/10)");
 		progressDialog.setCancelable(false);
 		progressDialog.show();
 	}
@@ -286,17 +286,17 @@ public class MainActivity extends Activity
 		postData.add(new BasicNameValuePair("androidVer", Build.VERSION.RELEASE));
 		String response = HTTP.post("http://crisis.colopl.jp/gps/locate/", postData);
 		if (response != null) {
-			Log.d("‘—MŒ‹‰Ê", response);
+			Log.d("é€ä¿¡çµæœ", response);
 			sentLocations.add(location);
 		}
 		sentLocationCount++;
-		progressDialog.setMessage("ˆÊ’uî•ñŒv‘ª’†...\n(" + sentLocationCount + "/10)");
+		progressDialog.setMessage("ä½ç½®æƒ…å ±è¨ˆæ¸¬ä¸­...\n(" + sentLocationCount + "/10)");
 		if (sentLocationCount == 10) {
 			stopLocationMesurement();
 			stopMesurement();
 			AlertDialog alert = new AlertDialog.Builder(MainActivity.this)
-			   .setTitle("ˆÊ’uî•ñƒeƒXƒ^[")
-			   .setMessage("‘ª’è‚ªŠ®—¹‚µ‚Ü‚µ‚½B")
+			   .setTitle("ä½ç½®æƒ…å ±ãƒ†ã‚¹ã‚¿ãƒ¼")
+			   .setMessage("æ¸¬å®šãŒå®Œäº†ã—ã¾ã—ãŸã€‚")
 			   .setCancelable(true)
 			   .setPositiveButton("OK", 
 					   new DialogInterface.OnClickListener() {
@@ -311,7 +311,7 @@ public class MainActivity extends Activity
 			alert.show();
 		} else {
 			if (dataTypeRadio.getCheckedRadioButtonId() == R.id.data_type_app) {
-				// ˆÊ’uî•ñÄæ“¾
+				// ä½ç½®æƒ…å ±å†å–å¾—
 				stopLocationMesurement();
 				startLocationMesurement();
 			}
