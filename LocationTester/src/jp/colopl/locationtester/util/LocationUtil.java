@@ -6,20 +6,20 @@ import android.location.Location;
 
 public class LocationUtil {
 
-	// ¸“x‚ªˆê”Ô—Ç‚¢ location ‚ğ•Ô‚·
+	// ç²¾åº¦ãŒä¸€ç•ªè‰¯ã„ location ã‚’è¿”ã™
 	public static Location getMostAccurateLocation(List<Location> locations){
 		float most = Float.MAX_VALUE;
 		Location result = null;
 		for (Location loc : locations) {
-			if( result == null ){ // ‚Ğ‚Æ‚Â–Ú‚Ìƒf[ƒ^‚ÍƒL[ƒv
+			if( result == null ){ // ã²ã¨ã¤ç›®ã®ãƒ‡ãƒ¼ã‚¿ã¯ã‚­ãƒ¼ãƒ—
 				result = loc;
 				continue;
 			}
-			if( ! loc.hasAccuracy() ){ // 2‚Â‚ßˆÈ~‚Ìƒf[ƒ^‚Å¸“x‚ğ‚½‚È‚¢ƒf[ƒ^‚ÍƒpƒX
+			if( ! loc.hasAccuracy() ){ // 2ã¤ã‚ä»¥é™ã®ãƒ‡ãƒ¼ã‚¿ã§ç²¾åº¦ã‚’æŒãŸãªã„ãƒ‡ãƒ¼ã‚¿ã¯ãƒ‘ã‚¹
 				continue;
 			}
 			float nowAccuracy = loc.getAccuracy();
-			if( nowAccuracy < most ){ // ‚æ‚è‚¸“x‚Ìî•ñ‚ª‚ ‚ê‚ÎXV
+			if( nowAccuracy < most ){ // ã‚ˆã‚Šé«˜ç²¾åº¦ã®æƒ…å ±ãŒã‚ã‚Œã°æ›´æ–°
 				most = nowAccuracy;
 				result = loc;
 			}

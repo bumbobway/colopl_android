@@ -25,16 +25,16 @@ import android.util.Log;
 
 public class HTTP {
 
-	// Ú‘±
+	// æ¥ç¶š
 	private static int CONNECT_TIMEOUT = 10000; 
-	// “Ç‚İ‚İ
+	// èª­ã¿è¾¼ã¿
 	private static int READ_TIMEOUT = 10000;
 	
 	/**
-	 * ƒXƒgƒŠ[ƒ€‚ğ“Ç‚İ‚ñ‚ÅAØ’f‚µAæ“¾ƒRƒ“ƒeƒ“ƒc‚ğ•Ô‚·
+	 * ã‚¹ãƒˆãƒªãƒ¼ãƒ ã‚’èª­ã¿è¾¼ã‚“ã§ã€åˆ‡æ–­ã—ã€å–å¾—ã‚³ãƒ³ãƒ†ãƒ³ãƒ„ã‚’è¿”ã™
 	 * 
-	 * @param in ƒXƒgƒŠ[ƒ€
-	 * @return æ“¾ƒRƒ“ƒeƒ“ƒc
+	 * @param in ã‚¹ãƒˆãƒªãƒ¼ãƒ 
+	 * @return å–å¾—ã‚³ãƒ³ãƒ†ãƒ³ãƒ„
 	 */
     private static String getStreamContents(InputStream stream) {
         InputStreamReader streamReader = null;
@@ -61,21 +61,21 @@ public class HTTP {
     }
     
 	/**
-	 * ˆø”‚ÌURL‚ÉHTTP POST‚ğs‚¢Aæ“¾ƒRƒ“ƒeƒ“ƒc‚ğ•Ô‚·
+	 * å¼•æ•°ã®URLã«HTTP POSTã‚’è¡Œã„ã€å–å¾—ã‚³ãƒ³ãƒ†ãƒ³ãƒ„ã‚’è¿”ã™
 	 * 
-	 * @param url •¶š—ñŒ^‚ÌURL
-	 * @param postData ‘—Mƒf[ƒ^
-	 * @return æ“¾ƒRƒ“ƒeƒ“ƒc
+	 * @param url æ–‡å­—åˆ—å‹ã®URL
+	 * @param postData é€ä¿¡ãƒ‡ãƒ¼ã‚¿
+	 * @return å–å¾—ã‚³ãƒ³ãƒ†ãƒ³ãƒ„
 	 */
 	public static String post(String url, List<NameValuePair> postData) {
 		HttpClient httpclient = new DefaultHttpClient();
-		// ƒI[ƒgƒŠƒ_ƒCƒŒƒNƒgƒIƒt
+		// ã‚ªãƒ¼ãƒˆãƒªãƒ€ã‚¤ãƒ¬ã‚¯ãƒˆã‚ªãƒ•
 		httpclient.getParams().setBooleanParameter(ClientPNames.HANDLE_REDIRECTS, false);
 		httpclient.getParams().setParameter(CoreProtocolPNames.USE_EXPECT_CONTINUE, false);
 		HttpParams httpParams = httpclient.getParams();
 		HttpConnectionParams.setConnectionTimeout(httpParams, CONNECT_TIMEOUT);
 		HttpConnectionParams.setSoTimeout(httpParams, READ_TIMEOUT);
-		// UA‚ªİ’è‚³‚ê‚È‚¢‚Ì‚Å•K{
+		// UAãŒè¨­å®šã•ã‚Œãªã„ã®ã§å¿…é ˆ
 		HttpProtocolParams.setUserAgent(httpParams, "Android");
 		HttpPost httpPost = new HttpPost(url);
 
@@ -85,7 +85,7 @@ public class HTTP {
 			if (response != null) {
 				HttpEntity entity = response.getEntity();
 				Header header = response.getFirstHeader("Location");
-				// ƒŠƒ_ƒCƒŒƒNƒg‚Ìê‡AƒŠƒ_ƒCƒŒƒNƒgæ‚ÌƒAƒhƒŒƒX‚ğƒŠƒ^[ƒ“
+				// ãƒªãƒ€ã‚¤ãƒ¬ã‚¯ãƒˆã®å ´åˆã€ãƒªãƒ€ã‚¤ãƒ¬ã‚¯ãƒˆå…ˆã®ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚’ãƒªã‚¿ãƒ¼ãƒ³
 				if (header != null) {
 					return header.getValue();
 				}
