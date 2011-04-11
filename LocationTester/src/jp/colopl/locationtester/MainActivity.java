@@ -58,7 +58,6 @@ public class MainActivity extends Activity
 	private int mesurementId;
 	private int sentCount;
 	private boolean sentData = true;
-	private String memo;
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -127,10 +126,10 @@ public class MainActivity extends Activity
 		   	        	startLocationMesurement();
 		   			}
 		   		})
-		   		.setNegativeButton("前回のﾃﾞｰﾀを送信する", new DialogInterface.OnClickListener() {
+		   		.setNegativeButton("キャンセル", new DialogInterface.OnClickListener() {
 					@Override
 					public void onClick(DialogInterface dialog, int which) {
-						sendLocations();
+						dialog.dismiss();
 					}
 		   		}).show();
     		} else {
@@ -307,6 +306,9 @@ public class MainActivity extends Activity
 			Toast.makeText(getApplicationContext(), "計測が終了しました。", Toast.LENGTH_LONG).show();
 			stopLocationMesurement();
 			stopMesurement();
+			if (wakelock != null && wakelock.isHeld()) {
+				wakelock.release();
+			}
 		} else {
 			if (radioDataType.getCheckedRadioButtonId() == R.id.data_type_app) {
 				// 位置情報再取得
@@ -316,7 +318,7 @@ public class MainActivity extends Activity
 		}
 	}
 	
-	private void sendLocations() {
+	private void sendLocations(final String memo) {
 		buttonSendData.setEnabled(false);
 		final int count = locationsToSend.size();
 		sentCount = 0;
@@ -406,8 +408,8 @@ public class MainActivity extends Activity
 				 .setPositiveButton("送信する", new DialogInterface.OnClickListener(){
 					@Override
 					public void onClick(DialogInterface dialog, int which) {
-						 memo = ((EditText) confirmDialogView.findViewById(R.id.record_memo_text)).getText().toString();
-						 sendLocations();
+						 String memo = ((EditText) confirmDialogView.findViewById(R.id.record_memo_text)).getText().toString();
+						 sendLocations(memo);
 					}
 				 }).setNeutralButton("送信しない", null)
 				 ).show();
