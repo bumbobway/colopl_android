@@ -406,7 +406,7 @@ public class MainActivity extends Activity
 				 .setPositiveButton("送信する", new DialogInterface.OnClickListener(){
 					@Override
 					public void onClick(DialogInterface dialog, int which) {
-						 memo = ((EditText) confirmDialogView.findViewById(R.id.record_memo_text)).getText().toString();
+						 memo = ((EditText) confirmDialogView.findViewById(R.id.record_memo_text)).getText().toString().trim();
 						 sendLocations();
 					}
 				 }).setNeutralButton("送信しない", null)
