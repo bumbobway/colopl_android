@@ -363,7 +363,6 @@ public class MainActivity extends Activity
 					postData.add(new BasicNameValuePair("carrier", Build.BRAND));
 					postData.add(new BasicNameValuePair("androidVer", Build.VERSION.RELEASE));
 					String response = HTTP.post("http://crisis.colopl.jp/gps/locate/", postData);
-					response = "aaa";
 					if (response != null) {
 						Log.d("送信結果", response);
 					}
