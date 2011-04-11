@@ -283,11 +283,11 @@ public class MainActivity extends Activity
 			radioDataType.getChildAt(i).setEnabled(false);
 		}
 		Toast.makeText(getApplicationContext(), "位置情報の計測を開始します。", Toast.LENGTH_LONG).show();
-		textMessage.setText("計測ID:" + mesurementId + " 位置情報計測中...\n(0/10)");
+		textMessage.setText("計測ID:" + getAndroidId() + "_" + mesurementId + " 位置情報計測中...\n(0/10)");
 	}
 	
 	private void stopMesurement() {
-		textMessage.setText("計測ID:" + mesurementId + " 計測終了");
+		textMessage.setText("計測ID:" + getAndroidId() + "_" + mesurementId + " 計測終了");
 		buttonStart.setEnabled(true);
 		buttonSendData.setEnabled(true);
 		for (int i = 0; i < radioLocationType.getChildCount(); i++) {
@@ -302,7 +302,7 @@ public class MainActivity extends Activity
 		Location location = LocationUtil.getMostAccurateLocation(locations);
 		locationsToSend.add(location);
 		mesurementCount++;
-		textMessage.setText("計測ID:" + mesurementId + " 位置情報計測中...\n(" + mesurementCount + "/10)");
+		textMessage.setText("計測ID:" + getAndroidId() + "_" + mesurementId + " 位置情報計測中...\n(" + mesurementCount + "/10)");
 		if (mesurementCount == 10) {
 			Toast.makeText(getApplicationContext(), "計測が終了しました。", Toast.LENGTH_LONG).show();
 			stopLocationMesurement();
