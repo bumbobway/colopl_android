@@ -6,6 +6,7 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 import jp.colopl.config.Config;
+import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
@@ -92,9 +93,6 @@ public class MainActivity extends ColoplActivity
 	static {
 		System.loadLibrary("location");
 	}
-
-	// 送信するロケーションデータの取得
-	private native String getLocations();
 	
 	public enum AppState {
 		LOADING,
@@ -907,5 +905,39 @@ public class MainActivity extends ColoplActivity
 		webView.destroy();
 		webView = null;
 		locations = null;
+	}
+	
+	// 送信するロケーションデータの取得
+	private String getLocations(){
+		if( locations.size() == 0 ){
+			return null;
+		}
+		String json = "[";
+		for(Location loc : locations){
+			json = json.concat( "{\"coords\" : { \"accuracy\": " );
+			json = json.concat( String.valueOf(loc.getAccuracy()) );
+			json = json.concat( ", \"altitude\": ");
+			json = json.concat( String.valueOf(loc.getAltitude()) );
+			json = json.concat( ", \"altitudeAccuracy\": null, \"heading\": ");
+			json = json.concat( String.valueOf(loc.getBearing()) );
+			json = json.concat( ", \"latitude\": ");
+			json = json.concat( String.valueOf(loc.getLatitude()) );
+			json = json.concat( ", \"longitude\": ");
+			json = json.concat( String.valueOf(loc.getLongitude()) );
+			json = json.concat( ", \"speed\": ");
+			json = json.concat( String.valueOf(loc.getSpeed()) );
+			json = json.concat( " }, \"timestamp\": ");
+			json = json.concat( String.valueOf(loc.getTime()) );
+			json = json.concat( "},");
+		}
+		json = json.substring(0, json.length()-1);
+		json = json.concat("]");
+		String encrypted = "";
+		try{
+			encrypted = Crypto.encrypt(json);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return encrypted;
 	}
 }

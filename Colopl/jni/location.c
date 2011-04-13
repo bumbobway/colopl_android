@@ -1,6 +1,6 @@
 #include <string.h>
 #include <jni.h>
-
+/*
 jstring Java_jp_colopl_MainActivity_getLocations (JNIEnv* env, jobject thiz) {
   jclass mainActivity = (*env)->GetObjectClass(env, thiz);
   jfieldID locationsField = (*env)->GetFieldID(env, mainActivity, "locations", "Ljava/util/List;");
@@ -57,3 +57,4 @@ jstring Java_jp_colopl_MainActivity_getLocations (JNIEnv* env, jobject thiz) {
   jmethodID encrypt = (*env)->GetStaticMethodID(env, crypto, "encrypt", "(Ljava/lang/String;)Ljava/lang/String;");
   return (*env)->CallStaticObjectMethod(env, crypto, encrypt, json);
 }
+*/
