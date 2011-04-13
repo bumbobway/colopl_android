@@ -43,6 +43,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	
 	private MyLocationOverlay overlay;
 	private PinItemizedOverlay overlayPins;
+	private Timer timer;
+	private TextView leftTimeView;
+	private int timeToGetLocation = 10;
+	private int timerInterval = 5; // sec
 	
 	// 画面作成時に実行
 	@Override
@@ -82,6 +86,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		setLocationText(location);
 		
 		addPin(location);
+		
+		leftTimeView = (TextView) findViewById(R.id.show_left_time);
+		showLeftTime(timeToGetLocation);
 				
 	}
 
@@ -93,6 +100,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
 		}
 
+		startTimer();
+		
 	}
 	
 	private void setLocationText(Location location) {
@@ -198,5 +207,49 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	@Override
 	protected boolean isRouteDisplayed() {
 		return false;
+	}
+	
+	private void startTimer(){
+		if(timer != null){
+			timer.cancel();
+		}
+		int millSecTimerInterval = timerInterval * 1000;
+		timer = new Timer();
+		timer.schedule(new TimerTask(){
+			@Override
+			public void run() {
+				timeToGetLocation -= timerInterval;
+				if( timeToGetLocation <= 0 ){
+					stopTimer();
+					// TODO: 位置取得処理を止める
+				}
+				handler.post(new Runnable(){
+					@Override
+					public void run() {
+						if( timeToGetLocation <= 0){
+							showLocationTimerStop();
+						}
+						else{
+							showLeftTime( timeToGetLocation );
+						}
+					}
+				});
+			}
+		}, millSecTimerInterval, millSecTimerInterval);
+	}
+	
+	private void stopTimer(){
+		if( timer == null ){
+			return;
+		}
+		timer.cancel();
+	}
+
+	private void showLeftTime(int leftTime){
+		leftTimeView.setText( String.format( getString(R.string.show_left_time), leftTime ));
+	}
+	
+	private void showLocationTimerStop(){
+		leftTimeView.setText( getString(R.string.show_location_timer_stop) );
 	}
 }
