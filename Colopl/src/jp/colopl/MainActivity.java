@@ -21,12 +21,13 @@ import org.json.JSONObject;
 
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.location.Location;
-import android.location.LocationListener;
 import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -40,8 +41,8 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.view.ViewGroup.LayoutParams;
+import android.view.Window;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -57,7 +58,7 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class MainActivity extends ColoplActivity
-		implements LocationListener, View.OnClickListener {
+		implements View.OnClickListener {
 	private WebView webView;
 	private LocationManager locationManager;
 	private List<Location> locations;
@@ -88,7 +89,9 @@ public class MainActivity extends ColoplActivity
 	private boolean isToShowLocationRetryDialog = false;
 	
 	private AppState state;
-		
+	
+	private LocationListenerImpl listener;
+	
 	private static final String FOOTER_JSON_ICON = "icon";
 	private static final String FOOTER_JSON_LABEL = "label";
 	private static final String FOOTER_JSON_LINK = "link";
@@ -330,6 +333,16 @@ public class MainActivity extends ColoplActivity
 		}
 	}
 	
+	private BroadcastReceiver receiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			Location location = intent.getParcelableExtra("location");
+			if (allowMockLocation()) return;
+			if ((System.currentTimeMillis() - location.getTime()) > 5000) return;
+			locations.add(location);
+		}
+	};
+	
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -337,6 +350,9 @@ public class MainActivity extends ColoplActivity
 		setTitle(getString(R.string.app_name));
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.webview);
+		
+		IntentFilter filter = new IntentFilter(LocationListenerImpl.ACTION_CHANGED_LOCATION);
+		registerReceiver(receiver, filter);
 		
 		// Back Button
 		backButton = (ImageButton)findViewById(R.id.button_back);
@@ -570,8 +586,9 @@ public class MainActivity extends ColoplActivity
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		wakelock.acquire();
+		listener = new LocationListenerImpl(this);
 		for (String provider : providers) {
-			locationManager.requestLocationUpdates(provider, 0, 0, this);
+			locationManager.requestLocationUpdates(provider, 0, 0, listener);
 		}
 
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
@@ -592,28 +609,7 @@ public class MainActivity extends ColoplActivity
 		messageTimer = new Timer();
 		messageTimer.schedule(new MessageChangeTask(), 0, 10000);
 	}
-
-	// 現在位置取得時に実行
-	@Override
-	public void onLocationChanged(Location location) {
-		if (allowMockLocation()) return;
-		if ((System.currentTimeMillis() - location.getTime()) > 5000) return;
-		locations.add(location);
-	}
-
-	// LocationListenerの実装に必要なメソッド
-	@Override
-	public void onProviderDisabled(String provider) {
-	}
-
-	@Override
-	public void onProviderEnabled(String provider) {
-	}
-
-	@Override
-	public void onStatusChanged(String provider, int status, Bundle extras) {
-	}
-
+	
 	// Location listeningを中止
 	private void removeLocationUpdates() {
 		if (timer != null) {
@@ -626,7 +622,7 @@ public class MainActivity extends ColoplActivity
 			wakelock.release();
 		}
 		if (locationManager != null) {
-			locationManager.removeUpdates(this);
+			locationManager.removeUpdates(listener);
 		}
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
