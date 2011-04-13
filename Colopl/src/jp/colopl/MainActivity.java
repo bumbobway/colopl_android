@@ -241,11 +241,7 @@ public class MainActivity extends ColoplActivity
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
 			removeLocationUpdates();
-			Uri uri = Uri.parse(urlString);
-			String query = uri.getQuery();
-			if (query != null) {
-				urlString = urlString.replace("?" + query, "");
-			}
+			urlString = urlString.split("\\?")[0];
 			if (urlString.equals(getConfig().getUrlOfSingleCheckIn()) 
 					|| urlString.equals(getConfig().getUrlOfMulticastCheckIn())) {
 				locations = new ArrayList<Location>();
