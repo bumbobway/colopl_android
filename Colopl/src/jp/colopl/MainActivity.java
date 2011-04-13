@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,8 +62,6 @@ public class MainActivity extends ColoplActivity
 	private Timer timer;
 	private Timer messageTimer;
 	private int timerCounter = 0;
-	/* 位置情報の2重送信防止 */
-	private boolean sentLocationData;
 	private String checkinUrl;
 	
 	private ImageButton backButton;
@@ -241,8 +240,19 @@ public class MainActivity extends ColoplActivity
 	private class ColoplWebViewClient extends WebViewClient {
 		
 		@Override
-		public void onPageStarted(WebView view, String url, Bitmap favicon) {
-			super.onPageStarted(view, url, favicon);
+		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
+			super.onPageStarted(view, urlString, favicon);
+			removeLocationUpdates();
+			Uri uri = Uri.parse(urlString);
+			String query = uri.getQuery();
+			if (query != null) {
+				urlString = urlString.replace("?" + query, "");
+			}
+			if (urlString.equals(getConfig().getUrlOfSingleCheckIn()) 
+					|| urlString.equals(getConfig().getUrlOfMulticastCheckIn())) {
+				locations = new ArrayList<Location>();
+				listener.startMeasurement();
+			}
 			switchState(AppState.LOADING);
 		}
 		
@@ -542,12 +552,12 @@ public class MainActivity extends ColoplActivity
 
 	// 現在位置をリクエスト
 	private void requestLocationUpdates() {
-		sentLocationData = false;
-		locations = new ArrayList<Location>();
-		removeLocationUpdates();
-
-		listener.startMeasurement();
-
+		
+		if (locations.size() > 0) {
+			startActivityForLocationConfirm();
+			return;
+		}
+		
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
 		startTimer();
 		
@@ -607,9 +617,6 @@ public class MainActivity extends ColoplActivity
 	private synchronized void sendLocations() {
 		// 位置情報のアップデート中止
 		removeLocationUpdates();
-		if (sentLocationData)
-			return;
-		sentLocationData = true;
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);
 		progressDialog.setMessage(getString(R.string.sending_loaction));
