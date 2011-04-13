@@ -49,6 +49,17 @@
 				android:layout_height="wrap_content"
 				/>
 		</LinearLayout>
+		<TextView
+			android:id="@+id/text_location_title"
+			android:layout_width="wrap_content" 
+			android:layout_height="wrap_content"
+			android:background="#7ccc"
+			android:textColor="#000"
+			android:padding="3dip"
+			android:gravity="right"
+			android:text=""
+			android:layout_gravity="right|bottom"
+			/>
 	</FrameLayout>
 	<LinearLayout
 		android:id="@+id/info_container_location_confirm"
@@ -57,16 +68,10 @@
 		android:layout_height="wrap_content"
 		>
 		<TextView
-			android:id="@+id/text_location_confirm"
-			android:layout_width="fill_parent"
+			android:id="@+id/show_left_time"
+			android:layout_width="300dip"
 			android:layout_height="wrap_content"
-			android:text="以下の内容で位置情報を送信します"
-			/>
-		<TextView
-			android:id="@+id/text_location_title"
-			android:layout_width="fill_parent" 
-			android:layout_height="wrap_content"
-			android:text=""
+			android:text="あと10秒位置の取得を続けます。\nピンの位置でよろしければ「位置登録」ボタンを押してください"
 			/>
 		<LinearLayout
 			android:id="@+id/button_container_location_confirm"
@@ -85,7 +90,7 @@
 				/>
 			<Button
 				android:id="@+id/button_location_ok"
-				android:text="OK"
+				android:text="位置登録"
 				android:layout_weight="1"
 				android:layout_width="fill_parent"
 				android:layout_height="wrap_content"

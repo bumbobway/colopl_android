@@ -1,16 +1,22 @@
 package jp.colopl;
 
 import java.util.Date;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import jp.colopl.R;
 import jp.colopl.config.Config;
 import jp.colopl.overlay.PinItemizedOverlay;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -112,13 +118,13 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	
 	private void setLocationText(Location location) {
 
-		String date = android.text.format.DateFormat.format("yyyy年MM月dd日 hh時mm分", location.getTime()).toString();
+		String date = android.text.format.DateFormat.format("yyyy年MM月dd日 kk時mm分", location.getTime()).toString();
 
 		String format = getString(R.string.location_confirm);
 		String latStr = formatDegMinSec(location.getLatitude());
 		String lonStr = formatDegMinSec(location.getLongitude());
-		int ceiledAccuracy =  (int)Math.ceil(location.getAccuracy()); // 精度は小数点以下切り上げ
-		String text = String.format(format, latStr, lonStr, date, ceiledAccuracy );
+		//int ceiledAccuracy =  (int)Math.ceil(location.getAccuracy()); // 精度は小数点以下切り上げ
+		String text = String.format(format, latStr, lonStr, date );
 
 		if (Config.debuggable) {
 			text += "(" + location.getProvider() + ")";

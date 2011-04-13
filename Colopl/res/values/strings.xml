@@ -45,7 +45,7 @@
 	<string name="menu_inquiry">お問い合わせ</string>
 	<string name="menu_select_copy_text">テキストを選択してコピー</string>
 	<string name="quit_app">アプリを終了</string>
-	<string name="location_confirm" formatted="false">緯度:%s 経度:%s\n時間:%s\n精度:±%sm</string>
+	<string name="location_confirm" formatted="false">緯度:%s\n経度:%s\n時間:%s</string>
 	<string name="dialog_title_location_retry">位置登録について</string>
 	<string name="dialog_message_location_retry">位置情報を再取得するには「もう一度」をタッチしてください</string>
 	<string name="inquiry_body_template">お問い合わせ内容:\n\n--- ※以下は消さないでください ---\n</string>
