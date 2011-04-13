@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -26,6 +27,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 
 	static final String EXTRAS_KEY_LOCATION = "location";
 	static final int DEFAULT_MAP_ZOOM_LEVEL = 18;
+
+	protected Handler handler = new Handler();
+
 	private MapView map;
 	private Button okButton;
 	private Button cancelButton;
@@ -52,7 +56,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		// Map
 		map = (MapView)findViewById(R.id.map_location_confirm);
 		map.getController().setZoom(DEFAULT_MAP_ZOOM_LEVEL);
-		
+
 		// Map reset Button
 		resetButton = (Button) findViewById(R.id.button_map_reset);
 		resetButton.setOnClickListener(this);
@@ -91,6 +95,18 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mapFrame.getLayoutParams();
 		mapFrame.getLayoutParams().height = heightForMap - lp.topMargin - lp.bottomMargin;
 		rootContainer.requestLayout();
+		
+		// handler に post している理由：
+		//  初回実行時、この時点では MapView のサイズ(高さ)が変更されていないので
+		//  getSuitableZoomLevelForAccuracyRadius を直接書くとズームレベルがうまく設定できないから。
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				if( overlayPins != null ){
+					overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
+				}
+			}
+		});
 
 	}
 	
@@ -132,12 +148,18 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 
 	private void addPin(Location location) {
-		GeoPoint point = new GeoPoint((int)(location.getLatitude() * 1E6), 
-				(int)(location.getLongitude() * 1E6));
+		GeoPoint point = new GeoPoint((int)(location.getLatitude() * 1E6), (int)(location.getLongitude() * 1E6));
 		Drawable pin = getResources().getDrawable(R.drawable.pin);
 		overlayPins = new PinItemizedOverlay(pin);
 		map.getOverlays().add(overlayPins);
-		overlayPins.add(point, "", "");
+		int accuracy = 0;
+		if( location.hasAccuracy() ){
+			accuracy = Math.round(location.getAccuracy());
+			if( accuracy < PinItemizedOverlay.ACCURACY_THRESHOLD ){
+				accuracy = PinItemizedOverlay.ACCURACY_THRESHOLD;
+			}
+		}
+		overlayPins.add(point, "", "", accuracy);
 		map.getController().setCenter(point);
 		if (Config.debuggable) {
 			overlay = new MyLocationOverlay(this, map);
