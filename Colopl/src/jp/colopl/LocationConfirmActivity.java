@@ -89,30 +89,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	public void onWindowFocusChanged(boolean hasFocus) {
 		super.onWindowFocusChanged(hasFocus);
 
-		// テキストとボタンの領域は確保しておいて残りの領域はすべて mapView にする
-		LinearLayout rootContainer = (LinearLayout)findViewById(R.id.root_location_confirm);
-		int rootHeight = rootContainer.getHeight();
-
-		LinearLayout infoContainer = (LinearLayout)findViewById(R.id.info_container_location_confirm);
-		int infoHeight = infoContainer.getHeight();	
-
-		View mapFrame = findViewById(R.id.map_frame_location_confirm);
-		int heightForMap = rootHeight - infoHeight;
-		LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mapFrame.getLayoutParams();
-		mapFrame.getLayoutParams().height = heightForMap - lp.topMargin - lp.bottomMargin;
-		rootContainer.requestLayout();
-		
-		// handler に post している理由：
-		//  初回実行時、この時点では MapView のサイズ(高さ)が変更されていないので
-		//  getSuitableZoomLevelForAccuracyRadius を直接書くとズームレベルがうまく設定できないから。
-		handler.post(new Runnable(){
-			@Override
-			public void run() {
-				if( overlayPins != null ){
-					overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
-				}
-			}
-		});
+		if( overlayPins != null ){
+			overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
+		}
 
 	}
 	
