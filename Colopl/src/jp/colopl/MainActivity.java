@@ -254,12 +254,6 @@ public class MainActivity extends ColoplActivity
 			switchState(AppState.LOADING);
 		}
 		
-		public void onLoadResource(WebView wv, String url) {
-			// 10分以上放置してリロードしたときにクッキー切れになるため
-			setCookie(getConfig().getCookieDomain(), getConfig()
-					.getAndroidTokenCookieName(), getConfig().generateToken());
-		}
-		
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
 			setCookie(getConfig().getCookieDomain(), getConfig()
