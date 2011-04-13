@@ -1,21 +1,53 @@
 package jp.colopl;
 
+import java.util.List;
+
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.os.PowerManager.WakeLock;
+import android.provider.Settings;
 import android.widget.Toast;
 
 public class LocationListenerImpl implements LocationListener {
 
 	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
 	private Context context;
+	private LocationManager locationManager;
+	private WakeLock wakelock;
 	
 	public LocationListenerImpl(Context context) {
 		super();
 		this.context = context;
+	}
+	
+	public void startMeasurement() {
+		locationManager = (LocationManager)context.getSystemService(Context.LOCATION_SERVICE);
+		List<String> providers = locationManager.getProviders(true);
+		if (!validate()) {
+			return;
+		}
+		PowerManager pm = (PowerManager)context.getSystemService(Context.POWER_SERVICE);
+		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
+		wakelock.acquire();
+		for (String provider : providers) {
+			locationManager.requestLocationUpdates(provider, 0, 0, this);
+		}
+	}
+	
+	public void stopMeasurement() {
+		if (wakelock != null && wakelock.isHeld()) {
+			wakelock.release();
+		}
+		if (locationManager != null) {
+			locationManager.removeUpdates(this);
+		}
 	}
 	
 	@Override
@@ -50,4 +82,27 @@ public class LocationListenerImpl implements LocationListener {
 		Toast.makeText(context, providerJp + "が" + message + "なりました", Toast.LENGTH_LONG).show();
 	}
 
+	private boolean validate() {
+		if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+				&& !locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+			new AlertDialog.Builder(context)
+					.setTitle(context.getString(R.string.location_error_title))
+					.setMessage(context.getString(R.string.cannot_access_location))
+					.setIcon(R.drawable.error_dog)
+					.setCancelable(true)
+					.setPositiveButton(R.string.location_settings,
+							new DialogInterface.OnClickListener() {
+								@Override
+								public void onClick(DialogInterface dialog,
+										int whichButton) {
+									Intent i = new Intent(
+											Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+									context.startActivity(i);
+									dialog.dismiss();
+								}
+							}).show();
+			return false;
+		}
+		return true;
+	}
 }

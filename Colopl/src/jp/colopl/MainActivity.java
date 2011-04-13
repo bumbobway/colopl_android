@@ -28,11 +28,8 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.location.Location;
-import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.PowerManager;
-import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -60,14 +57,12 @@ import com.github.droidfu.imageloader.ImageLoader;
 public class MainActivity extends ColoplActivity
 		implements View.OnClickListener {
 	private WebView webView;
-	private LocationManager locationManager;
 	private List<Location> locations;
 	private Timer timer;
 	private Timer messageTimer;
 	private int timerCounter = 0;
 	/* 位置情報の2重送信防止 */
 	private boolean sentLocationData;
-	private WakeLock wakelock;
 	private String checkinUrl;
 	
 	private ImageButton backButton;
@@ -337,7 +332,6 @@ public class MainActivity extends ColoplActivity
 		@Override
 		public void onReceive(Context context, Intent intent) {
 			Location location = intent.getParcelableExtra("location");
-			if (allowMockLocation()) return;
 			if ((System.currentTimeMillis() - location.getTime()) > 5000) return;
 			locations.add(location);
 		}
@@ -350,9 +344,6 @@ public class MainActivity extends ColoplActivity
 		setTitle(getString(R.string.app_name));
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.webview);
-		
-		IntentFilter filter = new IntentFilter(LocationListenerImpl.ACTION_CHANGED_LOCATION);
-		registerReceiver(receiver, filter);
 		
 		// Back Button
 		backButton = (ImageButton)findViewById(R.id.button_back);
@@ -381,6 +372,8 @@ public class MainActivity extends ColoplActivity
 		titleView = (TextView)findViewById(R.id.text_title);
 		
 		errorView = findViewById(R.id.panel_error);
+		
+		listener = new LocationListenerImpl(this);
 		
 		// アプリ一覧の取得
 		String urlOfApplicationsUrl = getConfig().getUrlOfApplicationsUrl();
@@ -430,13 +423,11 @@ public class MainActivity extends ColoplActivity
             	if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
             		v.setHorizontalScrollBarEnabled(true);
             		return false;
-            	}
-            	else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            	} else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
             		v.onTouchEvent(event);
             		v.setHorizontalScrollBarEnabled(false);
             		return true;
             	}
-            
             	return false;
             }
         });
@@ -555,41 +546,7 @@ public class MainActivity extends ColoplActivity
 		locations = new ArrayList<Location>();
 		removeLocationUpdates();
 
-		if (allowMockLocation()) {
-			toast(errorCode("4-3")
-					+ getString(R.string.mock_location_not_allowed));
-			return;
-		}
-
-		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
-		List<String> providers = locationManager.getProviders(true);
-		if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-				&& !locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-			new AlertDialog.Builder(MainActivity.this)
-					.setTitle(getString(R.string.location_error_title))
-					.setMessage(getString(R.string.cannot_access_location))
-					.setIcon(R.drawable.error_dog)
-					.setCancelable(true)
-					.setPositiveButton(R.string.location_settings,
-							new DialogInterface.OnClickListener() {
-								@Override
-								public void onClick(DialogInterface dialog,
-										int whichButton) {
-									Intent i = new Intent(
-											Settings.ACTION_LOCATION_SOURCE_SETTINGS);
-									startActivity(i);
-									dialog.dismiss();
-								}
-							}).show();
-			return;
-		}
-		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
-		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
-		wakelock.acquire();
-		listener = new LocationListenerImpl(this);
-		for (String provider : providers) {
-			locationManager.requestLocationUpdates(provider, 0, 0, listener);
-		}
+		listener.startMeasurement();
 
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
 		startTimer();
@@ -618,12 +575,7 @@ public class MainActivity extends ColoplActivity
 		if (messageTimer != null) {
 			messageTimer.cancel();
 		}
-		if (wakelock != null && wakelock.isHeld()) {
-			wakelock.release();
-		}
-		if (locationManager != null) {
-			locationManager.removeUpdates(listener);
-		}
+		listener.stopMeasurement();
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
 		}
@@ -939,19 +891,27 @@ public class MainActivity extends ColoplActivity
 	}
 	
 	@Override
-	protected void onStop() {
-		super.onStop();
-		if (timer != null) timer.cancel();
-		webView.clearCache(true);
-	}
-
-	@Override
 	protected void onResume(){
 		super.onResume();
 		if( isToShowLocationRetryDialog ){
 			showLocationRetryDialog();
 			isToShowLocationRetryDialog = false;
 		}
+		IntentFilter filter = new IntentFilter(LocationListenerImpl.ACTION_CHANGED_LOCATION);
+		registerReceiver(receiver, filter);
+	}
+	
+	@Override
+	protected void onPause() {
+		super.onPause();
+		unregisterReceiver(receiver);
+	}
+
+	@Override
+	protected void onStop() {
+		super.onStop();
+		if (timer != null) timer.cancel();
+		webView.clearCache(true);
 	}
 	
 	@Override
@@ -960,7 +920,6 @@ public class MainActivity extends ColoplActivity
 		removeLocationUpdates();
 		webView.destroy();
 		webView = null;
-		locationManager = null;
 		locations = null;
 	}
 }
