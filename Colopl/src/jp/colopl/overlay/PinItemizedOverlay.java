@@ -131,7 +131,7 @@ public class PinItemizedOverlay extends ItemizedOverlay<OverlayItemWithAccuracy>
 		projection.toPixels(geoPoint, outCenter);
 		double latitude = geoPoint.getLatitudeE6() / 1E6;
 		// メルカトル図法の補正：赤道上での経度方向の距離1kmの地図上の長さを 1 としたとき、緯度φでの経度方向の 1km の長さは 1/cosφ になる。
-		//                  緯度方向は
+		//                  緯度方向の距離は別の補正計算になるが、ここでは無視する
 		// ref: http://www004.upp.so-net.ne.jp/s_honma/figure/mercator.htm
 		// 		http://www.anddev.org/viewtopic.php?p=16075
 		double pxRadius = (mapView.getProjection().metersToEquatorPixels(accuracyRadius) * (1/ Math.cos(Math.toRadians(latitude))));
