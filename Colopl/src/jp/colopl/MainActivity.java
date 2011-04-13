@@ -1,7 +1,5 @@
 package jp.colopl;
 
-import java.net.URI;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;
@@ -808,17 +806,8 @@ public class MainActivity extends ColoplActivity
 	}
 		
 	private boolean isSameHost(String appUrlStr, String nowUrlStr) {
-		URL appUrl = null;
-		URL nowUrl = null;
-		try{
-			appUrl = new URL(appUrlStr);
-			nowUrl = new URL(nowUrlStr);
-		} catch ( Exception e){
-			return false;
-		}
-		if( appUrl == null || nowUrl == null ){
-			return false;
-		}
+		Uri appUrl = Uri.parse(appUrlStr);
+		Uri nowUrl = Uri.parse(nowUrlStr);
 		return appUrl.getHost().equals(nowUrl.getHost());
 	}
 
