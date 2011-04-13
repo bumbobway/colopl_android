@@ -1,16 +1,22 @@
 package jp.colopl;
 
 import java.util.Date;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import jp.colopl.R;
 import jp.colopl.config.Config;
 import jp.colopl.overlay.PinItemizedOverlay;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -37,6 +43,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	
 	private MyLocationOverlay overlay;
 	private PinItemizedOverlay overlayPins;
+	private Timer timer;
+	private TextView leftTimeView;
+	private int timeToGetLocation = 10;
+	private int timerInterval = 5; // sec
 	
 	// 画面作成時に実行
 	@Override
@@ -76,6 +86,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		setLocationText(location);
 		
 		addPin(location);
+		
+		leftTimeView = (TextView) findViewById(R.id.show_left_time);
+		showLeftTime(timeToGetLocation);
 				
 	}
 
@@ -83,42 +96,23 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	public void onWindowFocusChanged(boolean hasFocus) {
 		super.onWindowFocusChanged(hasFocus);
 
-		// テキストとボタンの領域は確保しておいて残りの領域はすべて mapView にする
-		LinearLayout rootContainer = (LinearLayout)findViewById(R.id.root_location_confirm);
-		int rootHeight = rootContainer.getHeight();
+		if( overlayPins != null ){
+			overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
+		}
 
-		LinearLayout infoContainer = (LinearLayout)findViewById(R.id.info_container_location_confirm);
-		int infoHeight = infoContainer.getHeight();	
-
-		View mapFrame = findViewById(R.id.map_frame_location_confirm);
-		int heightForMap = rootHeight - infoHeight;
-		LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mapFrame.getLayoutParams();
-		mapFrame.getLayoutParams().height = heightForMap - lp.topMargin - lp.bottomMargin;
-		rootContainer.requestLayout();
+		startTimer();
 		
-		// handler に post している理由：
-		//  初回実行時、この時点では MapView のサイズ(高さ)が変更されていないので
-		//  getSuitableZoomLevelForAccuracyRadius を直接書くとズームレベルがうまく設定できないから。
-		handler.post(new Runnable(){
-			@Override
-			public void run() {
-				if( overlayPins != null ){
-					overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
-				}
-			}
-		});
-
 	}
 	
 	private void setLocationText(Location location) {
 
-		String date = android.text.format.DateFormat.format("yyyy年MM月dd日 hh時mm分", location.getTime()).toString();
+		String date = android.text.format.DateFormat.format("yyyy年MM月dd日 kk時mm分", location.getTime()).toString();
 
 		String format = getString(R.string.location_confirm);
 		String latStr = formatDegMinSec(location.getLatitude());
 		String lonStr = formatDegMinSec(location.getLongitude());
-		int ceiledAccuracy =  (int)Math.ceil(location.getAccuracy()); // 精度は小数点以下切り上げ
-		String text = String.format(format, latStr, lonStr, date, ceiledAccuracy );
+		//int ceiledAccuracy =  (int)Math.ceil(location.getAccuracy()); // 精度は小数点以下切り上げ
+		String text = String.format(format, latStr, lonStr, date );
 
 		if (Config.debuggable) {
 			text += "(" + location.getProvider() + ")";
@@ -213,5 +207,49 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	@Override
 	protected boolean isRouteDisplayed() {
 		return false;
+	}
+	
+	private void startTimer(){
+		if(timer != null){
+			timer.cancel();
+		}
+		int millSecTimerInterval = timerInterval * 1000;
+		timer = new Timer();
+		timer.schedule(new TimerTask(){
+			@Override
+			public void run() {
+				timeToGetLocation -= timerInterval;
+				if( timeToGetLocation <= 0 ){
+					stopTimer();
+					// TODO: 位置取得処理を止める
+				}
+				handler.post(new Runnable(){
+					@Override
+					public void run() {
+						if( timeToGetLocation <= 0){
+							showLocationTimerStop();
+						}
+						else{
+							showLeftTime( timeToGetLocation );
+						}
+					}
+				});
+			}
+		}, millSecTimerInterval, millSecTimerInterval);
+	}
+	
+	private void stopTimer(){
+		if( timer == null ){
+			return;
+		}
+		timer.cancel();
+	}
+
+	private void showLeftTime(int leftTime){
+		leftTimeView.setText( String.format( getString(R.string.show_left_time), leftTime ));
+	}
+	
+	private void showLocationTimerStop(){
+		leftTimeView.setText( getString(R.string.show_location_timer_stop) );
 	}
 }
