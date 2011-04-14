@@ -1,8 +1,6 @@
-/**
- * 
- */
 package jp.colopl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import android.app.AlertDialog;
@@ -28,22 +26,34 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
 	private LocationManager locationManager;
 	private WakeLock wakelock;
+	private List<Location> locations = new ArrayList<Location>();
 	
-	public void startMeasurement() {
+	public List<Location> getLocations() {
+		return locations;
+	}
+
+	@Override
+	public void onCreate() {
+		super.onCreate();
 		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
-		List<String> providers = locationManager.getProviders(true);
-		if (!validate()) {
-			return;
-		}
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
+	}
+
+	public boolean startLoactionMeasurement() {
+		List<String> providers = locationManager.getProviders(true);
+		if (!validate()) {
+			return false;
+		}
+		// WakeLockを有効にする
 		wakelock.acquire();
 		for (String provider : providers) {
 			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
+		return true;
 	}
 	
-	public void stopMeasurement() {
+	public void stopLocationMeasurement() {
 		if (wakelock != null && wakelock.isHeld()) {
 			wakelock.release();
 		}
@@ -54,6 +64,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	
 	@Override
 	public void onLocationChanged(Location location) {
+		locations.add(location);
 		Intent intent = new Intent(ACTION_CHANGED_LOCATION);
 		intent.putExtra("location", location);
 		sendBroadcast(intent);
@@ -88,21 +99,21 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
 				&& !locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
 			new AlertDialog.Builder(this)
-					.setTitle(getString(R.string.location_error_title))
-					.setMessage(getString(R.string.cannot_access_location))
-					.setIcon(R.drawable.error_dog)
-					.setCancelable(true)
-					.setPositiveButton(R.string.location_settings,
-							new DialogInterface.OnClickListener() {
-								@Override
-								public void onClick(DialogInterface dialog,
-										int whichButton) {
-									Intent i = new Intent(
-											Settings.ACTION_LOCATION_SOURCE_SETTINGS);
-									startActivity(i);
-									dialog.dismiss();
-								}
-							}).show();
+			.setTitle(getString(R.string.location_error_title))
+			.setMessage(getString(R.string.cannot_access_location))
+			.setIcon(R.drawable.error_dog)
+			.setCancelable(true)
+			.setPositiveButton(R.string.location_settings,
+					new DialogInterface.OnClickListener() {
+						@Override
+						public void onClick(DialogInterface dialog,
+								int whichButton) {
+							Intent i = new Intent(
+									Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+							startActivity(i);
+							dialog.dismiss();
+						}
+					}).show();
 			return false;
 		}
 		return true;
