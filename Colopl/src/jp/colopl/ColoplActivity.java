@@ -7,11 +7,6 @@ import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.content.pm.PackageManager;
-import android.content.pm.PackageManager.NameNotFoundException;
-import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.View;
@@ -160,16 +155,6 @@ abstract class ColoplActivity extends Activity {
 	}
 
 	/**
-	 * デバイスがエミュレーターかどうかを判定
-	 * 
-	 * @return true if the current device is an emulator and false otherwise
-	 */
-	public static boolean isEmulator() {
-		return (Build.PRODUCT.equals("sdk") || Build.PRODUCT
-				.equals("google_sdk"));
-	}
-
-	/**
 	 * JSON配列形式のエラーメッセージを文字列に整形して返す before: ["msg1", "msg2", "msg3"] after :
 	 * "msg1\nmsg2\nmsg3"
 	 * 
@@ -221,16 +206,6 @@ abstract class ColoplActivity extends Activity {
 		});
 	}
 
-	/**
-	 * ネットワークに接続されているかどうかをboolで返す
-	 * 
-	 * @return true if network is connected and false otherwise
-	 */
-	protected boolean networkIsConnected() {
-		ConnectivityManager con = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-		NetworkInfo net = con.getActiveNetworkInfo();
-		return (net != null && net.isConnected());
-	}
 
 	public boolean isAUDevice() {
 		WebView webView = new WebView(this);

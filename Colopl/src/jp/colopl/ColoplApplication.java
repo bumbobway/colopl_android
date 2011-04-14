@@ -12,6 +12,9 @@ import android.content.pm.PackageManager.NameNotFoundException;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
@@ -129,4 +132,26 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return versionCode;
 	}
 
+
+	/**
+	 * デバイスがエミュレーターかどうかを判定
+	 * 
+	 * @return true if the current device is an emulator and false otherwise
+	 */
+	public static boolean isEmulator() {
+		return (Build.PRODUCT.equals("sdk") || Build.PRODUCT
+				.equals("google_sdk"));
+	}
+
+	/**
+	 * ネットワークに接続されているかどうかをboolで返す
+	 * 
+	 * @return true if network is connected and false otherwise
+	 */
+	public boolean networkIsConnected() {
+		ConnectivityManager con = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+		NetworkInfo net = con.getActiveNetworkInfo();
+		return (net != null && net.isConnected());
+	}
+	
 }

@@ -79,6 +79,7 @@ public class MainActivity extends ColoplActivity
 
 	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
 	
+	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
 	
 	private AppState state;
@@ -227,6 +228,15 @@ public class MainActivity extends ColoplActivity
 			});
 		}
 	}
+
+	private boolean isPrefetchLocationUrl(String urlString){
+		if( urlString == null ){
+			return false;
+		}
+		urlString = urlString.split("\\?")[0];
+		return urlString.equals(getConfig().getUrlOfSingleCheckIn()) 
+					|| urlString.equals(getConfig().getUrlOfMulticastCheckIn());
+	}
 	
 	private class ColoplWebViewClient extends WebViewClient {
 		
@@ -234,9 +244,7 @@ public class MainActivity extends ColoplActivity
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
 			removeLocationUpdates();
-			urlString = urlString.split("\\?")[0];
-			if (urlString.equals(getConfig().getUrlOfSingleCheckIn()) 
-					|| urlString.equals(getConfig().getUrlOfMulticastCheckIn())) {
+			if ( MainActivity.this.isPrefetchLocationUrl(urlString) ) {
 				locations = new ArrayList<Location>();
 				listener.startMeasurement();
 			}
@@ -249,7 +257,7 @@ public class MainActivity extends ColoplActivity
 					.getAndroidTokenCookieName(), getConfig().generateToken());
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
-				if (isEmulator()) {
+				if (ColoplApplication.isEmulator()) {
 					toast(errorCode("4-1")
 							+ getString(R.string.emulator_is_not_allowed));
 				} else {
@@ -262,7 +270,7 @@ public class MainActivity extends ColoplActivity
 			}
 			if (url.startsWith(getConfig().getUrlOfMulticastCheckInLink())) {
 				// まとめて位置登録のwebリンクを押下した場合
-				if (isEmulator()) {
+				if (ColoplApplication.isEmulator()) {
 					toast(errorCode("4-1")
 							+ getString(R.string.emulator_is_not_allowed));
 				} else {
@@ -590,7 +598,6 @@ public class MainActivity extends ColoplActivity
 	// 位置情報をサーバーに送信
 	private synchronized void startActivityForLocationConfirm() {
 		// 位置情報のアップデート中止
-		removeLocationUpdates();
 		Location locForMap = LocationUtil.getMostAccurateLocation(locations);
 		transitionActivityToLocationConfirm(locForMap);
 	}
@@ -887,10 +894,25 @@ public class MainActivity extends ColoplActivity
 	}
 
 	@Override
+	protected void onStart() {
+		super.onStart();
+		isToContinuingLocationFetch = false;
+		boolean toPrefetch = false;
+		toPrefetch = (webView != null && isPrefetchLocationUrl( webView.getUrl() ) );
+		if( toPrefetch ){
+			locations = new ArrayList<Location>();
+			listener.startMeasurement();
+		}
+	}
+	
+	@Override
 	protected void onStop() {
 		super.onStop();
 		if (timer != null) timer.cancel();
 		webView.clearCache(true);
+		if( ! isToContinuingLocationFetch ){
+			removeLocationUpdates();
+		}
 	}
 	
 	@Override
