@@ -51,14 +51,14 @@ import com.github.droidfu.imageloader.ImageLoader;
 /**
  * webViewでコロプラを表示するメインActivity
  */
-public class MainActivity extends ColoplActivity
-		implements View.OnClickListener {
+public class MainActivity extends ColoplActivity implements
+		View.OnClickListener {
 	private WebView webView;
 	private Timer timer;
 	private Timer messageTimer;
 	private int timerCounter = 0;
 	private String checkinUrl;
-	
+
 	private ImageButton backButton;
 	private ImageButton reloadButton;
 	private ImageButton stopButton;
@@ -66,31 +66,27 @@ public class MainActivity extends ColoplActivity
 	private ImageButton checkinButton;
 	private TextView titleView;
 	private View errorView;
-	
+
 	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 3);
 	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 4);
-	
 
 	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
-	
+
 	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
-	
+
 	private AppState state;
-	
+
 	private static final String FOOTER_JSON_ICON = "icon";
 	private static final String FOOTER_JSON_LABEL = "label";
 	private static final String FOOTER_JSON_LINK = "link";
-	
+
 	public enum AppState {
-		LOADING,
-		LOADED,
-		MENU_VISIBLE,
-		ERROR
+		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
-	
+
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
 		public void enableMenuButton(String defined) {
@@ -105,64 +101,80 @@ public class MainActivity extends ColoplActivity
 				});
 			}
 		}
+
 		@SuppressWarnings("unused")
 		public void getFooterMenuData(final String data) {
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					if (data.equals("undefined") || data.equals("\"\"") || data.equals("")) {
+					if (data.equals("undefined") || data.equals("\"\"")
+							|| data.equals("")) {
 						showFooter(false);
 						return;
 					}
 					showFooter(true);
-					LinearLayout toolbar = (LinearLayout)findViewById(R.id.toolbar);
+					LinearLayout toolbar = (LinearLayout) findViewById(R.id.toolbar);
 					int displayWidth = toolbar.getWidth();
 					int displayHeight = toolbar.getHeight();
 					try {
-						LinearLayout layout = (LinearLayout)findViewById(R.id.footer_buttons);
+						LinearLayout layout = (LinearLayout) findViewById(R.id.footer_buttons);
 						JSONArray footerArray = new JSONArray(data);
 						int width = displayWidth / (footerArray.length() + 1);
-						FrameLayout checkinPanel = (FrameLayout)findViewById(R.id.button_checkin_panel);
-						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, displayHeight));
+						FrameLayout checkinPanel = (FrameLayout) findViewById(R.id.button_checkin_panel);
+						checkinPanel
+								.setLayoutParams(new LinearLayout.LayoutParams(
+										width, displayHeight));
 						for (int i = 0; i < footerArray.length(); i++) {
-							JSONObject footerJSON = (JSONObject) footerArray.get(i);
-							String title = footerJSON.getString(FOOTER_JSON_LABEL);
-							String iconUrl = footerJSON.getString(FOOTER_JSON_ICON);
-							String targetUrl = footerJSON.getString(FOOTER_JSON_LINK).replaceAll("&amp;", "&");
-							FooterButtonContainer button = (FooterButtonContainer)layout.getChildAt(i);
+							JSONObject footerJSON = (JSONObject) footerArray
+									.get(i);
+							String title = footerJSON
+									.getString(FOOTER_JSON_LABEL);
+							String iconUrl = footerJSON
+									.getString(FOOTER_JSON_ICON);
+							String targetUrl = footerJSON.getString(
+									FOOTER_JSON_LINK).replaceAll("&amp;", "&");
+							FooterButtonContainer button = (FooterButtonContainer) layout
+									.getChildAt(i);
 							if (button == null) {
-								button = new FooterButtonContainer(MainActivity.this, title, iconUrl, targetUrl);
-								button.setLayoutParams(new FrameLayout.LayoutParams(width, displayHeight));
+								button = new FooterButtonContainer(
+										MainActivity.this, title, iconUrl,
+										targetUrl);
+								button.setLayoutParams(new FrameLayout.LayoutParams(
+										width, displayHeight));
 								button.setOnClickListener(MainActivity.this);
 								layout.addView(button);
-							}
-							else {
+							} else {
 								button.updateButton(title, iconUrl, targetUrl);
-								ViewGroup.LayoutParams params = button.getLayoutParams();
+								ViewGroup.LayoutParams params = button
+										.getLayoutParams();
 								params.height = displayHeight;
 								params.width = width;
 								button.setLayoutParams(params);
 								button.setVisibility(View.VISIBLE);
 							}
 						}
-						
-						for (int i = footerArray.length(); i < layout.getChildCount(); ++i) {
-							FooterButtonContainer button = (FooterButtonContainer)layout.getChildAt(i);
+
+						for (int i = footerArray.length(); i < layout
+								.getChildCount(); ++i) {
+							FooterButtonContainer button = (FooterButtonContainer) layout
+									.getChildAt(i);
 							if (button != null) {
-								ViewGroup.LayoutParams params = button.getLayoutParams();
+								ViewGroup.LayoutParams params = button
+										.getLayoutParams();
 								params.height = displayHeight;
 								params.width = 0;
 								button.setLayoutParams(params);
-								button.setVisibility(View.GONE);						
+								button.setVisibility(View.GONE);
 							}
 						}
-							
+
 					} catch (JSONException e) {
 						e.printStackTrace();
 					}
 				}
 			});
 		}
+
 		@SuppressWarnings("unused")
 		public void setTitle(final String title) {
 			handler.post(new Runnable() {
@@ -173,7 +185,7 @@ public class MainActivity extends ColoplActivity
 			});
 		}
 	}
-	
+
 	private class MessageChangeTask extends TimerTask {
 		@Override
 		public void run() {
@@ -181,69 +193,85 @@ public class MainActivity extends ColoplActivity
 				@Override
 				public void run() {
 					if (progressDialog.isShowing()) {
-			     		   if (timerCounter > 0 && (timerCounter % 12) == 0) {
-			     			   timerCounter = 0;
-			     			   removeLocationUpdates();
-			     			   AlertDialog alert = new AlertDialog.Builder(MainActivity.this)
-			         			   .setTitle(getString(R.string.location_error_title))
-			         			   .setMessage(getString(R.string.cannot_get_location))
-			         			   .setIcon(R.drawable.error_dog)
-			         			   .setCancelable(true)
-			         			   .setNegativeButton(R.string.cancel,
-			         					   new DialogInterface.OnClickListener() {
-			         				   @Override
-			         				   public void onClick(DialogInterface dialog, int whichButton){
-			         					   dialog.dismiss();
-			         				   }
-										}
-			         			   ).setNeutralButton(R.string.location_settings,
-			         					   new DialogInterface.OnClickListener() {
-			         				   @Override
-			         				   public void onClick(DialogInterface dialog, int whichButton){
-			         					   startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
-			         					   dialog.dismiss();
-			         				   }
-			         			   }).setPositiveButton(R.string.retry, 
-			         					   new DialogInterface.OnClickListener() {
-			         				   @Override
-			         				   public void onClick(DialogInterface dialog, int whichButton){
-			         					   requestLocationUpdates();
-			         					   dialog.dismiss();
-			         				   }
-			         			   }).create();
-			     			   alert.show();
-			     		   } else {
-			     			   int res = getResources().getIdentifier("getting_loaction_" + (timerCounter % 12), "string", getPackageName());
-			                    progressDialog.setMessage(getString(res));
-			                    timerCounter++;
-			     		   }
-			     	   }
+						if (timerCounter > 0 && (timerCounter % 12) == 0) {
+							timerCounter = 0;
+							removeLocationUpdates();
+							AlertDialog alert = new AlertDialog.Builder(
+									MainActivity.this)
+									.setTitle(
+											getString(R.string.location_error_title))
+									.setMessage(
+											getString(R.string.cannot_get_location))
+									.setIcon(R.drawable.error_dog)
+									.setCancelable(true)
+									.setNegativeButton(
+											R.string.cancel,
+											new DialogInterface.OnClickListener() {
+												@Override
+												public void onClick(
+														DialogInterface dialog,
+														int whichButton) {
+													dialog.dismiss();
+												}
+											})
+									.setNeutralButton(
+											R.string.location_settings,
+											new DialogInterface.OnClickListener() {
+												@Override
+												public void onClick(
+														DialogInterface dialog,
+														int whichButton) {
+													startActivity(new Intent(
+															Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+													dialog.dismiss();
+												}
+											})
+									.setPositiveButton(
+											R.string.retry,
+											new DialogInterface.OnClickListener() {
+												@Override
+												public void onClick(
+														DialogInterface dialog,
+														int whichButton) {
+													requestLocationUpdates();
+													dialog.dismiss();
+												}
+											}).create();
+							alert.show();
+						} else {
+							int res = getResources().getIdentifier(
+									"getting_loaction_" + (timerCounter % 12),
+									"string", getPackageName());
+							progressDialog.setMessage(getString(res));
+							timerCounter++;
+						}
+					}
 				}
 			});
 		}
 	}
 
-	private boolean isPrefetchLocationUrl(String urlString){
-		if( urlString == null ){
+	private boolean isPrefetchLocationUrl(String urlString) {
+		if (urlString == null) {
 			return false;
 		}
 		urlString = urlString.split("\\?")[0];
-		return urlString.equals(getConfig().getUrlOfSingleCheckIn()) 
-					|| urlString.equals(getConfig().getUrlOfMulticastCheckIn());
+		return urlString.equals(getConfig().getUrlOfSingleCheckIn())
+				|| urlString.equals(getConfig().getUrlOfMulticastCheckIn());
 	}
-	
+
 	private class ColoplWebViewClient extends WebViewClient {
-		
+
 		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
 			removeLocationUpdates();
-			if ( MainActivity.this.isPrefetchLocationUrl(urlString) ) {
-				((ColoplApplication)getApplication()).startLocationMeasurement();
+			if (MainActivity.this.isPrefetchLocationUrl(urlString)) {
+				startLocationMeasurement();
 			}
 			switchState(AppState.LOADING);
 		}
-		
+
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
 			setCookie(getConfig().getCookieDomain(), getConfig()
@@ -275,7 +303,8 @@ public class MainActivity extends ColoplActivity
 				return true;
 			}
 			// httpとhttps,javascript
-			if ((url.startsWith("http") || url.startsWith("javascript:")) && !url.contains("youtube.com")) {
+			if ((url.startsWith("http") || url.startsWith("javascript:"))
+					&& !url.contains("youtube.com")) {
 				return false;
 			}
 			// 電話番号
@@ -319,7 +348,7 @@ public class MainActivity extends ColoplActivity
 			}
 		}
 	}
-	
+
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -327,41 +356,42 @@ public class MainActivity extends ColoplActivity
 		setTitle(getString(R.string.app_name));
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.webview);
-		
+
 		// Back Button
-		backButton = (ImageButton)findViewById(R.id.button_back);
+		backButton = (ImageButton) findViewById(R.id.button_back);
 		backButton.setOnClickListener(this);
-		
+
 		// Reload Button
-		reloadButton = (ImageButton)findViewById(R.id.button_reload);
+		reloadButton = (ImageButton) findViewById(R.id.button_reload);
 		reloadButton.setOnClickListener(this);
-		
+
 		// Reload Button for Error page
-		Button b = (Button)findViewById(R.id.button_reload_error);
+		Button b = (Button) findViewById(R.id.button_reload_error);
 		b.setOnClickListener(this);
-		
+
 		// Stop Button
-		stopButton = (ImageButton)findViewById(R.id.button_stop);
+		stopButton = (ImageButton) findViewById(R.id.button_stop);
 		stopButton.setOnClickListener(this);
-		
+
 		// Menu Button
-		menuButton = (ImageButton)findViewById(R.id.button_menu);
+		menuButton = (ImageButton) findViewById(R.id.button_menu);
 		menuButton.setOnClickListener(this);
-		
+
 		// Location Register
-		checkinButton = (ImageButton)findViewById(R.id.button_checkin);
+		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
 
-		titleView = (TextView)findViewById(R.id.text_title);
-		
+		titleView = (TextView) findViewById(R.id.text_title);
+
 		errorView = findViewById(R.id.panel_error);
-		
+
 		// アプリ一覧の取得
 		String urlOfApplicationsUrl = getConfig().getUrlOfApplicationsUrl();
 		final int times = 3;
 		boolean updatedAppConfig = false;
 		for (int i = 0; i < times; i++) {
-			updatedAppConfig = getAppConfig().updateConfig(urlOfApplicationsUrl);
+			updatedAppConfig = getAppConfig()
+					.updateConfig(urlOfApplicationsUrl);
 			if (updatedAppConfig)
 				break;
 			try {
@@ -370,18 +400,18 @@ public class MainActivity extends ColoplActivity
 				Log.e("MainActivity.OnCreate()", "Failed to update AppConfig");
 			}
 		}
-		
+
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new ColoplWebViewClient());
-        webView.setOnTouchListener(new View.OnTouchListener() {
-            public boolean onTouch(View v, MotionEvent event) {
-                return (isAppPickerVisible() && event.getAction() == MotionEvent.ACTION_MOVE);
-            }
-        });
+		webView.setOnTouchListener(new View.OnTouchListener() {
+			public boolean onTouch(View v, MotionEvent event) {
+				return (isAppPickerVisible() && event.getAction() == MotionEvent.ACTION_MOVE);
+			}
+		});
 
 		webView.addJavascriptInterface(new JavascriptInterface(), "android");
 		// この設定がないとJavascriptのAlertやConfirmが表示できない
@@ -392,26 +422,28 @@ public class MainActivity extends ColoplActivity
 		String generateToken = getConfig().generateToken();
 		setCookie(cookieDomain, androidTokenCookieName, generateToken);
 		webView.loadUrl(mainUrl);
-		
-		//initialize the droid-fu cache
+
+		// initialize the droid-fu cache
 		ImageLoader.initialize(this.getApplicationContext());
-		
-		ObservableHorizontalScrollView appPickerHScroll = (ObservableHorizontalScrollView)findViewById(R.id.app_picker_hscroll);
+
+		ObservableHorizontalScrollView appPickerHScroll = (ObservableHorizontalScrollView) findViewById(R.id.app_picker_hscroll);
 		appPickerHScroll.setHorizontalScrollBarEnabled(false);
 		appPickerHScroll.setOnTouchListener(new View.OnTouchListener() {
-            public boolean onTouch(View v, MotionEvent event) {
-            	int action = event.getAction();
-            	if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
-            		v.setHorizontalScrollBarEnabled(true);
-            		return false;
-            	} else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-            		v.onTouchEvent(event);
-            		v.setHorizontalScrollBarEnabled(false);
-            		return true;
-            	}
-            	return false;
-            }
-        });
+			public boolean onTouch(View v, MotionEvent event) {
+				int action = event.getAction();
+				if (action == MotionEvent.ACTION_DOWN
+						|| action == MotionEvent.ACTION_MOVE) {
+					v.setHorizontalScrollBarEnabled(true);
+					return false;
+				} else if (action == MotionEvent.ACTION_UP
+						|| action == MotionEvent.ACTION_CANCEL) {
+					v.onTouchEvent(event);
+					v.setHorizontalScrollBarEnabled(false);
+					return true;
+				}
+				return false;
+			}
+		});
 	}
 
 	@Override
@@ -430,7 +462,8 @@ public class MainActivity extends ColoplActivity
 			webView.stopLoading();
 			break;
 		case R.id.button_back:
-			if (webView.canGoBack()) webView.goBack();
+			if (webView.canGoBack())
+				webView.goBack();
 			break;
 		case R.id.button_menu:
 			webView.loadUrl("javascript:mainmenu.switchMenu()");
@@ -448,7 +481,7 @@ public class MainActivity extends ColoplActivity
 				showAppPicker(false);
 				showFooter(true);
 			}
-			FooterButton b = (FooterButton)v;
+			FooterButton b = (FooterButton) v;
 			webView.loadUrl(b.getTargetUrl());
 			break;
 		}
@@ -469,13 +502,18 @@ public class MainActivity extends ColoplActivity
 	// メニューボタン押下時に実行
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
-		
-		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU, Menu.NONE, R.string.menu_location_services).setIcon(R.drawable.locationsetting);
-		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map).setIcon(R.drawable.near);
-		menu.add(Menu.NONE, MENU_ID_INQUIRY, Menu.NONE, R.string.menu_inquiry).setIcon(android.R.drawable.ic_menu_help);
-		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app).setIcon(R.drawable.main);
-		
-		return super.onCreateOptionsMenu(menu); 
+
+		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU, Menu.NONE,
+				R.string.menu_location_services).setIcon(
+				R.drawable.locationsetting);
+		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map).setIcon(
+				R.drawable.near);
+		menu.add(Menu.NONE, MENU_ID_INQUIRY, Menu.NONE, R.string.menu_inquiry)
+				.setIcon(android.R.drawable.ic_menu_help);
+		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app)
+				.setIcon(R.drawable.main);
+
+		return super.onCreateOptionsMenu(menu);
 	}
 
 	// メニューアイテム押下時に実行
@@ -491,7 +529,8 @@ public class MainActivity extends ColoplActivity
 					0);
 			return true;
 		case MENU_ID_MAP:
-			startActivityForResult(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), 0);
+			startActivityForResult(
+					new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), 0);
 			return true;
 		case MENU_ID_INQUIRY:
 			startActivity(new Intent(this, InquiryActivity.class));
@@ -507,47 +546,48 @@ public class MainActivity extends ColoplActivity
 	private void startTimer() {
 		timer = new Timer();
 		timer.schedule(new TimerTask() {
-				@Override
-				public void run() {
-					if (getLocations().size() > 0) {
-						handler.post(new Runnable() {
-							@Override
-							public void run() {
-								startActivityForLocationConfirm();
-							}
-						});
-					}
+			@Override
+			public void run() {
+				if (getLocations().size() > 0) {
+					handler.post(new Runnable() {
+						@Override
+						public void run() {
+							startActivityForLocationConfirm();
+						}
+					});
 				}
-			}, 3000, 3000);
+			}
+		}, 3000, 3000);
 	}
 
 	// 現在位置をリクエスト
 	private void requestLocationUpdates() {
-		
+
 		if (getLocations().size() > 0) {
 			startActivityForLocationConfirm();
 			return;
 		}
-		
+
 		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
 		startTimer();
-		
+
 		timerCounter = 0;
 		// ダイアログ表示
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);
 		progressDialog.setMessage(getString(R.string.getting_loaction_0));
-		progressDialog.setButton2(getString(R.string.cancel), new DialogInterface.OnClickListener(){
-			@Override
-			public void onClick(DialogInterface dialog, int whichButton) {
-				removeLocationUpdates();
-			}
-		});
+		progressDialog.setButton2(getString(R.string.cancel),
+				new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog, int whichButton) {
+						removeLocationUpdates();
+					}
+				});
 		progressDialog.show();
 		messageTimer = new Timer();
 		messageTimer.schedule(new MessageChangeTask(), 0, 10000);
 	}
-	
+
 	// Location listeningを中止
 	private void removeLocationUpdates() {
 		if (timer != null) {
@@ -556,7 +596,7 @@ public class MainActivity extends ColoplActivity
 		if (messageTimer != null) {
 			messageTimer.cancel();
 		}
-		((ColoplApplication)getApplication()).stopLocationMeasurement();
+		((ColoplApplication) getApplication()).stopLocationMeasurement();
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
 		}
@@ -580,10 +620,11 @@ public class MainActivity extends ColoplActivity
 	// 位置情報をサーバーに送信
 	private synchronized void startActivityForLocationConfirm() {
 		// 位置情報のアップデート中止
-		Location locForMap = LocationUtil.getMostAccurateLocation(getLocations());
+		Location locForMap = LocationUtil
+				.getMostAccurateLocation(getLocations());
 		transitionActivityToLocationConfirm(locForMap);
 	}
-		
+
 	private synchronized void sendLocations() {
 		// 位置情報のアップデート中止
 		removeLocationUpdates();
@@ -596,8 +637,9 @@ public class MainActivity extends ColoplActivity
 			public void run() {
 				String locations = getEncryptedLocations();
 				if (locations == null) {
-					progressDialog.dismiss(); 
-					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
+					progressDialog.dismiss();
+					toast(errorCode("4-6")
+							+ getString(R.string.system_error_occurred));
 
 				} else {
 					List<String> cookies = new ArrayList<String>();
@@ -608,8 +650,7 @@ public class MainActivity extends ColoplActivity
 
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(
 							1);
-					postData.add(new BasicNameValuePair("location",
-							locations));
+					postData.add(new BasicNameValuePair("location", locations));
 					final String response = HTTP.post(checkinUrl, postData,
 							cookies);
 					progressDialog.dismiss();
@@ -662,34 +703,26 @@ public class MainActivity extends ColoplActivity
 		}).start();
 	}
 
-	private void transitionActivityToLocationConfirm(Location locationForMap ){
+	private void transitionActivityToLocationConfirm(Location locationForMap) {
 		Location locationToBeSent = new Location(locationForMap);
 		Intent intent = new Intent(this, LocationConfirmActivity.class);
-		intent.putExtra(LocationConfirmActivity.EXTRAS_KEY_LOCATION, locationToBeSent);
+		intent.putExtra(LocationConfirmActivity.EXTRAS_KEY_LOCATION,
+				locationToBeSent);
 		startActivityForResult(intent, REQUEST_CODE_SHOW_LOCATION_CONFIRM);
 	}
 
 	@Override
-	protected void onActivityResult (int requestCode, int resultCode, Intent data){
-		if( requestCode != REQUEST_CODE_SHOW_LOCATION_CONFIRM){
+	protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+		if (requestCode != REQUEST_CODE_SHOW_LOCATION_CONFIRM) {
 			return;
 		}
-		if( resultCode == RESULT_OK ){
+		if (resultCode == RESULT_OK) {
 			sendLocations();
-		}
-		else if( resultCode == RESULT_CANCELED ){
+		} else if (resultCode == RESULT_CANCELED) {
 			isToShowLocationRetryDialog = true;
 		}
 	}
 
-	private boolean isFooterVisible() {
-		boolean visible = false;
-		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
-		if (layout != null)
-			visible = layout.getVisibility() != View.GONE;
-		return visible;
-	}
-	
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
@@ -697,19 +730,19 @@ public class MainActivity extends ColoplActivity
 			visible = layout.getVisibility() != View.GONE;
 		return visible;
 	}
-	
+
 	private void showFooter(boolean show) {
 		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
-	
+
 	private void showAppPicker(boolean show) {
-		
+
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
-		
+
 		if (show) {
 			handler.post(new Runnable() {
 				@Override
@@ -718,53 +751,60 @@ public class MainActivity extends ColoplActivity
 					if (apps != null) {
 						LinearLayout root = (LinearLayout) findViewById(R.id.app_picker_root);
 						View scroll = findViewById(R.id.app_picker_hscroll);
-						int displayWidth = root.getWidth() - scroll.getPaddingLeft() - scroll.getPaddingRight();
-						LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);					
+						int displayWidth = root.getWidth()
+								- scroll.getPaddingLeft()
+								- scroll.getPaddingRight();
+						LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
 						final int MAX_SHOW = 4;
 						int width = displayWidth / MAX_SHOW;
 						String nowUrl = webView.getUrl();
 						for (int i = 0; i < apps.size(); i++) {
 							ColoplApp app = apps.get(i);
-							
+
 							String appName = app.getName();
 							String appIconUrl = app.getIconUrl();
 							String appTargetUrl = app.getUrl();
-							
-							FooterButtonContainer button = (FooterButtonContainer)layout.getChildAt(i);
+
+							FooterButtonContainer button = (FooterButtonContainer) layout
+									.getChildAt(i);
 							if (button == null) {
-								
+
 								button = new FooterButtonContainer(
-										MainActivity.this, appName, appIconUrl, appTargetUrl);
+										MainActivity.this, appName, appIconUrl,
+										appTargetUrl);
 								FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
 										width, layout.getHeight());
 								button.setLayoutParams(lp);
 								button.setOnClickListener(MainActivity.this);
 								layout.addView(button);
-							}
-							else {
-								button = (FooterButtonContainer)layout.getChildAt(i);
-								button.updateButton(appName, appIconUrl, appTargetUrl);
-								ViewGroup.LayoutParams params = button.getLayoutParams();
+							} else {
+								button = (FooterButtonContainer) layout
+										.getChildAt(i);
+								button.updateButton(appName, appIconUrl,
+										appTargetUrl);
+								ViewGroup.LayoutParams params = button
+										.getLayoutParams();
 								params.height = LayoutParams.FILL_PARENT;
 								params.width = width;
 								button.setLayoutParams(params);
 								button.setVisibility(View.VISIBLE);
 							}
-							
-							if (button != null &&  isSameHost(appTargetUrl, nowUrl)){
+
+							if (button != null
+									&& isSameHost(appTargetUrl, nowUrl)) {
 								button.setActiveAppIndicatorEnabled(true);
-							}
-							else {
+							} else {
 								button.setActiveAppIndicatorEnabled(false);
 							}
 						}
-						
+
 						// Hide remaining apps
 						for (int i = apps.size(); i < layout.getChildCount(); ++i) {
 							FooterButtonContainer button = (FooterButtonContainer) layout
 									.getChildAt(i);
 							if (button != null) {
-								ViewGroup.LayoutParams params = button.getLayoutParams();
+								ViewGroup.LayoutParams params = button
+										.getLayoutParams();
 								params.height = 0;
 								params.width = 0;
 								button.setLayoutParams(params);
@@ -776,34 +816,39 @@ public class MainActivity extends ColoplActivity
 			});
 		}
 	}
-		
+
 	private boolean isSameHost(String appUrlStr, String nowUrlStr) {
 		Uri appUrl = Uri.parse(appUrlStr);
 		Uri nowUrl = Uri.parse(nowUrlStr);
 		return appUrl.getHost().equals(nowUrl.getHost());
 	}
 
-	private void showLocationRetryDialog(){
+	private void showLocationRetryDialog() {
 		new AlertDialog.Builder(this)
-		.setTitle(R.string.dialog_title_location_retry)
-		.setIcon(R.drawable.spacedog)
-		.setMessage(R.string.dialog_message_location_retry)
-		.setCancelable(true)
-		.setPositiveButton(R.string.retry,
-				new DialogInterface.OnClickListener() {
-					@Override
-					public void onClick(DialogInterface dialog, int whichButton){
-						setCookie(getConfig().getCookieDomain(), getConfig()
-								.getAndroidTokenCookieName(), getConfig().generateToken());
-						dialog.dismiss();
-						webView.reload();
-					}
-		}).setNeutralButton(R.string.cancel, 
-				new DialogInterface.OnClickListener() {
-					@Override
-					public void onClick(DialogInterface dialog, int whichButton){
-					}
-		}).show();
+				.setTitle(R.string.dialog_title_location_retry)
+				.setIcon(R.drawable.spacedog)
+				.setMessage(R.string.dialog_message_location_retry)
+				.setCancelable(true)
+				.setPositiveButton(R.string.retry,
+						new DialogInterface.OnClickListener() {
+							@Override
+							public void onClick(DialogInterface dialog,
+									int whichButton) {
+								setCookie(
+										getConfig().getCookieDomain(),
+										getConfig().getAndroidTokenCookieName(),
+										getConfig().generateToken());
+								dialog.dismiss();
+								webView.reload();
+							}
+						})
+				.setNeutralButton(R.string.cancel,
+						new DialogInterface.OnClickListener() {
+							@Override
+							public void onClick(DialogInterface dialog,
+									int whichButton) {
+							}
+						}).show();
 	}
 
 	private void switchState(AppState state) {
@@ -849,24 +894,24 @@ public class MainActivity extends ColoplActivity
 		}
 		this.state = state;
 	}
-	
+
 	private void enableButton(ImageButton button, boolean enableButton) {
 		final int kDisableAlphaLevel = 75;
 		final int kEnableAlphaLevel = 255;
-		
+
 		button.setEnabled(enableButton);
 		button.setAlpha(enableButton ? kEnableAlphaLevel : kDisableAlphaLevel);
 	}
-	
+
 	@Override
-	protected void onResume(){
+	protected void onResume() {
 		super.onResume();
-		if( isToShowLocationRetryDialog ){
+		if (isToShowLocationRetryDialog) {
 			showLocationRetryDialog();
 			isToShowLocationRetryDialog = false;
 		}
 	}
-	
+
 	@Override
 	protected void onPause() {
 		super.onPause();
@@ -876,23 +921,23 @@ public class MainActivity extends ColoplActivity
 	protected void onStart() {
 		super.onStart();
 		isToContinuingLocationFetch = false;
-		boolean toPrefetch = false;
-		toPrefetch = (webView != null && isPrefetchLocationUrl( webView.getUrl() ) );
-		if( toPrefetch ){
-			((ColoplApplication)getApplication()).startLocationMeasurement();
+		boolean toPrefetch = (webView != null && isPrefetchLocationUrl(webView.getUrl()));
+		if (toPrefetch) {
+			startLocationMeasurement();
 		}
 	}
-	
+
 	@Override
 	protected void onStop() {
 		super.onStop();
-		if (timer != null) timer.cancel();
+		if (timer != null)
+			timer.cancel();
 		webView.clearCache(true);
-		if( ! isToContinuingLocationFetch ){
+		if (!isToContinuingLocationFetch) {
 			removeLocationUpdates();
 		}
 	}
-	
+
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
@@ -900,42 +945,65 @@ public class MainActivity extends ColoplActivity
 		webView.destroy();
 		webView = null;
 	}
-	
+
 	// 送信するロケーションデータの取得
-	private String getEncryptedLocations(){
-		if( getLocations().size() == 0 ){
+	private String getEncryptedLocations() {
+		if (getLocations().size() == 0) {
 			return null;
 		}
 		String json = "[";
-		for(Location loc : getLocations()){
-			json = json.concat( "{\"coords\" : { \"accuracy\": " );
-			json = json.concat( String.valueOf(loc.getAccuracy()) );
-			json = json.concat( ", \"altitude\": ");
-			json = json.concat( String.valueOf(loc.getAltitude()) );
-			json = json.concat( ", \"altitudeAccuracy\": null, \"heading\": ");
-			json = json.concat( String.valueOf(loc.getBearing()) );
-			json = json.concat( ", \"latitude\": ");
-			json = json.concat( String.valueOf(loc.getLatitude()) );
-			json = json.concat( ", \"longitude\": ");
-			json = json.concat( String.valueOf(loc.getLongitude()) );
-			json = json.concat( ", \"speed\": ");
-			json = json.concat( String.valueOf(loc.getSpeed()) );
-			json = json.concat( " }, \"timestamp\": ");
-			json = json.concat( String.valueOf(loc.getTime()) );
-			json = json.concat( "},");
+		for (Location loc : getLocations()) {
+			json = json.concat("{\"coords\" : { \"accuracy\": ");
+			json = json.concat(String.valueOf(loc.getAccuracy()));
+			json = json.concat(", \"altitude\": ");
+			json = json.concat(String.valueOf(loc.getAltitude()));
+			json = json.concat(", \"altitudeAccuracy\": null, \"heading\": ");
+			json = json.concat(String.valueOf(loc.getBearing()));
+			json = json.concat(", \"latitude\": ");
+			json = json.concat(String.valueOf(loc.getLatitude()));
+			json = json.concat(", \"longitude\": ");
+			json = json.concat(String.valueOf(loc.getLongitude()));
+			json = json.concat(", \"speed\": ");
+			json = json.concat(String.valueOf(loc.getSpeed()));
+			json = json.concat(" }, \"timestamp\": ");
+			json = json.concat(String.valueOf(loc.getTime()));
+			json = json.concat("},");
 		}
-		json = json.substring(0, json.length()-1);
+		json = json.substring(0, json.length() - 1);
 		json = json.concat("]");
 		String encrypted = "";
-		try{
+		try {
 			encrypted = Crypto.encrypt(json);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return encrypted;
 	}
-	
+
 	private List<Location> getLocations() {
-		return ((ColoplApplication)getApplication()).getLocations();
+		return ((ColoplApplication) getApplication()).getLocations();
+	}
+
+	private void startLocationMeasurement() {
+		boolean started = ((ColoplApplication) getApplication())
+				.startLocationMeasurement();
+		if (!started) {
+			new AlertDialog.Builder(MainActivity.this)
+					.setTitle(getString(R.string.location_error_title))
+					.setMessage(getString(R.string.cannot_access_location))
+					.setIcon(R.drawable.error_dog)
+					.setCancelable(true)
+					.setPositiveButton(R.string.location_settings,
+							new DialogInterface.OnClickListener() {
+								@Override
+								public void onClick(DialogInterface dialog,
+										int whichButton) {
+									Intent i = new Intent(
+											Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+									startActivity(i);
+									dialog.dismiss();
+								}
+							}).show();
+		}
 	}
 }

@@ -99,27 +99,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	}
 
 	private boolean validate() {
-		if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-				&& !locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-			new AlertDialog.Builder(this)
-			.setTitle(getString(R.string.location_error_title))
-			.setMessage(getString(R.string.cannot_access_location))
-			.setIcon(R.drawable.error_dog)
-			.setCancelable(true)
-			.setPositiveButton(R.string.location_settings,
-					new DialogInterface.OnClickListener() {
-						@Override
-						public void onClick(DialogInterface dialog,
-								int whichButton) {
-							Intent i = new Intent(
-									Settings.ACTION_LOCATION_SOURCE_SETTINGS);
-							startActivity(i);
-							dialog.dismiss();
-						}
-					}).show();
-			return false;
-		}
-		return true;
+		return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+				|| locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
 	}
 	
 	public int getVersionCode(){
