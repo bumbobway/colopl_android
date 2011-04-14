@@ -88,11 +88,6 @@ public class MainActivity extends ColoplActivity
 	private static final String FOOTER_JSON_ICON = "icon";
 	private static final String FOOTER_JSON_LABEL = "label";
 	private static final String FOOTER_JSON_LINK = "link";
-
-	/* Native Locationライブラリ */
-	static {
-		System.loadLibrary("location");
-	}
 	
 	public enum AppState {
 		LOADING,
