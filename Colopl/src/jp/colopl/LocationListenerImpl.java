@@ -24,7 +24,7 @@ public class LocationListenerImpl implements LocationListener {
 	
 	public LocationListenerImpl(Context context) {
 		super();
-		this.context = context;
+		this.context = context.getApplicationContext();
 	}
 	
 	public void startMeasurement() {
