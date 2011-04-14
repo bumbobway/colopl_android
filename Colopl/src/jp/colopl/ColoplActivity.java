@@ -237,15 +237,5 @@ abstract class ColoplActivity extends Activity {
 		String agentString = webView.getSettings().getUserAgentString();
 		return agentString.matches(".*IS[0-9]{2}.*");
 	}
-	
-	public int getVersionCode(){
-		int versionCode = 0;
-		String packegeName = getPackageName();
-		try {
-			versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
-		} catch (NameNotFoundException e) {
-		}
-		return versionCode;
-	}
 
 }

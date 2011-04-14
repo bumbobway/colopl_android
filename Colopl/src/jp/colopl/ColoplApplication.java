@@ -9,6 +9,8 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageManager.NameNotFoundException;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -21,7 +23,7 @@ import android.widget.Toast;
 import com.github.droidfu.DroidFuApplication;
 
 
-public class Application extends DroidFuApplication implements LocationListener {
+public class ColoplApplication extends DroidFuApplication implements LocationListener {
 
 	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
 	private LocationManager locationManager;
@@ -105,4 +107,15 @@ public class Application extends DroidFuApplication implements LocationListener 
 		}
 		return true;
 	}
+	
+	public int getVersionCode(){
+		int versionCode = 0;
+		String packegeName = getPackageName();
+		try {
+			versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
+		} catch (NameNotFoundException e) {
+		}
+		return versionCode;
+	}
+
 }
