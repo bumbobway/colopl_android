@@ -77,6 +77,8 @@ public class MainActivity extends ColoplActivity
 	
 	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
+	private boolean isResultOKBackFromLocationConfirmActivity = false;
+
 	
 	private AppState state;
 	
@@ -550,6 +552,7 @@ public class MainActivity extends ColoplActivity
 	
 	// Location listeningを中止
 	private void removeLocationUpdates() {
+		Log.d("MainActivity", "removeLocationUpdates");
 		if (timer != null) {
 			timer.cancel();
 		}
@@ -577,9 +580,9 @@ public class MainActivity extends ColoplActivity
 		return super.onKeyDown(keyCode, event);
 	}
 
-	// 位置情報をサーバーに送信
 	private synchronized void startActivityForLocationConfirm() {
-		// 位置情報のアップデート中止
+		// 位置情報の取得を継続する
+		isToContinuingLocationFetch = true;
 		Location locForMap = LocationUtil.getMostAccurateLocation(getLocations());
 		transitionActivityToLocationConfirm(locForMap);
 	}
@@ -671,10 +674,13 @@ public class MainActivity extends ColoplActivity
 
 	@Override
 	protected void onActivityResult (int requestCode, int resultCode, Intent data){
+		Log.d("MainActivity", "onActivityResult");
 		if( requestCode != REQUEST_CODE_SHOW_LOCATION_CONFIRM){
 			return;
 		}
 		if( resultCode == RESULT_OK ){
+			Log.d("MainActivity", "onActivityResult: RESULT_OK");
+			isResultOKBackFromLocationConfirmActivity = true;
 			sendLocations();
 		}
 		else if( resultCode == RESULT_CANCELED ){
@@ -875,20 +881,25 @@ public class MainActivity extends ColoplActivity
 	@Override
 	protected void onStart() {
 		super.onStart();
+		Log.e("MainActivity", "onStart");
 		isToContinuingLocationFetch = false;
 		boolean toPrefetch = false;
 		toPrefetch = (webView != null && isPrefetchLocationUrl( webView.getUrl() ) );
-		if( toPrefetch ){
+		if( toPrefetch && ! isResultOKBackFromLocationConfirmActivity ){
+			Log.e("MainActivity", "startLocationMeasurement");
 			((ColoplApplication)getApplication()).startLocationMeasurement();
 		}
+		isResultOKBackFromLocationConfirmActivity = false;
 	}
 	
 	@Override
 	protected void onStop() {
 		super.onStop();
+		Log.e("MainActivity", "onStop");
 		if (timer != null) timer.cancel();
 		webView.clearCache(true);
 		if( ! isToContinuingLocationFetch ){
+			Log.e("MainActivity", "onStop: remove updates");
 			removeLocationUpdates();
 		}
 	}
