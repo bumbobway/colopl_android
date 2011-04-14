@@ -25,7 +25,7 @@ public class InquiryActivity extends ColoplActivity {
 		version = Build.VERSION.RELEASE;
 		product = Build.PRODUCT;
 		model = Build.MODEL;
-		versionCode = getVersionCode();
+		versionCode = ((ColoplApplication)getApplication()).getVersionCode();
         
 		webView = new WebView(this);
 		webView.getSettings().setJavaScriptEnabled(true);
