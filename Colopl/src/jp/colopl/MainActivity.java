@@ -55,7 +55,6 @@ public class MainActivity extends ColoplActivity implements
 		View.OnClickListener {
 	private WebView webView;
 	private Timer timer;
-	private Timer messageTimer;
 	private int timerCounter = 0;
 	private String checkinUrl;
 
@@ -543,7 +542,28 @@ public class MainActivity extends ColoplActivity implements
 		return super.onOptionsItemSelected(item);
 	}
 
-	private void startTimer() {
+	// 現在位置をリクエスト
+	private void requestLocationUpdates() {
+
+		if (getLocations().size() > 0) {
+			startActivityForLocationConfirm();
+			return;
+		}
+
+		// ダイアログ表示
+		progressDialog = new ProgressDialog(this);
+		progressDialog.setIndeterminate(true);
+		progressDialog.setMessage(getString(R.string.getting_loaction_0));
+		progressDialog.setButton2(getString(R.string.cancel),
+				new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog, int whichButton) {
+						removeLocationUpdates();
+					}
+				});
+		progressDialog.show();
+		
+		// タイマーの起動:一定時間以上経過したらLocationConfirmActivityを表示する
 		timer = new Timer();
 		timer.schedule(new TimerTask() {
 			@Override
@@ -557,35 +577,10 @@ public class MainActivity extends ColoplActivity implements
 					});
 				}
 			}
-		}, 3000, 3000);
-	}
-
-	// 現在位置をリクエスト
-	private void requestLocationUpdates() {
-
-		if (getLocations().size() > 0) {
-			startActivityForLocationConfirm();
-			return;
-		}
-
-		// タイマーの起動:一定時間以上経過したらサーバに位置情報を送信する
-		startTimer();
-
+		}, 3000, 3000);		
 		timerCounter = 0;
-		// ダイアログ表示
-		progressDialog = new ProgressDialog(this);
-		progressDialog.setIndeterminate(true);
-		progressDialog.setMessage(getString(R.string.getting_loaction_0));
-		progressDialog.setButton2(getString(R.string.cancel),
-				new DialogInterface.OnClickListener() {
-					@Override
-					public void onClick(DialogInterface dialog, int whichButton) {
-						removeLocationUpdates();
-					}
-				});
-		progressDialog.show();
-		messageTimer = new Timer();
-		messageTimer.schedule(new MessageChangeTask(), 0, 10000);
+		// 10秒ごとにメッセージを変更する
+		timer.schedule(new MessageChangeTask(), 0, 10000);
 	}
 
 	// Location listeningを中止
@@ -593,13 +588,10 @@ public class MainActivity extends ColoplActivity implements
 		if (timer != null) {
 			timer.cancel();
 		}
-		if (messageTimer != null) {
-			messageTimer.cancel();
-		}
-		((ColoplApplication) getApplication()).stopLocationMeasurement();
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
 		}
+		((ColoplApplication) getApplication()).stopLocationMeasurement();
 	}
 
 	// キー押下時
