@@ -43,7 +43,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 	}
 
-	public boolean startLoactionMeasurement() {
+	public boolean startLocationMeasurement() {
 		List<String> providers = locationManager.getProviders(true);
 		if (!validate()) {
 			return false;

@@ -21,11 +21,8 @@ import org.json.JSONObject;
 
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
-import android.content.BroadcastReceiver;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.location.Location;
 import android.net.Uri;
@@ -57,7 +54,6 @@ import com.github.droidfu.imageloader.ImageLoader;
 public class MainActivity extends ColoplActivity
 		implements View.OnClickListener {
 	private WebView webView;
-	private List<Location> locations;
 	private Timer timer;
 	private Timer messageTimer;
 	private int timerCounter = 0;
@@ -83,8 +79,6 @@ public class MainActivity extends ColoplActivity
 	private boolean isToShowLocationRetryDialog = false;
 	
 	private AppState state;
-	
-	private LocationListenerImpl listener;
 	
 	private static final String FOOTER_JSON_ICON = "icon";
 	private static final String FOOTER_JSON_LABEL = "label";
@@ -245,8 +239,7 @@ public class MainActivity extends ColoplActivity
 			super.onPageStarted(view, urlString, favicon);
 			removeLocationUpdates();
 			if ( MainActivity.this.isPrefetchLocationUrl(urlString) ) {
-				locations = new ArrayList<Location>();
-				listener.startMeasurement();
+				((ColoplApplication)getApplication()).startLocationMeasurement();
 			}
 			switchState(AppState.LOADING);
 		}
@@ -327,15 +320,6 @@ public class MainActivity extends ColoplActivity
 		}
 	}
 	
-	private BroadcastReceiver receiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {
-			Location location = intent.getParcelableExtra("location");
-			if ((System.currentTimeMillis() - location.getTime()) > 5000) return;
-			locations.add(location);
-		}
-	};
-	
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -371,8 +355,6 @@ public class MainActivity extends ColoplActivity
 		titleView = (TextView)findViewById(R.id.text_title);
 		
 		errorView = findViewById(R.id.panel_error);
-		
-		listener = new LocationListenerImpl(this);
 		
 		// アプリ一覧の取得
 		String urlOfApplicationsUrl = getConfig().getUrlOfApplicationsUrl();
@@ -527,7 +509,7 @@ public class MainActivity extends ColoplActivity
 		timer.schedule(new TimerTask() {
 				@Override
 				public void run() {
-					if (locations.size() > 0) {
+					if (getLocations().size() > 0) {
 						handler.post(new Runnable() {
 							@Override
 							public void run() {
@@ -542,7 +524,7 @@ public class MainActivity extends ColoplActivity
 	// 現在位置をリクエスト
 	private void requestLocationUpdates() {
 		
-		if (locations.size() > 0) {
+		if (getLocations().size() > 0) {
 			startActivityForLocationConfirm();
 			return;
 		}
@@ -574,7 +556,7 @@ public class MainActivity extends ColoplActivity
 		if (messageTimer != null) {
 			messageTimer.cancel();
 		}
-		listener.stopMeasurement();
+		((ColoplApplication)getApplication()).stopLocationMeasurement();
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
 		}
@@ -598,7 +580,7 @@ public class MainActivity extends ColoplActivity
 	// 位置情報をサーバーに送信
 	private synchronized void startActivityForLocationConfirm() {
 		// 位置情報のアップデート中止
-		Location locForMap = LocationUtil.getMostAccurateLocation(locations);
+		Location locForMap = LocationUtil.getMostAccurateLocation(getLocations());
 		transitionActivityToLocationConfirm(locForMap);
 	}
 		
@@ -612,7 +594,7 @@ public class MainActivity extends ColoplActivity
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
-				String locations = getLocations();
+				String locations = getEncryptedLocations();
 				if (locations == null) {
 					progressDialog.dismiss(); 
 					toast(errorCode("4-6")+getString(R.string.system_error_occurred));
@@ -627,7 +609,7 @@ public class MainActivity extends ColoplActivity
 					List<NameValuePair> postData = new ArrayList<NameValuePair>(
 							1);
 					postData.add(new BasicNameValuePair("location",
-							getLocations()));
+							locations));
 					final String response = HTTP.post(checkinUrl, postData,
 							cookies);
 					progressDialog.dismiss();
@@ -883,14 +865,11 @@ public class MainActivity extends ColoplActivity
 			showLocationRetryDialog();
 			isToShowLocationRetryDialog = false;
 		}
-		IntentFilter filter = new IntentFilter(LocationListenerImpl.ACTION_CHANGED_LOCATION);
-		registerReceiver(receiver, filter);
 	}
 	
 	@Override
 	protected void onPause() {
 		super.onPause();
-		unregisterReceiver(receiver);
 	}
 
 	@Override
@@ -900,8 +879,7 @@ public class MainActivity extends ColoplActivity
 		boolean toPrefetch = false;
 		toPrefetch = (webView != null && isPrefetchLocationUrl( webView.getUrl() ) );
 		if( toPrefetch ){
-			locations = new ArrayList<Location>();
-			listener.startMeasurement();
+			((ColoplApplication)getApplication()).startLocationMeasurement();
 		}
 	}
 	
@@ -921,16 +899,15 @@ public class MainActivity extends ColoplActivity
 		removeLocationUpdates();
 		webView.destroy();
 		webView = null;
-		locations = null;
 	}
 	
 	// 送信するロケーションデータの取得
-	private String getLocations(){
-		if( locations.size() == 0 ){
+	private String getEncryptedLocations(){
+		if( getLocations().size() == 0 ){
 			return null;
 		}
 		String json = "[";
-		for(Location loc : locations){
+		for(Location loc : getLocations()){
 			json = json.concat( "{\"coords\" : { \"accuracy\": " );
 			json = json.concat( String.valueOf(loc.getAccuracy()) );
 			json = json.concat( ", \"altitude\": ");
@@ -956,5 +933,9 @@ public class MainActivity extends ColoplActivity
 			e.printStackTrace();
 		}
 		return encrypted;
+	}
+	
+	private List<Location> getLocations() {
+		return ((ColoplApplication)getApplication()).getLocations();
 	}
 }
