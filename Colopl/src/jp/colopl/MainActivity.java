@@ -249,7 +249,7 @@ public class MainActivity extends ColoplActivity
 					.getAndroidTokenCookieName(), getConfig().generateToken());
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
-				if (isEmulator()) {
+				if (ColoplApplication.isEmulator()) {
 					toast(errorCode("4-1")
 							+ getString(R.string.emulator_is_not_allowed));
 				} else {
@@ -262,7 +262,7 @@ public class MainActivity extends ColoplActivity
 			}
 			if (url.startsWith(getConfig().getUrlOfMulticastCheckInLink())) {
 				// まとめて位置登録のwebリンクを押下した場合
-				if (isEmulator()) {
+				if (ColoplApplication.isEmulator()) {
 					toast(errorCode("4-1")
 							+ getString(R.string.emulator_is_not_allowed));
 				} else {
