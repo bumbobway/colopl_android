@@ -16,6 +16,7 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.Html;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -361,7 +362,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 
 	private void showLeftTime(int leftTime){
-		leftTimeView.setText( String.format( getString(R.string.show_left_time), leftTime ));
+		leftTimeView.setText( Html.fromHtml( String.format( getString(R.string.show_left_time), leftTime) ));
 	}
 	
 	private void showLocationTimerStop(){
