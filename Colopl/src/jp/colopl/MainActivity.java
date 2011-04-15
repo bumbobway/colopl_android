@@ -45,6 +45,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.github.droidfu.imageloader.ImageLoader;
 
@@ -277,28 +278,16 @@ public class MainActivity extends ColoplActivity implements
 					.getAndroidTokenCookieName(), getConfig().generateToken());
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
-				if (ColoplApplication.isEmulator()) {
-					toast(errorCode("4-1")
-							+ getString(R.string.emulator_is_not_allowed));
-				} else {
-					checkinUrl = getConfig().getUrlOfSingleCheckInPost()
-							+ url.replace(getConfig()
-									.getUrlOfSingleCheckInLink(), "");
-					requestLocationUpdates();
-				}
+				checkinUrl = getConfig().getUrlOfSingleCheckInPost()
+						+ url.replace(getConfig().getUrlOfSingleCheckInLink(), "");
+				requestLocationUpdates();
 				return true;
 			}
 			if (url.startsWith(getConfig().getUrlOfMulticastCheckInLink())) {
 				// まとめて位置登録のwebリンクを押下した場合
-				if (ColoplApplication.isEmulator()) {
-					toast(errorCode("4-1")
-							+ getString(R.string.emulator_is_not_allowed));
-				} else {
-					checkinUrl = getConfig().getUrlOfMulticastCheckInPost()
-							+ url.replace(getConfig()
-									.getUrlOfMulticastCheckInLink(), "");
-					requestLocationUpdates();
-				}
+				checkinUrl = getConfig().getUrlOfMulticastCheckInPost()
+						+ url.replace(getConfig().getUrlOfMulticastCheckInLink(), "");
+				requestLocationUpdates();
 				return true;
 			}
 			// httpとhttps,javascript
@@ -334,7 +323,7 @@ public class MainActivity extends ColoplActivity implements
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			view.loadUrl("javascript:android.setTitle(document.title)");
 			if (Config.debuggable) {
-				MainActivity.this.toast(url);
+				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
 		}
 
@@ -569,6 +558,7 @@ public class MainActivity extends ColoplActivity implements
 			@Override
 			public void run() {
 				if (getLocations().size() > 0) {
+					timer.cancel();
 					handler.post(new Runnable() {
 						@Override
 						public void run() {
@@ -628,67 +618,54 @@ public class MainActivity extends ColoplActivity implements
 			@Override
 			public void run() {
 				String locations = getEncryptedLocations();
-				if (locations == null) {
-					progressDialog.dismiss();
-					toast(errorCode("4-6")
-							+ getString(R.string.system_error_occurred));
-
+				List<String> cookies = new ArrayList<String>();
+				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+				postData.add(new BasicNameValuePair("location", locations));
+				final String response = HTTP.post(checkinUrl, postData, cookies);
+				progressDialog.dismiss();
+				// ネットワークトラブル等
+				if (response == null) {
+					// UIスレッドで実行
+					handler.post(new Runnable() {
+						@Override
+						public void run() {
+							new AlertDialog.Builder(MainActivity.this)
+									.setTitle(
+											getString(R.string.network_error))
+									.setMessage(
+											getString(R.string.network_error_occurred))
+									.setIcon(R.drawable.error_dog)
+									.setCancelable(true)
+									.setPositiveButton(
+											R.string.retry,
+											new DialogInterface.OnClickListener() {
+												@Override
+												public void onClick(
+														DialogInterface dialog,
+														int whichButton) {
+													sendLocations();
+													dialog.dismiss();
+												}
+											})
+									.setNeutralButton(
+											R.string.ok,
+											new DialogInterface.OnClickListener() {
+												@Override
+												public void onClick(
+														DialogInterface dialog,
+														int whichButton) {
+												}
+											}).show();
+						}
+					});
+					return;
+				}
+				if (response.startsWith("http://")) {
+					webView.loadUrl(response);
 				} else {
-					List<String> cookies = new ArrayList<String>();
-					cookies.add(getConfig().getAndroidTokenCookieName() + "="
-							+ getConfig().generateToken());
-					cookies.add(getConfig().getSession().getName() + "="
-							+ getConfig().getSession().getSid());
-
-					List<NameValuePair> postData = new ArrayList<NameValuePair>(
-							1);
-					postData.add(new BasicNameValuePair("location", locations));
-					final String response = HTTP.post(checkinUrl, postData,
-							cookies);
-					progressDialog.dismiss();
-					// ネットワークトラブル等
-					if (response == null) {
-						// UIスレッドで実行
-						handler.post(new Runnable() {
-							@Override
-							public void run() {
-								new AlertDialog.Builder(MainActivity.this)
-										.setTitle(
-												getString(R.string.network_error))
-										.setMessage(
-												getString(R.string.network_error_occurred))
-										.setIcon(R.drawable.error_dog)
-										.setCancelable(true)
-										.setPositiveButton(
-												R.string.retry,
-												new DialogInterface.OnClickListener() {
-													@Override
-													public void onClick(
-															DialogInterface dialog,
-															int whichButton) {
-														sendLocations();
-														dialog.dismiss();
-													}
-												})
-										.setNeutralButton(
-												R.string.ok,
-												new DialogInterface.OnClickListener() {
-													@Override
-													public void onClick(
-															DialogInterface dialog,
-															int whichButton) {
-													}
-												}).show();
-							}
-						});
-						return;
-					}
-					if (response.startsWith("http://")) {
-						webView.loadUrl(response);
-						return;
-					}
-					webView.loadDataWithBaseURL(getConfig().getBaseUrl(),
-							response, "text/html", "UTF-8", null);
+					webView.loadDataWithBaseURL(getConfig().getBaseUrl(), response, "text/html", "UTF-8", null);
 				}
 				progressDialog.dismiss();
 			}

@@ -11,6 +11,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -218,5 +219,10 @@ public class StartActivity extends ColoplActivity implements Runnable {
 								}).show();
 			}
 		});
+	}
+	
+	private boolean isAUDevice() {
+		String carrier = Build.BRAND;
+		return carrier.equals("KDDI");
 	}
 }

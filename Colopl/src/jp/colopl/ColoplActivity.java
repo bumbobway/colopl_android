@@ -3,18 +3,11 @@ package jp.colopl;
 import jp.colopl.config.AppConfig;
 import jp.colopl.config.Config;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.ProgressDialog;
-import android.content.Context;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.os.Handler;
-import android.view.View;
-import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
-import android.webkit.WebView;
-import android.widget.Toast;
 
 /**
  * アプリ共通の抽象化Activityクラス (全てのActivityで継承)
@@ -42,60 +35,6 @@ abstract class ColoplActivity extends Activity {
 	}
 
 	/**
-	 * 引数のエラーコードを表示用に整形して返す
-	 * 
-	 * @param errorCode
-	 */
-	public String errorCode(String errorCode) {
-		return String.format(getString(R.string.error_code), errorCode) + "\n";
-	}
-
-	/**
-	 * Toastの表示
-	 * 
-	 * @param message
-	 *            メッセージ
-	 */
-	public void toast(final String message) {
-		handler.post(new Runnable() {
-			@Override
-			public void run() {
-				Toast.makeText(ColoplActivity.this, message, Toast.LENGTH_LONG)
-						.show();
-			}
-		});
-	}
-
-	/**
-	 * Alertダイアログの表示
-	 * 
-	 * @param title
-	 *            タイトル
-	 * @param message
-	 *            メッセージ
-	 */
-	public void showAlert(final int titleId, final int messageId) {
-		handler.post(new Runnable() {
-			@Override
-			public void run() {
-				new AlertDialog.Builder(ColoplActivity.this)
-						.setTitle(getString(titleId))
-						.setMessage(getString(messageId))
-						.setIcon(R.drawable.error_dog)
-						.setCancelable(true)
-						.setNeutralButton(android.R.string.ok,
-								new DialogInterface.OnClickListener() {
-									@Override
-									public void onClick(DialogInterface dialog,
-											int whichButton) {
-									}
-								}).show();
-			}
-		});
-
-	}
-
-	/**
 	 * 引数のurlとクッキーの名前から、該当するクッキーを返す
 	 * 
 	 * @param url
@@ -115,7 +54,7 @@ abstract class ColoplActivity extends Activity {
 		}
 		return null;
 	}
-
+	
 	/**
 	 * クッキーをセット
 	 * 
@@ -133,53 +72,7 @@ abstract class ColoplActivity extends Activity {
 		cookieManager.setCookie(domain, cookieString);
 		CookieSyncManager.getInstance().sync();
 	}
-
-	/**
-	 * viewにソフトウェアキーボードを表示
-	 * 
-	 * @param view
-	 */
-	public void showSoftInput(View view) {
-		InputMethodManager im = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-		im.showSoftInput(view, 0);
-	}
-
-	/**
-	 * ソフトウェアキーボードを画面から取り除く
-	 * 
-	 * @param view
-	 */
-	public void hideSoftInput(View view) {
-		InputMethodManager im = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-		im.hideSoftInputFromWindow(view.getWindowToken(), 0);
-	}
-
-	/**
-	 * JSON配列形式のエラーメッセージを文字列に整形して返す before: ["msg1", "msg2", "msg3"] after :
-	 * "msg1\nmsg2\nmsg3"
-	 * 
-	 * @param msgs
-	 *            JSON配列形式のエラーメッセージ
-	 * @return 文字列として整形したエラーメッセージ
-	 */
-	public String getMessages(String msgs) {
-		int len = msgs.length();
-		if (len <= 4)
-			return null;
-
-		if (!msgs.substring(0, 2).equals("[\"")
-				|| !msgs.substring(len - 2, len).equals("\"]")) {
-			return null;
-		}
-
-		String messages = "";
-		for (String m : msgs.substring(1, msgs.length() - 1).split(",")) {
-			m = m.trim();
-			messages += m.substring(1, m.length() - 1) + "\n";
-		}
-		return messages.trim();
-	}
-
+	
 	/**
 	 * Progress dialogの表示
 	 * 
@@ -205,12 +98,4 @@ abstract class ColoplActivity extends Activity {
 			}
 		});
 	}
-
-
-	public boolean isAUDevice() {
-		WebView webView = new WebView(this);
-		String agentString = webView.getSettings().getUserAgentString();
-		return agentString.matches(".*IS[0-9]{2}.*");
-	}
-
 }
