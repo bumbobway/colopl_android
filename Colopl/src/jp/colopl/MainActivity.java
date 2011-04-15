@@ -825,13 +825,6 @@ public class MainActivity extends ColoplActivity implements
 								dialog.dismiss();
 								webView.reload();
 							}
-						})
-				.setNeutralButton(R.string.cancel,
-						new DialogInterface.OnClickListener() {
-							@Override
-							public void onClick(DialogInterface dialog,
-									int whichButton) {
-							}
 						}).show();
 	}
 
