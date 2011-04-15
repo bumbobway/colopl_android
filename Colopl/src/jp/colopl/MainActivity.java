@@ -612,6 +612,9 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	private synchronized void startActivityForLocationConfirm() {
+		if (progressDialog != null && progressDialog.isShowing()) {
+			progressDialog.dismiss();
+		}
 		// 位置情報の取得を継続する
 		isToContinuingLocationFetch = true;
 		Location locForMap = LocationUtil.getMostAccurateLocation(getLocations());
