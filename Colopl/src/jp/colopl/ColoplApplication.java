@@ -27,6 +27,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private LocationManager locationManager;
 	private WakeLock wakelock;
 	private List<Location> locations = new ArrayList<Location>();
+	private float maxAccuracy = Float.MAX_VALUE;
 	
 	public List<Location> getLocations() {
 		return locations;
@@ -45,6 +46,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		if (!validate()) {
 			return false;
 		}
+		locations.clear();
 		// WakeLockを有効にする
 		wakelock.acquire();
 		for (String provider : providers) {
@@ -64,10 +66,30 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	
 	@Override
 	public void onLocationChanged(Location location) {
-		locations.add(location);
-		Intent intent = new Intent(ACTION_CHANGED_LOCATION);
-		intent.putExtra("location", location);
-		sendBroadcast(intent);
+
+		boolean updateLocation = false;
+		
+		// ひとつ目の位置情報と、以降は精度が良くなったときのみ locations に入れる
+		if( locations.size() == 0 ){
+			updateLocation = true;
+			if( location.hasAccuracy() ){
+				maxAccuracy = location.getAccuracy();
+			}
+		}
+		else if( location.hasAccuracy() ){
+			float nowAccuracy = location.getAccuracy();
+			if( nowAccuracy < maxAccuracy ){
+				updateLocation = true;
+				maxAccuracy = nowAccuracy;
+			}
+		}
+		
+		if( updateLocation ){
+			locations.add(location);
+			Intent intent = new Intent(ACTION_CHANGED_LOCATION);
+			intent.putExtra("location", location);
+			sendBroadcast(intent);
+		}
 	}
 
 	@Override
