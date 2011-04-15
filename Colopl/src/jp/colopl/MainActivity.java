@@ -256,7 +256,7 @@ public class MainActivity extends ColoplActivity implements
 		if (urlString == null) {
 			return false;
 		}
-		urlString = urlString.split("\\?")[0];
+		urlString = urlString.split("[;\\?]")[0];
 		return urlString.equals(getConfig().getUrlOfSingleCheckIn())
 				|| urlString.equals(getConfig().getUrlOfMulticastCheckIn());
 	}
