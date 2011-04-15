@@ -46,6 +46,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		if (!validate()) {
 			return false;
 		}
+		maxAccuracy = Float.MAX_VALUE;
 		locations.clear();
 		// WakeLockを有効にする
 		wakelock.acquire();
