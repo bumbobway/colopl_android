@@ -624,7 +624,6 @@ public class MainActivity extends ColoplActivity implements
 				ArrayList<Location> loc = new ArrayList<Location>();
 				loc.add( LocationUtil.getMostAccurateLocation(getLocations()) );
 				String locations = getEncryptedLocations(loc);
-				locations = "debug";
 				List<String> cookies = new ArrayList<String>();
 				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
 				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
