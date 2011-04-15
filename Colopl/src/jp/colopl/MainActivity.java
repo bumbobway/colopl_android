@@ -77,6 +77,8 @@ public class MainActivity extends ColoplActivity implements
 	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
 	private boolean isResultOKBackFromLocationConfirmActivity = false;
+	/* 2重送信防止フラグ */
+	private boolean sentData;
 
 	private AppState state;
 
@@ -535,6 +537,8 @@ public class MainActivity extends ColoplActivity implements
 	// 現在位置をリクエスト
 	private void requestLocationUpdates() {
 
+		sentData = false;
+		
 		if (getLocations().size() > 0) {
 			startActivityForLocationConfirm();
 			return;
@@ -559,7 +563,6 @@ public class MainActivity extends ColoplActivity implements
 			@Override
 			public void run() {
 				if (getLocations().size() > 0) {
-					timer.cancel();
 					handler.post(new Runnable() {
 						@Override
 						public void run() {
@@ -602,6 +605,8 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	private synchronized void startActivityForLocationConfirm() {
+		if (sentData) return;
+		sentData = true;
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
 		}
