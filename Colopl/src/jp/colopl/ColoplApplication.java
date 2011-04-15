@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
+import android.util.Log;
 import android.widget.Toast;
 
 import com.github.droidfu.DroidFuApplication;
@@ -86,6 +87,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 		
 		if( updateLocation ){
+			Log.d("ColoplApplication", location.toString() );
 			locations.add(location);
 			Intent intent = new Intent(ACTION_CHANGED_LOCATION);
 			intent.putExtra("location", location);

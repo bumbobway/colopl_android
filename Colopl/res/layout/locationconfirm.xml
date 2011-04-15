@@ -12,20 +12,13 @@
 		android:layout_width="fill_parent"
 		android:layout_height="wrap_content"
 		android:layout_alignParentBottom="true"
+		android:paddingBottom="5dip"
 		>
-		<TextView
-			android:id="@+id/show_left_time"
-			android:layout_width="300dip"
-			android:layout_height="wrap_content"
-			android:layout_gravity="center_horizontal"
-			android:text=""
-			/>
 		<LinearLayout
 			android:id="@+id/button_container_location_confirm"
 			android:orientation="horizontal"
 			android:layout_width="fill_parent"
 			android:layout_height="wrap_content"
-			android:paddingTop="5dip"
 			android:paddingBottom="5dip"
 			>
 			<Button
@@ -43,6 +36,13 @@
 				android:layout_height="wrap_content"
 				/>
 		</LinearLayout>
+		<TextView
+			android:id="@+id/show_left_time"
+			android:layout_width="300dip"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_horizontal"
+			android:text=""
+			/>
 	</LinearLayout>
 	<!--  DONT FORGET that apiKey needs to be changed when RELEASE  -->
 	<!--  the value of layout_height is dynamically changed in onWindowFocusChanged -->
@@ -98,7 +98,7 @@
 			android:padding="3dip"
 			android:gravity="right"
 			android:text=""
-			android:shadowColor="#8888"
+			android:shadowColor="#a888"
 			android:shadowDx="1.0"
 			android:shadowDy="1.0"
 			android:shadowRadius="1.0"
