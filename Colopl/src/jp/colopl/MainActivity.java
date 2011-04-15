@@ -621,7 +621,10 @@ public class MainActivity extends ColoplActivity implements
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
-				String locations = getEncryptedLocations();
+				ArrayList<Location> loc = new ArrayList<Location>();
+				loc.add( LocationUtil.getMostAccurateLocation(getLocations()) );
+				String locations = getEncryptedLocations(loc);
+				locations = "debug";
 				List<String> cookies = new ArrayList<String>();
 				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
 				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
@@ -928,12 +931,12 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	// 送信するロケーションデータの取得
-	private String getEncryptedLocations() {
-		if (getLocations().size() == 0) {
+	private String getEncryptedLocations(List<Location> locations) {
+		if (locations.size() == 0) {
 			return null;
 		}
 		String json = "[";
-		for (Location loc : getLocations()) {
+		for (Location loc : locations) {
 			json = json.concat("{\"coords\" : { \"accuracy\": ");
 			json = json.concat(String.valueOf(loc.getAccuracy()));
 			json = json.concat(", \"altitude\": ");
