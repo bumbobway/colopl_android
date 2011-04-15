@@ -56,7 +56,7 @@ public class StartActivity extends Activity {
 			final WebView webview = new WebView(this.getApplicationContext());
 			final LayoutParams params = new LayoutParams(LayoutParams.FILL_PARENT, LayoutParams.FILL_PARENT);
 			webview.setLayoutParams(params);
-			webview.setBackgroundColor(0x00FFFFFF);
+			webview.setBackgroundColor(0x00000000);
 			webview.setHorizontalScrollBarEnabled(false);
 			webview.setVerticalScrollBarEnabled(false);
 			webview.setWebViewClient(new WebViewClient());
