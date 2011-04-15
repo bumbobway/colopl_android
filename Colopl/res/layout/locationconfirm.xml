@@ -18,7 +18,7 @@
 			android:layout_width="300dip"
 			android:layout_height="wrap_content"
 			android:layout_gravity="center_horizontal"
-			android:text="あと10秒位置の取得を続けます。\nピンの位置でよろしければ「位置登録」ボタンを押してください"
+			android:text=""
 			/>
 		<LinearLayout
 			android:id="@+id/button_container_location_confirm"
@@ -98,6 +98,10 @@
 			android:padding="3dip"
 			android:gravity="right"
 			android:text=""
+			android:shadowColor="#8888"
+			android:shadowDx="1.0"
+			android:shadowDy="1.0"
+			android:shadowRadius="1.0"
 			android:layout_gravity="right|bottom"
 			/>
 	</FrameLayout>
