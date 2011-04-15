@@ -32,7 +32,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 
 	static final String EXTRAS_KEY_LOCATION = "location";
 	static final int DEFAULT_MAP_ZOOM_LEVEL = 18;
-
+	static final float THRESHOLD_ACCURACY_TO_STOP = 20.0f;
+	
 	protected Handler handler = new Handler();
 
 	private MapView map;
@@ -69,6 +70,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 				locationToRegister = location;
 				updateLocationOnMap(locationToRegister);
 				overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
+				if( hasEnoughAccuracy() ){
+					stopLocationReceiver();
+					showGotLocationWithEnoughAccuracy();
+				}
 			}
 		}
 	};
@@ -92,6 +97,13 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		Log.d("LocationConfirmActivity", "unregisterLocationReceiver");
 		unregisterReceiver(receiver);
 		isReceiverRegistered = false;
+	}
+	
+	private void stopLocationReceiver(){
+		stopTimer();
+		Log.d("LocationConfirmActivity", "timer stop");
+		((ColoplApplication)getApplication()).stopLocationMeasurement();
+		unregisterLocationReceiver();
 	}
 	
 	private void updateLocationOnMap(Location location){
@@ -150,7 +162,15 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	protected void onStart(){
 		super.onStart();
 		Log.d("LocationConfirmActivity", "onStart");
-		registerLocationReceiver();
+
+		if( hasEnoughAccuracy() ){
+			stopLocationReceiver();
+			showGotLocationWithEnoughAccuracy();
+		} 
+		else{
+			registerLocationReceiver();
+		}
+
 	}
 
 	@Override
@@ -179,8 +199,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
 		}
 
-		startTimer();
-		
+		if( ! hasEnoughAccuracy() ){
+			startTimer();
+		}
 	}
 	
 	private void setLocationText(Location location) {
@@ -310,10 +331,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			public void run() {
 				timeToGetLocation -= timerInterval;
 				if( timeToGetLocation <= 0 ){
-					stopTimer();
-					Log.d("LocationConfirmActivity", "timer time out");
-					((ColoplApplication)getApplication()).stopLocationMeasurement();
-					unregisterLocationReceiver();
+					stopLocationReceiver();
 				}
 				handler.post(new Runnable(){
 					@Override
@@ -338,6 +356,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		timer.cancel();
 	}
 
+	private boolean hasEnoughAccuracy(){
+		return locationToRegister != null && locationToRegister.hasAccuracy() && locationToRegister.getAccuracy() <= THRESHOLD_ACCURACY_TO_STOP;
+	}
+
 	private void showLeftTime(int leftTime){
 		leftTimeView.setText( String.format( getString(R.string.show_left_time), leftTime ));
 	}
@@ -345,5 +367,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private void showLocationTimerStop(){
 		leftTimeView.setText( getString(R.string.show_location_timer_stop) );
 	}
-	
+
+	private void showGotLocationWithEnoughAccuracy(){
+		leftTimeView.setText( getString(R.string.show_got_enough_accuracy) );
+	}
 }
