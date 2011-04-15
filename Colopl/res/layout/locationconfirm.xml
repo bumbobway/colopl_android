@@ -34,6 +34,7 @@
 			<Button
 				android:id="@+id/button_location_cancel"
 				android:text="キャンセル"
+				android:textSize="17dip"
 				android:layout_weight="1"
 				android:layout_width="fill_parent"
 				android:layout_height="wrap_content"
@@ -41,6 +42,7 @@
 			<Button
 				android:id="@+id/button_location_ok"
 				android:text="位置登録"
+				android:textSize="18dip"
 				android:layout_weight="1"
 				android:layout_width="fill_parent"
 				android:layout_height="wrap_content"
