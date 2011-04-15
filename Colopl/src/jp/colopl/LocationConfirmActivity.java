@@ -16,12 +16,11 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
-import android.provider.Settings;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.google.android.maps.GeoPoint;
@@ -45,8 +44,60 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private PinItemizedOverlay overlayPins;
 	private Timer timer;
 	private TextView leftTimeView;
-	private int timeToGetLocation = 10;
+	private int timeToGetLocation = 60;
 	private int timerInterval = 5; // sec
+	private Location locationToRegister = null;
+	private boolean isReceiverRegistered = false;
+	
+	private BroadcastReceiver receiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			Location location = intent.getParcelableExtra("location");
+			Log.d("LocationConfirmActivity", "onReceive");
+			if ((System.currentTimeMillis() - location.getTime()) > 5000) {
+				Log.d("LocationConfirmActivity", "onReceive: time is old");
+				return;
+			}
+			if( ! location.hasAccuracy() ){
+				Log.d("LocationConfirmActivity", "onReceive: no Accuracy");
+				return;
+			}
+			if( locationToRegister == null
+					|| ! locationToRegister.hasAccuracy()
+					|| location.getAccuracy() < locationToRegister.getAccuracy() ){
+				Log.d("LocationConfirmActivity", "onReceive: update location");
+				locationToRegister = location;
+				updateLocationOnMap(locationToRegister);
+				overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
+			}
+		}
+	};
+
+	// isReceiverRegistered を排他制御したいので synchronized
+	synchronized private void registerLocationReceiver(){ 
+		if( isReceiverRegistered ){
+			return;
+		}
+		isReceiverRegistered = true;
+		IntentFilter filter = new IntentFilter(ColoplApplication.ACTION_CHANGED_LOCATION);
+		Log.d("LocationConfirmActivity", "registerLocationReceiver");
+		registerReceiver(receiver, filter);
+	}
+	
+	// isReceiverRegistered を排他制御したいので synchronized
+	synchronized private void unregisterLocationReceiver(){
+		if( ! isReceiverRegistered ){
+			return;
+		}
+		Log.d("LocationConfirmActivity", "unregisterLocationReceiver");
+		unregisterReceiver(receiver);
+		isReceiverRegistered = false;
+	}
+	
+	private void updateLocationOnMap(Location location){
+		setLocationText(location);
+		addPin(location);
+	}
 	
 	// 画面作成時に実行
 	@Override
@@ -73,29 +124,57 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		
 		// 起動元から位置情報を取得
 		Intent intent = getIntent();
-		Location location = intent.getParcelableExtra(EXTRAS_KEY_LOCATION);
+		locationToRegister = intent.getParcelableExtra(EXTRAS_KEY_LOCATION);
 		
-		if( location == null ){
-			location = new Location("dummy");
-			location.setLatitude(35.6699877372057);
-			location.setLongitude(139.70266342163086);
-			location.setTime((new Date().getTime()));
-			location.setAccuracy(1234.0f);
+		if( locationToRegister == null ){
+			locationToRegister = new Location("dummy");
+			locationToRegister.setLatitude(35.6699877372057);
+			locationToRegister.setLongitude(139.70266342163086);
+			locationToRegister.setTime((new Date().getTime()));
+			locationToRegister.setAccuracy(1234.0f);
 		}
 		
-		setLocationText(location);
-		
-		addPin(location);
+		updateLocationOnMap(locationToRegister);
 		
 		leftTimeView = (TextView) findViewById(R.id.show_left_time);
 		showLeftTime(timeToGetLocation);
-				
+		
+		if( timer != null ){
+			timer.cancel();
+			timer = null;
+		}
+		
+	}
+
+	@Override
+	protected void onStart(){
+		super.onStart();
+		Log.d("LocationConfirmActivity", "onStart");
+		registerLocationReceiver();
+	}
+
+	@Override
+	protected void onStop(){
+		super.onStop();
+		Log.d("LocationConfirmActivity", "onStop");
+		unregisterLocationReceiver();
+	}
+	
+	@Override
+	protected void onDestroy(){
+		super.onDestroy();
+		Log.d("LocationConfirmActivity", "onDestroy");
 	}
 
 	@Override
 	public void onWindowFocusChanged(boolean hasFocus) {
+		Log.d("LocationConfirmActivity", "onWindowFocusChanged: hasFocus = " + hasFocus);
 		super.onWindowFocusChanged(hasFocus);
 
+		if( !hasFocus ){
+			return;
+		}
+		
 		if( overlayPins != null ){
 			overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
 		}
@@ -144,8 +223,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private void addPin(Location location) {
 		GeoPoint point = new GeoPoint((int)(location.getLatitude() * 1E6), (int)(location.getLongitude() * 1E6));
 		Drawable pin = getResources().getDrawable(R.drawable.pin);
-		overlayPins = new PinItemizedOverlay(pin);
-		map.getOverlays().add(overlayPins);
+		if( overlayPins == null ){
+			overlayPins = new PinItemizedOverlay(pin);
+			map.getOverlays().add(overlayPins);
+		}
 		int accuracy = 0;
 		if( location.hasAccuracy() ){
 			accuracy = Math.round(location.getAccuracy());
@@ -205,13 +286,22 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 
 	@Override
+	public void finish(){
+		Log.d("LocationConfirmActivity", "finish");
+		stopTimer();
+		unregisterLocationReceiver();
+		((ColoplApplication)getApplication()).stopLocationMeasurement();
+		super.finish();
+	}
+
+	@Override
 	protected boolean isRouteDisplayed() {
 		return false;
 	}
 	
 	private void startTimer(){
 		if(timer != null){
-			timer.cancel();
+			return;
 		}
 		int millSecTimerInterval = timerInterval * 1000;
 		timer = new Timer();
@@ -221,7 +311,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 				timeToGetLocation -= timerInterval;
 				if( timeToGetLocation <= 0 ){
 					stopTimer();
-					// TODO: 位置取得処理を止める
+					Log.d("LocationConfirmActivity", "timer time out");
+					((ColoplApplication)getApplication()).stopLocationMeasurement();
+					unregisterLocationReceiver();
 				}
 				handler.post(new Runnable(){
 					@Override
@@ -242,6 +334,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		if( timer == null ){
 			return;
 		}
+		Log.d("LocationConfirmActivity", "stopTimer");
 		timer.cancel();
 	}
 
@@ -252,4 +345,5 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private void showLocationTimerStop(){
 		leftTimeView.setText( getString(R.string.show_location_timer_stop) );
 	}
+	
 }

@@ -46,8 +46,8 @@
 	<string name="menu_select_copy_text">テキストを選択してコピー</string>
 	<string name="quit_app">アプリを終了</string>
 	<string name="location_confirm" formatted="false">緯度:%s\n経度:%s\n時間:%s</string>
-	<string name="show_left_time" formatted="false">あと%d秒現在位置の取得を続けます。\nピンの位置でよろしければ「位置登録」ボタンを押してください。</string>
-	<string name="show_location_timer_stop">現在位置の取得を一定時間行いました。\nピンの位置でよろしければ「位置登録」ボタンを押してください。</string>
+	<string name="show_left_time" formatted="false">ピンの位置でよろしければ「位置登録」ボタンを押してください。あと%d秒間、より高精度の位置の取得を試みます。</string>
+	<string name="show_location_timer_stop">ピンの位置でよろしければ「位置登録」ボタンを押してください。現在位置の取得を一定時間行いました。</string>
 	<string name="dialog_title_location_retry">位置登録について</string>
 	<string name="dialog_message_location_retry">位置情報を再取得するには「もう一度」をタッチしてください</string>
 	<string name="inquiry_body_template">お問い合わせ内容:\n\n--- ※以下は消さないでください ---\n</string>
