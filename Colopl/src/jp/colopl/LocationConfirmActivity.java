@@ -8,8 +8,10 @@ import jp.colopl.R;
 import jp.colopl.config.Config;
 import jp.colopl.overlay.PinItemizedOverlay;
 
+import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.drawable.Drawable;
@@ -288,8 +290,18 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			if (Config.debuggable) {
 				overlay.disableMyLocation();
 			}
-			setResult(RESULT_CANCELED);
-			finish();
+			new AlertDialog.Builder(this)
+				.setTitle(R.string.confirm)
+				.setMessage(R.string.confirm_to_main)
+				.setPositiveButton(R.string.button_to_goback_to_main, new DialogInterface.OnClickListener(){
+					@Override
+					public void onClick(DialogInterface dialog, int which) {
+						setResult(RESULT_CANCELED);
+						finish();
+					}
+				})
+				.setNegativeButton(R.string.button_to_stay, null)
+				.show();
 		}
 		else if( v == resetButton ){
 			resetMap();

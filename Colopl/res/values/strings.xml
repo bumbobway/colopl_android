@@ -53,4 +53,8 @@
 	<string name="dialog_message_location_retry">位置情報を再取得するには「もう一度」をタッチしてください</string>
 	<string name="inquiry_body_template">お問い合わせ内容:\n\n--- ※以下は消さないでください ---\n</string>
 	<string name="inquiry_mailto">mailto:help@colopl.jp</string>
+	<string name="confirm">確認</string>
+	<string name="confirm_to_main">位置登録を行わずに前の画面に戻りますか?</string>
+	<string name="button_to_goback_to_main">戻る</string>
+	<string name="button_to_stay">戻らない</string>
 </resources>
