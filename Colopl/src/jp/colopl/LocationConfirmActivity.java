@@ -241,7 +241,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			endOfSecond = str.length();
 		}
 		sec = str.substring(endOfMinute + 1, endOfSecond);
-		return String.format("%s°%s'%s\"", deg, min, sec);
+		return String.format("%s°%02d'%02d\"", deg, Integer.parseInt(min), Integer.parseInt(sec) );
 	}
 
 	private void addPin(Location location) {
