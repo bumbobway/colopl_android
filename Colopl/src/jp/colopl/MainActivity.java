@@ -77,6 +77,8 @@ public class MainActivity extends ColoplActivity implements
 	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
 	private boolean isResultOKBackFromLocationConfirmActivity = false;
+	private boolean isRequestLocationUpdates = false;
+	
 	/* 2重送信防止フラグ */
 	private boolean sentData;
 
@@ -240,8 +242,8 @@ public class MainActivity extends ColoplActivity implements
 												public void onClick(
 														DialogInterface dialog,
 														int whichButton) {
-													startLocationMeasurement();
-													requestLocationUpdates();
+													isRequestLocationUpdates = true;
+													webView.reload();
 													dialog.dismiss();
 												}
 											}).create();
@@ -333,6 +335,11 @@ public class MainActivity extends ColoplActivity implements
 			if (Config.debuggable) {
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
+			
+			if( isRequestLocationUpdates ){
+				requestLocationUpdates();
+			}
+
 		}
 
 		@Override
@@ -542,6 +549,7 @@ public class MainActivity extends ColoplActivity implements
 	// 現在位置をリクエスト
 	private void requestLocationUpdates() {
 
+		isRequestLocationUpdates = false;
 		sentData = false;
 		
 		if (getLocations().size() > 0) {
@@ -579,7 +587,7 @@ public class MainActivity extends ColoplActivity implements
 		}, 3000, 3000);		
 		timerCounter = 0;
 		// 10秒ごとにメッセージを変更する
-		timer.schedule(new MessageChangeTask(), 0, 10000);
+		timer.schedule(new MessageChangeTask(), 0, 120000);
 	}
 
 	// Location listeningを中止
