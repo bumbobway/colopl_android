@@ -218,6 +218,7 @@ public class MainActivity extends ColoplActivity implements
 														DialogInterface dialog,
 														int whichButton) {
 													dialog.dismiss();
+													startLocationMeasurement();
 												}
 											})
 									.setNeutralButton(
