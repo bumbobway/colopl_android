@@ -239,6 +239,7 @@ public class MainActivity extends ColoplActivity implements
 												public void onClick(
 														DialogInterface dialog,
 														int whichButton) {
+													startLocationMeasurement();
 													requestLocationUpdates();
 													dialog.dismiss();
 												}
