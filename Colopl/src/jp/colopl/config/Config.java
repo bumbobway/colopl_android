@@ -31,7 +31,7 @@ public class Config {
 	private static Map<String, int[]> WORDING_TABLE = Collections.unmodifiableMap(new HashMap<String, int[]>(){
 		private static final long serialVersionUID = -3330065313092572245L;
 		{
-			put("IS03", wording_pattern3);
+			put("IS03", wording_pattern1);
 			put("SBM003SH", wording_pattern1); // Galapagos (キーボードなし)
 			put("N-04C", wording_pattern1); // MEDIAS
 			put("IS04", wording_pattern1);
