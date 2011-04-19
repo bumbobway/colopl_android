@@ -587,7 +587,7 @@ public class MainActivity extends ColoplActivity implements
 		}, 3000, 3000);		
 		timerCounter = 0;
 		// 10秒ごとにメッセージを変更する
-		timer.schedule(new MessageChangeTask(), 0, 120000);
+		timer.schedule(new MessageChangeTask(), 0, 10000);
 	}
 
 	// Location listeningを中止
