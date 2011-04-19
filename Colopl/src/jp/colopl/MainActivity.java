@@ -566,6 +566,7 @@ public class MainActivity extends ColoplActivity implements
 					@Override
 					public void onClick(DialogInterface dialog, int whichButton) {
 						removeLocationUpdates();
+						startLocationMeasurement();
 					}
 				});
 		progressDialog.show();
