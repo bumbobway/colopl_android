@@ -9,6 +9,7 @@ import jp.colopl.config.Config;
 import jp.colopl.overlay.PinItemizedOverlay;
 
 import android.app.AlertDialog;
+import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -18,12 +19,15 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
+import android.provider.Settings;
 import android.text.Html;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.google.android.maps.GeoPoint;
@@ -38,7 +42,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	static final float THRESHOLD_ACCURACY_TO_STOP = 20.0f;
 	
 	protected Handler handler = new Handler();
-
+	protected ProgressDialog progressDialog;
+	
+	private Config config;
+	
 	private MapView map;
 	private Button okButton;
 	private Button cancelButton;
@@ -47,11 +54,19 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private MyLocationOverlay overlay;
 	private PinItemizedOverlay overlayPins;
 	private Timer timer;
+	private int timerCounter = 0;
+
 	private TextView leftTimeView;
 	private int timeToGetLocation = 60;
 	private int timerInterval = 5; // sec
 	private Location locationToRegister = null;
 	private boolean isReceiverRegistered = false;
+	private FrameLayout mapFrame;
+	private LinearLayout locationConfirmInfo;
+	
+	protected Config getConfig() {
+		return config;
+	}
 	
 	private BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override
@@ -66,9 +81,13 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 				Log.d("LocationConfirmActivity", "onReceive: no Accuracy");
 				return;
 			}
-			if( locationToRegister == null
-					|| ! locationToRegister.hasAccuracy()
-					|| location.getAccuracy() < locationToRegister.getAccuracy() ){
+			if( locationToRegister == null ){
+				locationToRegister = location;
+				updateViewToShowMap();
+				updateLocationOnMap(locationToRegister);
+				showLeftTime(timeToGetLocation);
+			}
+			else if( ! locationToRegister.hasAccuracy() || location.getAccuracy() < locationToRegister.getAccuracy() ){
 				Log.d("LocationConfirmActivity", "onReceive: update location");
 				locationToRegister = location;
 				updateLocationOnMap(locationToRegister);
@@ -102,6 +121,32 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		isReceiverRegistered = false;
 	}
 	
+	private void startLocationReceiver() {
+		boolean started = ((ColoplApplication) getApplication()).startLocationMeasurement();
+		if (!started) {
+			String[] wording = getConfig().getLocationSettingWording();
+			new AlertDialog.Builder(LocationConfirmActivity.this)
+					.setTitle(getString(R.string.location_error_title))
+					.setMessage( wording == null
+									? getString(R.string.cannot_access_location)
+									: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]) )
+					.setIcon(R.drawable.error_dog)
+					.setCancelable(true)
+					.setPositiveButton(R.string.location_settings,
+							new DialogInterface.OnClickListener() {
+								@Override
+								public void onClick(DialogInterface dialog, int whichButton) {
+									Intent i = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+									startActivity(i);
+									dialog.dismiss();
+								}
+							}).show();
+		}
+		else{
+			registerLocationReceiver();
+		}
+	}
+	
 	private void stopLocationReceiver(){
 		stopTimer();
 		Log.d("LocationConfirmActivity", "timer stop");
@@ -114,10 +159,80 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		addPin(location);
 	}
 	
+	private class MessageChangeTask extends TimerTask {
+		@Override
+		public void run() {
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					if (progressDialog.isShowing()) {
+						if (timerCounter > 0 && (timerCounter % 1) == 0) {
+							timerCounter = 0;
+							stopLocationReceiver();
+							String[] wording = getConfig().getLocationSettingWording();
+							AlertDialog alert = new AlertDialog.Builder( LocationConfirmActivity.this)
+									.setTitle(
+											getString(R.string.location_error_title))
+									.setMessage(
+											(wording == null)
+												? getString(R.string.cannot_get_location)
+												: String.format(getString(R.string.cannot_get_location2), wording[0] ))
+									.setIcon(R.drawable.error_dog)
+									.setCancelable(true)
+									.setNegativeButton(
+											R.string.cancel,
+											new DialogInterface.OnClickListener() {
+												@Override
+												public void onClick(
+														DialogInterface dialog,
+														int whichButton) {
+													dialog.dismiss();
+													setResult(RESULT_CANCELED);
+													finish();
+												}
+											})
+									.setNeutralButton(
+											R.string.location_settings,
+											new DialogInterface.OnClickListener() {
+												@Override
+												public void onClick(
+														DialogInterface dialog,
+														int whichButton) {
+													startActivity(new Intent(
+															Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+													dialog.dismiss();
+												}
+											})
+									.setPositiveButton(
+											R.string.retry,
+											new DialogInterface.OnClickListener() {
+												@Override
+												public void onClick( DialogInterface dialog, int whichButton) {
+													startLocationReceiver();
+													dialog.dismiss();
+												}
+											}).create();
+							alert.show();
+						} else {
+							int res = getResources().getIdentifier(
+									"getting_loaction_" + (timerCounter % 12),
+									"string", getPackageName());
+							progressDialog.setMessage(getString(res));
+							timerCounter++;
+						}
+					}
+				}
+			});
+		}
+	}
+	
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		
+		config = new Config(this.getApplicationContext());
+		
 		setTitle(getString(R.string.app_name));
 		setContentView(R.layout.locationconfirm);
 
@@ -133,14 +248,21 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		map = (MapView)findViewById(R.id.map_location_confirm);
 		map.getController().setZoom(DEFAULT_MAP_ZOOM_LEVEL);
 
+		// MapFrame
+		mapFrame = (FrameLayout)findViewById(R.id.map_frame_location_confirm);
+		
 		// Map reset Button
 		resetButton = (Button) findViewById(R.id.button_map_reset);
 		resetButton.setOnClickListener(this);
+		
+		// 画面下部の位置登録ボタン、キャンセルボタン表示 ViewGroup
+		locationConfirmInfo = (LinearLayout) findViewById(R.id.info_container_location_confirm);
 		
 		// 起動元から位置情報を取得
 		Intent intent = getIntent();
 		locationToRegister = intent.getParcelableExtra(EXTRAS_KEY_LOCATION);
 		
+		/*
 		if( locationToRegister == null ){
 			locationToRegister = new Location("dummy");
 			locationToRegister.setLatitude(35.6699877372057);
@@ -148,11 +270,20 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			locationToRegister.setTime((new Date().getTime()));
 			locationToRegister.setAccuracy(1234.0f);
 		}
-		
-		updateLocationOnMap(locationToRegister);
+		*/
 		
 		leftTimeView = (TextView) findViewById(R.id.show_left_time);
-		showLeftTime(timeToGetLocation);
+
+		timer = new Timer();
+		
+		if( locationToRegister != null ){
+			updateLocationOnMap(locationToRegister);
+			showLeftTime(timeToGetLocation);
+		}
+		else {
+			updateViewForNonLocation();
+		}
+		
 		
 		if( timer != null ){
 			timer.cancel();
@@ -161,6 +292,44 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		
 	}
 
+	private void setMapFrameVisibility(int visibility){
+		if(mapFrame != null){
+			mapFrame.setVisibility(visibility);
+		}
+	}
+	
+	private void setLocationConfirmInfoVisibility(int visibility){
+		if(locationConfirmInfo != null){
+			locationConfirmInfo.setVisibility(visibility);
+		}
+	}
+	
+	private void updateViewForNonLocation(){
+		setMapFrameVisibility(View.GONE);
+		setLocationConfirmInfoVisibility(View.GONE);
+		progressDialog = new ProgressDialog(this);
+		progressDialog.setIndeterminate(true);
+		progressDialog.setMessage(getString(R.string.getting_loaction_0));
+		progressDialog.setButton2(getString(R.string.cancel),
+				new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog, int whichButton) {
+						setResult(RESULT_CANCELED);
+						finish();
+					}
+				});
+		progressDialog.show();
+		// 10秒ごとにメッセージを変更する
+		timerCounter = 0;
+		timer.schedule(new MessageChangeTask(), 0, 10000);
+
+	}
+	
+	private void updateViewToShowMap(){
+		setMapFrameVisibility(View.VISIBLE);
+		setLocationConfirmInfoVisibility(View.VISIBLE);
+	}
+	
 	@Override
 	protected void onStart(){
 		super.onStart();
@@ -335,10 +504,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	
 	private void startTimer(){
 		if(timer != null){
-			return;
+			timer.cancel();
 		}
 		int millSecTimerInterval = timerInterval * 1000;
-		timer = new Timer();
 		timer.schedule(new TimerTask(){
 			@Override
 			public void run() {

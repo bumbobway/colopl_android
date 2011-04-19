@@ -290,14 +290,14 @@ public class MainActivity extends ColoplActivity implements
 				// 位置登録のwebリンクを押下した場合
 				checkinUrl = getConfig().getUrlOfSingleCheckInPost()
 						+ url.replace(getConfig().getUrlOfSingleCheckInLink(), "");
-				requestLocationUpdates();
+				startActivityForLocationConfirm();
 				return true;
 			}
 			if (url.startsWith(getConfig().getUrlOfMulticastCheckInLink())) {
 				// まとめて位置登録のwebリンクを押下した場合
 				checkinUrl = getConfig().getUrlOfMulticastCheckInPost()
 						+ url.replace(getConfig().getUrlOfMulticastCheckInLink(), "");
-				requestLocationUpdates();
+				startActivityForLocationConfirm();
 				return true;
 			}
 			// httpとhttps,javascript
@@ -619,12 +619,13 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	private synchronized void startActivityForLocationConfirm() {
+/*
 		if (sentData) return;
 		sentData = true;
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
 		}
-
+*/
 		// 位置情報の取得を継続する
 		isToContinuingLocationFetch = true;
 		Location locForMap = LocationUtil.getMostAccurateLocation(getLocations());
@@ -699,10 +700,9 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	private void transitionActivityToLocationConfirm(Location locationForMap) {
-		Location locationToBeSent = new Location(locationForMap);
+		Location locationToBeSent = (locationForMap != null) ? new Location(locationForMap) : null;
 		Intent intent = new Intent(this, LocationConfirmActivity.class);
-		intent.putExtra(LocationConfirmActivity.EXTRAS_KEY_LOCATION,
-				locationToBeSent);
+		intent.putExtra(LocationConfirmActivity.EXTRAS_KEY_LOCATION, locationToBeSent);
 		startActivityForResult(intent, REQUEST_CODE_SHOW_LOCATION_CONFIRM);
 	}
 
