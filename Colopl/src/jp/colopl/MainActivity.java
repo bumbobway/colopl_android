@@ -970,9 +970,12 @@ public class MainActivity extends ColoplActivity implements
 		boolean started = ((ColoplApplication) getApplication())
 				.startLocationMeasurement();
 		if (!started) {
+			String[] wording = getConfig().getLocationSettingWording();
 			new AlertDialog.Builder(MainActivity.this)
 					.setTitle(getString(R.string.location_error_title))
-					.setMessage(getString(R.string.cannot_access_location))
+					.setMessage( wording == null
+									? getString(R.string.cannot_access_location)
+									: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]) )
 					.setIcon(R.drawable.error_dog)
 					.setCancelable(true)
 					.setPositiveButton(R.string.location_settings,

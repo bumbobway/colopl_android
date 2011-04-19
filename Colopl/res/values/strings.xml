@@ -16,7 +16,6 @@
     <string name="server_connection_error">サーバー通信エラー</string>
     <string name="server_connection_error_occurred">サーバーとの通信に失敗しました。お手数ですが、時間をあけて再度実行して下さい。</string>
     <string name="location_error_title">位置情報取得失敗</string>
-    <string name="cannot_access_location">現在地情報の設定が無効になっています。システム設定で現在地情報を有効にしてください。</string>
     <string name="cannot_get_location">位置情報の取得に失敗しました。お手数ですが場所を移動して再度お試しください。\nメニューボタン→「位置登録設定」→「ワイヤレスネットワークを使用」のチェックをオンにすると位置情報がとれる場合があります。</string>
     <string name="getting_loaction_0">位置情報を取得中です</string>
     <string name="getting_loaction_1">位置情報の取得に時間がかかっております</string>
@@ -58,4 +57,12 @@
 	<string name="confirm_to_main">位置登録を行わずに前の画面に戻りますか?</string>
 	<string name="button_to_goback_to_main">戻る</string>
 	<string name="button_to_stay">戻らない</string>
+	
+	<string name="cannot_access_location">現在の設定では位置情報を取得できません。設定画面で現在地情報を有効にしてください。</string>
+	<string name="cannot_access_location2" formatted="false">現在の設定では位置情報を取得できません。設定画面で「%s」と「%s」の設定を有効にしてください。</string>
+	<string name="word_setting_network1">無線ネットワークを使用</string>
+	<string name="word_setting_network2">ワイヤレスネットワークを使用</string>
+	<string name="word_setting_network3">ワイヤレスネットワーク</string>
+	<string name="word_setting_gps1">GPS 機能を使用</string>
+	<string name="word_setting_gps2">GPS 機能</string>
 </resources>
