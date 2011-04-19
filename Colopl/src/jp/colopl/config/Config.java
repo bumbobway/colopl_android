@@ -26,12 +26,12 @@ public class Config {
 	private static int WORDING_INDEX_GPS = 1; 
 	
 	private static final int[] wording_pattern1 = new int[]{R.string.word_setting_network1, R.string.word_setting_gps1};
-	private static final int[] wording_pattern2 = new int[]{R.string.word_setting_network2, R.string.word_setting_gps1};
-	private static final int[] wording_pattern3 = new int[]{R.string.word_setting_network3, R.string.word_setting_gps2};
+	private static final int[] wording_pattern2 = new int[]{R.string.word_setting_network2, R.string.word_setting_gps2};
+	private static final int[] wording_pattern3 = new int[]{R.string.word_setting_network3, R.string.word_setting_gps1};
 	private static Map<String, int[]> WORDING_TABLE = Collections.unmodifiableMap(new HashMap<String, int[]>(){
 		private static final long serialVersionUID = -3330065313092572245L;
 		{
-			put("IS03", wording_pattern1);
+			put("IS03", wording_pattern3);
 			put("SBM003SH", wording_pattern1); // Galapagos (キーボードなし)
 			put("N-04C", wording_pattern1); // MEDIAS
 			put("IS04", wording_pattern1);
@@ -39,7 +39,7 @@ public class Config {
 			put("IS05", wording_pattern1);
 			put("IS11SH", wording_pattern1); // ガラケーみたいなスマートフォン
 			put("SC-02B", wording_pattern2); // GalaxyS
-			put("SO-01B", wording_pattern3); // Experia
+			put("SO-01B", wording_pattern2); // Experia
 			put("X06HT", wording_pattern3); // Desire(旧)
 		}
 	});

@@ -199,12 +199,15 @@ public class MainActivity extends ColoplActivity implements
 						if (timerCounter > 0 && (timerCounter % 12) == 0) {
 							timerCounter = 0;
 							removeLocationUpdates();
+							String[] wording = getConfig().getLocationSettingWording();
 							AlertDialog alert = new AlertDialog.Builder(
 									MainActivity.this)
 									.setTitle(
 											getString(R.string.location_error_title))
 									.setMessage(
-											getString(R.string.cannot_get_location))
+											(wording == null)
+												? getString(R.string.cannot_get_location)
+												: String.format(getString(R.string.cannot_get_location2), wording[0] ))
 									.setIcon(R.drawable.error_dog)
 									.setCancelable(true)
 									.setNegativeButton(
