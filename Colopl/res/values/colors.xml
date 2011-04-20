@@ -5,4 +5,5 @@
     <color name="titleBackground">#999999</color>
     <color name="warning">#ff0000</color>
     <color name="link">#0000FF</color>
+    <color name="test_in_map_green">#a099ffa7</color>
 </resources>

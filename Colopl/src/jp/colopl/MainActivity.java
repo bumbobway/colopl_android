@@ -2,8 +2,6 @@ package jp.colopl;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
 
 import jp.colopl.config.Config;
 import jp.colopl.util.Crypto;
@@ -55,8 +53,6 @@ import com.github.droidfu.imageloader.ImageLoader;
 public class MainActivity extends ColoplActivity implements
 		View.OnClickListener {
 	private WebView webView;
-	private Timer timer;
-	private int timerCounter = 0;
 	private String checkinUrl;
 
 	private ImageButton backButton;
@@ -77,10 +73,6 @@ public class MainActivity extends ColoplActivity implements
 	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
 	private boolean isResultOKBackFromLocationConfirmActivity = false;
-	private boolean isRequestLocationUpdates = false;
-	
-	/* 2重送信防止フラグ */
-	private boolean sentData;
 
 	private AppState state;
 
@@ -191,76 +183,6 @@ public class MainActivity extends ColoplActivity implements
 		}
 	}
 
-	private class MessageChangeTask extends TimerTask {
-		@Override
-		public void run() {
-			handler.post(new Runnable() {
-				@Override
-				public void run() {
-					if (progressDialog.isShowing()) {
-						if (timerCounter > 0 && (timerCounter % 12) == 0) {
-							timerCounter = 0;
-							removeLocationUpdates();
-							String[] wording = getConfig().getLocationSettingWording();
-							AlertDialog alert = new AlertDialog.Builder(
-									MainActivity.this)
-									.setTitle(
-											getString(R.string.location_error_title))
-									.setMessage(
-											(wording == null)
-												? getString(R.string.cannot_get_location)
-												: String.format(getString(R.string.cannot_get_location2), wording[0] ))
-									.setIcon(R.drawable.error_dog)
-									.setCancelable(true)
-									.setNegativeButton(
-											R.string.cancel,
-											new DialogInterface.OnClickListener() {
-												@Override
-												public void onClick(
-														DialogInterface dialog,
-														int whichButton) {
-													dialog.dismiss();
-													startLocationMeasurement();
-												}
-											})
-									.setNeutralButton(
-											R.string.location_settings,
-											new DialogInterface.OnClickListener() {
-												@Override
-												public void onClick(
-														DialogInterface dialog,
-														int whichButton) {
-													startActivity(new Intent(
-															Settings.ACTION_LOCATION_SOURCE_SETTINGS));
-													dialog.dismiss();
-												}
-											})
-									.setPositiveButton(
-											R.string.retry,
-											new DialogInterface.OnClickListener() {
-												@Override
-												public void onClick(
-														DialogInterface dialog,
-														int whichButton) {
-													isRequestLocationUpdates = true;
-													webView.reload();
-													dialog.dismiss();
-												}
-											}).create();
-							alert.show();
-						} else {
-							int res = getResources().getIdentifier(
-									"getting_loaction_" + (timerCounter % 12),
-									"string", getPackageName());
-							progressDialog.setMessage(getString(res));
-							timerCounter++;
-						}
-					}
-				}
-			});
-		}
-	}
-
 	private boolean isPrefetchLocationUrl(String urlString) {
 		if (urlString == null) {
 			return false;
@@ -275,7 +197,7 @@ public class MainActivity extends ColoplActivity implements
 		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
-			removeLocationUpdates();
+			stopLocationMeasurement();
 			if (MainActivity.this.isPrefetchLocationUrl(urlString)) {
 				startLocationMeasurement();
 			}
@@ -334,10 +256,6 @@ public class MainActivity extends ColoplActivity implements
 			view.loadUrl("javascript:android.setTitle(document.title)");
 			if (Config.debuggable) {
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
-			}
-			
-			if( isRequestLocationUpdates ){
-				requestLocationUpdates();
 			}
 
 		}
@@ -546,61 +464,9 @@ public class MainActivity extends ColoplActivity implements
 		return super.onOptionsItemSelected(item);
 	}
 
-	// 現在位置をリクエスト
-	private void requestLocationUpdates() {
-
-		isRequestLocationUpdates = false;
-		sentData = false;
-		
-		if (getLocations().size() > 0) {
-			startActivityForLocationConfirm();
-			return;
-		}
-
-		// ダイアログ表示
-		progressDialog = new ProgressDialog(this);
-		progressDialog.setIndeterminate(true);
-		progressDialog.setMessage(getString(R.string.getting_loaction_0));
-		progressDialog.setButton2(getString(R.string.cancel),
-				new DialogInterface.OnClickListener() {
-					@Override
-					public void onClick(DialogInterface dialog, int whichButton) {
-						removeLocationUpdates();
-						startLocationMeasurement();
-					}
-				});
-		progressDialog.show();
-		
-		// タイマーの起動:一定時間以上経過したらLocationConfirmActivityを表示する
-		timer = new Timer();
-		timer.schedule(new TimerTask() {
-			@Override
-			public void run() {
-				if (getLocations().size() > 0) {
-					handler.post(new Runnable() {
-						@Override
-						public void run() {
-							startActivityForLocationConfirm();
-						}
-					});
-				}
-			}
-		}, 3000, 3000);		
-		timerCounter = 0;
-		// 10秒ごとにメッセージを変更する
-		timer.schedule(new MessageChangeTask(), 0, 10000);
-	}
-
 	// Location listeningを中止
-	private void removeLocationUpdates() {
-		Log.d("MainActivity", "removeLocationUpdates");
-		if (timer != null) {
-			timer.cancel();
-		}
-		if (progressDialog != null && progressDialog.isShowing()) {
-			progressDialog.dismiss();
-		}
-		((ColoplApplication) getApplication()).stopLocationMeasurement();
+	private void stopLocationMeasurement() {
+		((ColoplApplication) getApplication()).stopLocationMeasurement(true);
 	}
 
 	// キー押下時
@@ -634,7 +500,7 @@ public class MainActivity extends ColoplActivity implements
 
 	private synchronized void sendLocations() {
 		// 位置情報のアップデート中止
-		removeLocationUpdates();
+		stopLocationMeasurement();
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);
 		progressDialog.setMessage(getString(R.string.sending_loaction));
@@ -926,18 +792,17 @@ public class MainActivity extends ColoplActivity implements
 	protected void onStop() {
 		super.onStop();
 		Log.e("MainActivity", "onStop");
-		if (timer != null) timer.cancel();
 		webView.clearCache(true);
 		if( ! isToContinuingLocationFetch ){
 			Log.e("MainActivity", "onStop: remove updates");
-			removeLocationUpdates();
+			stopLocationMeasurement();
 		}
 	}
 
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
-		removeLocationUpdates();
+		stopLocationMeasurement();
 		webView.destroy();
 		webView = null;
 	}

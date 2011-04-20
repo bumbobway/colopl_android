@@ -42,6 +42,15 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 	}
 
+	public boolean releaseWakeLock(){
+		if (wakelock != null && wakelock.isHeld()) {
+			Log.d("ColoplApplication", "====== releaseWakeLock ======");
+			wakelock.release();
+			return true;
+		}
+		return false;
+	}
+	
 	public boolean startLocationMeasurement() {
 		List<String> providers = locationManager.getProviders(true);
 		if (!validate()) {
@@ -51,15 +60,16 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		locations.clear();
 		// WakeLockを有効にする
 		wakelock.acquire();
+		Log.d("ColoplApplication", "====== acquire WakeLock ======");
 		for (String provider : providers) {
 			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
 		return true;
 	}
 	
-	public void stopLocationMeasurement() {
-		if (wakelock != null && wakelock.isHeld()) {
-			wakelock.release();
+	public void stopLocationMeasurement(boolean isReleaseWakeLock) {
+		if( isReleaseWakeLock ){
+			releaseWakeLock();
 		}
 		if (locationManager != null) {
 			locationManager.removeUpdates(this);
@@ -70,7 +80,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public void onLocationChanged(Location location) {
 
 		boolean updateLocation = false;
-		
+		Log.d("ColoplApplication", "onLocationChanged = " + location.toString() );
 		// ひとつ目の位置情報と、以降は精度が良くなったときのみ locations に入れる
 		if( locations.size() == 0 ){
 			updateLocation = true;
