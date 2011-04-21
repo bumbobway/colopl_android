@@ -1,6 +1,5 @@
 package jp.colopl;
 
-import java.util.Date;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -9,7 +8,6 @@ import jp.colopl.config.Config;
 import jp.colopl.overlay.PinItemizedOverlay;
 
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -27,7 +25,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -54,6 +51,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private Button okButton;
 	private Button cancelButton;
 	private Button resetButton;
+	private Button backButton;
 	
 	private MyLocationOverlay overlay;
 	private PinItemizedOverlay overlayPins;
@@ -67,13 +65,16 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private Location locationToRegister = null;
 	private boolean isReceiverRegistered = false;
 	private boolean isFirstOnStart = false;
-	private FrameLayout mapFrame;
 	private LinearLayout locationConfirmInfo;
+	private TextView locationTextView;
+	private LinearLayout layoutResetButton;
 
 	private LinearLayout waitingIconFrame;
 	private ImageView waitingIcon;
 	private LinearLayout locationWaitingContainer;
 	private TextView messageWaitingLocation;
+	
+	private AlertDialog dialogToBack;
 	
 	protected Config getConfig() {
 		return config;
@@ -182,6 +183,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 						timerCounter = 0;
 						stopLocationReceiver(false);
 						releaseWakeLockWithDelay(DELAY_TO_RELEASE_WAKELOCK);
+						dismissAlertDialogToBackIfShowing();
 						String[] wording = getConfig().getLocationSettingWording();
 						AlertDialog alert = new AlertDialog.Builder( LocationConfirmActivity.this)
 								.setTitle( getString(R.string.location_error_title))
@@ -249,16 +251,20 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		okButton = (Button) findViewById(R.id.button_location_ok);
 		okButton.setOnClickListener(this);
 		
+		// Back Button(アンテナアイコン表示時)
+		backButton = (Button) findViewById(R.id.button_location_back);
+		backButton.setOnClickListener(this);
+		
 		// Map
 		map = (MapView)findViewById(R.id.map_location_confirm);
 		map.getController().setZoom(DEFAULT_MAP_ZOOM_LEVEL);
 
-		// MapFrame
-		mapFrame = (FrameLayout)findViewById(R.id.map_frame_location_confirm);
-		
 		// Map reset Button
 		resetButton = (Button) findViewById(R.id.button_map_reset);
 		resetButton.setOnClickListener(this);
+
+		locationTextView = (TextView) findViewById(R.id.text_location_title);
+		layoutResetButton = (LinearLayout) findViewById(R.id.layout_button_map_reset);
 		
 		// 画面下部の位置登録ボタン、キャンセルボタン表示 ViewGroup
 		locationConfirmInfo = (LinearLayout) findViewById(R.id.info_container_location_confirm);
@@ -300,9 +306,18 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		
 	}
 
-	private void setMapFrameVisibility(int visibility){
-		if(mapFrame != null){
-			mapFrame.setVisibility(visibility);
+	private void setMapVisibility(int visibility){
+		if(map != null){
+			map.setVisibility(visibility);
+		}
+		if(leftTimeView != null){
+			leftTimeView.setVisibility(visibility);
+		}
+		if(layoutResetButton != null){
+			layoutResetButton.setVisibility(visibility);
+		}
+		if(locationTextView != null){
+			locationTextView.setVisibility(visibility);
 		}
 	}
 	
@@ -325,7 +340,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 
 	private void updateViewForNonLocation(){
-		setMapFrameVisibility(View.GONE);
+		setMapVisibility(View.GONE);
 		setLocationConfirmInfoVisibility(View.GONE);
 		setLocationWaitingContainerVisibility(View.VISIBLE);
 		setWaitingIconFrameVisibility(View.VISIBLE);
@@ -333,7 +348,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 	
 	private void updateViewToShowMap(){
-		setMapFrameVisibility(View.VISIBLE);
+		setMapVisibility(View.VISIBLE);
 		setLocationConfirmInfoVisibility(View.VISIBLE);
 		setLocationWaitingContainerVisibility(View.GONE);
 		setWaitingIconFrameVisibility(View.GONE);
@@ -505,6 +520,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		else if( v == cancelButton ){
 			showConfirmDialogToBack();
 		}
+		else if( v == backButton ){
+			showConfirmDialogToBack();
+		}
 		else if( v == resetButton ){
 			resetMap();
 		}
@@ -525,7 +543,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		if (Config.debuggable) {
 			overlay.disableMyLocation();
 		}
-		new AlertDialog.Builder(this)
+		dialogToBack = new AlertDialog.Builder(this)
 			.setTitle(R.string.confirm)
 			.setMessage(R.string.confirm_to_main)
 			.setPositiveButton(R.string.button_to_goback_to_main, new DialogInterface.OnClickListener(){
@@ -536,9 +554,16 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 				}
 			})
 			.setNegativeButton(R.string.button_to_stay, null)
-			.show();
+			.create();
+		dialogToBack.show();
 	}
 
+	private void dismissAlertDialogToBackIfShowing(){
+		if( dialogToBack != null && dialogToBack.isShowing() ){
+			dialogToBack.dismiss();
+		}
+	}
+	
 	@Override
 	public void finish(){
 		Log.d("LocationConfirmActivity", "finish");
