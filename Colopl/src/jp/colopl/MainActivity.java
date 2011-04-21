@@ -9,6 +9,7 @@ import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ObservableHorizontalScrollView;
+import jp.colopl.view.TitleTextView;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
@@ -41,7 +42,6 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.github.droidfu.imageloader.ImageLoader;
@@ -60,7 +60,7 @@ public class MainActivity extends ColoplActivity implements
 	private ImageButton stopButton;
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
-	private TextView titleView;
+	private TitleTextView titleView;
 	private View errorView;
 
 	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 1);
@@ -306,10 +306,15 @@ public class MainActivity extends ColoplActivity implements
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
 
-		titleView = (TextView) findViewById(R.id.text_title);
+		webView = (WebView) findViewById(R.id.webview);
 
+		titleView = (TitleTextView) findViewById(R.id.text_title);
+		titleView.setClickable(true);
+		titleView.setWebView(webView);
+		
 		errorView = findViewById(R.id.panel_error);
 
+		
 		// アプリ一覧の取得
 		String urlOfApplicationsUrl = getConfig().getUrlOfApplicationsUrl();
 		final int times = 3;
@@ -326,7 +331,6 @@ public class MainActivity extends ColoplActivity implements
 			}
 		}
 
-		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
@@ -847,4 +851,5 @@ public class MainActivity extends ColoplActivity implements
 							}).show();
 		}
 	}
+
 }
