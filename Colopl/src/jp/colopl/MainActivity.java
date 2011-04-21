@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
-import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
@@ -510,7 +509,7 @@ public class MainActivity extends ColoplActivity implements
 			public void run() {
 				ArrayList<Location> loc = new ArrayList<Location>();
 				loc.add( LocationUtil.getMostAccurateLocation(getLocations()) );
-				String locations = getEncryptedLocations(loc);
+				String locations = LocationUtil.getEncryptedLocations(loc);
 				List<String> cookies = new ArrayList<String>();
 				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
 				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
@@ -805,40 +804,6 @@ public class MainActivity extends ColoplActivity implements
 		stopLocationMeasurement();
 		webView.destroy();
 		webView = null;
-	}
-
-	// 送信するロケーションデータの取得
-	private String getEncryptedLocations(List<Location> locations) {
-		if (locations.size() == 0) {
-			return null;
-		}
-		String json = "[";
-		for (Location loc : locations) {
-			json = json.concat("{\"coords\" : { \"accuracy\": ");
-			json = json.concat(String.valueOf(loc.getAccuracy()));
-			json = json.concat(", \"altitude\": ");
-			json = json.concat(String.valueOf(loc.getAltitude()));
-			json = json.concat(", \"altitudeAccuracy\": null, \"heading\": ");
-			json = json.concat(String.valueOf(loc.getBearing()));
-			json = json.concat(", \"latitude\": ");
-			json = json.concat(String.valueOf(loc.getLatitude()));
-			json = json.concat(", \"longitude\": ");
-			json = json.concat(String.valueOf(loc.getLongitude()));
-			json = json.concat(", \"speed\": ");
-			json = json.concat(String.valueOf(loc.getSpeed()));
-			json = json.concat(" }, \"timestamp\": ");
-			json = json.concat(String.valueOf(loc.getTime()));
-			json = json.concat("},");
-		}
-		json = json.substring(0, json.length() - 1);
-		json = json.concat("]");
-		String encrypted = "";
-		try {
-			encrypted = Crypto.encrypt(json);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return encrypted;
 	}
 
 	private List<Location> getLocations() {
