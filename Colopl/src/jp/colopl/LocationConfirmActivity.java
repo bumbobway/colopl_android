@@ -352,6 +352,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		setLocationConfirmInfoVisibility(View.VISIBLE);
 		setLocationWaitingContainerVisibility(View.GONE);
 		setWaitingIconFrameVisibility(View.GONE);
+		if( overlayPins != null ){
+			overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
+		}
 	}
 	
 	private void showLocationWaitingInfo(){
