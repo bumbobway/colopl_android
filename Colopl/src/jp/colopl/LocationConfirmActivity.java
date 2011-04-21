@@ -38,7 +38,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 
 	static final String EXTRAS_KEY_LOCATION = "location";
 	static final int DEFAULT_MAP_ZOOM_LEVEL = 18;
-	static final float THRESHOLD_ACCURACY_TO_STOP = 20.0f;
+	static final float THRESHOLD_ACCURACY_TO_STOP = 30.0f;
 	static final int DELAY_TO_RELEASE_WAKELOCK = 5; // seconds
 	static private final int TIMER_COUNT_TO_FIRST_LOCATION = 120; // seconds
 	static private final int MESSAGE_CHANGE_INTERVAL = 10;
