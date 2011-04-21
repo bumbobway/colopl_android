@@ -39,6 +39,7 @@
 	<string name="loading_error">ページ読み込みエラー</string>
 	<string name="menu_location_services">位置登録設定</string>
 	<string name="menu_map">現在地を確認</string>
+	<string name="menu_auto_register">自動位置登録設定</string>
 	<string name="menu_quit_app">アプリを終了</string>
 	<string name="menu_inquiry">お問い合わせ</string>
 	<string name="menu_select_copy_text">テキストを選択してコピー</string>
@@ -57,6 +58,7 @@
 	<string name="button_to_goback_to_main">戻る</string>
 	<string name="button_to_stay">戻らない</string>
 	<string name="back_to_previous">前の画面に戻る</string>
+	<string name="confirm_auto_register_setting">位置取得中、高精度の位置情報が取れたときに…</string>
 	
 	<string name="waiting_location_info" formatted="false">ただ今、位置情報を取得中です。あと&lt;big&gt;&lt;b&gt;%d秒間&lt;/b&gt;&lt;/big&gt;取得を試みます。</string>
     <string name="cannot_get_location">位置情報の取得に失敗しました。お手数ですが場所を移動して再度お試しください。\nメニューボタン→「位置登録設定」→「無線ネットワークを使用」のチェックをオンにすると位置情報がとれる場合があります。</string>
