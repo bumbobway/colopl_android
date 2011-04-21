@@ -6,6 +6,13 @@ import android.location.Location;
 
 public class LocationUtil {
 	
+	static final float THRESHOLD_ACCURACY_TO_STOP = 30.0f;
+
+	// 位置登録に充分な精度を持っていれば true を返す
+	public static boolean hasEnoughAccuracy(Location location){
+		return location != null && location.hasAccuracy() && location.getAccuracy() <= THRESHOLD_ACCURACY_TO_STOP;
+	}
+
 	// 精度が一番良い location を返す
 	public static Location getMostAccurateLocation(List<Location> locations){
 		float most = Float.MAX_VALUE;
