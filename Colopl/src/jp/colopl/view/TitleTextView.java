@@ -1,5 +1,8 @@
 package jp.colopl.view;
 
+import jp.colopl.MainActivity;
+import jp.colopl.R;
+import android.app.Activity;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -9,6 +12,7 @@ import android.webkit.WebView;
 public class TitleTextView extends GestureDetectableTextView {
 
 	private WebView webView = null;
+	private int rid = 0;
 	
 	public TitleTextView(Context context){
 		super(context);
@@ -16,6 +20,8 @@ public class TitleTextView extends GestureDetectableTextView {
 
 	public TitleTextView(Context context, AttributeSet attrs) {
 		super(context, attrs);
+		String packageName = context.getApplicationContext().getPackageName(); // jp.colopl
+		rid = attrs.getAttributeResourceValue("http://schemas.android.com/apk/res/"+packageName, "targetToDoubleTapScroll", 0);
 	}
 
 	public TitleTextView(Context context, AttributeSet attrs, int defStyle) {
@@ -27,13 +33,16 @@ public class TitleTextView extends GestureDetectableTextView {
 	}
 
 	public WebView getWebView(){
+		if( webView == null ){
+			webView = (WebView) ((MainActivity) getContext()).findViewById(rid);
+		}
 		return webView;
 	}
 	
 	@Override
 	public boolean onDoubleTap(MotionEvent e) {
-		if(webView != null){
-			webView.scrollTo( getScrollX(), 0);
+		if(getWebView() != null){
+			getWebView().scrollTo( getScrollX(), 0);
 			return true;
 		}
 		return false;

@@ -306,11 +306,7 @@ public class MainActivity extends ColoplActivity implements
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
 
-		webView = (WebView) findViewById(R.id.webview);
-
 		titleView = (TitleTextView) findViewById(R.id.text_title);
-		titleView.setClickable(true);
-		titleView.setWebView(webView);
 		
 		errorView = findViewById(R.id.panel_error);
 
@@ -331,6 +327,7 @@ public class MainActivity extends ColoplActivity implements
 			}
 		}
 
+		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
