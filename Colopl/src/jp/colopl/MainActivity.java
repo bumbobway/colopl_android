@@ -57,6 +57,7 @@ public class MainActivity extends ColoplActivity implements
 
 	private ImageButton backButton;
 	private ImageButton reloadButton;
+	private ImageButton forwardButton;
 	private ImageButton stopButton;
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
@@ -286,6 +287,10 @@ public class MainActivity extends ColoplActivity implements
 		reloadButton = (ImageButton) findViewById(R.id.button_reload);
 		reloadButton.setOnClickListener(this);
 
+		// Back Button
+		forwardButton = (ImageButton) findViewById(R.id.button_forward);
+		forwardButton.setOnClickListener(this);
+
 		// Reload Button for Error page
 		Button b = (Button) findViewById(R.id.button_reload_error);
 		b.setOnClickListener(this);
@@ -385,6 +390,10 @@ public class MainActivity extends ColoplActivity implements
 		case R.id.button_back:
 			if (webView.canGoBack())
 				webView.goBack();
+			break;
+		case R.id.button_forward:
+			if (webView.canGoForward())
+				webView.goForward();
 			break;
 		case R.id.button_menu:
 			webView.loadUrl("javascript:mainmenu.switchMenu()");
@@ -718,6 +727,7 @@ public class MainActivity extends ColoplActivity implements
 			reloadButton.setVisibility(View.GONE);
 			stopButton.setVisibility(View.VISIBLE);
 			enableButton(backButton, false);
+			enableButton(forwardButton, false);
 			enableButton(menuButton, false);
 			titleView.setText(R.string.loading);
 			break;
@@ -734,6 +744,7 @@ public class MainActivity extends ColoplActivity implements
 			reloadButton.setVisibility(View.VISIBLE);
 			stopButton.setVisibility(View.GONE);
 			enableButton(backButton, webView.canGoBack());
+			enableButton(forwardButton, webView.canGoForward());
 			if (state == AppState.LOADED) {
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
@@ -741,6 +752,7 @@ public class MainActivity extends ColoplActivity implements
 		case MENU_VISIBLE:
 			enableButton(backButton, false);
 			enableButton(reloadButton, false);
+			enableButton(forwardButton, false);
 			enableButton(stopButton, false);
 			showFooter(false);
 			showAppPicker(true);

@@ -47,6 +47,19 @@
 	        	android:layout_gravity="center_vertical|center_horizontal"
 	        	android:background="@drawable/navigationbar_button_background" />
 		</FrameLayout>
+		<ImageView
+			android:src="@drawable/divider" 
+			android:layout_height="wrap_content" 
+			android:layout_width="wrap_content"/>
+		<ImageButton
+			android:id="@+id/button_forward"
+			android:src="@drawable/forward" 
+			android:padding="8dip"
+			android:scaleType="centerInside"
+			android:layout_height="fill_parent" 
+			android:layout_width="48dip" 
+			android:layout_gravity="center_vertical|center_horizontal|center"
+			android:background="@drawable/navigationbar_button_background" />
         <ImageView
         	android:layout_width="wrap_content" 
         	android:layout_height="wrap_content" 
