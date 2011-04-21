@@ -23,8 +23,8 @@ public class Config {
 	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
-	private static int VALUE_AUTO_REGISTER_NO = 0;
-	private static int VALUE_AUTO_REGISTER_YES = 1;
+	public static int SETTING_AUTO_REGISTER_NO = 0;
+	public static int SETTING_AUTO_REGISTER_YES = 1;
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -102,12 +102,12 @@ public class Config {
 	// 自動位置登録設定
 	public int getAutoRegisterSetting() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getInt(PREF_AUTO_REGISTER_SETTING, VALUE_AUTO_REGISTER_NO);
+		return prefs.getInt(PREF_AUTO_REGISTER_SETTING, SETTING_AUTO_REGISTER_NO);
 	}
 
 	// 自動位置登録設定
 	public boolean setAutoRegisterSetting(int autoRegister) {
-		if( autoRegister != VALUE_AUTO_REGISTER_NO && autoRegister != VALUE_AUTO_REGISTER_YES ){
+		if( autoRegister != SETTING_AUTO_REGISTER_NO && autoRegister != SETTING_AUTO_REGISTER_YES ){
 			return false;
 		}
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);

@@ -115,6 +115,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 					stopLocationReceiver(false);
 					releaseWakeLockWithDelay(DELAY_TO_RELEASE_WAKELOCK);
 					showGotLocationWithEnoughAccuracy();
+					if( config.getAutoRegisterSetting() == Config.SETTING_AUTO_REGISTER_YES ){
+						finishToRegisterLocation();
+					}
 				}
 			}
 		}
@@ -302,6 +305,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		else {
 			updateViewForNonLocation();
 		}
+		
+		showLocationRegisterMessage();
 		
 		isFirstOnStart = true;
 		
@@ -516,11 +521,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	@Override
 	public void onClick(View v) {
 		if( v == okButton ){
-			if (Config.debuggable) {
-				overlay.disableMyLocation();
-			}
-			setResult(RESULT_OK);
-			finish();
+			finishToRegisterLocation();
 		}
 		else if( v == cancelButton ){
 			showConfirmDialogToBack();
@@ -533,6 +534,14 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		}
 	}
 
+	private void finishToRegisterLocation(){
+		if (Config.debuggable) {
+			overlay.disableMyLocation();
+		}
+		setResult(RESULT_OK);
+		finish();		
+	}
+	
 	// キー押下時
 	@Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
@@ -655,4 +664,12 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		Resources res = getResources();
 		leftTimeView.setBackgroundColor( res.getColor(R.color.test_in_map_green) );
 	}
+	
+	private void showLocationRegisterMessage(){
+		boolean isAutoRegister = (config.getAutoRegisterSetting() == Config.SETTING_AUTO_REGISTER_YES);
+		((TextView) findViewById(R.id.message)).setText(
+				Html.fromHtml( String.format( getString(R.string.message_to_register_location), isAutoRegister ? "する" : "しない" ) )
+			);		
+	}
+	
 }
