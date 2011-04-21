@@ -22,6 +22,7 @@ public class TitleTextView extends GestureDetectableTextView {
 		super(context, attrs);
 		String packageName = context.getApplicationContext().getPackageName(); // jp.colopl
 		rid = attrs.getAttributeResourceValue("http://schemas.android.com/apk/res/"+packageName, "targetToDoubleTapScroll", 0);
+		// Activity からの setContentView が完了してないため、ここで findViewById しても webView は取れない。 
 	}
 
 	public TitleTextView(Context context, AttributeSet attrs, int defStyle) {

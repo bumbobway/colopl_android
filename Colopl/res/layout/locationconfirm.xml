@@ -104,24 +104,6 @@
 		android:layout_above="@+id/info_container"
 	 	>
 	 	
-	 	<LinearLayout
-			android:id="@+id/waiting_icon_frame"
-			android:layout_width="fill_parent"
-			android:layout_height="fill_parent"
-			android:background="#aaa"
-			android:gravity="center"
-	 		>
-			<ImageView
-				android:id="@+id/waiting_icon"
-				android:src="@drawable/antenna1"
-				android:layout_width="fill_parent"
-				android:layout_height="fill_parent"
-				android:gravity="center"
-				android:layout_gravity="center"
-				android:scaleType="center"
-				/>
-		</LinearLayout>
-		
 		<!-- apikey for tsuyuguchi -->
 		<!--
 		<com.google.android.maps.MapView
@@ -150,7 +132,7 @@
 			android:paddingLeft="20dp"
 			android:paddingRight="20dp"
 			style="@style/text_in_map"
-			android:text="aaaaaaaaa"
+			android:text=""
 		/>
 
 		<LinearLayout
@@ -181,6 +163,24 @@
 			android:text=""
 			android:layout_gravity="right|bottom"
 			/>
+			
+	 	<LinearLayout
+			android:id="@+id/waiting_icon_frame"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="right|bottom"
+			android:layout_marginRight="8dp"
+			android:layout_marginBottom="8dp"
+	 		>
+			<ImageView
+				android:id="@+id/waiting_icon"
+				android:src="@drawable/antenna1"
+				android:layout_width="fill_parent"
+				android:layout_height="fill_parent"
+				android:scaleType="center"
+				/>
+		</LinearLayout>
+		
 	 	<ImageView
 	 		android:src="@drawable/top_right"
 	 		android:layout_width="wrap_content" 

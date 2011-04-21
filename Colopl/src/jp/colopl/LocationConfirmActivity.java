@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import java.util.Date;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -31,6 +32,7 @@ import android.widget.TextView;
 
 import com.google.android.maps.GeoPoint;
 import com.google.android.maps.MapActivity;
+import com.google.android.maps.MapController;
 import com.google.android.maps.MapView;
 import com.google.android.maps.MyLocationOverlay;
 
@@ -42,6 +44,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	static final int DELAY_TO_RELEASE_WAKELOCK = 5; // seconds
 	static private final int TIMER_COUNT_TO_FIRST_LOCATION = 120; // seconds
 	static private final int MESSAGE_CHANGE_INTERVAL = 10;
+
+	private static final double LAT_WHEN_NO_LOCATION = 36.985003;
+	private static final double LON_WHEN_NO_LOCATION = 137.702637;
+	private static final double ZOOM_WHEN_NO_LOCATION = 6;
 
 	protected Handler handler = new Handler();
 	
@@ -95,8 +101,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			}
 			if( locationToRegister == null ){
 				locationToRegister = location;
-				updateViewToShowMap();
 				updateLocationOnMap(locationToRegister);
+				updateViewToShowMap();
 				showLeftTime(timeToGetLocation);
 				startLeftTimeCountdownTimer();
 			}
@@ -282,16 +288,11 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		// 起動元から位置情報を取得
 		Intent intent = getIntent();
 		locationToRegister = intent.getParcelableExtra(EXTRAS_KEY_LOCATION);
-		
-		/*
 		if( locationToRegister == null ){
-			locationToRegister = new Location("dummy");
-			locationToRegister.setLatitude(35.6699877372057);
-			locationToRegister.setLongitude(139.70266342163086);
-			locationToRegister.setTime((new Date().getTime()));
-			locationToRegister.setAccuracy(1234.0f);
+			MapController controller = map.getController();
+			controller.setCenter( new GeoPoint((int)(LAT_WHEN_NO_LOCATION*1E6), (int)(LON_WHEN_NO_LOCATION*1E6)) );
+			controller.setZoom(6);
 		}
-		*/
 		
 		if( locationToRegister != null ){
 			updateViewToShowMap();
@@ -306,10 +307,11 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		
 	}
 
-	private void setMapVisibility(int visibility){
+	private void setMapVisibility(int visibility, boolean isInfoVisible){
 		if(map != null){
 			map.setVisibility(visibility);
 		}
+		visibility = isInfoVisible ? View.VISIBLE : View.GONE;
 		if(leftTimeView != null){
 			leftTimeView.setVisibility(visibility);
 		}
@@ -340,7 +342,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 
 	private void updateViewForNonLocation(){
-		setMapVisibility(View.GONE);
+		setMapVisibility(View.VISIBLE, false);
 		setLocationConfirmInfoVisibility(View.GONE);
 		setLocationWaitingContainerVisibility(View.VISIBLE);
 		setWaitingIconFrameVisibility(View.VISIBLE);
@@ -348,7 +350,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 	
 	private void updateViewToShowMap(){
-		setMapVisibility(View.VISIBLE);
+		setMapVisibility(View.VISIBLE, true);
 		setLocationConfirmInfoVisibility(View.VISIBLE);
 		setLocationWaitingContainerVisibility(View.GONE);
 		setWaitingIconFrameVisibility(View.GONE);
@@ -493,7 +495,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			}
 		}
 		overlayPins.add(point, "", "", accuracy);
-		map.getController().setCenter(point);
+		map.getController().animateTo(point);
 		if (Config.debuggable) {
 			overlay = new MyLocationOverlay(this, map);
 			overlay.enableMyLocation();
