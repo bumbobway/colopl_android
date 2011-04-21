@@ -41,7 +41,7 @@ public class TitleTextView extends GestureDetectableTextView {
 	}
 	
 	@Override
-	public boolean onDoubleTap(MotionEvent e) {
+	public boolean onSingleTapUp(MotionEvent e) {
 		if(getWebView() != null){
 			getWebView().scrollTo( getScrollX(), 0);
 			return true;
