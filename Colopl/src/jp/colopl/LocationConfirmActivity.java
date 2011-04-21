@@ -509,7 +509,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			return;
 		}
 		GeoPoint point = overlayPins.getItem(0).getPoint();
-		map.getController().setCenter(point);
+		map.getController().animateTo(point);
 //		map.getController().setZoom(DEFAULT_MAP_ZOOM_LEVEL);
 	}
 	
@@ -550,6 +550,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		}
 		dialogToBack = new AlertDialog.Builder(this)
 			.setTitle(R.string.confirm)
+			.setIcon(R.drawable.spacedog)
 			.setMessage(R.string.confirm_to_main)
 			.setPositiveButton(R.string.button_to_goback_to_main, new DialogInterface.OnClickListener(){
 				@Override
