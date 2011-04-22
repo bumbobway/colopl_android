@@ -63,11 +63,8 @@ public class MainActivity extends ColoplActivity implements
 	private TitleTextView titleView;
 	private View errorView;
 
-	private int selectedItem;
-	
-	private static final int MENU_ID_LOCATION_MENU = (Menu.FIRST + 1);
+	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
-	private static final int MENU_ID_AUTO_REGISTER = (Menu.FIRST + 3);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 5);
 
@@ -445,16 +442,14 @@ public class MainActivity extends ColoplActivity implements
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
 
-		menu.add(Menu.NONE, MENU_ID_LOCATION_MENU, Menu.NONE,
-				R.string.menu_location_services).setIcon(
-				R.drawable.locationsetting);
-		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map).setIcon(
-				R.drawable.near);
-		menu.add(Menu.NONE, MENU_ID_AUTO_REGISTER, Menu.NONE, R.string.menu_auto_register);
+		menu.add(Menu.NONE, MENU_ID_PREFERENCE_MENU, Menu.NONE, R.string.preferences)
+			.setIcon(R.drawable.locationsetting);
+		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map)
+			.setIcon(R.drawable.near);
 		menu.add(Menu.NONE, MENU_ID_INQUIRY, Menu.NONE, R.string.menu_inquiry)
-				.setIcon(android.R.drawable.ic_menu_help);
+			.setIcon(android.R.drawable.ic_menu_help);
 		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app)
-				.setIcon(R.drawable.main);
+			.setIcon(R.drawable.main);
 
 		return super.onCreateOptionsMenu(menu);
 	}
@@ -466,17 +461,12 @@ public class MainActivity extends ColoplActivity implements
 		setCookie(getConfig().getCookieDomain(), getConfig()
 				.getAndroidTokenCookieName(), getConfig().generateToken());
 		switch (item.getItemId()) {
-		case MENU_ID_LOCATION_MENU:
-			startActivityForResult(new Intent(
-					android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS),
-					0);
+		case MENU_ID_PREFERENCE_MENU:
+			startActivity(new Intent(this, ColoplPreferenceActivity.class));
 			return true;
 		case MENU_ID_MAP:
 			startActivityForResult(
 					new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), 0);
-			return true;
-		case MENU_ID_AUTO_REGISTER:
-			showDialogAutoRegisterSetting();
 			return true;
 		case MENU_ID_INQUIRY:
 			startActivity(new Intent(this, InquiryActivity.class));
@@ -487,28 +477,6 @@ public class MainActivity extends ColoplActivity implements
 		}
 
 		return super.onOptionsItemSelected(item);
-	}
-
-	private void showDialogAutoRegisterSetting(){
-		selectedItem = getConfig().getAutoRegisterSetting();
-		new AlertDialog.Builder(this)
-			.setIcon(R.drawable.spacedog)
-			.setTitle(R.string.confirm_auto_register_setting)
-			.setSingleChoiceItems(R.array.list_auto_register_settings, selectedItem, new DialogInterface.OnClickListener(){
-				public void onClick(DialogInterface dialog, int which) {
-					selectedItem = which;
-				}
-			})
-			.setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
-				public void onClick(DialogInterface dialog, int whichButton) {
-					getConfig().setAutoRegisterSetting(selectedItem);
-				}
-			})
-			.setNegativeButton(R.string.cancel, new DialogInterface.OnClickListener() {
-				public void onClick(DialogInterface dialog, int whichButton) {
-				}
-			})
-			.show();
 	}
 	
 	// Location listeningを中止
