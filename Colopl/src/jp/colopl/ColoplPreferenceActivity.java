@@ -12,14 +12,11 @@ public class ColoplPreferenceActivity extends PreferenceActivity {
 	static private final String KEY_LOCATION_SERVICE = "location_service";
 	
 	private Preference locationServicePref;
-	private LocationManager locationManager;
 	
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         
-		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
-
         addPreferencesFromResource(R.xml.preferences);
         
         locationServicePref = findPreference(KEY_LOCATION_SERVICE);
@@ -32,8 +29,8 @@ public class ColoplPreferenceActivity extends PreferenceActivity {
     }
     
     private void setLocationServicePrefSummary(){
-    	boolean networkOn = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
-    	boolean gpsOn = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
+    	boolean networkOn = ((ColoplApplication) getApplication()).isNetworkLocationEnabled();
+    	boolean gpsOn = ((ColoplApplication) getApplication()).isGPSLocationEnabled();
     	locationServicePref.setSummary( Html.fromHtml(String.format( 
     			getString(R.string.pref_location_services_summary),
     			networkOn ? "する" : "しない",

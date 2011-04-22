@@ -53,7 +53,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	
 	public boolean startLocationMeasurement() {
 		List<String> providers = locationManager.getProviders(true);
-		if (!validate()) {
+		if (!isAnyLocationProviderEnabled()) {
 			return false;
 		}
 		maxAccuracy = Float.MAX_VALUE;
@@ -134,9 +134,16 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		Toast.makeText(this, providerJp + "が" + message + "なりました", Toast.LENGTH_LONG).show();
 	}
 
-	private boolean validate() {
-		return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-				|| locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+	public boolean isAnyLocationProviderEnabled() {
+		return isGPSLocationEnabled() || isNetworkLocationEnabled();
+	}
+	
+	public boolean isNetworkLocationEnabled(){
+		return locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+	}
+	
+	public boolean isGPSLocationEnabled(){
+		return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
 	}
 	
 	public int getVersionCode(){
