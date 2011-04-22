@@ -801,7 +801,7 @@ public class MainActivity extends ColoplActivity implements
 		toPrefetch = (webView != null && isPrefetchLocationUrl( webView.getUrl() ) );
 		if( toPrefetch && ! isResultOKBackFromLocationConfirmActivity ){
 			Log.e("MainActivity", "startLocationMeasurement");
-			((ColoplApplication)getApplication()).startLocationMeasurement();
+			startLocationMeasurement();
 		}
 		isResultOKBackFromLocationConfirmActivity = false;
 	}
@@ -839,7 +839,7 @@ public class MainActivity extends ColoplActivity implements
 									? getString(R.string.cannot_access_location)
 									: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]) )
 					.setIcon(R.drawable.error_dog)
-					.setCancelable(true)
+					.setCancelable(false)
 					.setPositiveButton(R.string.location_settings,
 							new DialogInterface.OnClickListener() {
 								@Override
