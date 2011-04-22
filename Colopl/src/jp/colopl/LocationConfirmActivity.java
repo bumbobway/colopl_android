@@ -45,9 +45,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	static private final int TIMER_COUNT_TO_FIRST_LOCATION = 120; // seconds
 	static private final int MESSAGE_CHANGE_INTERVAL = 10;
 
-	private static final double LAT_WHEN_NO_LOCATION = 36.985003;
+	private static final double LAT_WHEN_NO_LOCATION = 40.177751;
 	private static final double LON_WHEN_NO_LOCATION = 137.702637;
-	private static final double ZOOM_WHEN_NO_LOCATION = 6;
+	private static final int ZOOM_WHEN_NO_LOCATION = 6;
 
 	protected Handler handler = new Handler();
 	
@@ -294,7 +294,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		if( locationToRegister == null ){
 			MapController controller = map.getController();
 			controller.setCenter( new GeoPoint((int)(LAT_WHEN_NO_LOCATION*1E6), (int)(LON_WHEN_NO_LOCATION*1E6)) );
-			controller.setZoom(6);
+			controller.setZoom(ZOOM_WHEN_NO_LOCATION);
 		}
 		
 		if( locationToRegister != null ){
@@ -315,10 +315,16 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private void setMapVisibility(int visibility, boolean isInfoVisible){
 		if(map != null){
 			map.setVisibility(visibility);
+			map.setClickable( isInfoVisible ? true : false );
 		}
 		visibility = isInfoVisible ? View.VISIBLE : View.GONE;
 		if(leftTimeView != null){
-			leftTimeView.setVisibility(visibility);
+			leftTimeView.setBackgroundColor( getResources().getColor(
+					visibility == View.VISIBLE ? R.color.text_in_map_yellow : R.color.text_in_map_yellow_opaque
+				));
+			leftTimeView.setText(
+					visibility == View.VISIBLE ? "" : getString(getHintStringId())
+				);
 		}
 		if(layoutResetButton != null){
 			layoutResetButton.setVisibility(visibility);
@@ -651,6 +657,14 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		leftTimeView.setText( Html.fromHtml( String.format( getString(R.string.show_left_time), leftTime) ));
 	}
 	
+	private int getHintStringId(){
+		return !((ColoplApplication) getApplication()).isNetworkLocationEnabled()
+				? R.string.please_network_on
+				: ((ColoplApplication) getApplication()).isGPSLocationEnabled()
+					? R.string.please_stand_under_the_sky
+					: R.string.please_gps_on;
+	}
+	
 	private void showLocationTimerStop(){
 		leftTimeView.setText( getString(R.string.show_location_timer_stop) );
 	}
@@ -662,7 +676,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private void showGotLocationWithEnoughAccuracy(){
 		leftTimeView.setText( getString(R.string.show_got_enough_accuracy) );
 		Resources res = getResources();
-		leftTimeView.setBackgroundColor( res.getColor(R.color.test_in_map_green) );
+		leftTimeView.setBackgroundColor( res.getColor(R.color.text_in_map_green) );
 	}
 	
 	private void showLocationRegisterMessage(){

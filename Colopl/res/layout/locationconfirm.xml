@@ -123,17 +123,7 @@
 			android:clickable="true"
 			android:apiKey="0b5kjsIFXLplzwWEvQMT75IF_t8KFaf6JWlaBLg"
 		/>
-		<TextView
-			android:id="@+id/show_left_time"
-			android:layout_width="fill_parent"
-			android:layout_height="40dip"
-			android:gravity="center_vertical"
-			android:paddingLeft="20dp"
-			android:paddingRight="20dp"
-			style="@style/text_in_map"
-			android:text=""
-		/>
-
+		
 		<LinearLayout
 		 	android:id="@+id/layout_button_map_reset"
 			android:paddingTop="48dip"
@@ -165,11 +155,10 @@
 			
 	 	<LinearLayout
 			android:id="@+id/waiting_icon_frame"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:layout_gravity="right|bottom"
-			android:layout_marginRight="8dp"
-			android:layout_marginBottom="8dp"
+			android:layout_width="fill_parent"
+			android:layout_height="fill_parent"
+			android:layout_gravity="center"
+			android:background="#8000"
 	 		>
 			<ImageView
 				android:id="@+id/waiting_icon"
@@ -180,6 +169,18 @@
 				/>
 		</LinearLayout>
 		
+		<TextView
+			android:id="@+id/show_left_time"
+			android:layout_width="fill_parent"
+			android:layout_height="wrap_content"
+			android:minHeight="40dip"
+			android:gravity="center_vertical"
+			android:paddingLeft="20dp"
+			android:paddingRight="20dp"
+			style="@style/text_in_map"
+			android:text=""
+		/>
+
 	 	<ImageView
 	 		android:src="@drawable/top_right"
 	 		android:layout_width="wrap_content" 
