@@ -71,7 +71,6 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private boolean isReceiverRegistered = false;
 	private boolean isFirstOnStart = false;
 	private TextView locationTextView;
-	private LinearLayout layoutResetButton;
 
 	private LinearLayout waitingIconFrame;
 	private ImageView waitingIcon;
@@ -266,7 +265,6 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		resetButton.setOnClickListener(this);
 
 		locationTextView = (TextView) findViewById(R.id.text_location_title);
-		layoutResetButton = (LinearLayout) findViewById(R.id.layout_button_map_reset);
 				
 		// アンテナアイコン表示時の widget
 		waitingIcon = (ImageView) findViewById(R.id.waiting_icon);
@@ -324,11 +322,11 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 					leftTimeView.getPaddingBottom()
 				);
 		}
-		if(layoutResetButton != null){
-			layoutResetButton.setVisibility(visibility);
+		if(resetButton != null){
+			resetButton.setVisibility(visibility);
 		}
 		if(locationTextView != null){
-			locationTextView.setVisibility(visibility);
+			locationTextView.setVisibility( Config.debuggable ? View.VISIBLE : View.GONE );
 		}
 		if(cancelButton != null){
 			cancelButton.setVisibility(visibility);

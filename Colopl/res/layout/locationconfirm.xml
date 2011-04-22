@@ -84,21 +84,15 @@
 			android:apiKey="0b5kjsIFXLplzwWEvQMT75IF_t8KFaf6JWlaBLg"
 		/>
 		
-		<LinearLayout
-		 	android:id="@+id/layout_button_map_reset"
-			android:paddingTop="48dip"
-			android:paddingLeft="8dip"
+		<Button
+			android:id="@+id/button_map_reset"
+			android:layout_marginBottom="10dip"
+			android:layout_marginRight="10dip"
+			android:text="ピンを真ん中へ"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:layout_below="@+id/show_left_time"
-			>		
-		 	<Button
-		 		android:id="@+id/button_map_reset"
-				android:text="ピンを真ん中へ"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
+			android:layout_gravity="right|bottom"
 			/>
-		</LinearLayout>
 		<TextView
 			android:id="@+id/text_location_title"
 			android:layout_width="wrap_content" 
