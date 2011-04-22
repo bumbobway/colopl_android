@@ -115,7 +115,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 					stopLocationReceiver(false);
 					releaseWakeLockWithDelay(DELAY_TO_RELEASE_WAKELOCK);
 					showGotLocationWithEnoughAccuracy();
-					if( config.getAutoRegisterSetting() == Config.SETTING_AUTO_REGISTER_YES ){
+					if( config.isAutoRegisterSettingON() ){
 						finishToRegisterLocation();
 					}
 				}
@@ -666,9 +666,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 	
 	private void showLocationRegisterMessage(){
-		boolean isAutoRegister = (config.getAutoRegisterSetting() == Config.SETTING_AUTO_REGISTER_YES);
 		((TextView) findViewById(R.id.message)).setText(
-				Html.fromHtml( String.format( getString(R.string.message_to_register_location), isAutoRegister ? "する" : "しない" ) )
+				Html.fromHtml( String.format( getString(R.string.message_to_register_location), config.isAutoRegisterSettingON() ? "する" : "しない" ) )
 			);		
 	}
 	

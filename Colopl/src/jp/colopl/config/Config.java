@@ -104,6 +104,10 @@ public class Config {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getInt(PREF_AUTO_REGISTER_SETTING, SETTING_AUTO_REGISTER_NO);
 	}
+	
+	public boolean isAutoRegisterSettingON() {
+		return getAutoRegisterSetting() == SETTING_AUTO_REGISTER_YES;
+	}
 
 	// 自動位置登録設定
 	public boolean setAutoRegisterSetting(int autoRegister) {
