@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+	<PreferenceCategory
+		android:title="@string/preferences">            
+		
+        <PreferenceScreen
+        	android:key="location_service"
+			android:title="@string/pref_location_services"
+			android:summary="@string/pref_location_services_summary"
+			>
+			<intent
+				android:action="android.settings.LOCATION_SOURCE_SETTINGS"
+				/>
+		</PreferenceScreen>
+		<CheckBoxPreference
+			android:key="autoregister"
+			android:title="@string/pref_auto_register"
+			android:summary="@string/pref_auto_register_summary"
+			/>
+    </PreferenceCategory>
+    
+</PreferenceScreen>
