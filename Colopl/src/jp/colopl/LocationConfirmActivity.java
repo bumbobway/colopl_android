@@ -1,6 +1,5 @@
 package jp.colopl;
 
-import java.util.Date;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -27,6 +26,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -54,10 +54,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private Config config;
 	
 	private MapView map;
-	private Button okButton;
-	private Button cancelButton;
+	private Button bottomButton;
+	private ImageButton cancelButton;
 	private Button resetButton;
-	private Button backButton;
 	
 	private MyLocationOverlay overlay;
 	private PinItemizedOverlay overlayPins;
@@ -71,14 +70,12 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private Location locationToRegister = null;
 	private boolean isReceiverRegistered = false;
 	private boolean isFirstOnStart = false;
-	private LinearLayout locationConfirmInfo;
 	private TextView locationTextView;
 	private LinearLayout layoutResetButton;
 
 	private LinearLayout waitingIconFrame;
 	private ImageView waitingIcon;
-	private LinearLayout locationWaitingContainer;
-	private TextView messageWaitingLocation;
+	private TextView infoMessageTextView;
 	
 	private AlertDialog dialogToBack;
 	
@@ -253,17 +250,13 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		setContentView(R.layout.locationconfirm);
 
 		// Cancel Button
-		cancelButton = (Button) findViewById(R.id.button_location_cancel);
+		cancelButton = (ImageButton) findViewById(R.id.button_location_cancel);
 		cancelButton.setOnClickListener(this);
 		
-		// OK Button
-		okButton = (Button) findViewById(R.id.button_location_ok);
-		okButton.setOnClickListener(this);
-		
-		// Back Button(アンテナアイコン表示時)
-		backButton = (Button) findViewById(R.id.button_location_back);
-		backButton.setOnClickListener(this);
-		
+		// 画面下部の Button
+		bottomButton = (Button) findViewById(R.id.bottom_button);
+		bottomButton.setOnClickListener(this);
+				
 		// Map
 		map = (MapView)findViewById(R.id.map_location_confirm);
 		map.getController().setZoom(DEFAULT_MAP_ZOOM_LEVEL);
@@ -274,15 +267,11 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 
 		locationTextView = (TextView) findViewById(R.id.text_location_title);
 		layoutResetButton = (LinearLayout) findViewById(R.id.layout_button_map_reset);
-		
-		// 画面下部の位置登録ボタン、キャンセルボタン表示 ViewGroup
-		locationConfirmInfo = (LinearLayout) findViewById(R.id.info_container_location_confirm);
-		
+				
 		// アンテナアイコン表示時の widget
 		waitingIcon = (ImageView) findViewById(R.id.waiting_icon);
 		waitingIconFrame = (LinearLayout) findViewById(R.id.waiting_icon_frame);
-		locationWaitingContainer = (LinearLayout) findViewById(R.id.info_container_waiting_location);
-		messageWaitingLocation = (TextView) findViewById(R.id.message_waiting_location);
+		infoMessageTextView = (TextView) findViewById(R.id.info_message);
 		
 		leftTimeView = (TextView) findViewById(R.id.show_left_time);
 
@@ -325,6 +314,15 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			leftTimeView.setText(
 					visibility == View.VISIBLE ? "" : getString(getHintStringId())
 				);
+			int padding_in_dp = visibility == View.VISIBLE ? 45 : 20; // dp から pixel へ変換
+			final float scale = getResources().getDisplayMetrics().density;
+			int padding_in_px = (int) (padding_in_dp * scale + 0.5f);
+			leftTimeView.setPadding(
+					leftTimeView.getPaddingLeft(),
+					leftTimeView.getPaddingTop(),
+					padding_in_px,
+					leftTimeView.getPaddingBottom()
+				);
 		}
 		if(layoutResetButton != null){
 			layoutResetButton.setVisibility(visibility);
@@ -332,11 +330,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		if(locationTextView != null){
 			locationTextView.setVisibility(visibility);
 		}
-	}
-	
-	private void setLocationConfirmInfoVisibility(int visibility){
-		if(locationConfirmInfo != null){
-			locationConfirmInfo.setVisibility(visibility);
+		if(cancelButton != null){
+			cancelButton.setVisibility(visibility);
 		}
 	}
 	
@@ -345,25 +340,17 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			waitingIconFrame.setVisibility(visibility);
 		}
 	}
-	
-	private void setLocationWaitingContainerVisibility(int visibility){
-		if(locationWaitingContainer != null){
-			locationWaitingContainer.setVisibility(visibility);
-		}
-	}
 
 	private void updateViewForNonLocation(){
 		setMapVisibility(View.VISIBLE, false);
-		setLocationConfirmInfoVisibility(View.GONE);
-		setLocationWaitingContainerVisibility(View.VISIBLE);
+		bottomButton.setText(R.string.back_to_previous);
 		setWaitingIconFrameVisibility(View.VISIBLE);
 		showLocationWaitingInfo();
 	}
 	
 	private void updateViewToShowMap(){
 		setMapVisibility(View.VISIBLE, true);
-		setLocationConfirmInfoVisibility(View.VISIBLE);
-		setLocationWaitingContainerVisibility(View.GONE);
+		bottomButton.setText(R.string.check_in_at_pin);
 		setWaitingIconFrameVisibility(View.GONE);
 		if( overlayPins != null ){
 			overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
@@ -452,6 +439,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		if( locationToRegister != null && (!hasEnoughAccuracy() && timeToGetLocation > 0) ){
 			startLeftTimeCountdownTimer();
 		}
+		
 	}
 	
 	private void setLocationText(Location location) {
@@ -526,14 +514,16 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	
 	@Override
 	public void onClick(View v) {
-		if( v == okButton ){
-			finishToRegisterLocation();
-		}
-		else if( v == cancelButton ){
+		if( v == cancelButton ){
 			showConfirmDialogToBack();
 		}
-		else if( v == backButton ){
-			showConfirmDialogToBack();
+		else if( v == bottomButton ){
+			if( locationToRegister == null ){
+				showConfirmDialogToBack();
+			}
+			else{
+				finishToRegisterLocation();
+			}
 		}
 		else if( v == resetButton ){
 			resetMap();
@@ -670,7 +660,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 
 	private void showLeftTimeForFirstLocation(int leftTime){
-		messageWaitingLocation.setText( Html.fromHtml( String.format( getString(R.string.waiting_location_info), leftTime) ));
+		infoMessageTextView.setText( Html.fromHtml( String.format( getString(R.string.waiting_location_info), leftTime) ));
 	}
 	
 	private void showGotLocationWithEnoughAccuracy(){
@@ -680,7 +670,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 	
 	private void showLocationRegisterMessage(){
-		((TextView) findViewById(R.id.message)).setText(
+		infoMessageTextView.setText(
 				Html.fromHtml( String.format( getString(R.string.message_to_register_location), config.isAutoRegisterSettingON() ? "する" : "しない" ) )
 			);		
 	}
