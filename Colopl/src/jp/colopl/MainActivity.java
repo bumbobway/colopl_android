@@ -86,7 +86,7 @@ public class MainActivity extends ColoplActivity implements
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
-
+	
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
 		public void enableMenuButton(String defined) {
@@ -195,6 +195,15 @@ public class MainActivity extends ColoplActivity implements
 				|| urlString.equals(getConfig().getUrlOfMulticastCheckIn());
 	}
 
+	private void clickHandlerWhenLocationRegisterUrl(){
+		if( getConfig().isAutoRegisterSettingON() && ((ColoplApplication)getApplication()).getNowAccuracy() <= LocationUtil.THRESHOLD_ACCURACY_TO_STOP ){
+			sendLocations(true);
+		}
+		else {
+			startActivityForLocationConfirm();
+		}
+	}
+	
 	private class ColoplWebViewClient extends WebViewClient {
 
 		@Override
@@ -215,14 +224,14 @@ public class MainActivity extends ColoplActivity implements
 				// 位置登録のwebリンクを押下した場合
 				checkinUrl = getConfig().getUrlOfSingleCheckInPost()
 						+ url.replace(getConfig().getUrlOfSingleCheckInLink(), "");
-				startActivityForLocationConfirm();
+				clickHandlerWhenLocationRegisterUrl();
 				return true;
 			}
 			if (url.startsWith(getConfig().getUrlOfMulticastCheckInLink())) {
 				// まとめて位置登録のwebリンクを押下した場合
 				checkinUrl = getConfig().getUrlOfMulticastCheckInPost()
 						+ url.replace(getConfig().getUrlOfMulticastCheckInLink(), "");
-				startActivityForLocationConfirm();
+				clickHandlerWhenLocationRegisterUrl();
 				return true;
 			}
 			// httpとhttps,javascript
@@ -536,12 +545,12 @@ public class MainActivity extends ColoplActivity implements
 		transitionActivityToLocationConfirm(locForMap);
 	}
 
-	private synchronized void sendLocations() {
+	private synchronized void sendLocations(boolean isAutoRegistered) {
 		// 位置情報のアップデート中止
 		stopLocationMeasurement();
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);
-		progressDialog.setMessage(getString(R.string.sending_loaction));
+		progressDialog.setMessage( getString( isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction));
 		progressDialog.show();
 		new Thread(new Runnable() {
 			@Override
@@ -576,7 +585,7 @@ public class MainActivity extends ColoplActivity implements
 												public void onClick(
 														DialogInterface dialog,
 														int whichButton) {
-													sendLocations();
+													sendLocations(false);
 													dialog.dismiss();
 												}
 											})
@@ -619,7 +628,7 @@ public class MainActivity extends ColoplActivity implements
 		if( resultCode == RESULT_OK ){
 			Log.d("MainActivity", "onActivityResult: RESULT_OK");
 			isResultOKBackFromLocationConfirmActivity = true;
-			sendLocations();
+			sendLocations(false);
 		} else if (resultCode == RESULT_CANCELED) {
 			isToShowLocationRetryDialog = true;
 		}
@@ -853,8 +862,7 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	private void startLocationMeasurement() {
-		boolean started = ((ColoplApplication) getApplication())
-				.startLocationMeasurement();
+		boolean started = ((ColoplApplication) getApplication()).startLocationMeasurement();
 		if (!started) {
 			String[] wording = getConfig().getLocationSettingWording();
 			new AlertDialog.Builder(MainActivity.this)

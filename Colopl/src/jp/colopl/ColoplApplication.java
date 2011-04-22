@@ -76,6 +76,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 	}
 	
+	public float getNowAccuracy(){
+		return maxAccuracy;
+	}
+	
 	@Override
 	public void onLocationChanged(Location location) {
 
