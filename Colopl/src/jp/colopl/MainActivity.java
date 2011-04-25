@@ -126,9 +126,11 @@ public class MainActivity extends ColoplActivity
 						return;
 					}
 					showFooter(true);
-					LinearLayout toolbar = (LinearLayout)findViewById(R.id.toolbar);
-					int displayWidth = toolbar.getWidth();
-					int displayHeight = toolbar.getHeight();
+					//LinearLayout toolbar = (LinearLayout)findViewById(R.id.toolbar);
+					int displayWidth = webView.getWidth();
+					float scale = MainActivity.this.getResources().getDisplayMetrics().density;
+					// 高さを48dipにする
+					int displayHeight = (int)(48 * scale + 0.5f);
 					try {
 						LinearLayout layout = (LinearLayout)findViewById(R.id.footer_buttons);
 						layout.removeAllViews();
