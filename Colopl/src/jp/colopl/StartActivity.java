@@ -126,13 +126,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 				intent.putExtra("url", getIntent().getDataString());
 			} else {
-				if (getConfig().getSession().getSid() != null
-						|| Config.debuggable) {
-					intent.putExtra("url", getConfig().getUrlOfStart());
-				} else {
-					intent.putExtra("url",
-							"http://pc.colopl.jp/pages/ld/app/index.html");
-				}
+				intent.putExtra("url", getConfig().getUrlOfStart());
 			}
 		}
 		startActivity(intent);
