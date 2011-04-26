@@ -56,7 +56,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private MapView map;
 	private Button bottomButton;
 	private ImageButton cancelButton;
-	private Button resetButton;
+	private ImageButton resetButton;
 	
 	private MyLocationOverlay overlay;
 	private PinItemizedOverlay overlayPins;
@@ -261,7 +261,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		map.getController().setZoom(DEFAULT_MAP_ZOOM_LEVEL);
 
 		// Map reset Button
-		resetButton = (Button) findViewById(R.id.button_map_reset);
+		resetButton = (ImageButton) findViewById(R.id.button_map_reset);
 		resetButton.setOnClickListener(this);
 
 		locationTextView = (TextView) findViewById(R.id.text_location_title);

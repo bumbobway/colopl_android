@@ -84,15 +84,17 @@
 			android:apiKey="0b5kjsIFXLplzwWEvQMT75IF_t8KFaf6JWlaBLg"
 		/>
 		
-		<Button
+		<ImageButton
 			android:id="@+id/button_map_reset"
+			android:src="@drawable/here"
+			android:background="@android:drawable/btn_default_small"
 			android:layout_marginBottom="10dip"
-			android:layout_marginRight="10dip"
-			android:text="ピンを真ん中へ"
+			android:layout_marginRight="10dp"
+			android:layout_gravity="right|bottom"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:layout_gravity="right|bottom"
 			/>
+		
 		<TextView
 			android:id="@+id/text_location_title"
 			android:layout_width="wrap_content" 
