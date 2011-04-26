@@ -217,17 +217,6 @@ public class MainActivity extends ColoplActivity implements
 		}
 
 		@Override
-		public void onLoadResource(WebView view, String url) {
-			// TODO Auto-generated method stub
-			super.onLoadResource(view, url);
-			if (url.contains("main_menu_colopl"))
-			{
-				int i = 0;
-				++i;
-			}
-		}
-
-		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
 			setCookie(getConfig().getCookieDomain(), getConfig()
 					.getAndroidTokenCookieName(), getConfig().generateToken());
