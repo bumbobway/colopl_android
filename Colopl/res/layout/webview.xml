@@ -91,10 +91,10 @@
         	android:layout_gravity="left|center_vertical|center_horizontal"
         	android:background="@drawable/navigationbar_button_background"/>
     </LinearLayout>
-    
+    <!-- layout_heightが0pxなのはAndroid1.6,2.1のクリックタッチイベントが効かないバグ回避のため -->
 	<WebView android:id="@+id/webview" 
 		android:layout_width="fill_parent"
-		android:layout_height="wrap_content" 
+		android:layout_height="0px"
 		android:layout_weight="1"/>
 	<LinearLayout android:id="@+id/panel_error"
 		android:layout_width="fill_parent"
@@ -144,7 +144,7 @@
 	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="48dip"
 		android:layout_width="fill_parent" 
-		android:visibility="invisible">
+		android:visibility="gone">
 		<FrameLayout 
 			android:id="@+id/button_checkin_panel"
 			android:layout_width="wrap_content"   
