@@ -101,6 +101,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 				updateViewToShowMap();
 				showLeftTime(timeToGetLocation);
 				startLeftTimeCountdownTimer();
+				showLocationRegisterMessage();
 			}
 			else if( ! locationToRegister.hasAccuracy() || location.getAccuracy() < locationToRegister.getAccuracy() ){
 				Log.d("LocationConfirmActivity", "onReceive: update location");
