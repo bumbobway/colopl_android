@@ -660,7 +660,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private void showGotLocationWithEnoughAccuracy(){
 		leftTimeView.setText( getString(R.string.show_got_enough_accuracy) );
 		Resources res = getResources();
-		leftTimeView.setBackgroundColor( res.getColor(R.color.text_in_map_green) );
+		mapTopInfo.setBackgroundColor( res.getColor(R.color.text_in_map_green) );
 	}
 	
 	private void showLocationRegisterMessage(){
