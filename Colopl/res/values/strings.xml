@@ -41,7 +41,7 @@
 	<string name="quit_app">アプリを終了</string>
 	<string name="location_confirm" formatted="false">緯度:%s\n経度:%s\n時間:%s</string>
 	<string name="show_left_time" formatted="false">あと&lt;big&gt;&lt;b&gt;%d秒間&lt;/b&gt;&lt;/big&gt;、より高精度な位置情報の取得を試みます。</string>
-	<string name="show_location_timer_stop">位置情報の取得を一定時間行いました。</string>
+ 	<string name="show_location_timer_stop">位置情報の取得を一定時間行いました。</string>
 	<string name="show_got_enough_accuracy">高精度な位置情報を取得できたので取得処理を完了しました。</string>
 	<string name="message_to_register_location" formatted="false">現在、&lt;big&gt;&lt;b&gt;自動位置登録を%s&lt;/b&gt;&lt;/big&gt;設定になっています。表示中のピンの位置でよろしければ取得中でも「位置登録」ボタンで位置登録できます。</string>
 	<string name="dialog_title_location_retry">位置登録について</string>

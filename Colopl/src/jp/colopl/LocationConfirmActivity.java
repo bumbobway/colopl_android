@@ -29,6 +29,7 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import com.google.android.maps.GeoPoint;
@@ -72,6 +73,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private boolean isFirstOnStart = false;
 	private TextView locationTextView;
 
+	private RelativeLayout mapTopInfo;
 	private LinearLayout waitingIconFrame;
 	private ImageView waitingIcon;
 	private TextView infoMessageTextView;
@@ -267,6 +269,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 
 		locationTextView = (TextView) findViewById(R.id.text_location_title);
 				
+		mapTopInfo = (RelativeLayout) findViewById(R.id.map_top_info);
+		
 		// アンテナアイコン表示時の widget
 		waitingIcon = (ImageView) findViewById(R.id.waiting_icon);
 		waitingIconFrame = (LinearLayout) findViewById(R.id.waiting_icon_frame);
@@ -307,20 +311,11 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		}
 		visibility = isInfoVisible ? View.VISIBLE : View.GONE;
 		if(leftTimeView != null){
-			leftTimeView.setBackgroundColor( getResources().getColor(
+			mapTopInfo.setBackgroundColor( getResources().getColor(
 					visibility == View.VISIBLE ? R.color.text_in_map_yellow : R.color.text_in_map_yellow_opaque
 				));
 			leftTimeView.setText(
 					visibility == View.VISIBLE ? "" : getString(getHintStringId())
-				);
-			int padding_in_dp = visibility == View.VISIBLE ? 45 : 20; // dp から pixel へ変換
-			final float scale = getResources().getDisplayMetrics().density;
-			int padding_in_px = (int) (padding_in_dp * scale + 0.5f);
-			leftTimeView.setPadding(
-					leftTimeView.getPaddingLeft(),
-					leftTimeView.getPaddingTop(),
-					padding_in_px,
-					leftTimeView.getPaddingBottom()
 				);
 		}
 		if(resetButton != null){
