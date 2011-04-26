@@ -530,7 +530,8 @@ public class MainActivity extends ColoplActivity implements
 			@Override
 			public void run() {
 				ArrayList<Location> loc = new ArrayList<Location>();
-				loc.add( LocationUtil.getMostAccurateLocation(getLocations()) );
+				ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
+				loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
 				String locations = LocationUtil.getEncryptedLocations(loc);
 				List<String> cookies = new ArrayList<String>();
 				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
