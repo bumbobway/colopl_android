@@ -262,7 +262,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		// Map
 		map = (MapView)findViewById(R.id.map_location_confirm);
 		map.getController().setZoom(DEFAULT_MAP_ZOOM_LEVEL);
-
+		map.setBuiltInZoomControls(true);
+		
 		// Map reset Button
 		resetButton = (ImageButton) findViewById(R.id.button_map_reset);
 		resetButton.setOnClickListener(this);
