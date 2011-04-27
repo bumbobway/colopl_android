@@ -16,7 +16,7 @@
     <string name="server_connection_error">サーバー通信エラー</string>
     <string name="server_connection_error_occurred">サーバーとの通信に失敗しました。お手数ですが、時間をあけて再度実行して下さい。</string>
     <string name="location_error_title">位置情報取得失敗</string>
-    <string name="please_stand_under_the_sky">ヒント：空が見えていればGPS衛星を捕まえやすく、位置情報を取得しやすくなります</string>
+    <string name="please_stand_under_the_sky">ヒント：空が見えていれば位置情報を取得しやすくなります</string>
     <string name="please_network_on">ヒント：現在地の取得設定でネットワークからの取得を有効にすると、おおまかな位置情報をすぐに取得できます</string>
     <string name="please_gps_on">ヒント：現在地の取得設定でGPSからの取得を有効にすると、位置情報を取得しやすくなります</string>
     <string name="sending_loaction">位置情報を送信中です</string>
