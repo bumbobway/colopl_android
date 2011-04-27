@@ -714,7 +714,7 @@ public class MainActivity extends ColoplActivity implements
 				.setTitle(R.string.dialog_title_location_retry)
 				.setIcon(R.drawable.spacedog)
 				.setMessage(R.string.dialog_message_location_retry)
-				.setCancelable(true)
+				.setCancelable(false)
 				.setPositiveButton(R.string.retry,
 						new DialogInterface.OnClickListener() {
 							@Override
