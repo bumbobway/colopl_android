@@ -3,6 +3,8 @@ package jp.colopl;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.colopl.config.Config;
+
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -16,6 +18,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
+import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -29,6 +32,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private WakeLock wakelock;
 	private List<Location> locations = new ArrayList<Location>();
 	private float maxAccuracy = Float.MAX_VALUE;
+	private Config config;
 	
 	public List<Location> getLocations() {
 		return locations;
@@ -40,6 +44,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
+		config = new Config(this);
+
 	}
 
 	public boolean releaseWakeLock(){
@@ -176,6 +182,30 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		ConnectivityManager con = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
 		NetworkInfo net = con.getActiveNetworkInfo();
 		return (net != null && net.isConnected());
+	}
+	
+	public Config getConfig(){
+		return config;
+	}
+	
+	public boolean isFirstLaunch() {
+		return getConfig().getBaseUrl() == null;
+	}
+
+	// 使用中のキャリアが DoCoMo かどうか
+	public boolean isCarrierDoCoMo() {
+		String carrierName = ((TelephonyManager)getSystemService(TELEPHONY_SERVICE)).getNetworkOperatorName();
+		if( carrierName.toUpperCase().indexOf("DOCOMO") > 0 ){
+			return true;
+		}   
+		return false;
+	}   
+
+	// モバイル接続(3G 回線かどうか) 
+	public boolean isMobileConnectivity() {
+		ConnectivityManager cm = (ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+		NetworkInfo ni = cm.getActiveNetworkInfo();
+		return ni.getType() == ConnectivityManager.TYPE_MOBILE;
 	}
 	
 }

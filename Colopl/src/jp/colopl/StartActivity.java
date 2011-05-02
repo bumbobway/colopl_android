@@ -1,5 +1,8 @@
 package jp.colopl;
 
+import jp.colopl.api.docomo.DoCoMoAPI;
+import jp.colopl.api.docomo.LocationInfo;
+import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
 
@@ -7,12 +10,15 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
@@ -130,11 +136,80 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				intent.putExtra("url", getConfig().getUrlOfStart());
 			}
 		}
-		startActivity(intent);
-
-		finish();
+		
+		boolean startMainActivityFromHandler = checkDoCoMoAPIIsAvailable(intent);
+				
+		if( ! startMainActivityFromHandler ){
+			startActivity(intent);
+			finish();
+		}
 	}
 
+	private boolean checkDoCoMoAPIIsAvailable(Intent intent){
+		
+		ColoplApplication app = (ColoplApplication) getApplicationContext();
+		
+		// DOCOMO 端末かつ、Wifi 接続ではない、かつ、初回起動ではない場合のみ SP モードの利用可否確認を行う
+		if( app.isFirstLaunch() || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
+			return false;
+		}
+		
+		boolean startMainActivityFromHandler = false;
+
+		// すでにSPモードの位置情報利用が承認済みなら何もしない
+		// 未承認ならダイアログを出して SP モードのサイトへ誘導する
+		DoCoMoAPI docomoAPI = new DoCoMoAPI();
+		LocationInfo result = docomoAPI.getLocationInfo();
+		ResultInfo resultInfo = (result == null) ? null : result.getResultInfo();
+		
+		if( resultInfo == null || ! resultInfo.isNeedToAuthroize() ) { // 何らかのエラー もしくは すでに承認済みの場合
+			return false;
+		}
+
+		startMainActivityFromHandler = true;
+		final String url = resultInfo.getErrorMessage();
+        handler.post(new RunnableToShowSPModeDialog(intent, url));
+
+		return startMainActivityFromHandler;
+	}
+
+	private class RunnableToShowSPModeDialog implements Runnable, DialogInterface.OnDismissListener, DialogInterface.OnCancelListener{
+		private Intent intentToMainActivity;
+		private String authorizeUrl;
+		public RunnableToShowSPModeDialog(Intent intent, String url){
+			intentToMainActivity = intent;
+			authorizeUrl = url;
+		}
+    	private boolean isAlreadyFinished = false;
+
+    	@Override
+		public void run() {
+            AlertDialog alertDialog = DoCoMoAPI.getDialogToOpenSPModeAuthorize((Context)StartActivity.this, authorizeUrl);
+            alertDialog.setOnDismissListener(this);
+            alertDialog.setOnCancelListener(this);
+            alertDialog.show();
+		}
+
+		@Override
+		public void onDismiss(DialogInterface dialog) {
+			startActivityAndFinish();
+		}
+		
+		@Override
+		public void onCancel(DialogInterface dialog) {
+			startActivityAndFinish();
+		}
+
+		private void startActivityAndFinish(){
+			if( isAlreadyFinished ){
+				return;
+			}
+			isAlreadyFinished = true;
+			startActivity(intentToMainActivity);
+			finish();
+		}
+	}
+	
 	/**
 	 * ネットワークタイムアウトが発生した場合に実行するタスク
 	 */

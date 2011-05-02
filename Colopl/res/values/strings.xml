@@ -65,4 +65,10 @@
 	<string name="word_setting_network3">ワイヤレスネットワークを使用</string>
 	<string name="word_setting_gps1">GPS 機能を使用</string>
 	<string name="word_setting_gps2">GPS 機能</string>
+	
+	<string name="need_spmode_authorize_title">基地局の位置情報を利用できるようになりました</string>
+	<string name="need_spmode_authorize_message">位置登録の際に、NTTドコモが提供する「基地局を利用した位置情報提供機能」を利用できるようになりました。</string>
+	<string name="need_spmode_how_to_authorize">「設定する」をタップし、遷移先のSPモードページで「利用する」を設定をしてください。</string>
+	<string name="need_spmode_authorize_ok">設定する</string>
+	<string name="need_spmode_authorize_cancel">設定しない</string>
 </resources>

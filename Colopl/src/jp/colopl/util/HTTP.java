@@ -1,5 +1,6 @@
 package jp.colopl.util;
 
+
 import java.io.BufferedReader;
 import java.io.FilterInputStream;
 import java.io.IOException;
@@ -20,6 +21,7 @@ import org.apache.http.client.HttpClient;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.params.ClientPNames;
+import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.DefaultHttpClient;
 import org.apache.http.params.CoreProtocolPNames;
 import org.apache.http.params.HttpConnectionParams;
@@ -169,6 +171,45 @@ public class HTTP {
 		return null;
 	}
 
+	public static InputStream postXML(String url, String xmlData) {
+		return postXML(url, xmlData, null);
+	}
+
+	/** オートリダイレクトがオフになっていることに注意！ **/
+	public static InputStream postXML(String url, String xmlData, List<String> cookies) {
+		HttpClient httpclient = new DefaultHttpClient();
+		// オートリダイレクト**オン**
+		httpclient.getParams().setBooleanParameter(ClientPNames.HANDLE_REDIRECTS, true);
+		httpclient.getParams().setParameter(CoreProtocolPNames.USE_EXPECT_CONTINUE, false);
+		HttpParams httpParams = httpclient.getParams();
+		HttpConnectionParams.setConnectionTimeout(httpParams, CONNECT_TIMEOUT);
+		HttpConnectionParams.setSoTimeout(httpParams, READ_TIMEOUT);
+		// UAが設定されないので必須
+		HttpProtocolParams.setUserAgent(httpParams, "Android");
+		HttpPost httpPost = new HttpPost(url);
+		if( cookies != null ){
+			for (String cookie : cookies) {
+				httpPost.addHeader("Cookie", cookie);
+			}
+		}
+		
+		try {
+			StringEntity reqEntity = new StringEntity(xmlData);
+			httpPost.setEntity(reqEntity);
+			httpPost.setHeader("Content-Type","application/xml; charset=UTF-8");
+			HttpResponse response = httpclient.execute(httpPost);
+			if (response != null) {
+				HttpEntity entity = response.getEntity();
+				if (entity != null) {
+					return entity.getContent();
+				}
+			}
+		} catch (Exception e) {
+			httpPost.abort();
+		}
+		return null;
+	}
+	
 	/**
 	 * 引数のURLから画像データを読み込んで返す
 	 * 
