@@ -545,7 +545,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 
 
 	private void showConfirmDialogToBack(){
-		if (Config.debuggable) {
+		if (Config.debuggable && overlay != null) {
 			overlay.disableMyLocation();
 		}
 		dialogToBack = new AlertDialog.Builder(this)
