@@ -31,11 +31,11 @@ public class DoCoMoAsyncTask extends BetterAsyncTask<Void, Void, DoCoMoLocationI
 		}
 		ResultInfo resultInfo = locationInfo.getResultInfo();
 		if( resultInfo == null ){
-			Log.e("DoCoMoAsyncTask", "resultInfo is null");
+			Log.i("DoCoMoAsyncTask", "resultInfo is null");
 			return;
 		}
 		if( resultInfo.isResultCodeOK() ){
-			Log.e("DoCoMoAsyncTask", "resultCode is not 2000");
+			Log.i("DoCoMoAsyncTask", "resultCode is not 2000");
 			delegate.receiveSuccessDoCoMoLocationInfo(locationInfo);
 		}
 		else{
