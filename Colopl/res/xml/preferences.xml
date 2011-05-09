@@ -20,4 +20,15 @@
 			/>
     </PreferenceCategory>
     
+    <PreferenceCategory
+    	android:key="prefs_docomospmode_category"
+    	    	android:title="@string/prefs_docomospmode">
+        <PreferenceScreen
+        	android:key="prefs_docomospmode"
+			android:title="@string/prefs_docomospmode_title"
+			android:summary="@string/prefs_docomospmode_message"
+			>
+		</PreferenceScreen>
+    </PreferenceCategory>
+    
 </PreferenceScreen>
