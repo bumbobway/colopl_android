@@ -15,14 +15,14 @@ import android.sax.StartElementListener;
 import android.util.Log;
 import android.util.Xml;
 
-public class LocationInfoHandler extends DefaultHandler {
+public class DoCoMoLocationInfoHandler extends DefaultHandler {
 	private static String TAG = "LocationInfoHandler";
 	
-	private LocationInfo result = null;
+	private DoCoMoLocationInfo result = null;
 	private ResultInfo resultInfo = null;
 	private Feature feature = null;
 
-	public LocationInfo parse(InputStream is) {
+	public DoCoMoLocationInfo parse(InputStream is) {
 		
 	    RootElement root = new RootElement("DDF");
 	    Element resultInfoEl = root.getChild("ResultInfo");
@@ -46,7 +46,7 @@ public class LocationInfoHandler extends DefaultHandler {
 	    root.setStartElementListener(new StartElementListener(){
 			@Override
 			public void start(Attributes attributes) {
-				result = new LocationInfo();
+				result = new DoCoMoLocationInfo();
 			}	    	
 	    });
 	    resultInfoEl.setStartElementListener(new StartElementListener(){

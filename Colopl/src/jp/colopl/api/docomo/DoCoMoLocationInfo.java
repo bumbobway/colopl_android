@@ -2,21 +2,21 @@ package jp.colopl.api.docomo;
 
 import java.util.ArrayList;
 
-public class LocationInfo {
+public class DoCoMoLocationInfo {
 
 	private ResultInfo resultInfo;
 	private ArrayList<Feature> featureList;
 	
-	public LocationInfo(ResultInfo resultInfo){
+	public DoCoMoLocationInfo(ResultInfo resultInfo){
 		this(resultInfo, new ArrayList<Feature>());
 	}
 
-	public LocationInfo(ResultInfo resultInfo, ArrayList<Feature> featureList){
+	public DoCoMoLocationInfo(ResultInfo resultInfo, ArrayList<Feature> featureList){
 		this.resultInfo = resultInfo;
 		this.featureList = featureList;
 	}
 	
-	public LocationInfo() {
+	public DoCoMoLocationInfo() {
 		this(new ResultInfo(), new ArrayList<Feature>());
 	}
 
@@ -30,6 +30,17 @@ public class LocationInfo {
 	
 	public ArrayList<Feature> getFeatureList(){
 		return featureList;
+	}
+	
+	public Feature getFeature(){
+		return getFeature(0);
+	}
+	
+	public Feature getFeature(int i){
+		if( featureList != null && i <= featureList.size() - 1){
+			return featureList.get(i);
+		}
+		return null;
 	}
 	
 	public String toString(){

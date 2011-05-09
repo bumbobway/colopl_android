@@ -21,6 +21,9 @@ public class DoCoMoAPI {
 								+ "<OptionProperty><AreaCode></AreaCode><AreaName></AreaName><Adr></Adr><AdrCode></AdrCode><PostCode></PostCode></OptionProperty>"
 								+ "</RequestParam></RequestInfo></DDF>";
 	
+	public static final String PSEUDO_NAME_AS_LOCATION_PROVIDER = "DoCoMoSPApi";
+	public static final float PSEUDO_ACCURACY = 250.0f;  // DoCoMo API は精度がないので便宜上精度を付ける必要がある
+	
 	public static final int RESULT_SUCCEEDED = 0;       // 2000 番台
 	public static final int RESULT_SERVICE_ERROR = 2;   // 3000 番台
 	public static final int RESULT_AUTHORIZE_ERROR = 3; // 4000 番台
@@ -52,7 +55,7 @@ public class DoCoMoAPI {
 	public static AlertDialog getDialogToOpenSPModeAuthorize(final Context context, final String url){
 		return new AlertDialog.Builder(context)
 		.setTitle( context.getString(R.string.need_spmode_authorize_title) )
-		.setMessage( context.getString(R.string.need_spmode_authorize_message) + "\n" + context.getString(R.string.need_spmode_how_to_authorize) )
+		.setMessage( context.getString(R.string.need_spmode_authorize_message) )
 		.setCancelable(true)
 		.setPositiveButton( context.getString(R.string.need_spmode_authorize_ok), new DialogInterface.OnClickListener() {
 			@Override
@@ -70,13 +73,13 @@ public class DoCoMoAPI {
 		return HTTP.postXML(DoCoMoAPI.ENTRY_POINT, DoCoMoAPI.getRequestXML() );
 	}
 	
-	public LocationInfo getLocationInfo(){
+	public DoCoMoLocationInfo getLocationInfo(){
 		InputStream is = post();
 		if( is == null ){
 			return null;
 		}
-		LocationInfoHandler handler = new LocationInfoHandler();
-		LocationInfo result = handler.parse(is);
+		DoCoMoLocationInfoHandler handler = new DoCoMoLocationInfoHandler();
+		DoCoMoLocationInfo result = handler.parse(is);
 		return result;
 	}
 	

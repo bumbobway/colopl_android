@@ -4,6 +4,12 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 import jp.colopl.R;
+import jp.colopl.api.docomo.DoCoMoAPI;
+import jp.colopl.api.docomo.DoCoMoAsyncTask;
+import jp.colopl.api.docomo.DoCoMoAsyncTaskDelegate;
+import jp.colopl.api.docomo.DoCoMoLocationInfo;
+import jp.colopl.api.docomo.Feature;
+import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
 import jp.colopl.overlay.PinItemizedOverlay;
 import jp.colopl.util.LocationUtil;
@@ -17,6 +23,8 @@ import android.content.IntentFilter;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
+import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.provider.Settings;
@@ -38,13 +46,14 @@ import com.google.android.maps.MapController;
 import com.google.android.maps.MapView;
 import com.google.android.maps.MyLocationOverlay;
 
-public class LocationConfirmActivity extends MapActivity implements OnClickListener {
+public class LocationConfirmActivity extends MapActivity implements OnClickListener, DoCoMoAsyncTaskDelegate {
 
 	static final String EXTRAS_KEY_LOCATION = "location";
 	static final int DEFAULT_MAP_ZOOM_LEVEL = 18;
 	static final int DELAY_TO_RELEASE_WAKELOCK = 5; // seconds
 	static private final int TIMER_COUNT_TO_FIRST_LOCATION = 120; // seconds
 	static private final int MESSAGE_CHANGE_INTERVAL = 10;
+	static private final int TIME_TO_GET_LOCATION = 60; //seconds
 
 	private static final double LAT_WHEN_NO_LOCATION = 40.177751;
 	private static final double LON_WHEN_NO_LOCATION = 137.702637;
@@ -66,7 +75,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private int timerCounter = 0;
 
 	private TextView leftTimeView;
-	private int timeToGetLocation = 60;
+	private int timeToGetLocation = TIME_TO_GET_LOCATION;
 	private int timerInterval = 5; // sec
 	private Location locationToRegister = null;
 	private boolean isReceiverRegistered = false;
@@ -80,6 +89,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	
 	private AlertDialog dialogToBack;
 	
+	private DoCoMoLocationInfo docomoLocationInfo = null;
+	private DoCoMoAsyncTask docomoAsyncTask = null;
+	private String urlForAuthorizeDoCoMoAPI = null;
+
 	protected Config getConfig() {
 		return config;
 	}
@@ -97,30 +110,36 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 				Log.d("LocationConfirmActivity", "onReceive: no Accuracy");
 				return;
 			}
-			if( locationToRegister == null ){
-				locationToRegister = location;
-				updateLocationOnMap(locationToRegister);
-				updateViewToShowMap();
-				showLeftTime(timeToGetLocation);
-				startLeftTimeCountdownTimer();
-				showLocationRegisterMessage();
-			}
-			else if( ! locationToRegister.hasAccuracy() || location.getAccuracy() < locationToRegister.getAccuracy() ){
-				Log.d("LocationConfirmActivity", "onReceive: update location");
-				locationToRegister = location;
-				updateLocationOnMap(locationToRegister);
-				overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
-				if( hasEnoughAccuracy() ){
-					stopLocationReceiver(false);
-					releaseWakeLockWithDelay(DELAY_TO_RELEASE_WAKELOCK);
-					showGotLocationWithEnoughAccuracy();
-					if( config.isAutoRegisterSettingON() ){
-						finishToRegisterLocation();
-					}
+			updateMap(location);
+		}
+	};
+	
+	private void updateMap(Location location){
+		if( locationToRegister == null ){
+			locationToRegister = location;
+			updateLocationOnMap(locationToRegister);
+			overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
+			updateViewToShowMap();
+			showLeftTime(timeToGetLocation);
+			startLeftTimeCountdownTimer();
+			showLocationRegisterMessage();
+		}
+		else if( ! locationToRegister.hasAccuracy() || location.getAccuracy() < locationToRegister.getAccuracy() ){
+			Log.d("LocationConfirmActivity", "updateMap: update location");
+			locationToRegister = location;
+			updateLocationOnMap(locationToRegister);
+			overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
+			if( hasEnoughAccuracy() ){
+				stopLocationReceiver(false);
+				releaseWakeLockWithDelay(DELAY_TO_RELEASE_WAKELOCK);
+				showGotLocationWithEnoughAccuracy();
+				if( config.isAutoRegisterSettingON() ){
+					finishToRegisterLocation();
 				}
 			}
 		}
-	};
+	}
+	
 
 	// isReceiverRegistered を排他制御したいので synchronized
 	synchronized private void registerLocationReceiver(){ 
@@ -193,12 +212,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 						releaseWakeLockWithDelay(DELAY_TO_RELEASE_WAKELOCK);
 						dismissAlertDialogToBackIfShowing();
 						String[] wording = getConfig().getLocationSettingWording();
-						AlertDialog alert = new AlertDialog.Builder( LocationConfirmActivity.this)
+						AlertDialog.Builder builder = new AlertDialog.Builder( LocationConfirmActivity.this)
 								.setTitle( getString(R.string.location_error_title))
-								.setMessage(
-										(wording == null)
-											? getString(R.string.cannot_get_location)
-											: String.format(getString(R.string.cannot_get_location2), wording[0] ))
 								.setIcon(R.drawable.error_dog)
 								.setCancelable(true)
 								.setPositiveButton(
@@ -210,32 +225,52 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 											startLocationReceiver();
 											showLocationWaitingInfo();
 										}
-									})
+									});
+						if( urlForAuthorizeDoCoMoAPI != null ){
+							builder.setMessage( R.string.cannot_get_location3 )
 								.setNeutralButton(
-									R.string.location_settings,
-									new DialogInterface.OnClickListener() {
-										@Override
-										public void onClick( DialogInterface dialog, int whichButton) {
-											dialog.dismiss();
-											startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
-										}
-									})
-								.setNegativeButton(
-									R.string.cancel,
-									new DialogInterface.OnClickListener() {
-										@Override
-										public void onClick( DialogInterface dialog, int whichButton) {
-											dialog.dismiss();
-											setResult(RESULT_CANCELED);
-											finish();
-										}
-									})
-								.create();
-							alert.show();
-						} else {
-							showLeftTimeForFirstLocation( timerCounter );
-							timerCounter -= MESSAGE_CHANGE_INTERVAL;
+										R.string.goto_sp_mode_site,
+										new DialogInterface.OnClickListener() {
+											@Override
+											public void onClick( DialogInterface dialog, int whichButton) {
+												dialog.dismiss();
+												startActivity(new Intent( Intent.ACTION_VIEW, Uri.parse( urlForAuthorizeDoCoMoAPI )));
+												clearDoCoMoLocationInfo();
+											}
+										});
 						}
+						else{
+							builder.setMessage(
+									(wording == null)
+										? getString(R.string.cannot_get_location)
+										: String.format(getString(R.string.cannot_get_location2), wording[0] ))
+								.setNeutralButton(
+										R.string.location_settings,
+										new DialogInterface.OnClickListener() {
+											@Override
+											public void onClick( DialogInterface dialog, int whichButton) {
+												dialog.dismiss();
+												startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+											}
+										});
+						}
+						AlertDialog alert = builder.setNegativeButton(
+							R.string.cancel,
+							new DialogInterface.OnClickListener() {
+								@Override
+								public void onClick( DialogInterface dialog, int whichButton) {
+									dialog.dismiss();
+									setResult(RESULT_CANCELED);
+									finish();
+								}
+							})
+							.create();
+						alert.show();
+						
+					} else {
+						showLeftTimeForFirstLocation( timerCounter );
+						timerCounter -= MESSAGE_CHANGE_INTERVAL;
+					}
 				}
 			});
 		}
@@ -388,16 +423,23 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			stopLocationReceiver(true);
 			showGotLocationWithEnoughAccuracy();
 		}
-		else if ( isFirstOnStart ){
-			isFirstOnStart = false;
-			registerLocationReceiver();
-		}
-		else if( locationToRegister == null ){
-			updateViewForNonLocation();
-			startLocationReceiver();
-		}
-		else if( !hasEnoughAccuracy() && timeToGetLocation > 0 ){
-			startLocationReceiver();
+		else {
+			if( docomoLocationInfo == null ){
+				requestDoCoMoLocationInfo();
+			}
+			if ( isFirstOnStart ){
+				isFirstOnStart = false;
+				registerLocationReceiver();
+			}
+			else if( locationToRegister == null ){
+				updateViewForNonLocation();
+				startLocationReceiver();
+			}
+			else if( !hasEnoughAccuracy() && timeToGetLocation > 0 ){
+				// todo update text
+				showLeftTime(timeToGetLocation);
+				startLocationReceiver();
+			}
 		}
 
 	}
@@ -407,6 +449,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		super.onStop();
 		Log.d("LocationConfirmActivity", "onStop");
 		stopLocationReceiver(true);
+		cleanDoCoMoAsyncTask();
 	}
 	
 	@Override
@@ -435,6 +478,23 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			startLeftTimeCountdownTimer();
 		}
 		
+	}
+	
+	private void requestDoCoMoLocationInfo() {
+		if( !DoCoMoAPI.isAvailableDoCoMoAPI( (ColoplApplication) getApplicationContext() ) ){
+			return;
+		}
+		cleanDoCoMoAsyncTask();
+		docomoAsyncTask = new DoCoMoAsyncTask(getApplicationContext());
+		docomoAsyncTask.setDelegate(this);
+		docomoAsyncTask.execute();
+	}
+	
+	private void cleanDoCoMoAsyncTask(){
+		if( docomoAsyncTask != null ){
+			docomoAsyncTask.cancel(true);
+			docomoAsyncTask.setDelegate(null);
+		}
 	}
 	
 	private void setLocationText(Location location) {
@@ -603,6 +663,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 					public void run() {
 						if( timeToGetLocation <= 0){
 							showLocationTimerStop();
+							if( urlForAuthorizeDoCoMoAPI != null && !hasGPSLocation() ){
+								// SP モードの同意がまだかつ、GPS で位置が取れなかった
+								showDialogToDoCoMoSpAPION();
+							}
 						}
 						else{
 							showLeftTime( timeToGetLocation );
@@ -612,7 +676,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			}
 		}, millSecTimerInterval, millSecTimerInterval);
 	}
-	
+
 	private void stopTimer(){
 		if( timer == null ){
 			return;
@@ -642,6 +706,13 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		leftTimeView.setText( Html.fromHtml( String.format( getString(R.string.show_left_time), leftTime) ));
 	}
 	
+	private boolean hasGPSLocation(){
+		if( locationToRegister == null || locationToRegister.getProvider() != LocationManager.GPS_PROVIDER ){
+			return false;
+		}
+		return true;
+	}
+	
 	private int getHintStringId(){
 		return !((ColoplApplication) getApplication()).isNetworkLocationEnabled()
 				? R.string.please_network_on
@@ -669,5 +740,62 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 				Html.fromHtml( String.format( getString(R.string.message_to_register_location), config.isAutoRegisterSettingON() ? "する" : "しない" ) )
 			);		
 	}
+
+	private void clearDoCoMoLocationInfo(){
+		urlForAuthorizeDoCoMoAPI = null;
+		docomoLocationInfo = null;
+	}
 	
+	@Override
+	public void receiveSuccessDoCoMoLocationInfo(DoCoMoLocationInfo docomoLocationInfo) {
+		Log.d("LocationConfirmActivity", "receiveSuccessDoCoMoLocationInfo");
+		this.docomoLocationInfo = docomoLocationInfo;
+		Feature feature = docomoLocationInfo.getFeature();
+		Location location = feature.getLocation();
+		updateMap(location);
+	}
+
+	@Override
+	public void receiveErrorDoCoMoLocationInfo(DoCoMoLocationInfo docomoLocationInfo) {
+		this.docomoLocationInfo = docomoLocationInfo;
+		ResultInfo resultInfo = docomoLocationInfo.getResultInfo();
+		if( resultInfo.isNeedToAuthroize() ){
+			urlForAuthorizeDoCoMoAPI = resultInfo.getErrorMessage();
+		}
+		// isNeedToAuthorize 以外のエラーの時はなにもしない
+	}
+	
+	protected void showDialogToDoCoMoSpAPION() {
+		if( urlForAuthorizeDoCoMoAPI == null ){
+			return;
+		}
+		dismissAlertDialogToBackIfShowing();
+		AlertDialog alert = new AlertDialog.Builder(this)
+				.setTitle( getString(R.string.docomo_apion_title))
+				.setMessage( getString(R.string.docomo_apion_message) )
+				.setIcon(R.drawable.error_dog)
+				.setCancelable(true)
+				.setPositiveButton(
+					R.string.goto_sp_mode_site,
+					new DialogInterface.OnClickListener() {
+						@Override
+						public void onClick( DialogInterface dialog, int whichButton) {
+							dialog.dismiss();
+							startActivity(new Intent( Intent.ACTION_VIEW, Uri.parse( urlForAuthorizeDoCoMoAPI ) ));
+							clearDoCoMoLocationInfo();
+							timeToGetLocation = TIME_TO_GET_LOCATION; // onStart で位置取得処理を再開するためにタイマカウンタを元に戻す
+						}
+					})
+				.setNegativeButton(
+					R.string.cancel,
+					new DialogInterface.OnClickListener() {
+						@Override
+						public void onClick( DialogInterface dialog, int whichButton) {
+							dialog.dismiss();
+						}
+					})
+				.create();
+			alert.show();
+	}
+
 }

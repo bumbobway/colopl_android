@@ -1,7 +1,7 @@
 package jp.colopl;
 
 import jp.colopl.api.docomo.DoCoMoAPI;
-import jp.colopl.api.docomo.LocationInfo;
+import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
@@ -30,7 +30,8 @@ import android.widget.ImageView;
 public class StartActivity extends ColoplActivity implements Runnable {
 
 	private int versionCode;
-
+	private boolean isFirstLaunch = true;
+	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
@@ -83,6 +84,8 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			} catch (Exception e) {
 			}
 		}
+
+		isFirstLaunch = ((ColoplApplication) getApplicationContext()).isFirstLaunch();
 
 		// サーバーから設定情報の取得
 		JSONObject settings = null;
@@ -148,9 +151,9 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	private boolean checkDoCoMoAPIIsAvailable(Intent intent){
 		
 		ColoplApplication app = (ColoplApplication) getApplicationContext();
-		
+		Log.d("----", "isFirstLaunch() = "+ isFirstLaunch );
 		// DOCOMO 端末かつ、Wifi 接続ではない、かつ、初回起動ではない場合のみ SP モードの利用可否確認を行う
-		if( app.isFirstLaunch() || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
+		if( isFirstLaunch || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
 			return false;
 		}
 		
@@ -159,7 +162,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		// すでにSPモードの位置情報利用が承認済みなら何もしない
 		// 未承認ならダイアログを出して SP モードのサイトへ誘導する
 		DoCoMoAPI docomoAPI = new DoCoMoAPI();
-		LocationInfo result = docomoAPI.getLocationInfo();
+		DoCoMoLocationInfo result = docomoAPI.getLocationInfo();
 		ResultInfo resultInfo = (result == null) ? null : result.getResultInfo();
 		
 		if( resultInfo == null || ! resultInfo.isNeedToAuthroize() ) { // 何らかのエラー もしくは すでに承認済みの場合

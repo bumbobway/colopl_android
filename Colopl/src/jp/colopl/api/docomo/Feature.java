@@ -1,5 +1,7 @@
 package jp.colopl.api.docomo;
 
+import android.location.Location;
+
 public class Feature {
 	private double latitude;
 	private double longitude;
@@ -37,6 +39,18 @@ public class Feature {
 	}
 	public void setPostCode(String postCode){
 		this.postCode = postCode;
+	}
+	
+	public Location getLocation(){
+		double latitude = getLatitude();
+		double longitude = getLongitude();
+		long time = getTime();
+		Location location = new Location(DoCoMoAPI.PSEUDO_NAME_AS_LOCATION_PROVIDER);
+		location.setLatitude(latitude);
+		location.setLongitude(longitude);
+		location.setTime(time);
+		location.setAccuracy(DoCoMoAPI.PSEUDO_ACCURACY);
+		return location;
 	}
 	
 	public double getLatitude(){
