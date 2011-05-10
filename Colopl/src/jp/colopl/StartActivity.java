@@ -21,6 +21,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 
@@ -156,9 +157,11 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		if( isFirstLaunch || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
 			return false;
 		}
-		
-		boolean startMainActivityFromHandler = false;
 
+		if( ! getConfig().getShowDialogForDoCoMoAPI() ){ // 前回起動時に「次からは表示しない」にチェックが入れられている
+			return false;
+		}
+		
 		// すでにSPモードの位置情報利用が承認済みなら何もしない
 		// 未承認ならダイアログを出して SP モードのサイトへ誘導する
 		DoCoMoAPI docomoAPI = new DoCoMoAPI();
@@ -169,16 +172,16 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			return false;
 		}
 
-		startMainActivityFromHandler = true;
 		final String url = resultInfo.getErrorMessage();
         handler.post(new RunnableToShowSPModeDialog(intent, url));
 
-		return startMainActivityFromHandler;
+		return true;
 	}
 
-	private class RunnableToShowSPModeDialog implements Runnable, DialogInterface.OnDismissListener, DialogInterface.OnCancelListener{
+	private class RunnableToShowSPModeDialog implements Runnable, DialogInterface.OnClickListener, DialogInterface.OnDismissListener{
 		private Intent intentToMainActivity;
 		private String authorizeUrl;
+		private CheckBox notShowAgain;
 		public RunnableToShowSPModeDialog(Intent intent, String url){
 			intentToMainActivity = intent;
 			authorizeUrl = url;
@@ -187,10 +190,28 @@ public class StartActivity extends ColoplActivity implements Runnable {
 
     	@Override
 		public void run() {
-            AlertDialog alertDialog = DoCoMoAPI.getDialogToOpenSPModeAuthorize((Context)StartActivity.this, authorizeUrl);
+    		LayoutInflater factory = LayoutInflater.from(StartActivity.this);
+            final View dialogView = factory.inflate(R.layout.alert_dialog_docomo_api, null);
+            notShowAgain = (CheckBox) dialogView.findViewById(R.id.not_show_again);
+    		AlertDialog alertDialog = new AlertDialog.Builder(StartActivity.this)
+    			.setIcon(R.drawable.spacedog)
+    			.setView(dialogView)
+    			.setTitle( getString(R.string.need_spmode_authorize_title) )
+    			.setCancelable(true)
+    			.setPositiveButton( getString(R.string.need_spmode_authorize_ok), this )
+    			.setNegativeButton( R.string.need_spmode_authorize_cancel, this )
+    			.create();
             alertDialog.setOnDismissListener(this);
-            alertDialog.setOnCancelListener(this);
             alertDialog.show();
+		}
+
+    	@Override
+		public void onClick( DialogInterface dialog, int whichButton) {
+			getConfig().setShowDialogForDoCoMoAPI(!notShowAgain.isChecked());
+			if( whichButton == DialogInterface.BUTTON_POSITIVE ){
+				Intent intent = new Intent( Intent.ACTION_VIEW, Uri.parse( authorizeUrl != null ? authorizeUrl : "" ) );
+				startActivity(intent);
+			}
 		}
 
 		@Override
@@ -198,11 +219,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			startActivityAndFinish();
 		}
 		
-		@Override
-		public void onCancel(DialogInterface dialog) {
-			startActivityAndFinish();
-		}
-
 		private void startActivityAndFinish(){
 			if( isAlreadyFinished ){
 				return;
@@ -297,4 +313,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		String carrier = Build.BRAND;
 		return carrier.equals("KDDI");
 	}
+	
+
 }

@@ -2,14 +2,7 @@ package jp.colopl.api.docomo;
 
 import java.io.InputStream;
 
-import android.app.AlertDialog;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.net.Uri;
-
 import jp.colopl.ColoplApplication;
-import jp.colopl.R;
 import jp.colopl.util.HTTP;
 
 public class DoCoMoAPI {
@@ -51,24 +44,6 @@ public class DoCoMoAPI {
 	
 	public static boolean isAvailableDoCoMoAPI(ColoplApplication app){
 		return app.isCarrierDoCoMo() && app.isMobileConnectivity();
-	}
-	
-	public static AlertDialog getDialogToOpenSPModeAuthorize(final Context context, final String url){
-		return new AlertDialog.Builder(context)
-		.setIcon(R.drawable.spacedog)
-		.setTitle( context.getString(R.string.need_spmode_authorize_title) )
-		.setMessage( context.getString(R.string.need_spmode_authorize_message) )
-		.setCancelable(true)
-		.setPositiveButton( context.getString(R.string.need_spmode_authorize_ok), new DialogInterface.OnClickListener() {
-			@Override
-			public void onClick( DialogInterface dialog, int whichButton) {
-				Intent intent = new Intent( Intent.ACTION_VIEW, Uri.parse( url != null ? url : "" ) );
-				context.startActivity(intent);
-				dialog.dismiss();
-			}
-		})
-		.setNegativeButton( R.string.need_spmode_authorize_cancel, null )
-		.create();
 	}
 	
 	public InputStream post(){

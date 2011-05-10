@@ -78,4 +78,6 @@
 	<string name="docomo_apion_title">基地局の位置情報を利用できます</string>
 	<string name="docomo_apion_message">位置情報の取得を一定時間行いました。spモードの位置情報を使うともっと早く位置情報を取得できます。spモードのページで位置情報の利用に同意してください。</string>
 	<string name="goto_sp_mode_site">spモードへ</string>
+	
+	<string name="not_show_again_text">次からは表示しない</string>
 </resources>
