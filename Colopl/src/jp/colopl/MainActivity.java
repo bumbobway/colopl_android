@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
@@ -218,8 +219,7 @@ public class MainActivity extends ColoplActivity implements
 
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
-			setCookie(getConfig().getCookieDomain(), getConfig()
-					.getAndroidTokenCookieName(), getConfig().generateToken());
+			setAuthenticationCookies();
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
 				checkinUrl = getConfig().getUrlOfSingleCheckInPost()
@@ -358,10 +358,7 @@ public class MainActivity extends ColoplActivity implements
 		// この設定がないとJavascriptのAlertやConfirmが表示できない
 		webView.setWebChromeClient(new WebChromeClient());
 		String mainUrl = getIntent().getStringExtra("url");
-		String cookieDomain = getConfig().getCookieDomain();
-		String androidTokenCookieName = getConfig().getAndroidTokenCookieName();
-		String generateToken = getConfig().generateToken();
-		setCookie(cookieDomain, androidTokenCookieName, generateToken);
+		setAuthenticationCookies();
 		webView.loadUrl(mainUrl);
 
 		// initialize the droid-fu cache
@@ -390,8 +387,7 @@ public class MainActivity extends ColoplActivity implements
 	@Override
 	public void onClick(View v) {
 		// 10分以上放置すると対応してませんページに飛ばされるので。
-		setCookie(getConfig().getCookieDomain(), getConfig()
-				.getAndroidTokenCookieName(), getConfig().generateToken());
+		setAuthenticationCookies();
 		switch (v.getId()) {
 		case R.id.button_reload_error:
 			switchState(AppState.LOADING);
@@ -464,8 +460,7 @@ public class MainActivity extends ColoplActivity implements
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
 		// 10分以上放置すると対応してませんページに飛ばされるので。
-		setCookie(getConfig().getCookieDomain(), getConfig()
-				.getAndroidTokenCookieName(), getConfig().generateToken());
+		setAuthenticationCookies();
 		switch (item.getItemId()) {
 		case MENU_ID_PREFERENCE_MENU:
 			startActivity(new Intent(this, ColoplPreferenceActivity.class));
@@ -720,10 +715,7 @@ public class MainActivity extends ColoplActivity implements
 							@Override
 							public void onClick(DialogInterface dialog,
 									int whichButton) {
-								setCookie(
-										getConfig().getCookieDomain(),
-										getConfig().getAndroidTokenCookieName(),
-										getConfig().generateToken());
+								setAuthenticationCookies();
 								dialog.dismiss();
 								webView.reload();
 							}
@@ -861,4 +853,18 @@ public class MainActivity extends ColoplActivity implements
 		}
 	}
 
+	private void setAuthenticationCookies() {
+		setCookie(getConfig().getCookieDomain(), getConfig()
+				.getAndroidTokenCookieName(), getConfig().generateToken());
+		if (Config.debuggable) {
+			long currentTime = System.currentTimeMillis();
+			try {
+				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+				setCookie(getConfig().getCookieDomain(), "_dyhsiuj", value);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			setCookie(getConfig().getCookieDomain(), "_yomr", String.valueOf(currentTime));
+		}
+	}
 }
