@@ -55,6 +55,7 @@ public class DoCoMoAPI {
 	
 	public static AlertDialog getDialogToOpenSPModeAuthorize(final Context context, final String url){
 		return new AlertDialog.Builder(context)
+		.setIcon(R.drawable.spacedog)
 		.setTitle( context.getString(R.string.need_spmode_authorize_title) )
 		.setMessage( context.getString(R.string.need_spmode_authorize_message) )
 		.setCancelable(true)

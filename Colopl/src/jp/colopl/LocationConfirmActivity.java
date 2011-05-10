@@ -773,7 +773,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		AlertDialog alert = new AlertDialog.Builder(this)
 				.setTitle( getString(R.string.docomo_apion_title))
 				.setMessage( getString(R.string.docomo_apion_message) )
-				.setIcon(R.drawable.error_dog)
+				.setIcon(R.drawable.spacedog)
 				.setCancelable(true)
 				.setPositiveButton(
 					R.string.goto_sp_mode_site,
