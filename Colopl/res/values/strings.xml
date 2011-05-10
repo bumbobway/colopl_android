@@ -70,14 +70,14 @@
 	<string name="word_setting_gps1">GPS 機能を使用</string>
 	<string name="word_setting_gps2">GPS 機能</string>
 	
-	<string name="need_spmode_authorize_title">spモードの位置情報を利用できます</string>
-	<string name="need_spmode_authorize_message">位置登録の際にspモードが提供する機能を利用して、位置情報をより早く取得できるようになりました。\nspモードのページで位置情報の利用に同意してください。</string>
-	<string name="need_spmode_authorize_ok">spモードへ</string>
+	<string name="need_spmode_authorize_title">位置情報を取得しやすくなりました</string>
+	<string name="need_spmode_authorize_message">NTTドコモのspモードが提供する機能を利用することで、地下街や建物の中などでも位置情報を以前に比べてより取得しやすく、より早く取得できるようになりました。\nspモードのページで位置情報の利用に同意して、ぜひご利用ください。</string>
+	<string name="need_spmode_authorize_ok">spモードのサイトへ行く</string>
 	<string name="need_spmode_authorize_cancel">設定しない</string>
 
 	<string name="docomo_apion_title">基地局の位置情報を利用できます</string>
 	<string name="docomo_apion_message">位置情報の取得を一定時間行いました。spモードの位置情報を使うともっと早く位置情報を取得できます。spモードのページで位置情報の利用に同意してください。</string>
-	<string name="goto_sp_mode_site">spモードへ</string>
+	<string name="goto_sp_mode_site">spモードのサイトへ</string>
 	
 	<string name="not_show_again_text">次からは表示しない</string>
 </resources>
