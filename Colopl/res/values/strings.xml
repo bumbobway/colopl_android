@@ -70,8 +70,8 @@
 	<string name="word_setting_gps1">GPS 機能を使用</string>
 	<string name="word_setting_gps2">GPS 機能</string>
 	
-	<string name="need_spmode_authorize_title">基地局の位置情報を利用できるようになりました</string>
-	<string name="need_spmode_authorize_message">位置登録の際にspモードの位置情報を利用して、より早く位置情報を取得できるようになりました。\nspモードのページで位置情報の利用に同意してください。</string>
+	<string name="need_spmode_authorize_title">spモードの位置情報を利用できます</string>
+	<string name="need_spmode_authorize_message">位置登録の際にspモードが提供する機能を利用して、位置情報をより早く取得できるようになりました。\nspモードのページで位置情報の利用に同意してください。</string>
 	<string name="need_spmode_authorize_ok">spモードへ</string>
 	<string name="need_spmode_authorize_cancel">設定しない</string>
 
