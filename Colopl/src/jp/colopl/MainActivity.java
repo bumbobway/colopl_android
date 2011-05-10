@@ -531,6 +531,16 @@ public class MainActivity extends ColoplActivity implements
 				List<String> cookies = new ArrayList<String>();
 				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
 				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+				if (Config.debuggable) {
+					long currentTime = System.currentTimeMillis();
+					try {
+						String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+						cookies.add("_dyhsiuj" + "=" + value);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+				}
 				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 				postData.add(new BasicNameValuePair("location", locations));
 				final String response = HTTP.post(checkinUrl, postData, cookies);
