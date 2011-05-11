@@ -1,5 +1,7 @@
 package jp.colopl.util;
 
+import java.security.MessageDigest;
+
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
 
@@ -16,6 +18,19 @@ public class Crypto {
 	/* SecretKeySpecの取得 */
 	public native static Object getKeySpec();
 
+	/**
+	 * 引数の文字列をMD５ハッシュ化
+	 * 
+	 * @param text
+	 *            暗号化したい文字列
+	 * @return 暗号化された文字列
+	 */
+	public static String encryptMD5(String text) throws Exception {
+		MessageDigest diget = MessageDigest.getInstance("MD5");
+		diget.update(text.getBytes());
+		return getHexString(diget.digest());
+	}
+	
 	/**
 	 * 引数の文字列を暗号化
 	 * 
