@@ -89,22 +89,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	@Override
 	public void onLocationChanged(Location location) {
 
-		boolean updateLocation = false;
 		Log.d("ColoplApplication", "onLocationChanged = " + location.toString() );
-		// ひとつ目の位置情報と、以降は精度が良くなったときのみ locations に入れる
-		if( locations.size() == 0 ){
-			updateLocation = true;
-			if( location.hasAccuracy() ){
-				maxAccuracy = location.getAccuracy();
-			}
-		}
-		else if( location.hasAccuracy() ){
-			float nowAccuracy = location.getAccuracy();
-			if( nowAccuracy < maxAccuracy ){
-				updateLocation = true;
-				maxAccuracy = nowAccuracy;
-			}
-		}
+		boolean updateLocation = updateLocation(location);
 		
 		if( updateLocation ){
 			Log.d("ColoplApplication", location.toString() );
@@ -113,6 +99,25 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			intent.putExtra("location", location);
 			sendBroadcast(intent);
 		}
+	}
+
+	private boolean updateLocation(Location location){
+		boolean update = false;
+		// ひとつ目の位置情報と、以降は精度が良くなったときのみ locations に入れる
+		if( locations.size() == 0 ){
+			update = true;
+			if( location.hasAccuracy() ){
+				maxAccuracy = location.getAccuracy();
+			}
+		}
+		else if( location.hasAccuracy() ){
+			float nowAccuracy = location.getAccuracy();
+			if( nowAccuracy < maxAccuracy ){
+				update = true;
+				maxAccuracy = nowAccuracy;
+			}
+		}
+		return update;
 	}
 
 	@Override

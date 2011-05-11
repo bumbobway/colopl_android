@@ -102,7 +102,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		public void onReceive(Context context, Intent intent) {
 			Location location = intent.getParcelableExtra("location");
 			Log.d("LocationConfirmActivity", "onReceive");
-			if ((System.currentTimeMillis() - location.getTime()) > 5000) {
+			boolean isDoCoMOAPILocation = location.getProvider().equals(DoCoMoAPI.PSEUDO_NAME_AS_LOCATION_PROVIDER);
+			long threshold = isDoCoMOAPILocation ? 15000 : 5000; // ドコモAPI の位置情報の時は API の通信にかかる時間を見越して少し余裕を持たせる
+			if ((System.currentTimeMillis() - location.getTime()) > threshold) {
 				Log.d("LocationConfirmActivity", "onReceive: time is old");
 				return;
 			}
@@ -752,7 +754,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		this.docomoLocationInfo = docomoLocationInfo;
 		Feature feature = docomoLocationInfo.getFeature();
 		Location location = feature.getLocation();
-		updateMap(location);
+		((ColoplApplication) getApplicationContext()).onLocationChanged(location); // LocationManager から位置が取れた時と同じ処理をする。
 	}
 
 	@Override
