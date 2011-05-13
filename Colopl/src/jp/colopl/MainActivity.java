@@ -20,6 +20,7 @@ import org.json.JSONObject;
 
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -46,6 +47,7 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import com.github.droidfu.concurrent.BetterAsyncTask;
 import com.github.droidfu.imageloader.ImageLoader;
 
 /**
@@ -207,6 +209,13 @@ public class MainActivity extends ColoplActivity implements
 	
 	private class ColoplWebViewClient extends WebViewClient {
 
+		Context thisContext_;
+		
+		public ColoplWebViewClient(Context context) {
+			super();
+			thisContext_ = context;
+		}
+
 		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
@@ -252,24 +261,54 @@ public class MainActivity extends ColoplActivity implements
 			}
 		}
 
+		private class PageFinishedTask extends BetterAsyncTask<Void, Void, Boolean> {
+
+			public PageFinishedTask(Context context) {
+				super(context);
+			}
+
+			@Override
+			protected Boolean doCheckedInBackground(Context context,
+					Void... params) throws Exception {
+				// 認証クッキーの取得
+				String cookie = getCookie(getConfig().getCookieDomain(),
+						getConfig().getSession().getName());
+				if (cookie != null) {
+					getConfig().getSession().setSid(cookie);
+				}
+				return true;
+			}
+
+			@Override
+			protected void handleError(Context context, Exception error) {
+				alwaysRun(context);
+			}
+
+			@Override
+			protected void after(Context context, Boolean result) {
+				alwaysRun(context);
+			}
+			
+			private void alwaysRun(Context context) {
+				if (context == thisContext_) { 
+					// toggleMenu関数があるかどうか判定関数実行
+					WebView view = (WebView) findViewById(R.id.webview);
+					view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
+					view.loadUrl("javascript:android.setTitle(document.title)");
+				}		
+			}
+		}		
+		
 		@Override
 		public void onPageFinished(WebView view, String url) {
 			super.onPageFinished(view, url);
-			// 認証クッキーの取得
-			String cookie = getCookie(getConfig().getCookieDomain(),
-					getConfig().getSession().getName());
-			if (cookie != null) {
-				getConfig().getSession().setSid(cookie);
-			}
-
-			switchState(AppState.LOADED);
-			// toggleMenu関数があるかどうか判定関数実行
-			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
-			view.loadUrl("javascript:android.setTitle(document.title)");
+			PageFinishedTask asyncTask = new PageFinishedTask(thisContext_);
+			asyncTask.disableDialog();
+			asyncTask.execute();
 			if (Config.debuggable) {
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
-
+			switchState(AppState.LOADED);
 		}
 
 		@Override
@@ -279,6 +318,37 @@ public class MainActivity extends ColoplActivity implements
 			if (errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
 			}
+		}
+	}
+	
+	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
+
+		public LoadApplicationsTask(Context context) {
+			super(context);
+		}
+
+		@Override
+		protected Boolean doCheckedInBackground(Context context,
+				String... urls) throws Exception {
+			
+			// 1秒 = 100ms * 10
+			final int times = 10;
+			boolean updatedAppConfig = false;
+			for (int i = 0; i < times; i++) {
+				updatedAppConfig = getAppConfig().updateConfig(urls[0]);
+				if (updatedAppConfig)
+					break;
+				Thread.sleep(100);
+			}
+			return updatedAppConfig;
+		}
+
+		@Override
+		protected void handleError(Context context, Exception error) {
+		}
+
+		@Override
+		protected void after(Context context, Boolean result) {			
 		}
 	}
 
@@ -325,26 +395,16 @@ public class MainActivity extends ColoplActivity implements
 		
 		// アプリ一覧の取得
 		String urlOfApplicationsUrl = getConfig().getUrlOfApplicationsUrl();
-		final int times = 3;
-		boolean updatedAppConfig = false;
-		for (int i = 0; i < times; i++) {
-			updatedAppConfig = getAppConfig()
-					.updateConfig(urlOfApplicationsUrl);
-			if (updatedAppConfig)
-				break;
-			try {
-				Thread.sleep(500);
-			} catch (Exception e) {
-				Log.e("MainActivity.OnCreate()", "Failed to update AppConfig");
-			}
-		}
-
+		LoadApplicationsTask asyncTask = new LoadApplicationsTask(this);
+		asyncTask.disableDialog();
+		asyncTask.execute(urlOfApplicationsUrl);
+		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
-		webView.setWebViewClient(new ColoplWebViewClient());
+		webView.setWebViewClient(new ColoplWebViewClient(this));
 		webView.setOnTouchListener(new View.OnTouchListener() {
 			public boolean onTouch(View v, MotionEvent event) {
 				return (isAppPickerVisible() && event.getAction() == MotionEvent.ACTION_MOVE);
