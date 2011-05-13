@@ -30,6 +30,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
@@ -42,6 +43,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -865,6 +867,13 @@ public class MainActivity extends ColoplActivity implements
 			startLocationMeasurement();
 		}
 		isResultOKBackFromLocationConfirmActivity = false;
+		
+		ColoplApplication application = ((ColoplApplication) getApplicationContext());
+		String docomoSPUrl = application.getUrlOfShowSPModeDialog();
+		if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){
+			handler.post(new RunnableToShowSPModeDialog(docomoSPUrl) );
+			application.setUrlOfShowSPModeDialog(null);
+		}
 	}
 
 	@Override
@@ -929,4 +938,39 @@ public class MainActivity extends ColoplActivity implements
 			setCookie(getConfig().getCookieDomain(), "_yomr", String.valueOf(currentTime));
 		}
 	}
+	
+	private class RunnableToShowSPModeDialog implements Runnable, DialogInterface.OnClickListener{
+		private String authorizeUrl;
+		private CheckBox notShowAgain;
+		public RunnableToShowSPModeDialog(String url){
+			authorizeUrl = url;
+		}
+
+    	@Override
+		public void run() {
+    		LayoutInflater factory = LayoutInflater.from(MainActivity.this);
+            final View dialogView = factory.inflate(R.layout.alert_dialog_docomo_api, null);
+            notShowAgain = (CheckBox) dialogView.findViewById(R.id.not_show_again);
+    		AlertDialog alertDialog = new AlertDialog.Builder(MainActivity.this)
+    			.setIcon(R.drawable.spacedog)
+    			.setView(dialogView)
+    			.setTitle( getString(R.string.need_spmode_authorize_title) )
+    			.setCancelable(true)
+    			.setPositiveButton( getString(R.string.need_spmode_authorize_ok), this )
+    			.setNegativeButton( R.string.need_spmode_authorize_cancel, this )
+    			.create();
+            alertDialog.show();
+		}
+
+    	@Override
+		public void onClick( DialogInterface dialog, int whichButton) {
+			getConfig().setShowDialogForDoCoMoAPI(!notShowAgain.isChecked());
+			if( whichButton == DialogInterface.BUTTON_POSITIVE ){
+				Intent intent = new Intent( Intent.ACTION_VIEW, Uri.parse( authorizeUrl != null ? authorizeUrl : "" ) );
+				startActivity(intent);
+			}
+		}
+		
+	}
+
 }

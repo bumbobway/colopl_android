@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import jp.colopl.ColoplApplication;
 import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.ResultInfo;
@@ -36,6 +37,8 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
+		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog("");
+
 		if (isAUDevice()) {
 			ImageView img = (ImageView) findViewById(R.id.start_image);
 			img.setImageResource(R.drawable.start_au);
@@ -140,12 +143,11 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			}
 		}
 		
-		boolean startMainActivityFromHandler = checkDoCoMoAPIIsAvailable(intent);
+		checkDoCoMoAPIIsAvailable(intent);
 				
-		if( ! startMainActivityFromHandler ){
-			startActivity(intent);
-			finish();
-		}
+		startActivity(intent);
+		finish();
+
 	}
 
 	private boolean checkDoCoMoAPIIsAvailable(Intent intent){
@@ -172,60 +174,10 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		}
 
 		final String url = resultInfo.getErrorMessage();
-        handler.post(new RunnableToShowSPModeDialog(intent, url));
+		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog(url);
+//        handler.post(new RunnableToShowSPModeDialog(intent, url));
 
-		return true;
-	}
-
-	private class RunnableToShowSPModeDialog implements Runnable, DialogInterface.OnClickListener, DialogInterface.OnDismissListener{
-		private Intent intentToMainActivity;
-		private String authorizeUrl;
-		private CheckBox notShowAgain;
-		public RunnableToShowSPModeDialog(Intent intent, String url){
-			intentToMainActivity = intent;
-			authorizeUrl = url;
-		}
-    	private boolean isAlreadyFinished = false;
-
-    	@Override
-		public void run() {
-    		LayoutInflater factory = LayoutInflater.from(StartActivity.this);
-            final View dialogView = factory.inflate(R.layout.alert_dialog_docomo_api, null);
-            notShowAgain = (CheckBox) dialogView.findViewById(R.id.not_show_again);
-    		AlertDialog alertDialog = new AlertDialog.Builder(StartActivity.this)
-    			.setIcon(R.drawable.spacedog)
-    			.setView(dialogView)
-    			.setTitle( getString(R.string.need_spmode_authorize_title) )
-    			.setCancelable(true)
-    			.setPositiveButton( getString(R.string.need_spmode_authorize_ok), this )
-    			.setNegativeButton( R.string.need_spmode_authorize_cancel, this )
-    			.create();
-            alertDialog.setOnDismissListener(this);
-            alertDialog.show();
-		}
-
-    	@Override
-		public void onClick( DialogInterface dialog, int whichButton) {
-			getConfig().setShowDialogForDoCoMoAPI(!notShowAgain.isChecked());
-			if( whichButton == DialogInterface.BUTTON_POSITIVE ){
-				Intent intent = new Intent( Intent.ACTION_VIEW, Uri.parse( authorizeUrl != null ? authorizeUrl : "" ) );
-				startActivity(intent);
-			}
-		}
-
-		@Override
-		public void onDismiss(DialogInterface dialog) {
-			startActivityAndFinish();
-		}
-		
-		private void startActivityAndFinish(){
-			if( isAlreadyFinished ){
-				return;
-			}
-			isAlreadyFinished = true;
-			startActivity(intentToMainActivity);
-			finish();
-		}
+		return false;
 	}
 	
 	/**

@@ -33,6 +33,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private List<Location> locations = new ArrayList<Location>();
 	private float maxAccuracy = Float.MAX_VALUE;
 	private Config config;
+	private String urlOfShowSPModeDialog = null;
 	
 	public List<Location> getLocations() {
 		return locations;
@@ -213,4 +214,11 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return ni.getType() == ConnectivityManager.TYPE_MOBILE;
 	}
 	
+	public void setUrlOfShowSPModeDialog(String url){
+		urlOfShowSPModeDialog = url;
+	}
+	
+	public String getUrlOfShowSPModeDialog(){
+		return urlOfShowSPModeDialog;
+	}
 }
