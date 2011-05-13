@@ -281,21 +281,10 @@ public class MainActivity extends ColoplActivity implements
 
 			@Override
 			protected void handleError(Context context, Exception error) {
-				alwaysRun(context);
 			}
 
 			@Override
 			protected void after(Context context, Boolean result) {
-				alwaysRun(context);
-			}
-			
-			private void alwaysRun(Context context) {
-				if (context == thisContext_) { 
-					// toggleMenu関数があるかどうか判定関数実行
-					WebView view = (WebView) findViewById(R.id.webview);
-					view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
-					view.loadUrl("javascript:android.setTitle(document.title)");
-				}		
 			}
 		}		
 		
@@ -309,6 +298,9 @@ public class MainActivity extends ColoplActivity implements
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
 			switchState(AppState.LOADED);
+			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
+			view.loadUrl("javascript:android.setTitle(document.title)");
+
 		}
 
 		@Override
