@@ -786,6 +786,7 @@ public class MainActivity extends ColoplActivity implements
 						}).show();
 	}
 
+	private boolean flagCameFromError = false;
 	private void switchState(AppState state) {
 		enableButton(reloadButton, true);
 		enableButton(stopButton, true);
@@ -805,6 +806,7 @@ public class MainActivity extends ColoplActivity implements
 			errorView.setVisibility(View.VISIBLE);
 			webView.setVisibility(View.GONE);
 			showFooter(false);
+			flagCameFromError = true;
 			// fall throw
 		case LOADED:
 			showAppPicker(false);
@@ -815,6 +817,10 @@ public class MainActivity extends ColoplActivity implements
 			enableButton(backButton, webView.canGoBack());
 			enableButton(forwardButton, webView.canGoForward());
 			if (state == AppState.LOADED) {
+				if( flagCameFromError ){
+					webView.addJavascriptInterface(new JavascriptInterface(), "android");
+					flagCameFromError = false;
+				}
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
 			break;
