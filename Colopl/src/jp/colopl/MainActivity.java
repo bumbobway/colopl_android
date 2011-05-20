@@ -763,6 +763,9 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	private boolean isSameHost(String appUrlStr, String nowUrlStr) {
+		if( appUrlStr == null || nowUrlStr == null ){
+			return false;
+		}
 		Uri appUrl = Uri.parse(appUrlStr);
 		Uri nowUrl = Uri.parse(nowUrlStr);
 		return appUrl.getHost().equals(nowUrl.getHost());
