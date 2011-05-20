@@ -1,11 +1,11 @@
 package jp.colopl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
+import java.util.ArrayList;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
@@ -89,6 +89,53 @@ public class MainActivity extends ColoplActivity implements
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
+	
+	private class PageFinishedTask extends BetterAsyncTask<Void, Void, Boolean> {
+
+		public PageFinishedTask(Context context) {
+			super(context);
+		}
+
+		@Override
+		protected Boolean doCheckedInBackground(Context context,
+				Void... params) throws Exception {
+			
+			if (isCancelled()) {
+				return false;
+			}
+			else {
+			// 認証クッキーの取得
+				String cookie = getCookie(getConfig().getCookieDomain(),
+						getConfig().getSession().getName());
+				if (cookie != null) {
+					getConfig().getSession().setSid(cookie);
+				}
+			}
+			return true;
+		}
+
+		@Override
+		protected void handleError(Context context, Exception error) {
+		}
+
+		@Override
+		protected void after(Context context, Boolean result) {
+		}
+	}
+	
+	private void startPageFinishedTask(Context context) {
+		pageFinishedAsync = new PageFinishedTask(context);
+		pageFinishedAsync.disableDialog();
+		pageFinishedAsync.execute();
+	}
+	
+	private void cancelPageFinishedTask() {
+		if (pageFinishedAsync != null) {
+			pageFinishedAsync.cancel(true);
+		}
+	}
+	
+	private PageFinishedTask pageFinishedAsync;
 	
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
@@ -221,6 +268,8 @@ public class MainActivity extends ColoplActivity implements
 		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
+
+			
 			stopLocationMeasurement();
 			if (MainActivity.this.isPrefetchLocationUrl(urlString)) {
 				startLocationMeasurement();
@@ -261,41 +310,14 @@ public class MainActivity extends ColoplActivity implements
 				startActivity(intent);
 				return true;
 			}
-		}
-
-		private class PageFinishedTask extends BetterAsyncTask<Void, Void, Boolean> {
-
-			public PageFinishedTask(Context context) {
-				super(context);
-			}
-
-			@Override
-			protected Boolean doCheckedInBackground(Context context,
-					Void... params) throws Exception {
-				// 認証クッキーの取得
-				String cookie = getCookie(getConfig().getCookieDomain(),
-						getConfig().getSession().getName());
-				if (cookie != null) {
-					getConfig().getSession().setSid(cookie);
-				}
-				return true;
-			}
-
-			@Override
-			protected void handleError(Context context, Exception error) {
-			}
-
-			@Override
-			protected void after(Context context, Boolean result) {
-			}
 		}		
 		
 		@Override
 		public void onPageFinished(WebView view, String url) {
 			super.onPageFinished(view, url);
-			PageFinishedTask asyncTask = new PageFinishedTask(thisContext_);
-			asyncTask.disableDialog();
-			asyncTask.execute();
+			cancelPageFinishedTask();
+			startPageFinishedTask(thisContext_);
+			
 			if (Config.debuggable) {
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
@@ -329,6 +351,8 @@ public class MainActivity extends ColoplActivity implements
 			final int times = 10;
 			boolean updatedAppConfig = false;
 			for (int i = 0; i < times; i++) {
+				if (isCancelled())
+					break;
 				updatedAppConfig = getAppConfig().updateConfig(urls[0]);
 				if (updatedAppConfig)
 					break;
@@ -344,6 +368,25 @@ public class MainActivity extends ColoplActivity implements
 		@Override
 		protected void after(Context context, Boolean result) {			
 		}
+	}
+	
+	LoadApplicationsTask loadApplicationsTask;
+	
+	private void startLoadApplicationsTask(String urlOfApplicationsUrl) {
+		loadApplicationsTask = new LoadApplicationsTask(this);
+		loadApplicationsTask.disableDialog();
+		loadApplicationsTask.execute(urlOfApplicationsUrl);
+	}
+	
+	private void cancelLoadApplicationsTask() {
+		if (loadApplicationsTask != null) {
+			loadApplicationsTask.cancel(true);
+		}
+	}
+	
+	private void cancelAsyncTasks() {
+		cancelLoadApplicationsTask();
+		cancelPageFinishedTask();
 	}
 
 	// 画面作成時に実行
@@ -389,9 +432,7 @@ public class MainActivity extends ColoplActivity implements
 		
 		// アプリ一覧の取得
 		String urlOfApplicationsUrl = getConfig().getUrlOfApplicationsUrl();
-		LoadApplicationsTask asyncTask = new LoadApplicationsTask(this);
-		asyncTask.disableDialog();
-		asyncTask.execute(urlOfApplicationsUrl);
+		startLoadApplicationsTask(urlOfApplicationsUrl);
 		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
@@ -901,6 +942,7 @@ public class MainActivity extends ColoplActivity implements
 	protected void onDestroy() {
 		super.onDestroy();
 		stopLocationMeasurement();
+		cancelAsyncTasks();
 		webView.destroy();
 		webView = null;
 	}
@@ -908,6 +950,7 @@ public class MainActivity extends ColoplActivity implements
 	private List<Location> getLocations() {
 		return ((ColoplApplication) getApplication()).getLocations();
 	}
+	
 
 	private void startLocationMeasurement() {
 		boolean started = ((ColoplApplication) getApplication()).startLocationMeasurement();
