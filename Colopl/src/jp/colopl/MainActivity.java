@@ -447,6 +447,7 @@ public class MainActivity extends ColoplActivity implements
 			switchState(AppState.LOADING);
 			// fall throw
 		case R.id.button_reload:
+			webView.addJavascriptInterface(new JavascriptInterface(), "android");
 			webView.reload();
 			break;
 		case R.id.button_stop:
