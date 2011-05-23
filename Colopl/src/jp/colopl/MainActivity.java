@@ -2,6 +2,8 @@ package jp.colopl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import jp.colopl.config.Config;
 import jp.colopl.util.Crypto;
@@ -35,6 +37,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.view.Window;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -43,7 +47,9 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import com.github.droidfu.imageloader.ImageLoader;
@@ -64,7 +70,12 @@ public class MainActivity extends ColoplActivity implements
 	private ImageButton checkinButton;
 	private TitleTextView titleView;
 	private View errorView;
-
+	
+	//itabashi
+	private ImageView slideDialogView;
+	private Animation inFromRightAnimation;
+	private ProgressBar slide_progressBar;
+	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
@@ -270,6 +281,8 @@ public class MainActivity extends ColoplActivity implements
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
 
+			//itabahsi
+			slideDialogView.setVisibility(View.GONE);
 		}
 
 		@Override
@@ -290,6 +303,14 @@ public class MainActivity extends ColoplActivity implements
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.webview);
 
+		//itabashi
+		slideDialogView = (ImageView) findViewById(R.id.slide_dialog_view);
+		
+		//slide_progressBar = (ProgressBar) findViewById(R.id.slideProgressBar);
+		//slide_progressBar.setIndeterminate(false);
+		
+		//itabashi
+		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
 		backButton.setOnClickListener(this);
@@ -360,7 +381,7 @@ public class MainActivity extends ColoplActivity implements
 		String mainUrl = getIntent().getStringExtra("url");
 		setAuthenticationCookies();
 		webView.loadUrl(mainUrl);
-
+		
 		// initialize the droid-fu cache
 		ImageLoader.initialize(this.getApplicationContext());
 
@@ -394,6 +415,46 @@ public class MainActivity extends ColoplActivity implements
 			// fall throw
 		case R.id.button_reload:
 			webView.reload();
+			
+			//itabashi
+			
+			slideDialogView.setAlpha(200);
+			slideDialogView.setVisibility(View.VISIBLE);
+			
+			//load animation
+			inFromRightAnimation = AnimationUtils.loadAnimation(this, R.anim.right_in);
+			//setAnimation
+			slideDialogView.setAnimation(inFromRightAnimation);
+			
+			//create progressdaialog
+			/*
+	        progressDialog = new ProgressDialog(this);
+	        progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+	        progressDialog.setMessage("読み込み中です。");
+	        progressDialog.setCancelable(false); 
+	        progressDialog.setOnCancelListener(new DialogInterface.OnCancelListener() {  
+	            public void onCancel(DialogInterface dialog) {  
+	            	handler.post(new Runnable() {
+	    				@Override
+	    				public void run() {
+	    					webView.stopLoading();
+	    				}
+	    			});
+	            }
+	        });
+	        
+	        // ProgressDialog の Cancel ボタン  
+	        progressDialog.setButton(  
+	          DialogInterface.BUTTON_NEGATIVE,  
+	          "キャンセル",  
+	          new DialogInterface.OnClickListener() {  
+	            public void onClick(DialogInterface dialog, int which) {  
+	              dialog.cancel();
+	            }  
+	          }  
+	        );
+	        progressDialog.show();
+	        */
 			break;
 		case R.id.button_stop:
 			webView.stopLoading();
@@ -753,6 +814,7 @@ public class MainActivity extends ColoplActivity implements
 			if (state == AppState.LOADED) {
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
+			
 			break;
 		case MENU_VISIBLE:
 			enableButton(backButton, false);

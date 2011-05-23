@@ -91,11 +91,41 @@
         	android:layout_gravity="left|center_vertical|center_horizontal"
         	android:background="@drawable/navigationbar_button_background"/>
     </LinearLayout>
+    <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    		android:id="@+id/container"
+			android:layout_width="fill_parent"
+			android:layout_height="fill_parent">
+            <WebView android:id="@+id/webview" 
+            	android:layout_width="fill_parent"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"/>
+			<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    			android:id="@+id/container"
+				android:layout_width="fill_parent"
+				android:layout_height="fill_parent">
+				<ImageView android:id="@+id/slide_dialog_view"
+             		android:src="@drawable/paper"
+             		android:layout_width="fill_parent"
+             		android:layout_height="wrap_content"
+             		android:visibility="gone"
+             		android:layout_weight="1" />
+             		<!-- 
+     			<ProgressBar android:id="@+id/slideProgressBar"
+ 						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+    					style="?android:attr/progressBarStyle"/>
+    			<TextView android:layout_width="wrap_content"
+         				android:layout_height="wrap_content"
+        				android:text="読み込み中です。" />
+        				 -->
+    		</FrameLayout>
+	</FrameLayout>
     <!-- layout_heightが0pxなのはAndroid1.6,2.1のクリックタッチイベントが効かないバグ回避のため -->
-	<WebView android:id="@+id/webview" 
+	
+	<!-- <WebView android:id="@+id/webview" 
 		android:layout_width="fill_parent"
 		android:layout_height="0px"
-		android:layout_weight="1"/>
+		android:layout_weight="1"/>-->
 	<LinearLayout android:id="@+id/panel_error"
 		android:layout_width="fill_parent"
     	android:layout_height="wrap_content"
