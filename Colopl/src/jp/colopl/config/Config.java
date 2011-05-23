@@ -173,7 +173,7 @@ public class Config {
 	
 	private String getUrl(String url) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return urlOf(prefs.getString(url, null));
+		return urlOf(prefs.getString(url, ""));
 	}
 	
 	/**
