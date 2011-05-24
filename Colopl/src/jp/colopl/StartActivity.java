@@ -190,7 +190,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 					.setIcon(R.drawable.error_dog)
 					.setTitle(getString(R.string.network_error))
 					.setMessage(getString(R.string.network_error_occurred))
-					.setCancelable(true)
+					.setCancelable(false)
 					// 再試行
 					.setNeutralButton(R.string.retry,
 							new DialogInterface.OnClickListener() {
@@ -247,7 +247,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 						.setIcon(R.drawable.error_dog)
 						.setTitle(title)
 						.setMessage(message)
-						.setCancelable(true)
+						.setCancelable(false)
 						.setNeutralButton(R.string.quit_app,
 								new DialogInterface.OnClickListener() {
 									@Override
