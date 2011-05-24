@@ -447,6 +447,7 @@ public class MainActivity extends ColoplActivity implements
 			switchState(AppState.LOADING);
 			// fall throw
 		case R.id.button_reload:
+			webView.addJavascriptInterface(new JavascriptInterface(), "android");
 			webView.reload();
 			break;
 		case R.id.button_stop:
@@ -605,6 +606,9 @@ public class MainActivity extends ColoplActivity implements
 					handler.post(new Runnable() {
 						@Override
 						public void run() {
+							if( MainActivity.this.isFinishing() ){
+								return;
+							}
 							new AlertDialog.Builder(MainActivity.this)
 									.setTitle(
 											getString(R.string.network_error))
@@ -763,6 +767,9 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	private boolean isSameHost(String appUrlStr, String nowUrlStr) {
+		if( appUrlStr == null || nowUrlStr == null ){
+			return false;
+		}
 		Uri appUrl = Uri.parse(appUrlStr);
 		Uri nowUrl = Uri.parse(nowUrlStr);
 		return appUrl.getHost().equals(nowUrl.getHost());
