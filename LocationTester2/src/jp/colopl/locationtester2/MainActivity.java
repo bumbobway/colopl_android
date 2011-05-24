@@ -1,0 +1,220 @@
+package jp.colopl.locationtester2;
+
+import java.util.ArrayList;
+import jp.colopl.locationtester2.util.LocationUtil;
+
+import com.koozyt.placeengine.PeManager;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.location.Location;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ListView;
+
+public class MainActivity extends Activity 
+		implements View.OnClickListener {
+	
+	private static final String TAG = "MainActivity";
+	private Button buttonStart;
+	private Button buttonStop;
+	private ListView listView;
+	private boolean isReceiverRegistered = false;
+	private LocationArrayAdapter adapter;
+	private LocationTester2Application application = (LocationTester2Application) getApplication();
+	
+	String dbFilePath = "/sdcard/com.koozyt.sample/databases/pedb.dat";
+	static final String PE_APPK = "testkey";
+	PeManager pe;
+	Object peLock = new Object();
+	
+	private BroadcastReceiver receiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			Location location = intent.getParcelableExtra("location");
+			Log.d(TAG, "onReceive");
+			long threshold = 5000; // ドコモAPI の位置情報の時は API の通信にかかる時間を見越して少し余裕を持たせる
+			if ((System.currentTimeMillis() - location.getTime()) > threshold) {
+				Log.d(TAG, "onReceive: time is old");
+				return;
+			}
+			if( ! location.hasAccuracy() ){
+				Log.d(TAG, "onReceive: no Accuracy");
+				return;
+			}
+			updateLogTextView(location);
+		}
+	};
+	private Location locationToRegister;
+	
+	
+	private void updateLogTextView(final Location location){
+		adapter.add(location);
+		if( locationToRegister == null ){
+			locationToRegister = location;
+		}
+		else if( ! locationToRegister.hasAccuracy() || location.getAccuracy() < locationToRegister.getAccuracy() ){
+			Log.d(TAG, "updateMap: update location");
+			locationToRegister = location;
+			if( hasEnoughAccuracy() ){
+				if( hasEnoughAccuracy() ){
+					stopLocationMeasurement();
+				}
+			}
+		}
+	}
+
+	private boolean hasEnoughAccuracy(){
+		return LocationUtil.hasEnoughAccuracy(locationToRegister);
+	}
+	
+	// isReceiverRegistered を排他制御したいので synchronized
+	synchronized private void registerLocationReceiver(){ 
+		if( isReceiverRegistered  ){
+			return;
+		}
+		isReceiverRegistered = true;
+		IntentFilter filter = new IntentFilter(LocationTester2Application.ACTION_CHANGED_LOCATION);
+		Log.d(TAG, "registerLocationReceiver");
+		registerReceiver(receiver, filter);
+	}
+	
+	// isReceiverRegistered を排他制御したいので synchronized
+	synchronized private void unregisterLocationReceiver(){
+		if( ! isReceiverRegistered ){
+			return;
+		}
+		Log.d(TAG, "unregisterLocationReceiver");
+		unregisterReceiver(receiver);
+		isReceiverRegistered = false;
+	}
+	
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.main);
+        buttonStart = (Button)findViewById(R.id.button_start);
+		buttonStart.setOnClickListener(this);
+        buttonStop = (Button)findViewById(R.id.button_stop);
+        buttonStop.setOnClickListener(this);
+        
+        ArrayList<Location> items = new ArrayList<Location>();
+        adapter = new LocationArrayAdapter(this, R.layout.list_item, items);
+        adapter.setNotifyOnChange(true);
+        listView = (ListView)findViewById(android.R.id.list);
+        listView.setAdapter(adapter);
+        
+		try
+		{
+			pe = new PeManager(this, PE_APPK);
+			pe.setLocalDbPath(dbFilePath);
+		} catch (Exception ex) {
+			Log.e(TAG, "PeManager() throw exception. " + ex.toString());
+			return; /* failed */
+		}
+
+    }
+
+	@Override
+	public void onResume() {
+		synchronized(peLock)
+		{
+			super.onResume();
+			pe.postResume();
+		}
+	}
+
+	@Override
+	public void onPause() {
+		synchronized(peLock)
+		{
+			super.onPause();
+			pe.preSleep();
+		}
+	}
+	@Override
+	public boolean onCreateOptionsMenu(Menu menu) {
+		
+		menu.add(Menu.NONE, Menu.FIRST, Menu.NONE, "位置情報の設定").setIcon(R.drawable.settings);
+		menu.add(Menu.NONE, Menu.FIRST + 1, Menu.NONE, "地図で確認する").setIcon(R.drawable.map);
+		
+		return super.onCreateOptionsMenu(menu); 
+	}
+
+	@Override
+	public boolean onOptionsItemSelected(MenuItem item) {
+		switch (item.getItemId()) {
+		case Menu.FIRST:
+			startActivityForResult(new Intent(
+					android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS),
+					0);
+			return true;
+		case Menu.FIRST + 1:
+			Intent intent = new Intent(this, LogActivity.class);
+    		ArrayList<Location> al = new ArrayList<Location>( application.getLocations() );
+    		intent.putParcelableArrayListExtra(LogActivity.EXTRAS_KEY_LOCATIONS, al);
+    		startActivityForResult(intent, 0);
+			return true;
+		}
+		return super.onOptionsItemSelected(item);
+	}
+	
+    @Override
+	protected void onStop() {
+		super.onStop();
+		stopLocationMeasurement();
+	}
+    
+    @Override
+	public void onClick(View v) {
+    	if (v.getId() == R.id.button_start) {
+    		adapter.clear();
+    		startLocationMeasurement();
+    	}
+    	else if (v.getId() == R.id.button_stop) {
+    		stopLocationMeasurement();
+    	}
+	}
+
+	private void startLocationMeasurement() {
+		boolean started = application.startLocationMeasurement();
+		if (!started) {
+			new AlertDialog.Builder(MainActivity.this)
+					.setTitle(getString(R.string.location_error_title))
+					.setMessage( getString(R.string.cannot_access_location) )
+					.setCancelable(false)
+					.setPositiveButton(R.string.location_settings,
+							new DialogInterface.OnClickListener() {
+								@Override
+								public void onClick(DialogInterface dialog,
+										int whichButton) {
+									Intent i = new Intent(
+											Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+									startActivity(i);
+									dialog.dismiss();
+								}
+							}).show();
+		}
+		else{
+			registerLocationReceiver();
+		}
+	}
+	
+	private void stopLocationMeasurement() {
+		application.stopLocationMeasurement(true);
+		unregisterLocationReceiver();
+	}
+	
+
+	
+}

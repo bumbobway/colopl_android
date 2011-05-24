@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hello">Hello World, MainActivity!</string>
+    <string name="app_name">LocationTester2</string>
+    <string name="location_error_title">位置情報取得失敗</string>
+	<string name="cannot_access_location">現在の設定では位置情報を取得できません。設定画面で現在地情報を有効にしてください。</string>
+    <string name="location_settings">設定を確認</string>
+</resources>
