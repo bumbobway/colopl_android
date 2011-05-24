@@ -647,6 +647,9 @@ public class MainActivity extends ColoplActivity implements
 					handler.post(new Runnable() {
 						@Override
 						public void run() {
+							if( MainActivity.this.isFinishing() ){
+								return;
+							}
 							new AlertDialog.Builder(MainActivity.this)
 									.setTitle(
 											getString(R.string.network_error))
