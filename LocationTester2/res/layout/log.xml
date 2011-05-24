@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    >
+    <com.google.android.maps.MapView
+    	android:id="@+id/map"
+    	android:layout_width="fill_parent"
+        android:layout_height="320dip"
+        android:enabled="true"
+        android:clickable="true"
+		android:apiKey="0b5kjsIFXLpmyrfdiZm_svnRA9y4KKnO3f6pMzg"
+        />
+	<!-- 
+    <com.google.android.maps.MapView
+    	android:id="@+id/map"
+    	android:layout_width="fill_parent"
+        android:layout_height="320dip"
+        android:enabled="true"
+        android:clickable="true"
+        android:apiKey="0fKOhC2Z4G_E8Y7n9fCOcqSY58eza3bAfmgYMpg"
+        />
+    -->
+    <TextView
+        android:id="@+id/text_location_title"
+        android:layout_width="fill_parent" 
+        android:layout_height="wrap_content"
+        />
+	<TextView
+        android:id="@+id/text_location_snippet"
+        android:layout_width="fill_parent" 
+        android:layout_height="wrap_content"
+        />
+	
+</LinearLayout>

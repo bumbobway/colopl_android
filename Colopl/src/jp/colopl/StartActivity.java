@@ -139,6 +139,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 				intent.putExtra("url", getIntent().getDataString());
 			} else {
+				intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 				intent.putExtra("url", getConfig().getUrlOfStart());
 			}
 		}
@@ -186,6 +187,9 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	private class NetworkTimeoutTask implements Runnable {
 		@Override
 		public void run() {
+			if( StartActivity.this.isFinishing() ){
+				return;
+			}
 			new AlertDialog.Builder(StartActivity.this)
 					.setIcon(R.drawable.error_dog)
 					.setTitle(getString(R.string.network_error))
@@ -243,6 +247,9 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		handler.post(new Runnable() {
 			@Override
 			public void run() {
+				if( StartActivity.this.isFinishing() ){
+					return;
+				}
 				new AlertDialog.Builder(StartActivity.this)
 						.setIcon(R.drawable.error_dog)
 						.setTitle(title)

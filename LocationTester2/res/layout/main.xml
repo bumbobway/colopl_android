@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent">
+    <LinearLayout
+	    android:orientation="horizontal"
+	    android:layout_width="fill_parent"
+	    android:layout_height="wrap_content"
+	    >
+	<Button
+        android:id="@+id/button_start"
+        android:layout_width="0px" 
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="位置情報取得開始"
+         />
+	<Button
+        android:id="@+id/button_stop"
+        android:layout_width="0px" 
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="位置情報取得停止"
+         />
+    </LinearLayout>
+	<ListView
+		android:id="@android:id/list"
+    	android:layout_width="fill_parent"
+        android:layout_height="1px"
+        android:layout_weight="1" />
+</LinearLayout>
