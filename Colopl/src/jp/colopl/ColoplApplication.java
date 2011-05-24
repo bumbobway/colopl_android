@@ -3,6 +3,8 @@ package jp.colopl;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.colopl.config.Config;
+
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -16,6 +18,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
+import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -29,6 +32,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private WakeLock wakelock;
 	private List<Location> locations = new ArrayList<Location>();
 	private float maxAccuracy = Float.MAX_VALUE;
+	private Config config;
+	private String urlOfShowSPModeDialog = null;
 	
 	public List<Location> getLocations() {
 		return locations;
@@ -40,6 +45,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
+		config = new Config(this);
+
 	}
 
 	public boolean releaseWakeLock(){
@@ -83,22 +90,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	@Override
 	public void onLocationChanged(Location location) {
 
-		boolean updateLocation = false;
 		Log.d("ColoplApplication", "onLocationChanged = " + location.toString() );
-		// ひとつ目の位置情報と、以降は精度が良くなったときのみ locations に入れる
-		if( locations.size() == 0 ){
-			updateLocation = true;
-			if( location.hasAccuracy() ){
-				maxAccuracy = location.getAccuracy();
-			}
-		}
-		else if( location.hasAccuracy() ){
-			float nowAccuracy = location.getAccuracy();
-			if( nowAccuracy < maxAccuracy ){
-				updateLocation = true;
-				maxAccuracy = nowAccuracy;
-			}
-		}
+		boolean updateLocation = updateLocation(location);
 		
 		if( updateLocation ){
 			Log.d("ColoplApplication", location.toString() );
@@ -107,6 +100,25 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			intent.putExtra("location", location);
 			sendBroadcast(intent);
 		}
+	}
+
+	private boolean updateLocation(Location location){
+		boolean update = false;
+		// ひとつ目の位置情報と、以降は精度が良くなったときのみ locations に入れる
+		if( locations.size() == 0 ){
+			update = true;
+			if( location.hasAccuracy() ){
+				maxAccuracy = location.getAccuracy();
+			}
+		}
+		else if( location.hasAccuracy() ){
+			float nowAccuracy = location.getAccuracy();
+			if( nowAccuracy < maxAccuracy ){
+				update = true;
+				maxAccuracy = nowAccuracy;
+			}
+		}
+		return update;
 	}
 
 	@Override
@@ -178,4 +190,35 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return (net != null && net.isConnected());
 	}
 	
+	public Config getConfig(){
+		return config;
+	}
+	
+	public boolean isFirstLaunch() {
+		return getConfig().getBaseUrl().equals("");
+	}
+
+	// 使用中のキャリアが DoCoMo かどうか
+	public boolean isCarrierDoCoMo() {
+		String carrierName = ((TelephonyManager)getSystemService(TELEPHONY_SERVICE)).getNetworkOperatorName();
+		if( carrierName.toUpperCase().indexOf("DOCOMO") > 0 ){
+			return true;
+		}   
+		return false;
+	}   
+
+	// モバイル接続(3G 回線かどうか) 
+	public boolean isMobileConnectivity() {
+		ConnectivityManager cm = (ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+		NetworkInfo ni = cm.getActiveNetworkInfo();
+		return ni.getType() == ConnectivityManager.TYPE_MOBILE;
+	}
+	
+	public void setUrlOfShowSPModeDialog(String url){
+		urlOfShowSPModeDialog = url;
+	}
+	
+	public String getUrlOfShowSPModeDialog(){
+		return urlOfShowSPModeDialog;
+	}
 }

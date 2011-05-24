@@ -22,6 +22,7 @@ import org.json.JSONObject;
 
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -31,6 +32,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
@@ -45,6 +47,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -52,6 +55,7 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import com.github.droidfu.concurrent.BetterAsyncTask;
 import com.github.droidfu.imageloader.ImageLoader;
 
 /**
@@ -218,6 +222,13 @@ public class MainActivity extends ColoplActivity implements
 	
 	private class ColoplWebViewClient extends WebViewClient {
 
+		Context thisContext_;
+		
+		public ColoplWebViewClient(Context context) {
+			super();
+			thisContext_ = context;
+		}
+
 		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
@@ -263,23 +274,45 @@ public class MainActivity extends ColoplActivity implements
 			}
 		}
 
+		private class PageFinishedTask extends BetterAsyncTask<Void, Void, Boolean> {
+
+			public PageFinishedTask(Context context) {
+				super(context);
+			}
+
+			@Override
+			protected Boolean doCheckedInBackground(Context context,
+					Void... params) throws Exception {
+				// 認証クッキーの取得
+				String cookie = getCookie(getConfig().getCookieDomain(),
+						getConfig().getSession().getName());
+				if (cookie != null) {
+					getConfig().getSession().setSid(cookie);
+				}
+				return true;
+			}
+
+			@Override
+			protected void handleError(Context context, Exception error) {
+			}
+
+			@Override
+			protected void after(Context context, Boolean result) {
+			}
+		}		
+		
 		@Override
 		public void onPageFinished(WebView view, String url) {
 			super.onPageFinished(view, url);
-			// 認証クッキーの取得
-			String cookie = getCookie(getConfig().getCookieDomain(),
-					getConfig().getSession().getName());
-			if (cookie != null) {
-				getConfig().getSession().setSid(cookie);
-			}
-
-			switchState(AppState.LOADED);
-			// toggleMenu関数があるかどうか判定関数実行
-			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
-			view.loadUrl("javascript:android.setTitle(document.title)");
+			PageFinishedTask asyncTask = new PageFinishedTask(thisContext_);
+			asyncTask.disableDialog();
+			asyncTask.execute();
 			if (Config.debuggable) {
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
+			switchState(AppState.LOADED);
+			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
+			view.loadUrl("javascript:android.setTitle(document.title)");
 
 			//itabahsi
 			slideDialogView.setVisibility(View.GONE);
@@ -292,6 +325,37 @@ public class MainActivity extends ColoplActivity implements
 			if (errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
 			}
+		}
+	}
+	
+	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
+
+		public LoadApplicationsTask(Context context) {
+			super(context);
+		}
+
+		@Override
+		protected Boolean doCheckedInBackground(Context context,
+				String... urls) throws Exception {
+			
+			// 1秒 = 100ms * 10
+			final int times = 10;
+			boolean updatedAppConfig = false;
+			for (int i = 0; i < times; i++) {
+				updatedAppConfig = getAppConfig().updateConfig(urls[0]);
+				if (updatedAppConfig)
+					break;
+				Thread.sleep(100);
+			}
+			return updatedAppConfig;
+		}
+
+		@Override
+		protected void handleError(Context context, Exception error) {
+		}
+
+		@Override
+		protected void after(Context context, Boolean result) {			
 		}
 	}
 
@@ -346,26 +410,16 @@ public class MainActivity extends ColoplActivity implements
 		
 		// アプリ一覧の取得
 		String urlOfApplicationsUrl = getConfig().getUrlOfApplicationsUrl();
-		final int times = 3;
-		boolean updatedAppConfig = false;
-		for (int i = 0; i < times; i++) {
-			updatedAppConfig = getAppConfig()
-					.updateConfig(urlOfApplicationsUrl);
-			if (updatedAppConfig)
-				break;
-			try {
-				Thread.sleep(500);
-			} catch (Exception e) {
-				Log.e("MainActivity.OnCreate()", "Failed to update AppConfig");
-			}
-		}
-
+		LoadApplicationsTask asyncTask = new LoadApplicationsTask(this);
+		asyncTask.disableDialog();
+		asyncTask.execute(urlOfApplicationsUrl);
+		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
-		webView.setWebViewClient(new ColoplWebViewClient());
+		webView.setWebViewClient(new ColoplWebViewClient(this));
 		webView.setOnTouchListener(new View.OnTouchListener() {
 			public boolean onTouch(View v, MotionEvent event) {
 				return (isAppPickerVisible() && event.getAction() == MotionEvent.ACTION_MOVE);
@@ -414,6 +468,7 @@ public class MainActivity extends ColoplActivity implements
 			switchState(AppState.LOADING);
 			// fall throw
 		case R.id.button_reload:
+			webView.addJavascriptInterface(new JavascriptInterface(), "android");
 			webView.reload();
 			
 			//itabashi
@@ -592,6 +647,16 @@ public class MainActivity extends ColoplActivity implements
 				List<String> cookies = new ArrayList<String>();
 				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
 				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+				if (Config.debuggable) {
+					long currentTime = System.currentTimeMillis();
+					try {
+						String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+						cookies.add("_dyhsiuj" + "=" + value);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+				}
 				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 				postData.add(new BasicNameValuePair("location", locations));
 				final String response = HTTP.post(checkinUrl, postData, cookies);
@@ -760,6 +825,9 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	private boolean isSameHost(String appUrlStr, String nowUrlStr) {
+		if( appUrlStr == null || nowUrlStr == null ){
+			return false;
+		}
 		Uri appUrl = Uri.parse(appUrlStr);
 		Uri nowUrl = Uri.parse(nowUrlStr);
 		return appUrl.getHost().equals(nowUrl.getHost());
@@ -783,6 +851,7 @@ public class MainActivity extends ColoplActivity implements
 						}).show();
 	}
 
+	private boolean flagCameFromError = false;
 	private void switchState(AppState state) {
 		enableButton(reloadButton, true);
 		enableButton(stopButton, true);
@@ -802,6 +871,7 @@ public class MainActivity extends ColoplActivity implements
 			errorView.setVisibility(View.VISIBLE);
 			webView.setVisibility(View.GONE);
 			showFooter(false);
+			flagCameFromError = true;
 			// fall throw
 		case LOADED:
 			showAppPicker(false);
@@ -812,6 +882,10 @@ public class MainActivity extends ColoplActivity implements
 			enableButton(backButton, webView.canGoBack());
 			enableButton(forwardButton, webView.canGoForward());
 			if (state == AppState.LOADED) {
+				if( flagCameFromError ){
+					webView.addJavascriptInterface(new JavascriptInterface(), "android");
+					flagCameFromError = false;
+				}
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
 			
@@ -865,6 +939,13 @@ public class MainActivity extends ColoplActivity implements
 			startLocationMeasurement();
 		}
 		isResultOKBackFromLocationConfirmActivity = false;
+		
+		ColoplApplication application = ((ColoplApplication) getApplicationContext());
+		String docomoSPUrl = application.getUrlOfShowSPModeDialog();
+		if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){
+			handler.post(new RunnableToShowSPModeDialog(docomoSPUrl) );
+			application.setUrlOfShowSPModeDialog(null);
+		}
 	}
 
 	@Override
@@ -929,4 +1010,39 @@ public class MainActivity extends ColoplActivity implements
 			setCookie(getConfig().getCookieDomain(), "_yomr", String.valueOf(currentTime));
 		}
 	}
+	
+	private class RunnableToShowSPModeDialog implements Runnable, DialogInterface.OnClickListener{
+		private String authorizeUrl;
+		private CheckBox notShowAgain;
+		public RunnableToShowSPModeDialog(String url){
+			authorizeUrl = url;
+		}
+
+    	@Override
+		public void run() {
+    		LayoutInflater factory = LayoutInflater.from(MainActivity.this);
+            final View dialogView = factory.inflate(R.layout.alert_dialog_docomo_api, null);
+            notShowAgain = (CheckBox) dialogView.findViewById(R.id.not_show_again);
+    		AlertDialog alertDialog = new AlertDialog.Builder(MainActivity.this)
+    			.setIcon(R.drawable.spacedog)
+    			.setView(dialogView)
+    			.setTitle( getString(R.string.need_spmode_authorize_title) )
+    			.setCancelable(true)
+    			.setPositiveButton( getString(R.string.need_spmode_authorize_ok), this )
+    			.setNegativeButton( R.string.need_spmode_authorize_cancel, this )
+    			.create();
+            alertDialog.show();
+		}
+
+    	@Override
+		public void onClick( DialogInterface dialog, int whichButton) {
+			getConfig().setShowDialogForDoCoMoAPI(!notShowAgain.isChecked());
+			if( whichButton == DialogInterface.BUTTON_POSITIVE ){
+				Intent intent = new Intent( Intent.ACTION_VIEW, Uri.parse( authorizeUrl != null ? authorizeUrl : "" ) );
+				startActivity(intent);
+			}
+		}
+		
+	}
+
 }

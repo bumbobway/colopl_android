@@ -7,6 +7,13 @@ LOCAL_SRC_FILES := cryptograph.c
 
 include $(BUILD_SHARED_LIBRARY)
 
+include $(CLEAR_VARS)
+
+LOCAL_MODULE    := dcapikey
+LOCAL_SRC_FILES := dcapikey.c
+
+include $(BUILD_SHARED_LIBRARY)
+
 #include $(CLEAR_VARS)
 #
 #LOCAL_MODULE    := location

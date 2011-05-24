@@ -1,5 +1,9 @@
 package jp.colopl;
 
+import jp.colopl.ColoplApplication;
+import jp.colopl.api.docomo.DoCoMoAPI;
+import jp.colopl.api.docomo.DoCoMoLocationInfo;
+import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
 
@@ -11,10 +15,13 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 
@@ -24,11 +31,14 @@ import android.widget.ImageView;
 public class StartActivity extends ColoplActivity implements Runnable {
 
 	private int versionCode;
-
+	private boolean isFirstLaunch = true;
+	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.start);
+		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog("");
+
 		if (isAUDevice()) {
 			ImageView img = (ImageView) findViewById(R.id.start_image);
 			img.setImageResource(R.drawable.start_au);
@@ -77,6 +87,8 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			} catch (Exception e) {
 			}
 		}
+
+		isFirstLaunch = ((ColoplApplication) getApplicationContext()).isFirstLaunch();
 
 		// サーバーから設定情報の取得
 		JSONObject settings = null;
@@ -130,11 +142,44 @@ public class StartActivity extends ColoplActivity implements Runnable {
 				intent.putExtra("url", getConfig().getUrlOfStart());
 			}
 		}
+		
+		checkDoCoMoAPIIsAvailable(intent);
+				
 		startActivity(intent);
-
 		finish();
+
 	}
 
+	private boolean checkDoCoMoAPIIsAvailable(Intent intent){
+		
+		ColoplApplication app = (ColoplApplication) getApplicationContext();
+		Log.d("----", "isFirstLaunch() = "+ isFirstLaunch );
+		// DOCOMO 端末かつ、Wifi 接続ではない、かつ、初回起動ではない場合のみ SP モードの利用可否確認を行う
+		if( isFirstLaunch || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
+			return false;
+		}
+
+		if( ! getConfig().getShowDialogForDoCoMoAPI() ){ // 前回起動時に「次からは表示しない」にチェックが入れられている
+			return false;
+		}
+		
+		// すでにSPモードの位置情報利用が承認済みなら何もしない
+		// 未承認ならダイアログを出して SP モードのサイトへ誘導する
+		DoCoMoAPI docomoAPI = new DoCoMoAPI();
+		DoCoMoLocationInfo result = docomoAPI.getLocationInfo();
+		ResultInfo resultInfo = (result == null) ? null : result.getResultInfo();
+		
+		if( resultInfo == null || ! resultInfo.isNeedToAuthroize() ) { // 何らかのエラー もしくは すでに承認済みの場合
+			return false;
+		}
+
+		final String url = resultInfo.getErrorMessage();
+		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog(url);
+//        handler.post(new RunnableToShowSPModeDialog(intent, url));
+
+		return false;
+	}
+	
 	/**
 	 * ネットワークタイムアウトが発生した場合に実行するタスク
 	 */
@@ -145,7 +190,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 					.setIcon(R.drawable.error_dog)
 					.setTitle(getString(R.string.network_error))
 					.setMessage(getString(R.string.network_error_occurred))
-					.setCancelable(true)
+					.setCancelable(false)
 					// 再試行
 					.setNeutralButton(R.string.retry,
 							new DialogInterface.OnClickListener() {
@@ -202,7 +247,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 						.setIcon(R.drawable.error_dog)
 						.setTitle(title)
 						.setMessage(message)
-						.setCancelable(true)
+						.setCancelable(false)
 						.setNeutralButton(R.string.quit_app,
 								new DialogInterface.OnClickListener() {
 									@Override
@@ -219,4 +264,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		String carrier = Build.BRAND;
 		return carrier.equals("KDDI");
 	}
+	
+
 }

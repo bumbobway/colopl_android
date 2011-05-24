@@ -23,6 +23,7 @@ public class Config {
 	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
+	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -113,7 +114,23 @@ public class Config {
 		boolean result = prefs.edit().putBoolean(PREF_AUTO_REGISTER_SETTING, isAutoRegister).commit();
 		return result;
 	}
+	
+	public boolean getShowDialogForDoCoMoAPI(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getBoolean(PREF_DIALOG_DOCOMO_API, true); // 初期値はダイアログを表示する設定
+	}
 
+	public boolean isShowDialogForDoCoMoAPION() {
+		return getShowDialogForDoCoMoAPI();
+	}
+
+	// （DoCoMo 端末のみ）起動時に sp mode api のダイアログを表示するか
+	public boolean setShowDialogForDoCoMoAPI(boolean isShowDialogForDoCoMoAPION) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		boolean result = prefs.edit().putBoolean(PREF_DIALOG_DOCOMO_API, isShowDialogForDoCoMoAPION).commit();
+		return result;
+	}
+	
 	public String getBaseUrl() {
 		return getUrl("baseUrl");
 	}
@@ -156,7 +173,7 @@ public class Config {
 	
 	private String getUrl(String url) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return urlOf(prefs.getString(url, null));
+		return urlOf(prefs.getString(url, ""));
 	}
 	
 	/**
