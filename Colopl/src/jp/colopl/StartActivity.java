@@ -186,6 +186,9 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	private class NetworkTimeoutTask implements Runnable {
 		@Override
 		public void run() {
+			if( StartActivity.this.isFinishing() ){
+				return;
+			}
 			new AlertDialog.Builder(StartActivity.this)
 					.setIcon(R.drawable.error_dog)
 					.setTitle(getString(R.string.network_error))
@@ -243,6 +246,9 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		handler.post(new Runnable() {
 			@Override
 			public void run() {
+				if( StartActivity.this.isFinishing() ){
+					return;
+				}
 				new AlertDialog.Builder(StartActivity.this)
 						.setIcon(R.drawable.error_dog)
 						.setTitle(title)
