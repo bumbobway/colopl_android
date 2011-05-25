@@ -85,6 +85,9 @@ public class MainActivity extends ColoplActivity implements
 	private static final String FOOTER_JSON_ICON = "icon";
 	private static final String FOOTER_JSON_LABEL = "label";
 	private static final String FOOTER_JSON_LINK = "link";
+	
+	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 15min の msec 表現 15分置きにアプリ一覧を取得する
+	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
 
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
@@ -366,16 +369,29 @@ public class MainActivity extends ColoplActivity implements
 		}
 
 		@Override
-		protected void after(Context context, Boolean result) {			
+		protected void after(Context context, Boolean result) {
+			lastLoadTimeMillisGetAppInfo = System.currentTimeMillis();
 		}
 	}
 	
 	LoadApplicationsTask loadApplicationsTask;
 	
-	private void startLoadApplicationsTask(String urlOfApplicationsUrl) {
+	private void startLoadApplicationsTask() {
+		// sid が取れる時はそれを url の後ろに付けて、開始済みアプリの情報のみを取得する
+		String urlOfApplicationsUrl = getConfig().getUrlOfApplicationsUrl();
+		String sid = getConfig().getSession().getSid();
+		String targetUrl = urlOfApplicationsUrl + ((sid!=null && sid.length() != 0)? "/"+sid : "" );
 		loadApplicationsTask = new LoadApplicationsTask(this);
 		loadApplicationsTask.disableDialog();
-		loadApplicationsTask.execute(urlOfApplicationsUrl);
+		loadApplicationsTask.execute(targetUrl);
+	}
+	
+	private void startLoadApplicationsTaskIfTimePassed(){
+		long now = System.currentTimeMillis();
+		if( now - lastLoadTimeMillisGetAppInfo > MIN_INTERVAL_FOR_GET_APPINFO ){
+			cancelLoadApplicationsTask();
+			startLoadApplicationsTask();
+		}
 	}
 	
 	private void cancelLoadApplicationsTask() {
@@ -429,10 +445,6 @@ public class MainActivity extends ColoplActivity implements
 		
 		errorView = findViewById(R.id.panel_error);
 
-		
-		// アプリ一覧の取得
-		String urlOfApplicationsUrl = getConfig().getUrlOfApplicationsUrl();
-		startLoadApplicationsTask(urlOfApplicationsUrl);
 		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
@@ -928,6 +940,8 @@ public class MainActivity extends ColoplActivity implements
 			handler.post(new RunnableToShowSPModeDialog(docomoSPUrl) );
 			application.setUrlOfShowSPModeDialog(null);
 		}
+		// アプリ一覧の取得
+		startLoadApplicationsTaskIfTimePassed();
 	}
 
 	@Override
