@@ -459,7 +459,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		super.onDestroy();
 		Log.d("LocationConfirmActivity", "onDestroy");
 		if (Config.debuggable) {
-			overlay.disableMyLocation();
+			if( overlay != null ){
+				overlay.disableMyLocation();
+			}
 		}
 	}
 
