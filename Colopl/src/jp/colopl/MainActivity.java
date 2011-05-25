@@ -86,7 +86,7 @@ public class MainActivity extends ColoplActivity implements
 	private static final String FOOTER_JSON_LABEL = "label";
 	private static final String FOOTER_JSON_LINK = "link";
 	
-	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 15min の msec 表現 15分置きにアプリ一覧を取得する
+	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
 
 	public enum AppState {
