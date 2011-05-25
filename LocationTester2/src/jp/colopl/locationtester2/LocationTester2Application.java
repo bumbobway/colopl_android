@@ -22,7 +22,10 @@ import android.util.Log;
 import android.widget.Toast;
 
 public class LocationTester2Application extends Application implements LocationListener {
-	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
+	
+	private static final String TAG = "LocationTester2Application";
+	public static final String PROVIDER_PE = "PLACE_ENGINE";
+	public static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
 	private LocationManager locationManager;
 	private WakeLock wakelock;
 	private List<Location> locations = new ArrayList<Location>();
@@ -83,7 +86,7 @@ public class LocationTester2Application extends Application implements LocationL
 	@Override
 	public void onLocationChanged(Location location) {
 
-		Log.d("ColoplApplication", "onLocationChanged = " + location.toString() );
+		Log.d(TAG, "onLocationChanged = " + location.toString() );
 		boolean updateLocation = updateLocation(location);
 		
 		if( updateLocation ){
@@ -109,6 +112,9 @@ public class LocationTester2Application extends Application implements LocationL
 			if( nowAccuracy < maxAccuracy ){
 				update = true;
 				maxAccuracy = nowAccuracy;
+			}
+			if( nowAccuracy <= 100 ){
+				update = true;
 			}
 		}
 		return update;

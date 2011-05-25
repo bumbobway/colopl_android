@@ -36,7 +36,7 @@ public class LogActivity extends MapActivity {
 		super.onCreate(icicle);
 		setContentView(R.layout.log);
 		map = (MapView)findViewById(R.id.map);
-//		map.getController().setZoom(18);
+		map.getController().setZoom(18);
 		Intent intent = getIntent();
 		locations = intent.getParcelableArrayListExtra(EXTRAS_KEY_LOCATIONS);
 	}

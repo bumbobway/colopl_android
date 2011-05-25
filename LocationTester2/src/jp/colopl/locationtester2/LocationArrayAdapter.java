@@ -54,7 +54,7 @@ public class LocationArrayAdapter extends ArrayAdapter<Location> {
 	    text.setText(LocationUtil.toString(item));
 	    String provider = item.getProvider();
 	    text.setTextColor( provider.equals( LocationManager.GPS_PROVIDER) ? Color.GREEN
-	    					: provider.equals( "PLACE_ENGINE") ? Color.CYAN 
+	    					: provider.equals( LocationTester2Application.PROVIDER_PE ) ? Color.CYAN 
 	    					: PINK
 	    					);  
 	    

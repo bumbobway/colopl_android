@@ -3,6 +3,7 @@ package jp.colopl.locationtester2;
 import java.util.ArrayList;
 import jp.colopl.locationtester2.util.LocationUtil;
 
+import com.koozyt.placeengine.PeLocation;
 import com.koozyt.placeengine.PeManager;
 
 import android.app.Activity;
@@ -13,14 +14,19 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.location.Location;
+import android.net.Uri;
+import android.os.AsyncTask;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.View.OnClickListener;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.TextView;
 
 public class MainActivity extends Activity 
 		implements View.OnClickListener {
@@ -43,7 +49,9 @@ public class MainActivity extends Activity
 		public void onReceive(Context context, Intent intent) {
 			Location location = intent.getParcelableExtra("location");
 			Log.d(TAG, "onReceive");
-			long threshold = 5000; // ドコモAPI の位置情報の時は API の通信にかかる時間を見越して少し余裕を持たせる
+			Log.d(TAG, "location = " + location.toString());
+			Log.d(TAG, "now = " + System.currentTimeMillis());
+			long threshold = 120000; // ドコモAPI の位置情報の時は API の通信にかかる時間を見越して少し余裕を持たせる
 			if ((System.currentTimeMillis() - location.getTime()) > threshold) {
 				Log.d(TAG, "onReceive: time is old");
 				return;
@@ -101,7 +109,9 @@ public class MainActivity extends Activity
 	
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    	
+    	application = (LocationTester2Application) getApplication();
+    	super.onCreate(savedInstanceState);
         setContentView(R.layout.main);
         buttonStart = (Button)findViewById(R.id.button_start);
 		buttonStart.setOnClickListener(this);
@@ -168,6 +178,7 @@ public class MainActivity extends Activity
 		}
 		return super.onOptionsItemSelected(item);
 	}
+
 	
     @Override
 	protected void onStop() {
@@ -178,11 +189,16 @@ public class MainActivity extends Activity
     @Override
 	public void onClick(View v) {
     	if (v.getId() == R.id.button_start) {
+			setGetLocationButtonEnable(false);
     		adapter.clear();
     		startLocationMeasurement();
+//    		new GetLocationTask("getLocation").execute("");
+    		new GetLocationTask("online").execute("");
+//    		new GetLocationTask("offline").execute("");
     	}
     	else if (v.getId() == R.id.button_stop) {
     		stopLocationMeasurement();
+			setGetLocationButtonEnable(true);
     	}
 	}
 
@@ -215,6 +231,81 @@ public class MainActivity extends Activity
 		unregisterLocationReceiver();
 	}
 	
+	private void setGetLocationButtonEnable(boolean enabled) {
+		buttonStart.setEnabled(enabled);
+	}
+	
+	public class GetLocationTask extends AsyncTask<String, Integer, PeLocation> {
+
+		String method;
+		public GetLocationTask(String method) {
+			this.method = method;
+		}
+		
+		@Override
+		protected void onPreExecute() {
+			super.onPreExecute();
+		}
+
+		@Override
+		protected PeLocation doInBackground(String... params) {
+			PeLocation result = null;
+			synchronized(peLock)
+			{
+				if (method=="online")
+					result = pe.getPeLocationOnline();
+				else if (method=="offline")
+					result = pe.getPeLocationOffline();
+				else
+					result = pe.getPeLocation();
+			}
+			
+			return result;
+		}
+
+		@Override
+		protected void onPostExecute(final PeLocation result) {
+			super.onPostExecute(result);
+			String msg = "";
+			try {
+
+				msg = "(" + method + ")";
+
+				if (result == null) {
+					msg += "No Aps";
+				} else if (result.getErr() == 0) {
+					msg += result.toString() + ", now:" + System.currentTimeMillis()/1000;
+				} else {
+					msg += "PE Lib Error (" + result.getErr() + ")";
+					if(result.getMsg() != null)
+					{
+						msg += " Msg:" + result.getMsg();
+					}
+				}
+				Log.d(TAG, msg);
+				
+				if( result.getErr() == 0 ){
+					Location location = new Location(LocationTester2Application.PROVIDER_PE);
+					location.setLatitude( result.getLatitude() );
+					location.setLongitude( result.getLongitude() );
+					 // result.getRange() が 2m のような値を返すので range はそのまま使わない
+					int range = result.getRange();
+					if( range <= 100 ){
+						range = 100;
+					}
+					location.setAccuracy( range );
+					location.setTime( result.getTimestamp() * 1000 ); // sec -> msec
+					application.onLocationChanged(location);
+				}
+				else{
+					Log.d(TAG, "result.getErr() = " + result.getErr() );
+				}
+
+			} catch (Exception e) {
+				Log.e(TAG, e.getMessage());
+			}
+		}
+	}
 
 	
 }
