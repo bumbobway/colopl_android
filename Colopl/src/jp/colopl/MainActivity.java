@@ -160,7 +160,7 @@ public class MainActivity extends ColoplActivity implements
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					if (data.equals("undefined") || data.equals("\"\"")
+					if (data.equals("undefined") || data.equals("\"\"") || data.equals("null") 
 							|| data.equals("")) {
 						showFooter(false);
 						return;
@@ -174,14 +174,25 @@ public class MainActivity extends ColoplActivity implements
 					try {
 						LinearLayout layout = (LinearLayout) findViewById(R.id.footer_buttons);
 						JSONArray footerArray = new JSONArray(data);
-						int width = displayWidth / (footerArray.length() + 1);
+						ArrayList<JSONObject> footerList = new ArrayList<JSONObject>();
+						// まず有効な footerButton の JSONObject の数を数える
+						int numOfButtons = 0;
+						for (int i = 0; i < footerArray.length(); i++) {
+							Object obj = footerArray.get(i);
+							if( !(obj instanceof JSONObject) ){  // JSONObject#Null などはこの条件が成立する
+								continue;
+							}
+							numOfButtons += 1;
+							footerList.add( (JSONObject)obj );
+						}
+						// 有効な ボタン設定をボタンとして設置する
+						int width = displayWidth / (footerList.size() + 1);
 						FrameLayout checkinPanel = (FrameLayout) findViewById(R.id.button_checkin_panel);
 						checkinPanel
 								.setLayoutParams(new LinearLayout.LayoutParams(
 										width, displayHeight));
-						for (int i = 0; i < footerArray.length(); i++) {
-							JSONObject footerJSON = (JSONObject) footerArray
-									.get(i);
+						for( int i = 0; i < footerList.size(); i++ ){
+							JSONObject footerJSON = (JSONObject) footerList.get(i);
 							String title = footerJSON
 									.getString(FOOTER_JSON_LABEL);
 							String iconUrl = footerJSON
@@ -208,8 +219,8 @@ public class MainActivity extends ColoplActivity implements
 								button.setVisibility(View.VISIBLE);
 							}
 						}
-
-						for (int i = footerArray.length(); i < layout
+						// ボタンが3つに見たない時は空いた Button を GONE にする
+						for (int i = numOfButtons; i < layout
 								.getChildCount(); ++i) {
 							FooterButtonContainer button = (FooterButtonContainer) layout
 									.getChildAt(i);
