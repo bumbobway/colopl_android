@@ -160,8 +160,7 @@ public class MainActivity extends ColoplActivity implements
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					if (data.equals("undefined") || data.equals("\"\"") || data.equals("null") 
-							|| data.equals("")) {
+					if (data.equals("undefined") || data.equals("\"\"") || data.equals("null") || data.equals("")) {
 						showFooter(false);
 						return;
 					}
@@ -188,15 +187,11 @@ public class MainActivity extends ColoplActivity implements
 						// 有効な ボタン設定をボタンとして設置する
 						int width = displayWidth / (footerList.size() + 1);
 						FrameLayout checkinPanel = (FrameLayout) findViewById(R.id.button_checkin_panel);
-						checkinPanel
-								.setLayoutParams(new LinearLayout.LayoutParams(
-										width, displayHeight));
+						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, displayHeight));
 						for( int i = 0; i < footerList.size(); i++ ){
 							JSONObject footerJSON = (JSONObject) footerList.get(i);
-							String title = footerJSON
-									.getString(FOOTER_JSON_LABEL);
-							String iconUrl = footerJSON
-									.getString(FOOTER_JSON_ICON);
+							String title = footerJSON.getString(FOOTER_JSON_LABEL);
+							String iconUrl = footerJSON.getString(FOOTER_JSON_ICON);
 							String targetUrl = null;
 							if( footerJSON.has(FOOTER_JSON_LINK) ){
 								targetUrl = footerJSON.getString(FOOTER_JSON_LINK);
@@ -204,20 +199,15 @@ public class MainActivity extends ColoplActivity implements
 									targetUrl = targetUrl.replaceAll("&amp;", "&");
 								}
 							}
-							FooterButtonContainer button = (FooterButtonContainer) layout
-									.getChildAt(i);
+							FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
 							if (button == null) {
-								button = new FooterButtonContainer(
-										MainActivity.this, title, iconUrl,
-										targetUrl);
-								button.setLayoutParams(new FrameLayout.LayoutParams(
-										width, displayHeight));
+								button = new FooterButtonContainer( MainActivity.this, title, iconUrl, targetUrl);
+								button.setLayoutParams(new FrameLayout.LayoutParams(width, displayHeight));
 								button.setOnClickListener(MainActivity.this);
 								layout.addView(button);
 							} else {
 								button.updateButton(title, iconUrl, targetUrl);
-								ViewGroup.LayoutParams params = button
-										.getLayoutParams();
+								ViewGroup.LayoutParams params = button.getLayoutParams();
 								params.height = displayHeight;
 								params.width = width;
 								button.setLayoutParams(params);
@@ -225,13 +215,10 @@ public class MainActivity extends ColoplActivity implements
 							}
 						}
 						// ボタンが3つに見たない時は空いた Button を GONE にする
-						for (int i = numOfButtons; i < layout
-								.getChildCount(); ++i) {
-							FooterButtonContainer button = (FooterButtonContainer) layout
-									.getChildAt(i);
+						for (int i = numOfButtons; i < layout.getChildCount(); ++i) {
+							FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
 							if (button != null) {
-								ViewGroup.LayoutParams params = button
-										.getLayoutParams();
+								ViewGroup.LayoutParams params = button.getLayoutParams();
 								params.height = displayHeight;
 								params.width = 0;
 								button.setLayoutParams(params);
