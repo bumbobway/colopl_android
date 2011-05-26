@@ -24,7 +24,9 @@ public class FooterButtonContainer extends FrameLayout {
 	
 	public FooterButtonContainer(Context context, String title, String iconUrl, String targetUrl) {
 		this(context);
-		this.targetUrl = targetUrl;
+		this.targetUrl = (targetUrl == null || targetUrl.length() == 0)
+							? null
+							: targetUrl;
 		childView = inflater.inflate(R.layout.footer_button, null);
 		indicator = (ImageView)childView.findViewById(R.id.activeapp_indicator);
 		TextView tv = (TextView)childView.findViewById(R.id.footerbutton_title);

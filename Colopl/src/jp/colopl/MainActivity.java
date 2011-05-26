@@ -197,8 +197,13 @@ public class MainActivity extends ColoplActivity implements
 									.getString(FOOTER_JSON_LABEL);
 							String iconUrl = footerJSON
 									.getString(FOOTER_JSON_ICON);
-							String targetUrl = footerJSON.getString(
-									FOOTER_JSON_LINK).replaceAll("&amp;", "&");
+							String targetUrl = null;
+							if( footerJSON.has(FOOTER_JSON_LINK) ){
+								targetUrl = footerJSON.getString(FOOTER_JSON_LINK);
+								if( targetUrl != null ){
+									targetUrl = targetUrl.replaceAll("&amp;", "&");
+								}
+							}
 							FooterButtonContainer button = (FooterButtonContainer) layout
 									.getChildAt(i);
 							if (button == null) {
@@ -542,7 +547,10 @@ public class MainActivity extends ColoplActivity implements
 				showFooter(true);
 			}
 			FooterButton b = (FooterButton) v;
-			webView.loadUrl(b.getTargetUrl());
+			String targetUrl = b.getTargetUrl();
+			if( targetUrl != null ){
+				webView.loadUrl(targetUrl);
+			}
 			break;
 		}
 	}
