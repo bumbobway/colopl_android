@@ -93,6 +93,14 @@ public class MainActivity extends ColoplActivity implements
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
 	
+	public enum BottomBarState {
+		GONE,
+		FOOTER_VISIBLE,
+		APPS_VISIBLE
+	}
+	
+	private BottomBarState bottomBarState;
+	
 	private class PageFinishedTask extends BetterAsyncTask<Void, Void, Boolean> {
 
 		public PageFinishedTask(Context context) {
@@ -161,12 +169,11 @@ public class MainActivity extends ColoplActivity implements
 				@Override
 				public void run() {
 					if (data.equals("undefined") || data.equals("\"\"")
-							|| data.equals("")) {
-						showFooter(false);
+							|| data.equals("")) {						
+						setBottomBarState(BottomBarState.GONE);
 						return;
-					}
-					showFooter(true);
-					//LinearLayout toolbar = (LinearLayout)findViewById(R.id.toolbar);
+					}	
+					 
 					int displayWidth = webView.getWidth();
 					float scale = MainActivity.this.getResources().getDisplayMetrics().density;
 					// 高さを48dipにする
@@ -325,6 +332,7 @@ public class MainActivity extends ColoplActivity implements
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
 			switchState(AppState.LOADED);
+			setBottomBarState(BottomBarState.FOOTER_VISIBLE);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			view.loadUrl("javascript:android.setTitle(document.title)");
 
@@ -498,7 +506,8 @@ public class MainActivity extends ColoplActivity implements
 		switch (v.getId()) {
 		case R.id.button_reload_error:
 			switchState(AppState.LOADING);
-			// fall throw
+			setBottomBarState(BottomBarState.FOOTER_VISIBLE);
+			// fall through
 		case R.id.button_reload:
 			webView.addJavascriptInterface(new JavascriptInterface(), "android");
 			webView.reload();
@@ -518,8 +527,11 @@ public class MainActivity extends ColoplActivity implements
 			webView.loadUrl("javascript:mainmenu.switchMenu()");
 			if (state == AppState.LOADED) {
 				switchState(AppState.MENU_VISIBLE);
+				setBottomBarState(BottomBarState.APPS_VISIBLE);
+				populateApps();
 			} else {
 				switchState(AppState.LOADED);
+				setBottomBarState(BottomBarState.FOOTER_VISIBLE);
 			}
 			break;
 		case R.id.button_checkin:
@@ -527,8 +539,7 @@ public class MainActivity extends ColoplActivity implements
 			break;
 		default:
 			if (isAppPickerVisible()) {
-				showAppPicker(false);
-				showFooter(true);
+				setBottomBarState(BottomBarState.FOOTER_VISIBLE);
 			}
 			FooterButton b = (FooterButton) v;
 			webView.loadUrl(b.getTargetUrl());
@@ -732,6 +743,23 @@ public class MainActivity extends ColoplActivity implements
 			visible = layout.getVisibility() != View.GONE;
 		return visible;
 	}
+	
+	private void setBottomBarState(BottomBarState state) {
+		switch (state) {
+		case GONE:
+			showFooter(false);
+			showAppPicker(false);
+			break;
+		case FOOTER_VISIBLE:
+			showFooter(true);
+			showAppPicker(false);
+			break;
+		case APPS_VISIBLE:
+			showFooter(false);
+			showAppPicker(true);
+			break;
+		}
+	}
 
 	private void showFooter(boolean show) {
 		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
@@ -744,79 +772,77 @@ public class MainActivity extends ColoplActivity implements
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
+	}
+	
+	private void populateApps() {
+		
+		List<ColoplApp> apps = getAppConfig().getApps();
+		if (apps != null) {
+			View scroll = findViewById(R.id.app_picker_hscroll);
+			LinearLayout root = (LinearLayout) findViewById(R.id.panel_root);
+			int displayWidth = root.getWidth()
+					- scroll.getPaddingLeft()
+					- scroll.getPaddingRight();
+			LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
+			final int MAX_SHOW = 4;
+			int width = displayWidth / MAX_SHOW;
+			String nowUrl = webView.getUrl();
+			for (int i = 0; i < apps.size(); i++) {
+				ColoplApp app = apps.get(i);
 
-		if (show) {
-			handler.post(new Runnable() {
-				@Override
-				public void run() {
-					List<ColoplApp> apps = getAppConfig().getApps();
-					if (apps != null) {
-						LinearLayout root = (LinearLayout) findViewById(R.id.app_picker_root);
-						View scroll = findViewById(R.id.app_picker_hscroll);
-						int displayWidth = root.getWidth()
-								- scroll.getPaddingLeft()
-								- scroll.getPaddingRight();
-						LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
-						final int MAX_SHOW = 4;
-						int width = displayWidth / MAX_SHOW;
-						String nowUrl = webView.getUrl();
-						for (int i = 0; i < apps.size(); i++) {
-							ColoplApp app = apps.get(i);
+				String appName = app.getName();
+				String appIconUrl = app.getIconUrl();
+				String appTargetUrl = app.getUrl();
 
-							String appName = app.getName();
-							String appIconUrl = app.getIconUrl();
-							String appTargetUrl = app.getUrl();
+				FooterButtonContainer button = (FooterButtonContainer) layout
+						.getChildAt(i);
+				if (button == null) {
 
-							FooterButtonContainer button = (FooterButtonContainer) layout
-									.getChildAt(i);
-							if (button == null) {
-
-								button = new FooterButtonContainer(
-										MainActivity.this, appName, appIconUrl,
-										appTargetUrl);
-								FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-										width, layout.getHeight());
-								button.setLayoutParams(lp);
-								button.setOnClickListener(MainActivity.this);
-								layout.addView(button);
-							} else {
-								button = (FooterButtonContainer) layout
-										.getChildAt(i);
-								button.updateButton(appName, appIconUrl,
-										appTargetUrl);
-								ViewGroup.LayoutParams params = button
-										.getLayoutParams();
-								params.height = LayoutParams.FILL_PARENT;
-								params.width = width;
-								button.setLayoutParams(params);
-								button.setVisibility(View.VISIBLE);
-							}
-
-							if (button != null
-									&& isSameHost(appTargetUrl, nowUrl)) {
-								button.setActiveAppIndicatorEnabled(true);
-							} else {
-								button.setActiveAppIndicatorEnabled(false);
-							}
-						}
-
-						// Hide remaining apps
-						for (int i = apps.size(); i < layout.getChildCount(); ++i) {
-							FooterButtonContainer button = (FooterButtonContainer) layout
-									.getChildAt(i);
-							if (button != null) {
-								ViewGroup.LayoutParams params = button
-										.getLayoutParams();
-								params.height = 0;
-								params.width = 0;
-								button.setLayoutParams(params);
-								button.setVisibility(View.GONE);
-							}
-						}
-					}
+					button = new FooterButtonContainer(
+							MainActivity.this, appName, appIconUrl,
+							appTargetUrl);
+					FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+							width, LayoutParams.FILL_PARENT);
+					button.setLayoutParams(lp);
+					button.setVisibility(View.VISIBLE);
+					button.setOnClickListener(MainActivity.this);
+					layout.addView(button);
+				}else {
+					button = (FooterButtonContainer) layout
+							.getChildAt(i);
+					button.updateButton(appName, appIconUrl,
+							appTargetUrl);
+					ViewGroup.LayoutParams params = button
+							.getLayoutParams();
+					params.height = LayoutParams.FILL_PARENT;
+					params.width = width;
+					button.setLayoutParams(params);
+					button.setVisibility(View.VISIBLE);
 				}
-			});
+
+				if (button != null
+						&& isSameHost(appTargetUrl, nowUrl)) {
+					button.setActiveAppIndicatorEnabled(true);
+				} else {
+					button.setActiveAppIndicatorEnabled(false);
+				}
+			}
+
+			// Hide remaining app buttons
+			for (int i = apps.size(); i < layout.getChildCount(); ++i) {
+				FooterButtonContainer button = (FooterButtonContainer) layout
+						.getChildAt(i);
+				if (button != null) {
+					ViewGroup.LayoutParams params = button
+							.getLayoutParams();
+					params.height = 0;
+					params.width = 0;
+					button.setLayoutParams(params);
+					button.setVisibility(View.GONE);
+				}
+			}
 		}
+	
 	}
 
 	private boolean isSameHost(String appUrlStr, String nowUrlStr) {
@@ -865,11 +891,10 @@ public class MainActivity extends ColoplActivity implements
 			titleView.setText(R.string.loading_error);
 			errorView.setVisibility(View.VISIBLE);
 			webView.setVisibility(View.GONE);
-			showFooter(false);
+			setBottomBarState(BottomBarState.GONE);
 			flagCameFromError = true;
 			// fall throw
 		case LOADED:
-			showAppPicker(false);
 			webView.setVerticalScrollBarEnabled(true);
 			webView.setHorizontalScrollBarEnabled(true);
 			reloadButton.setVisibility(View.VISIBLE);
@@ -889,8 +914,6 @@ public class MainActivity extends ColoplActivity implements
 			enableButton(reloadButton, false);
 			enableButton(forwardButton, false);
 			enableButton(stopButton, false);
-			showFooter(false);
-			showAppPicker(true);
 			webView.scrollTo(0, 0);
 			webView.setVerticalScrollBarEnabled(false);
 			webView.setHorizontalScrollBarEnabled(false);
