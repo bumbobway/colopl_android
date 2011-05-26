@@ -190,14 +190,11 @@ public class MainActivity extends ColoplActivity implements
 						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, displayHeight));
 						for( int i = 0; i < footerList.size(); i++ ){
 							JSONObject footerJSON = (JSONObject) footerList.get(i);
-							String title = footerJSON.getString(FOOTER_JSON_LABEL);
-							String iconUrl = footerJSON.getString(FOOTER_JSON_ICON);
-							String targetUrl = null;
-							if( footerJSON.has(FOOTER_JSON_LINK) ){
-								targetUrl = footerJSON.getString(FOOTER_JSON_LINK);
-								if( targetUrl != null ){
-									targetUrl = targetUrl.replaceAll("&amp;", "&");
-								}
+							String title = getStringFromJSONObject(footerJSON, FOOTER_JSON_LABEL);
+							String iconUrl = getStringFromJSONObject(footerJSON, FOOTER_JSON_ICON);
+							String targetUrl = getStringFromJSONObject(footerJSON, FOOTER_JSON_LINK);
+							if( targetUrl != null ){
+								targetUrl = targetUrl.replaceAll("&amp;", "&");
 							}
 							FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
 							if (button == null) {
@@ -229,6 +226,21 @@ public class MainActivity extends ColoplActivity implements
 					} catch (JSONException e) {
 						e.printStackTrace();
 					}
+				}
+				
+				private String getStringFromJSONObject(JSONObject jsonObj, String key){
+					if( !jsonObj.has(key) ){
+						return null;
+					}
+					String str = null;
+					try {
+						str = jsonObj.getString(key);
+					} catch (JSONException e){
+					}
+					if( str == null || str.equals("undefined") || str.equals("\"\"") || str.equals("null") || str.equals("") ){
+						return null;
+					}
+					return str;
 				}
 			});
 		}

@@ -24,15 +24,15 @@ public class FooterButtonContainer extends FrameLayout {
 	
 	public FooterButtonContainer(Context context, String title, String iconUrl, String targetUrl) {
 		this(context);
-		this.targetUrl = (targetUrl == null || targetUrl.length() == 0)
-							? null
-							: targetUrl;
+		this.targetUrl = targetUrl;
 		childView = inflater.inflate(R.layout.footer_button, null);
 		indicator = (ImageView)childView.findViewById(R.id.activeapp_indicator);
 		TextView tv = (TextView)childView.findViewById(R.id.footerbutton_title);
 		tv.setText(title);
 		button = (FooterButton)childView.findViewById(R.id.footerbutton);
-		ImageLoader.start(iconUrl, button);
+		if( iconUrl != null ){
+			ImageLoader.start(iconUrl, button);
+		}
 		button.setBackgroundResource(R.drawable.toolbar_button_background);
 		button.setTargetUrl(targetUrl);
 		addView(childView);
