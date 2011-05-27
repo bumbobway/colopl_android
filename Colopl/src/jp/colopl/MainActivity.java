@@ -26,6 +26,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.drawable.AnimationDrawable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
@@ -53,6 +54,7 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
@@ -76,9 +78,11 @@ public class MainActivity extends ColoplActivity implements
 	private View errorView;
 	
 	//itabashi
-	private ImageView slideDialogView;
-	private Animation inFromRightAnimation;
-	private ProgressBar slide_progressBar;
+	private Animation inFromRightAnimation, fadeoutAnimation, fadeinAnimation;
+	private LinearLayout slideProgressView;
+	private ImageView dogProgressImageView;
+	private AnimationDrawable dogProgressAnimation;
+	//itabashi
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
@@ -286,6 +290,8 @@ public class MainActivity extends ColoplActivity implements
 				startLocationMeasurement();
 			}
 			switchState(AppState.LOADING);
+			
+			startDogProgress();
 		}
 
 		@Override
@@ -336,8 +342,7 @@ public class MainActivity extends ColoplActivity implements
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			view.loadUrl("javascript:android.setTitle(document.title)");
 
-			//itabahsi
-			slideDialogView.setVisibility(View.GONE);
+			stopDogProgress();
 		}
 
 		@Override
@@ -348,6 +353,24 @@ public class MainActivity extends ColoplActivity implements
 				switchState(AppState.ERROR);
 			}
 		}
+	}
+	
+	private void startDogProgress() {
+		slideProgressView.setVisibility(View.VISIBLE);
+		if (dogProgressAnimation.isRunning()) return;//この処理がないと、リダイレクトなどしているときに何度もfadeinのアニメーションが動いてしまう。
+		
+		//setAnimation
+		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
+		//inFromRightAnimation = AnimationUtils.loadAnimation(this, R.anim.rightin);
+		slideProgressView.setAnimation(fadeinAnimation);
+		dogProgressAnimation.start();		
+	}
+	
+	private void stopDogProgress() {
+		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
+		slideProgressView.setAnimation(fadeoutAnimation);
+		slideProgressView.setVisibility(View.GONE);
+		dogProgressAnimation.stop();
 	}
 	
 	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
@@ -411,11 +434,11 @@ public class MainActivity extends ColoplActivity implements
 		setContentView(R.layout.webview);
 
 		//itabashi
-		slideDialogView = (ImageView) findViewById(R.id.slide_dialog_view);
+		slideProgressView = (LinearLayout) findViewById(R.id.slideProgressView);
+		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
 		
-		//slide_progressBar = (ProgressBar) findViewById(R.id.slideProgressBar);
-		//slide_progressBar.setIndeterminate(false);
-		
+		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
+		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
 		//itabashi
 		
 		// Back Button
@@ -457,7 +480,8 @@ public class MainActivity extends ColoplActivity implements
 		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
-		webView.getSettings().setDefaultFontSize(20);
+		//itabashi
+		//webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new ColoplWebViewClient(this));
@@ -510,47 +534,7 @@ public class MainActivity extends ColoplActivity implements
 			// fall throw
 		case R.id.button_reload:
 			webView.addJavascriptInterface(new JavascriptInterface(), "android");
-			webView.reload();
-			
-			//itabashi
-			
-			slideDialogView.setAlpha(200);
-			slideDialogView.setVisibility(View.VISIBLE);
-			
-			//load animation
-			inFromRightAnimation = AnimationUtils.loadAnimation(this, R.anim.right_in);
-			//setAnimation
-			slideDialogView.setAnimation(inFromRightAnimation);
-			
-			//create progressdaialog
-			/*
-	        progressDialog = new ProgressDialog(this);
-	        progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
-	        progressDialog.setMessage("読み込み中です。");
-	        progressDialog.setCancelable(false); 
-	        progressDialog.setOnCancelListener(new DialogInterface.OnCancelListener() {  
-	            public void onCancel(DialogInterface dialog) {  
-	            	handler.post(new Runnable() {
-	    				@Override
-	    				public void run() {
-	    					webView.stopLoading();
-	    				}
-	    			});
-	            }
-	        });
-	        
-	        // ProgressDialog の Cancel ボタン  
-	        progressDialog.setButton(  
-	          DialogInterface.BUTTON_NEGATIVE,  
-	          "キャンセル",  
-	          new DialogInterface.OnClickListener() {  
-	            public void onClick(DialogInterface dialog, int which) {  
-	              dialog.cancel();
-	            }  
-	          }  
-	        );
-	        progressDialog.show();
-	        */
+			webView.reload();			
 			break;
 		case R.id.button_stop:
 			webView.stopLoading();

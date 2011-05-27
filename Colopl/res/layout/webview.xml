@@ -91,41 +91,53 @@
         	android:layout_gravity="left|center_vertical|center_horizontal"
         	android:background="@drawable/navigationbar_button_background"/>
     </LinearLayout>
-    <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    		android:id="@+id/container"
-			android:layout_width="fill_parent"
-			android:layout_height="fill_parent">
-            <WebView android:id="@+id/webview" 
-            	android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:layout_weight="1"/>
-			<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    			android:id="@+id/container"
-				android:layout_width="fill_parent"
-				android:layout_height="fill_parent">
-				<ImageView android:id="@+id/slide_dialog_view"
-             		android:src="@drawable/paper"
-             		android:layout_width="fill_parent"
-             		android:layout_height="wrap_content"
-             		android:visibility="gone"
-             		android:layout_weight="1" />
-             		<!-- 
-     			<ProgressBar android:id="@+id/slideProgressBar"
- 						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-    					style="?android:attr/progressBarStyle"/>
-    			<TextView android:layout_width="wrap_content"
-         				android:layout_height="wrap_content"
-        				android:text="読み込み中です。" />
-        				 -->
-    		</FrameLayout>
-	</FrameLayout>
     <!-- layout_heightが0pxなのはAndroid1.6,2.1のクリックタッチイベントが効かないバグ回避のため -->
-	
-	<!-- <WebView android:id="@+id/webview" 
-		android:layout_width="fill_parent"
-		android:layout_height="0px"
-		android:layout_weight="1"/>-->
+    <FrameLayout android:gravity="center"
+    			android:layout_height="0px"
+    			android:layout_width="fill_parent"
+    			android:layout_weight="1">
+		<WebView android:id="@+id/webview" 
+			android:layout_width="fill_parent"
+			android:layout_height="fill_parent"/>
+		<LinearLayout 
+    			android:id="@+id/slideProgressView"
+				android:gravity="center_vertical|center_horizontal|center"
+				android:background="@drawable/slideprogressbar"
+				android:layout_gravity="center"
+				android:layout_height="wrap_content"
+				android:layout_width="wrap_content"
+				android:padding="10dip"
+				android:visibility="gone">
+ 					<!-- 	<ProgressBar android:id="@+id/slideProgressBar"
+ 								android:layout_width="wrap_content"
+    							android:layout_height="wrap_content"
+    							android:maxWidth="32dip"
+    							android:maxHeight="32dip"
+    							android:minWidth="32dip"
+    							android:minHeight="32dip"
+    							style="?android:attr/progressBarStyle" /> -->
+    					<ImageView android:id="@+id/dogProgressImage"
+    					android:layout_width="60dip"
+    					android:layout_height="60dip"/>
+    							<!-- 
+    					<ImageView android:id="@+id/dogProgressImage3"
+    					android:layout_width="50dip"
+    					android:layout_height="50dip"
+    					android:src="@drawable/dogprogress0"
+    							/> -->
+ 						<TextView android:id="@+id/slideProgressMessage"
+ 								android:layout_width="wrap_content"
+ 								android:layout_height="wrap_content"
+ 								android:paddingLeft="10dip"
+ 								android:text="@string/loading"
+ 								android:textStyle="bold"
+ 								android:textColor="#ffffff"
+ 								android:shadowColor="#000000"
+ 								android:shadowDx="3.0"
+    							android:shadowDy="5.0"
+    							android:shadowRadius="2.0"/>
+		</LinearLayout>
+	</FrameLayout>
 	<LinearLayout android:id="@+id/panel_error"
 		android:layout_width="fill_parent"
     	android:layout_height="wrap_content"
