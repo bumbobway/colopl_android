@@ -81,6 +81,7 @@ public class MainActivity extends ColoplActivity implements
 	private Animation inFromRightAnimation, fadeoutAnimation, fadeinAnimation;
 	private LinearLayout slideProgressView;
 	private ImageView dogProgressImageView;
+	private TextView dogProgressMessage;
 	private AnimationDrawable dogProgressAnimation;
 	//itabashi
 	
@@ -356,6 +357,7 @@ public class MainActivity extends ColoplActivity implements
 	}
 	
 	private void startDogProgress() {
+		//if (progressDialog.isShowing()) return;//位置情報送信中のダイアログがでているときは表示しない
 		slideProgressView.setVisibility(View.VISIBLE);
 		if (dogProgressAnimation.isRunning()) return;//この処理がないと、リダイレクトなどしているときに何度もfadeinのアニメーションが動いてしまう。
 		
@@ -363,10 +365,12 @@ public class MainActivity extends ColoplActivity implements
 		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
 		//inFromRightAnimation = AnimationUtils.loadAnimation(this, R.anim.rightin);
 		slideProgressView.setAnimation(fadeinAnimation);
-		dogProgressAnimation.start();		
+		dogProgressAnimation.start();
+		
 	}
 	
 	private void stopDogProgress() {
+		//if (!slideProgressView.isShown()) return;//位置情報送信中ダイアログがでているときは処理させない
 		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
 		slideProgressView.setAnimation(fadeoutAnimation);
 		slideProgressView.setVisibility(View.GONE);
@@ -436,7 +440,7 @@ public class MainActivity extends ColoplActivity implements
 		//itabashi
 		slideProgressView = (LinearLayout) findViewById(R.id.slideProgressView);
 		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
-		
+		dogProgressMessage = (TextView) findViewById(R.id.slideProgressMessage);
 		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
 		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
 		//itabashi
@@ -657,11 +661,13 @@ public class MainActivity extends ColoplActivity implements
 
 	private synchronized void sendLocations(boolean isAutoRegistered) {
 		// 位置情報のアップデート中止
+		
 		stopLocationMeasurement();
 		progressDialog = new ProgressDialog(this);
 		progressDialog.setIndeterminate(true);
 		progressDialog.setMessage( getString( isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction));
 		progressDialog.show();
+		
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
