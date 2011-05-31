@@ -279,6 +279,12 @@ public class MainActivity extends ColoplActivity implements
 		}
 
 		@Override
+		public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+			super.doUpdateVisitedHistory(view, url, isReload);
+			stopDogProgress();//ページをレンダリングし始めたら宇宙犬のプログレスをストップ
+		}
+		
+		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
 
@@ -338,7 +344,7 @@ public class MainActivity extends ColoplActivity implements
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			view.loadUrl("javascript:android.setTitle(document.title)");
-			stopDogProgress();
+			stopDogProgress();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
 		}
 
 		@Override
