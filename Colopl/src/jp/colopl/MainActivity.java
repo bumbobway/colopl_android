@@ -659,13 +659,15 @@ public class MainActivity extends ColoplActivity implements
 		progressDialog.setIndeterminate(true);
 		progressDialog.setMessage( getString( isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction));
 		progressDialog.show();
+
+		ArrayList<Location> loc = new ArrayList<Location>();
+		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
+		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
+		final String locations = LocationUtil.getEncryptedLocations(loc);
+
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
-				ArrayList<Location> loc = new ArrayList<Location>();
-				ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
-				loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
-				String locations = LocationUtil.getEncryptedLocations(loc);
 				List<String> cookies = new ArrayList<String>();
 				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
 				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
