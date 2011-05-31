@@ -99,6 +99,7 @@ public class MainActivity extends ColoplActivity implements
 		APPS_VISIBLE
 	}
 	
+	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
 	
 	private class PageFinishedTask extends BetterAsyncTask<Void, Void, Boolean> {
@@ -168,6 +169,10 @@ public class MainActivity extends ColoplActivity implements
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
+					if (MainActivity.this.isFinishing()) {
+						return;
+					}
+					
 					if (data.equals("undefined") || data.equals("\"\"") || data.equals("null") || data.equals("")) {
 						showFooter(false);
 						return;
@@ -766,6 +771,7 @@ public class MainActivity extends ColoplActivity implements
 	}
 	
 	private void setBottomBarState(BottomBarState state) {
+		this.bottomBarState = state;
 		switch (state) {
 		case GONE:
 			showFooter(false);
@@ -1002,6 +1008,7 @@ public class MainActivity extends ColoplActivity implements
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
+		handler.removeCallbacksAndMessages(null);
 		stopLocationMeasurement();
 		cancelAsyncTasks();
 		webView.destroy();
