@@ -77,13 +77,10 @@ public class MainActivity extends ColoplActivity implements
 	private TitleTextView titleView;
 	private View errorView;
 	
-	//itabashi
-	private Animation inFromRightAnimation, fadeoutAnimation, fadeinAnimation;
+	private Animation fadeoutAnimation, fadeinAnimation;
 	private LinearLayout slideProgressView;
 	private ImageView dogProgressImageView;
-	private TextView dogProgressMessage;
 	private AnimationDrawable dogProgressAnimation;
-	//itabashi
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
@@ -285,7 +282,6 @@ public class MainActivity extends ColoplActivity implements
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
 
-			
 			stopLocationMeasurement();
 			if (MainActivity.this.isPrefetchLocationUrl(urlString)) {
 				startLocationMeasurement();
@@ -342,7 +338,6 @@ public class MainActivity extends ColoplActivity implements
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			view.loadUrl("javascript:android.setTitle(document.title)");
-
 			stopDogProgress();
 		}
 
@@ -357,24 +352,15 @@ public class MainActivity extends ColoplActivity implements
 	}
 	
 	private void startDogProgress() {
-		//if (progressDialog.isShowing()) return;//位置情報送信中のダイアログがでているときは表示しない
 		slideProgressView.setVisibility(View.VISIBLE);
-		if (dogProgressAnimation.isRunning()) return;//この処理がないと、リダイレクトなどしているときに何度もfadeinのアニメーションが動いてしまう。
-		
-		//setAnimation
-		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
-		//inFromRightAnimation = AnimationUtils.loadAnimation(this, R.anim.rightin);
-		slideProgressView.setAnimation(fadeinAnimation);
+		slideProgressView.setAnimation(fadeinAnimation);//set animation
 		dogProgressAnimation.start();
-		
 	}
 	
 	private void stopDogProgress() {
-		//if (!slideProgressView.isShown()) return;//位置情報送信中ダイアログがでているときは処理させない
-		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
-		slideProgressView.setAnimation(fadeoutAnimation);
-		slideProgressView.setVisibility(View.GONE);
+		slideProgressView.setAnimation(fadeoutAnimation);//set animation
 		dogProgressAnimation.stop();
+		slideProgressView.setVisibility(View.GONE);
 	}
 	
 	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
@@ -436,14 +422,6 @@ public class MainActivity extends ColoplActivity implements
 		setTitle(getString(R.string.app_name));
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.webview);
-
-		//itabashi
-		slideProgressView = (LinearLayout) findViewById(R.id.slideProgressView);
-		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
-		dogProgressMessage = (TextView) findViewById(R.id.slideProgressMessage);
-		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
-		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
-		//itabashi
 		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
@@ -469,6 +447,14 @@ public class MainActivity extends ColoplActivity implements
 		menuButton = (ImageButton) findViewById(R.id.button_menu);
 		menuButton.setOnClickListener(this);
 
+		//spacedog progress
+		slideProgressView = (LinearLayout) findViewById(R.id.slideProgressView);
+		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
+		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
+		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
+		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
+		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
+		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
@@ -484,8 +470,7 @@ public class MainActivity extends ColoplActivity implements
 		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
-		//itabashi
-		//webView.getSettings().setDefaultFontSize(20);
+		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
 		webView.setWebViewClient(new ColoplWebViewClient(this));
@@ -538,7 +523,7 @@ public class MainActivity extends ColoplActivity implements
 			// fall throw
 		case R.id.button_reload:
 			webView.addJavascriptInterface(new JavascriptInterface(), "android");
-			webView.reload();			
+			webView.reload();
 			break;
 		case R.id.button_stop:
 			webView.stopLoading();
