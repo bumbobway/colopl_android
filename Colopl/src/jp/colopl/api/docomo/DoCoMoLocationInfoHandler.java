@@ -166,6 +166,8 @@ public class DoCoMoLocationInfoHandler extends DefaultHandler {
         	Log.d(TAG, e.toString() );
         } catch (IOException e) {
         	Log.d(TAG, e.toString() );
+        } catch (Exception e ) {
+        	Log.d(TAG, e.toString() );
         }
         return null;
         
