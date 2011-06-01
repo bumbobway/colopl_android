@@ -37,6 +37,7 @@
 		<activity android:name=".InquiryActivity" android:screenOrientation="portrait" />
 		<activity android:name=".ColoplPreferenceActivity" android:screenOrientation="portrait" />
         <activity android:name=".MainActivity" android:configChanges="keyboardHidden|orientation" android:screenOrientation="portrait" />
+        <service android:name=".NotificationService" />
         <uses-library android:name="com.google.android.maps" /> 
 	</application>
     <uses-permission android:name="android.permission.INTERNET" />

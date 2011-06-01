@@ -65,18 +65,17 @@
         	android:layout_width="wrap_content" 
         	android:layout_height="wrap_content" 
         	android:src="@drawable/divider"/>
-        <jp.colopl.view.TitleTextView android:id="@+id/text_title"
+        <TextView android:id="@+id/text_title"
         	android:layout_width="wrap_content" 
         	android:layout_height="fill_parent" 
         	android:layout_weight="1" 
-        	android:text="コロプラ＋" 
+        	android:text="@string/notification_empty" 
         	android:ellipsize="end" 
         	android:gravity="center_vertical" 
         	android:cursorVisible="false" 
         	android:focusable="false" 
         	android:textStyle="bold"
         	android:clickable="true"
-        	colopl:targetToDoubleTapScroll="@+id/webview"
         	android:background="@drawable/header_back"/>
         <ImageView 
         	android:layout_width="wrap_content" 

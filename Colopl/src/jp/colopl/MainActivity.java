@@ -20,10 +20,13 @@ import org.json.JSONObject;
 
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Bitmap;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
@@ -47,6 +50,7 @@ import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
@@ -66,7 +70,7 @@ public class MainActivity extends ColoplActivity implements
 	private ImageButton stopButton;
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
-	private TitleTextView titleView;
+	private TextView titleView;
 	private View errorView;
 
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
@@ -92,6 +96,23 @@ public class MainActivity extends ColoplActivity implements
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
+	
+	private BroadcastReceiver receiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			int count = intent.getIntExtra("notification", 0);
+			if (count == 0) return;
+			int id = 0;
+			if (count < 10) {
+				id = getResources().getIdentifier("n" + count,  "drawable", getPackageName());
+			} else {
+				id = R.drawable.more;
+			}
+			Drawable d = getResources().getDrawable(id);
+			titleView.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
+			titleView.setText(getString(R.string.notification_arrival));
+		}
+	};
 	
 	private class PageFinishedTask extends BetterAsyncTask<Void, Void, Boolean> {
 
@@ -226,16 +247,6 @@ public class MainActivity extends ColoplActivity implements
 					} catch (JSONException e) {
 						e.printStackTrace();
 					}
-				}
-			});
-		}
-
-		@SuppressWarnings("unused")
-		public void setTitle(final String title) {
-			handler.post(new Runnable() {
-				@Override
-				public void run() {
-					titleView.setText(title);
 				}
 			});
 		}
@@ -438,7 +449,8 @@ public class MainActivity extends ColoplActivity implements
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
 
-		titleView = (TitleTextView) findViewById(R.id.text_title);
+		titleView = (TextView) findViewById(R.id.text_title);
+		titleView.setOnClickListener(this);
 		
 		errorView = findViewById(R.id.panel_error);
 
@@ -486,6 +498,9 @@ public class MainActivity extends ColoplActivity implements
 				return false;
 			}
 		});
+		startService(new Intent(this, NotificationService.class));
+		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
+		registerReceiver(receiver, filter);
 	}
 
 	@Override
@@ -521,6 +536,23 @@ public class MainActivity extends ColoplActivity implements
 			break;
 		case R.id.button_checkin:
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
+			break;
+		case R.id.text_title:
+			final String mainToken = getConfig().getSession().getSid();
+			if (mainToken == null) {
+				return;
+			}
+			webView.loadUrl(getConfig().getUrlOfNotificationPage());
+			new Thread(new Runnable() {
+				@Override
+				public void run() {
+					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+					postData.add(new BasicNameValuePair("mainToken", mainToken));
+					List<String> cookies = new ArrayList<String>();
+					cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+					HTTP.post(getConfig().getUrlOfNotificationClear(), postData, cookies);
+				}
+			}).start();
 			break;
 		default:
 			if (isAppPickerVisible()) {
@@ -949,6 +981,7 @@ public class MainActivity extends ColoplActivity implements
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
+		unregisterReceiver(receiver);
 		stopLocationMeasurement();
 		cancelAsyncTasks();
 		webView.destroy();
