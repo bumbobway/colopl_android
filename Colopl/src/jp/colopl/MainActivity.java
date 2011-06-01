@@ -271,8 +271,7 @@ public class MainActivity extends ColoplActivity implements
 		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
-
-			
+			webView.addJavascriptInterface(new JavascriptInterface(), "android");
 			stopLocationMeasurement();
 			if (MainActivity.this.isPrefetchLocationUrl(urlString)) {
 				startLocationMeasurement();
@@ -326,8 +325,6 @@ public class MainActivity extends ColoplActivity implements
 			}
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
-			view.loadUrl("javascript:android.setTitle(document.title)");
-
 		}
 
 		@Override
@@ -461,7 +458,7 @@ public class MainActivity extends ColoplActivity implements
 		WebSettings wb = webView.getSettings();
 		wb.setRenderPriority(WebSettings.RenderPriority.HIGH);
 
-		webView.addJavascriptInterface(new JavascriptInterface(), "android");
+		//webView.addJavascriptInterface(new JavascriptInterface(), "android");
 		// この設定がないとJavascriptのAlertやConfirmが表示できない
 		webView.setWebChromeClient(new WebChromeClient());
 		String mainUrl = getIntent().getStringExtra("url");
@@ -846,7 +843,6 @@ public class MainActivity extends ColoplActivity implements
 						}).show();
 	}
 
-	private boolean flagCameFromError = false;
 	private void switchState(AppState state) {
 		enableButton(reloadButton, true);
 		enableButton(stopButton, true);
@@ -859,14 +855,12 @@ public class MainActivity extends ColoplActivity implements
 			enableButton(backButton, false);
 			enableButton(forwardButton, false);
 			enableButton(menuButton, false);
-			titleView.setText(R.string.loading);
+			titleView.setEnabled(false);
 			break;
 		case ERROR:
-			titleView.setText(R.string.loading_error);
 			errorView.setVisibility(View.VISIBLE);
 			webView.setVisibility(View.GONE);
 			showFooter(false);
-			flagCameFromError = true;
 			// fall throw
 		case LOADED:
 			showAppPicker(false);
@@ -877,10 +871,7 @@ public class MainActivity extends ColoplActivity implements
 			enableButton(backButton, webView.canGoBack());
 			enableButton(forwardButton, webView.canGoForward());
 			if (state == AppState.LOADED) {
-				if( flagCameFromError ){
-					webView.addJavascriptInterface(new JavascriptInterface(), "android");
-					flagCameFromError = false;
-				}
+				titleView.setEnabled(true);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
 			break;
