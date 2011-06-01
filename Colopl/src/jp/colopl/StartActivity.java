@@ -129,7 +129,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			setCookie(getConfig().getCookieDomain(), getConfig().getSession()
 					.getName(), cookie);
 		}
-
+		
 		Intent intent = new Intent(this, MainActivity.class);
 		if (getConfig().getRequiredVersion() > versionCode) {
 			intent.putExtra("url", getConfig().getUrlOfUpgrade());

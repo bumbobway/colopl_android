@@ -171,6 +171,18 @@ public class Config {
 		return getUrl("multicastCheckinPostUrl");
 	}
 	
+	public String getUrlOfNotificationCount() {
+		return getUrl("notificationCountUrl");
+	}
+	
+	public String getUrlOfNotificationPage() {
+		return getUrl("notificationPageUrl");
+	}
+	
+	public String getUrlOfNotificationClear() {
+		return getUrl("notificationClearUrl");
+	}
+	
 	private String getUrl(String url) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return urlOf(prefs.getString(url, ""));
@@ -219,6 +231,9 @@ public class Config {
 			prefs.edit().putString("multicastCheckinUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinUrl")).commit();
 			prefs.edit().putString("multicastCheckinLinkUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinLinkUrl")).commit();
 			prefs.edit().putString("multicastCheckinPostUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinPostUrl")).commit();
+			prefs.edit().putString("notificationCountUrl", settings.getJSONObject("urlSetting").getString("notificationCountUrl")).commit();
+			prefs.edit().putString("notificationPageUrl", settings.getJSONObject("urlSetting").getString("notificationPageUrl")).commit();
+			prefs.edit().putString("notificationClearUrl", settings.getJSONObject("urlSetting").getString("notificationClearUrl")).commit();
 		} catch (Exception e) {
 			return false;
 		}
