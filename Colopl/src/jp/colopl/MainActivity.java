@@ -1,6 +1,8 @@
 package jp.colopl;
 
 import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import jp.colopl.config.Config;
 import jp.colopl.util.Crypto;
@@ -27,6 +29,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.AnimationDrawable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
@@ -40,6 +43,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.view.Window;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -49,6 +54,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -72,7 +78,12 @@ public class MainActivity extends ColoplActivity implements
 	private ImageButton checkinButton;
 	private TextView titleView;
 	private View errorView;
-
+	
+	private Animation fadeoutAnimation, fadeinAnimation;
+	private LinearLayout slideProgressView;
+	private ImageView dogProgressImageView;
+	private AnimationDrawable dogProgressAnimation;
+	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
@@ -308,13 +319,22 @@ public class MainActivity extends ColoplActivity implements
 		}
 
 		@Override
+		public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+			super.doUpdateVisitedHistory(view, url, isReload);
+			stopDogProgress();//ページをレンダリングし始めたら宇宙犬のプログレスをストップ
+		}
+		
+		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
+
 			stopLocationMeasurement();
 			if (MainActivity.this.isPrefetchLocationUrl(urlString)) {
 				startLocationMeasurement();
 			}
 			switchState(AppState.LOADING);
+			
+			startDogProgress();
 		}
 
 		@Override
@@ -364,6 +384,7 @@ public class MainActivity extends ColoplActivity implements
 			switchState(AppState.LOADED);
 			setBottomBarState(BottomBarState.FOOTER_VISIBLE);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
+			stopDogProgress();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
 		}
 
 		@Override
@@ -374,6 +395,18 @@ public class MainActivity extends ColoplActivity implements
 				switchState(AppState.ERROR);
 			}
 		}
+	}
+	
+	private void startDogProgress() {
+		slideProgressView.setVisibility(View.VISIBLE);
+		slideProgressView.setAnimation(fadeinAnimation);//set animation
+		dogProgressAnimation.start();
+	}
+	
+	private void stopDogProgress() {
+		slideProgressView.setAnimation(fadeoutAnimation);//set animation
+		dogProgressAnimation.stop();
+		slideProgressView.setVisibility(View.GONE);
 	}
 	
 	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
@@ -448,7 +481,7 @@ public class MainActivity extends ColoplActivity implements
 		setTitle(getString(R.string.app_name));
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.webview);
-
+		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
 		backButton.setOnClickListener(this);
@@ -473,6 +506,14 @@ public class MainActivity extends ColoplActivity implements
 		menuButton = (ImageButton) findViewById(R.id.button_menu);
 		menuButton.setOnClickListener(this);
 
+		//spacedog progress
+		slideProgressView = (LinearLayout) findViewById(R.id.slideProgressView);
+		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
+		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
+		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
+		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
+		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
+		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
@@ -504,7 +545,7 @@ public class MainActivity extends ColoplActivity implements
 		String mainUrl = getIntent().getStringExtra("url");
 		setAuthenticationCookies();
 		webView.loadUrl(mainUrl);
-
+		
 		// initialize the droid-fu cache
 		ImageLoader.initialize(this.getApplicationContext());
 
@@ -692,7 +733,6 @@ public class MainActivity extends ColoplActivity implements
 		progressDialog.setIndeterminate(true);
 		progressDialog.setMessage( getString( isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction));
 		progressDialog.show();
-
 		ArrayList<Location> loc = new ArrayList<Location>();
 		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
 		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
@@ -959,6 +999,7 @@ public class MainActivity extends ColoplActivity implements
 				titleView.setEnabled(true);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
+			
 			break;
 		case MENU_VISIBLE:
 			enableButton(backButton, false);

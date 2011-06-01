@@ -91,10 +91,39 @@
         	android:background="@drawable/navigationbar_button_background"/>
     </LinearLayout>
     <!-- layout_heightが0pxなのはAndroid1.6,2.1のクリックタッチイベントが効かないバグ回避のため -->
-	<WebView android:id="@+id/webview" 
-		android:layout_width="fill_parent"
-		android:layout_height="0px"
-		android:layout_weight="1"/>
+    <FrameLayout android:gravity="center"
+    			android:layout_height="0px"
+    			android:layout_width="fill_parent"
+    			android:layout_weight="1">
+		<WebView android:id="@+id/webview" 
+			android:layout_width="fill_parent"
+			android:layout_height="fill_parent"/>
+		<LinearLayout android:id="@+id/slideProgressView"
+				android:gravity="center"
+				android:background="@drawable/slideprogressbar"
+				android:layout_gravity="center_horizontal"
+				android:layout_height="wrap_content"
+				android:layout_width="fill_parent"
+				android:visibility="gone"
+				android:paddingTop="5dip"
+				android:paddingBottom="5dip"
+				android:orientation="vertical">
+    					<ImageView android:id="@+id/dogProgressImage"
+    					android:layout_width="40dip"
+    					android:layout_height="40dip"/>
+ 						<TextView android:id="@+id/slideProgressMessage"
+ 								android:layout_width="wrap_content"
+ 								android:layout_height="wrap_content"
+ 								android:paddingLeft="10dip"
+ 								android:text="@string/loading"
+ 								android:textStyle="bold"
+ 								android:textColor="#ffffff"
+ 								android:shadowColor="#000000"
+ 								android:shadowDx="3.0"
+    							android:shadowDy="5.0"
+    							android:shadowRadius="2.0"/>
+		</LinearLayout>
+	</FrameLayout>
 	<LinearLayout android:id="@+id/panel_error"
 		android:layout_width="fill_parent"
     	android:layout_height="wrap_content"
