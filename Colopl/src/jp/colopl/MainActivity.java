@@ -139,16 +139,6 @@ public class MainActivity extends ColoplActivity implements
 		}
 	};
 	
-	private BroadcastReceiver showNotificationReceiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {
-			NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
-			manager.cancel(R.string.app_name);
-			Intent activityIntent = getIntent();
-			startActivity(activityIntent);
-		}
-	};
-	
 	private class PageFinishedTask extends BetterAsyncTask<Void, Void, Boolean> {
 
 		public PageFinishedTask(Context context) {
@@ -585,8 +575,6 @@ public class MainActivity extends ColoplActivity implements
 		startService(new Intent(this, NotificationService.class));
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		registerReceiver(receiver, filter);
-		IntentFilter filter2 = new IntentFilter(NotificationService.ACTION_SHOW_NOTIFICATION);
-		registerReceiver(showNotificationReceiver, filter2);
 	}
 
 	@Override
@@ -1058,6 +1046,8 @@ public class MainActivity extends ColoplActivity implements
 	protected void onStart() {
 		super.onStart();
 		Log.e("MainActivity", "onStart");
+		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+		manager.cancel(R.string.app_name);
 		isToContinuingLocationFetch = false;
 		boolean toPrefetch = false;
 		toPrefetch = (webView != null && isPrefetchLocationUrl( webView.getUrl() ) );
@@ -1093,7 +1083,6 @@ public class MainActivity extends ColoplActivity implements
 		super.onDestroy();
 		handler.removeCallbacksAndMessages(null);
 		unregisterReceiver(receiver);
-		unregisterReceiver(showNotificationReceiver);
 		stopLocationMeasurement();
 		cancelAsyncTasks();
 		webView.destroy();
@@ -1104,7 +1093,6 @@ public class MainActivity extends ColoplActivity implements
 		return ((ColoplApplication) getApplication()).getLocations();
 	}
 	
-
 	private void startLocationMeasurement() {
 		boolean started = ((ColoplApplication) getApplication()).startLocationMeasurement();
 		if (!started) {

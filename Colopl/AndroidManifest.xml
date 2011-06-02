@@ -36,7 +36,15 @@
 		<activity android:name=".LocationConfirmActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
 		<activity android:name=".InquiryActivity" android:screenOrientation="portrait" />
 		<activity android:name=".ColoplPreferenceActivity" android:screenOrientation="portrait" />
-        <activity android:name=".MainActivity" android:configChanges="keyboardHidden|orientation" android:screenOrientation="portrait" />
+        <activity android:name=".MainActivity" android:configChanges="keyboardHidden|orientation" android:screenOrientation="portrait"
+        		  android:launchMode="singleTask">
+        	<intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="colopl" android:host="colopl.jp" android:pathPrefix="/notification" />
+            </intent-filter>
+        </activity>
         <service android:name=".NotificationService" />
         <uses-library android:name="com.google.android.maps" /> 
 	</application>
