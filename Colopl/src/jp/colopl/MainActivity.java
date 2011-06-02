@@ -696,7 +696,7 @@ public class MainActivity extends ColoplActivity implements
 		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map)
 			.setIcon(R.drawable.near);
 		menu.add(Menu.NONE, MENU_ID_SCREEN_SHOT, Menu.NONE, R.string.menu_screen_shot)
-		.setIcon(R.drawable.camera);
+			.setIcon(R.drawable.camera);
 		menu.add(Menu.NONE, MENU_ID_INQUIRY, Menu.NONE, R.string.menu_inquiry)
 			.setIcon(android.R.drawable.ic_menu_help);
 		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app)
@@ -719,14 +719,7 @@ public class MainActivity extends ColoplActivity implements
 					new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), 0);
 			return true;
 		case MENU_ID_SCREEN_SHOT:
-			((ColoplApplication) getApplication()).screenShot = webView.capturePicture(); 
-		    Intent intent = new Intent(this, ScreenshotActivity.class);	
-		    
-		    intent.putExtra(ScreenshotActivity.PictureWidth, webView.getWidth());
-		    intent.putExtra(ScreenshotActivity.PictureHeight, webView.getHeight());
-		    int scrollY = webView.getScrollY();
-			intent.putExtra(ScreenshotActivity.PictureOffset, scrollY);
-			startActivity(intent);
+			showImagePickerDialog();
 			return true;
 		case MENU_ID_INQUIRY:
 			startActivity(new Intent(this, InquiryActivity.class));
@@ -739,6 +732,10 @@ public class MainActivity extends ColoplActivity implements
 		return super.onOptionsItemSelected(item);
 	}
 	
+	private void showImagePickerDialog(){
+		(new ImagePickerDialogBuilder(this)).create().show();
+	}
+
 	// Location listeningを中止
 	private void stopLocationMeasurement() {
 		((ColoplApplication) getApplication()).stopLocationMeasurement(true);
