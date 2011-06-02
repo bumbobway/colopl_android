@@ -195,6 +195,7 @@ public class MainActivity extends ColoplActivity implements
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
+						setBottomBarState(BottomBarState.FOOTER_VISIBLE);
 						enableButton(menuButton, existsToggleMenu);
 					}
 				});
@@ -387,7 +388,6 @@ public class MainActivity extends ColoplActivity implements
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
 			switchState(AppState.LOADED);
-			setBottomBarState(BottomBarState.FOOTER_VISIBLE);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			stopDogProgress();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
 		}
