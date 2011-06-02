@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.graphics.Picture;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -34,6 +35,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private float maxAccuracy = Float.MAX_VALUE;
 	private Config config;
 	private String urlOfShowSPModeDialog = null;
+	public Picture screenShot;
 	
 	public List<Location> getLocations() {
 		return locations;

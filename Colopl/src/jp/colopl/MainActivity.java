@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import java.io.FileOutputStream;
 import java.util.List;
 
 import jp.colopl.config.Config;
@@ -24,6 +25,8 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Picture;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
@@ -71,6 +74,7 @@ public class MainActivity extends ColoplActivity implements
 
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
+	private static final int MENU_ID_SCREEN_SHOT = (Menu.FIRST + 3);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 5);
 
@@ -591,6 +595,8 @@ public class MainActivity extends ColoplActivity implements
 			.setIcon(R.drawable.locationsetting);
 		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map)
 			.setIcon(R.drawable.near);
+		menu.add(Menu.NONE, MENU_ID_SCREEN_SHOT, Menu.NONE, R.string.menu_screen_shot)
+		.setIcon(R.drawable.camera);
 		menu.add(Menu.NONE, MENU_ID_INQUIRY, Menu.NONE, R.string.menu_inquiry)
 			.setIcon(android.R.drawable.ic_menu_help);
 		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app)
@@ -611,6 +617,16 @@ public class MainActivity extends ColoplActivity implements
 		case MENU_ID_MAP:
 			startActivityForResult(
 					new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), 0);
+			return true;
+		case MENU_ID_SCREEN_SHOT:
+			((ColoplApplication) getApplication()).screenShot = webView.capturePicture(); 
+		    Intent intent = new Intent(this, ScreenshotActivity.class);	
+		    
+		    intent.putExtra(ScreenshotActivity.PictureWidth, webView.getWidth());
+		    intent.putExtra(ScreenshotActivity.PictureHeight, webView.getHeight());
+		    int scrollY = webView.getScrollY();
+			intent.putExtra(ScreenshotActivity.PictureOffset, scrollY);
+			startActivity(intent);
 			return true;
 		case MENU_ID_INQUIRY:
 			startActivity(new Intent(this, InquiryActivity.class));

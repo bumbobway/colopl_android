@@ -3,43 +3,62 @@ package jp.colopl;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Picture;
+import android.graphics.Rect;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.ImageView;
 
 public class ScreenshotActivity extends ColoplActivity {
+	
+	public static final String PictureWidth = "picture_width";
+	public static final String PictureHeight = "picture_height";
+	public static final String PictureOffset = "picture_offset";
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		// TODO Auto-generated method stub
 		super.onCreate(savedInstanceState);
-		
 		setContentView(R.layout.screenshot);
 		
+		int width = getIntent().getExtras().getInt(ScreenshotActivity.PictureWidth);
+		int height = getIntent().getExtras().getInt(ScreenshotActivity.PictureHeight);
+		int offset = getIntent().getExtras().getInt(ScreenshotActivity.PictureOffset);
+		
+		Picture p = ((ColoplApplication) getApplication()).screenShot;
+		Bitmap bSrc = Bitmap.createBitmap( p.getWidth(), p.getHeight(), Bitmap.Config.ARGB_8888);
+		Canvas cSrc = new Canvas(bSrc);
+	    p.draw(cSrc);  
+
+	    Bitmap bDst = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
 		ImageView viewBitmap = (ImageView)findViewById(R.id.screenshot);
 		
-		try {
-			FileInputStream fis = openFileInput("screenshot.jpg");
-			ByteArrayOutputStream bufStream = new ByteArrayOutputStream();
-			DataOutputStream outWriter = new DataOutputStream(bufStream);
-	
-			int ch;
-			while((ch = fis.read()) != -1)
-			    outWriter.write(ch);
-	
-			outWriter.close();
-			byte[] data = bufStream.toByteArray();
-			bufStream.close();
-			fis.close();
-	
-			Bitmap imageBitmap = BitmapFactory.decodeByteArray(data, 0, data.length);
-			viewBitmap.setImageBitmap(imageBitmap);
-		} catch(Exception e) {
-			
-		}
+		Rect rSrc = new Rect(0, offset / 2, width, offset / 2 + height);
+		Rect rDst = new Rect(0, 0, width, height);
+		Canvas cDst = new Canvas(bDst);
+		cDst.drawBitmap(bSrc, rSrc, rDst, null);
+		viewBitmap.setImageBitmap(bDst);
+		bSrc.recycle();
 		
+		shootSound();
 	}
 	
+	private void shootSound() {
+	    AudioManager meng = (AudioManager)getSystemService(Context.AUDIO_SERVICE);
+	    int volume = meng.getStreamVolume(AudioManager.STREAM_NOTIFICATION);
+	    
+	    if (volume != 0) {
+	    	MediaPlayer cameraSound = MediaPlayer.create(this, Uri.parse("file:///system/media/audio/ui/camera_click.ogg"));
+	    	cameraSound.start();
+	    }
+	}
+
 }

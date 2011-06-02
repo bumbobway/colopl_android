@@ -80,4 +80,5 @@
 	<string name="goto_sp_mode_site">spモードのサイトへ</string>
 	
 	<string name="not_show_again_text">次からは表示しない</string>
+	<string name="menu_screen_shot">写真を取る</string>
 </resources>
