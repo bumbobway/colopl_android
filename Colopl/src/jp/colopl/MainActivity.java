@@ -1,18 +1,15 @@
 package jp.colopl;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
 
 import jp.colopl.config.Config;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
-import java.util.ArrayList;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ObservableHorizontalScrollView;
-import jp.colopl.view.TitleTextView;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
@@ -21,6 +18,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.app.AlertDialog;
+import android.app.NotificationManager;
 import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -28,8 +26,9 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
-import android.graphics.drawable.Drawable;
+import android.graphics.Color;
 import android.graphics.drawable.AnimationDrawable;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
@@ -43,9 +42,9 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
+import android.view.Window;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
-import android.view.Window;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -119,9 +118,14 @@ public class MainActivity extends ColoplActivity implements
 
 	private BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override
-		public void onReceive(Context context, Intent intent) {
+		public void onReceive(Context context, Intent intent) {	
 			int count = intent.getIntExtra("notification", 0);
-			if (count == 0) return;
+			if (count == 0) {
+				titleView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
+				titleView.setText(getString(R.string.notification_empty));
+				titleView.setTextColor(Color.LTGRAY);
+				return;
+			}
 			int id = 0;
 			if (count < 10) {
 				id = getResources().getIdentifier("n" + count,  "drawable", getPackageName());
@@ -131,6 +135,17 @@ public class MainActivity extends ColoplActivity implements
 			Drawable d = getResources().getDrawable(id);
 			titleView.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
 			titleView.setText(getString(R.string.notification_arrival));
+			titleView.setTextColor(Color.WHITE);
+		}
+	};
+	
+	private BroadcastReceiver showNotificationReceiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+			manager.cancel(R.string.app_name);
+			Intent activityIntent = getIntent();
+			startActivity(activityIntent);
 		}
 	};
 	
@@ -570,6 +585,8 @@ public class MainActivity extends ColoplActivity implements
 		startService(new Intent(this, NotificationService.class));
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		registerReceiver(receiver, filter);
+		IntentFilter filter2 = new IntentFilter(NotificationService.ACTION_SHOW_NOTIFICATION);
+		registerReceiver(showNotificationReceiver, filter2);
 	}
 
 	@Override
@@ -623,7 +640,8 @@ public class MainActivity extends ColoplActivity implements
 					postData.add(new BasicNameValuePair("mainToken", mainToken));
 					List<String> cookies = new ArrayList<String>();
 					cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
-					HTTP.post(getConfig().getUrlOfNotificationClear(), postData, cookies);
+					String response = HTTP.post(getConfig().getUrlOfNotificationClear(), postData, cookies);
+					Log.i("Notidication Clear", response);
 				}
 			}).start();
 			break;
@@ -1075,6 +1093,7 @@ public class MainActivity extends ColoplActivity implements
 		super.onDestroy();
 		handler.removeCallbacksAndMessages(null);
 		unregisterReceiver(receiver);
+		unregisterReceiver(showNotificationReceiver);
 		stopLocationMeasurement();
 		cancelAsyncTasks();
 		webView.destroy();
