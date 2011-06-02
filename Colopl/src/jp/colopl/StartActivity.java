@@ -1,6 +1,5 @@
 package jp.colopl;
 
-import jp.colopl.ColoplApplication;
 import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.ResultInfo;
@@ -11,17 +10,17 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.app.AlertDialog;
+import android.app.NotificationManager;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 
@@ -36,6 +35,8 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+		manager.cancel(R.string.app_name);
 		setContentView(R.layout.start);
 		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog("");
 
@@ -129,7 +130,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			setCookie(getConfig().getCookieDomain(), getConfig().getSession()
 					.getName(), cookie);
 		}
-
+		
 		Intent intent = new Intent(this, MainActivity.class);
 		if (getConfig().getRequiredVersion() > versionCode) {
 			intent.putExtra("url", getConfig().getUrlOfUpgrade());

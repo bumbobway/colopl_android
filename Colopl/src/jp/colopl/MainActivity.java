@@ -1,17 +1,15 @@
 package jp.colopl;
 
-import java.io.FileOutputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
-import java.util.ArrayList;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ObservableHorizontalScrollView;
-import jp.colopl.view.TitleTextView;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
@@ -20,13 +18,17 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.app.AlertDialog;
+import android.app.NotificationManager;
 import android.app.ProgressDialog;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.Picture;
+import android.graphics.Color;
+import android.graphics.drawable.AnimationDrawable;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
@@ -41,6 +43,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -49,7 +53,9 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
@@ -69,9 +75,14 @@ public class MainActivity extends ColoplActivity implements
 	private ImageButton stopButton;
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
-	private TitleTextView titleView;
+	private TextView titleView;
 	private View errorView;
-
+	
+	private Animation fadeoutAnimation, fadeinAnimation;
+	private LinearLayout slideProgressView;
+	private ImageView dogProgressImageView;
+	private AnimationDrawable dogProgressAnimation;
+	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_SCREEN_SHOT = (Menu.FIRST + 3);
@@ -105,6 +116,29 @@ public class MainActivity extends ColoplActivity implements
 	
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
+
+	private BroadcastReceiver receiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {	
+			int count = intent.getIntExtra("notification", 0);
+			if (count == 0) {
+				titleView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
+				titleView.setText(getString(R.string.notification_empty));
+				titleView.setTextColor(Color.LTGRAY);
+				return;
+			}
+			int id = 0;
+			if (count < 10) {
+				id = getResources().getIdentifier("n" + count,  "drawable", getPackageName());
+			} else {
+				id = R.drawable.more;
+			}
+			Drawable d = getResources().getDrawable(id);
+			titleView.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
+			titleView.setText(getString(R.string.notification_arrival));
+			titleView.setTextColor(Color.WHITE);
+		}
+	};
 	
 	private class PageFinishedTask extends BetterAsyncTask<Void, Void, Boolean> {
 
@@ -162,6 +196,7 @@ public class MainActivity extends ColoplActivity implements
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
+						setBottomBarState(BottomBarState.FOOTER_VISIBLE);
 						enableButton(menuButton, existsToggleMenu);
 					}
 				});
@@ -261,16 +296,6 @@ public class MainActivity extends ColoplActivity implements
 				}
 			});
 		}
-
-		@SuppressWarnings("unused")
-		public void setTitle(final String title) {
-			handler.post(new Runnable() {
-				@Override
-				public void run() {
-					titleView.setText(title);
-				}
-			});
-		}
 	}
 
 	private boolean isPrefetchLocationUrl(String urlString) {
@@ -301,15 +326,22 @@ public class MainActivity extends ColoplActivity implements
 		}
 
 		@Override
+		public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+			super.doUpdateVisitedHistory(view, url, isReload);
+			stopDogProgress();//ページをレンダリングし始めたら宇宙犬のプログレスをストップ
+		}
+		
+		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
 
-			
 			stopLocationMeasurement();
 			if (MainActivity.this.isPrefetchLocationUrl(urlString)) {
 				startLocationMeasurement();
 			}
 			switchState(AppState.LOADING);
+			
+			startDogProgress();
 		}
 
 		@Override
@@ -357,10 +389,8 @@ public class MainActivity extends ColoplActivity implements
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
 			switchState(AppState.LOADED);
-			setBottomBarState(BottomBarState.FOOTER_VISIBLE);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
-			view.loadUrl("javascript:android.setTitle(document.title)");
-
+			stopDogProgress();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
 		}
 
 		@Override
@@ -371,6 +401,18 @@ public class MainActivity extends ColoplActivity implements
 				switchState(AppState.ERROR);
 			}
 		}
+	}
+	
+	private void startDogProgress() {
+		slideProgressView.setVisibility(View.VISIBLE);
+		slideProgressView.setAnimation(fadeinAnimation);//set animation
+		dogProgressAnimation.start();
+	}
+	
+	private void stopDogProgress() {
+		slideProgressView.setAnimation(fadeoutAnimation);//set animation
+		dogProgressAnimation.stop();
+		slideProgressView.setVisibility(View.GONE);
 	}
 	
 	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
@@ -445,7 +487,7 @@ public class MainActivity extends ColoplActivity implements
 		setTitle(getString(R.string.app_name));
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.webview);
-
+		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
 		backButton.setOnClickListener(this);
@@ -470,11 +512,20 @@ public class MainActivity extends ColoplActivity implements
 		menuButton = (ImageButton) findViewById(R.id.button_menu);
 		menuButton.setOnClickListener(this);
 
+		//spacedog progress
+		slideProgressView = (LinearLayout) findViewById(R.id.slideProgressView);
+		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
+		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
+		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
+		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
+		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
+		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
 
-		titleView = (TitleTextView) findViewById(R.id.text_title);
+		titleView = (TextView) findViewById(R.id.text_title);
+		titleView.setOnClickListener(this);
 		
 		errorView = findViewById(R.id.panel_error);
 
@@ -494,13 +545,13 @@ public class MainActivity extends ColoplActivity implements
 		WebSettings wb = webView.getSettings();
 		wb.setRenderPriority(WebSettings.RenderPriority.HIGH);
 
-		webView.addJavascriptInterface(new JavascriptInterface(), "android");
+		//webView.addJavascriptInterface(new JavascriptInterface(), "android");
 		// この設定がないとJavascriptのAlertやConfirmが表示できない
 		webView.setWebChromeClient(new WebChromeClient());
 		String mainUrl = getIntent().getStringExtra("url");
 		setAuthenticationCookies();
 		webView.loadUrl(mainUrl);
-
+		
 		// initialize the droid-fu cache
 		ImageLoader.initialize(this.getApplicationContext());
 
@@ -522,6 +573,9 @@ public class MainActivity extends ColoplActivity implements
 				return false;
 			}
 		});
+		startService(new Intent(this, NotificationService.class));
+		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
+		registerReceiver(receiver, filter);
 	}
 
 	@Override
@@ -561,6 +615,24 @@ public class MainActivity extends ColoplActivity implements
 			break;
 		case R.id.button_checkin:
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
+			break;
+		case R.id.text_title:
+			final String mainToken = getConfig().getSession().getSid();
+			if (mainToken == null) {
+				return;
+			}
+			webView.loadUrl(getConfig().getUrlOfNotificationPage());
+			new Thread(new Runnable() {
+				@Override
+				public void run() {
+					List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+					postData.add(new BasicNameValuePair("mainToken", mainToken));
+					List<String> cookies = new ArrayList<String>();
+					cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+					String response = HTTP.post(getConfig().getUrlOfNotificationClear(), postData, cookies);
+					Log.i("Notidication Clear", response);
+				}
+			}).start();
 			break;
 		default:
 			if (isAppPickerVisible()) {
@@ -680,7 +752,6 @@ public class MainActivity extends ColoplActivity implements
 		progressDialog.setIndeterminate(true);
 		progressDialog.setMessage( getString( isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction));
 		progressDialog.show();
-
 		ArrayList<Location> loc = new ArrayList<Location>();
 		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
 		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
@@ -915,12 +986,12 @@ public class MainActivity extends ColoplActivity implements
 						}).show();
 	}
 
-	private boolean flagCameFromError = false;
 	private void switchState(AppState state) {
 		enableButton(reloadButton, true);
 		enableButton(stopButton, true);
 		switch (state) {
 		case LOADING:
+			webView.addJavascriptInterface(new JavascriptInterface(), "android");
 			webView.setVisibility(View.VISIBLE);
 			errorView.setVisibility(View.GONE);
 			reloadButton.setVisibility(View.GONE);
@@ -928,14 +999,13 @@ public class MainActivity extends ColoplActivity implements
 			enableButton(backButton, false);
 			enableButton(forwardButton, false);
 			enableButton(menuButton, false);
-			titleView.setText(R.string.loading);
+			titleView.setEnabled(false);
 			break;
 		case ERROR:
-			titleView.setText(R.string.loading_error);
 			errorView.setVisibility(View.VISIBLE);
 			webView.setVisibility(View.GONE);
 			setBottomBarState(BottomBarState.GONE);
-			flagCameFromError = true;
+			showFooter(false);
 			// fall throw
 		case LOADED:
 			webView.setVerticalScrollBarEnabled(true);
@@ -945,12 +1015,10 @@ public class MainActivity extends ColoplActivity implements
 			enableButton(backButton, webView.canGoBack());
 			enableButton(forwardButton, webView.canGoForward());
 			if (state == AppState.LOADED) {
-				if( flagCameFromError ){
-					webView.addJavascriptInterface(new JavascriptInterface(), "android");
-					flagCameFromError = false;
-				}
+				titleView.setEnabled(true);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
+			
 			break;
 		case MENU_VISIBLE:
 			enableButton(backButton, false);
@@ -991,6 +1059,8 @@ public class MainActivity extends ColoplActivity implements
 	protected void onStart() {
 		super.onStart();
 		Log.e("MainActivity", "onStart");
+		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+		manager.cancel(R.string.app_name);
 		isToContinuingLocationFetch = false;
 		boolean toPrefetch = false;
 		toPrefetch = (webView != null && isPrefetchLocationUrl( webView.getUrl() ) );
@@ -1025,6 +1095,7 @@ public class MainActivity extends ColoplActivity implements
 	protected void onDestroy() {
 		super.onDestroy();
 		handler.removeCallbacksAndMessages(null);
+		unregisterReceiver(receiver);
 		stopLocationMeasurement();
 		cancelAsyncTasks();
 		webView.destroy();
@@ -1035,7 +1106,6 @@ public class MainActivity extends ColoplActivity implements
 		return ((ColoplApplication) getApplication()).getLocations();
 	}
 	
-
 	private void startLocationMeasurement() {
 		boolean started = ((ColoplApplication) getApplication()).startLocationMeasurement();
 		if (!started) {

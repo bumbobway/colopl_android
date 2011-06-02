@@ -65,18 +65,17 @@
         	android:layout_width="wrap_content" 
         	android:layout_height="wrap_content" 
         	android:src="@drawable/divider"/>
-        <jp.colopl.view.TitleTextView android:id="@+id/text_title"
+        <TextView android:id="@+id/text_title"
         	android:layout_width="wrap_content" 
         	android:layout_height="fill_parent" 
         	android:layout_weight="1" 
-        	android:text="コロプラ＋" 
+        	android:text="@string/notification_empty" 
         	android:ellipsize="end" 
-        	android:gravity="center_vertical" 
+        	android:gravity="center" 
         	android:cursorVisible="false" 
         	android:focusable="false" 
         	android:textStyle="bold"
         	android:clickable="true"
-        	colopl:targetToDoubleTapScroll="@+id/webview"
         	android:background="@drawable/header_back"/>
         <ImageView 
         	android:layout_width="wrap_content" 
@@ -92,10 +91,38 @@
         	android:background="@drawable/navigationbar_button_background"/>
     </LinearLayout>
     <!-- layout_heightが0pxなのはAndroid1.6,2.1のクリックタッチイベントが効かないバグ回避のため -->
-	<WebView android:id="@+id/webview" 
-		android:layout_width="fill_parent"
-		android:layout_height="0px"
-		android:layout_weight="1"/>
+    <FrameLayout android:gravity="center"
+    			android:layout_height="0px"
+    			android:layout_width="fill_parent"
+    			android:layout_weight="1">
+		<WebView android:id="@+id/webview" 
+			android:layout_width="fill_parent"
+			android:layout_height="fill_parent"/>
+		<LinearLayout android:id="@+id/slideProgressView"
+				android:gravity="center"
+				android:background="@drawable/slideprogressbar"
+				android:layout_gravity="center_horizontal"
+				android:layout_height="wrap_content"
+				android:layout_width="fill_parent"
+				android:visibility="gone"
+				android:paddingTop="5dip"
+				android:paddingBottom="5dip">
+    					<ImageView android:id="@+id/dogProgressImage"
+    					android:layout_width="30dip"
+    					android:layout_height="30dip"/>
+ 						<TextView android:id="@+id/slideProgressMessage"
+ 								android:layout_width="wrap_content"
+ 								android:layout_height="wrap_content"
+ 								android:paddingLeft="10dip"
+ 								android:text="@string/loading"
+ 								android:textStyle="bold"
+ 								android:textColor="#ffffff"
+ 								android:shadowColor="#000000"
+ 								android:shadowDx="3.0"
+    							android:shadowDy="5.0"
+    							android:shadowRadius="2.0"/>
+		</LinearLayout>
+	</FrameLayout>
 	<LinearLayout android:id="@+id/panel_error"
 		android:layout_width="fill_parent"
     	android:layout_height="wrap_content"
