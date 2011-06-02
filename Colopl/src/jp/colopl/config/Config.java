@@ -17,10 +17,10 @@ import android.preference.PreferenceManager;
 // 設定保持クラス
 public class Config {
 	
-	public static boolean debuggable = false;
+	public static boolean debuggable = true;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://stg.pl.colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
@@ -42,7 +42,7 @@ public class Config {
 			put("IS05", wording_pattern1);
 			put("IS11SH", wording_pattern1); // ガラケーみたいなスマートフォン
 			put("SC-02B", wording_pattern2); // GalaxyS
-			put("SO-01B", wording_pattern2); // Experia
+			put("SO-01B", wording_pattern2); // Xperia
 			put("X06HT", wording_pattern3); // Desire(旧)
 		}
 	});

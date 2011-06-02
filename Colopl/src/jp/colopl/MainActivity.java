@@ -121,9 +121,7 @@ public class MainActivity extends ColoplActivity implements
 		public void onReceive(Context context, Intent intent) {	
 			int count = intent.getIntExtra("notification", 0);
 			if (count == 0) {
-				titleView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
-				titleView.setText(getString(R.string.notification_empty));
-				titleView.setTextColor(Color.LTGRAY);
+				clearTitleView();
 				return;
 			}
 			int id = 0;
@@ -134,8 +132,9 @@ public class MainActivity extends ColoplActivity implements
 			}
 			Drawable d = getResources().getDrawable(id);
 			titleView.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
-			titleView.setText(getString(R.string.notification_arrival));
+			titleView.setText(getString(R.string.notification_new));
 			titleView.setTextColor(Color.WHITE);
+			titleView.startAnimation(AnimationUtils.loadAnimation(MainActivity.this, R.anim.translate_down));
 		}
 	};
 	
@@ -632,6 +631,7 @@ public class MainActivity extends ColoplActivity implements
 					Log.i("Notidication Clear", response);
 				}
 			}).start();
+			clearTitleView();
 			break;
 		default:
 			if (isAppPickerVisible()) {
@@ -1091,6 +1091,12 @@ public class MainActivity extends ColoplActivity implements
 
 	private List<Location> getLocations() {
 		return ((ColoplApplication) getApplication()).getLocations();
+	}
+	
+	private void clearTitleView() {
+		titleView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
+		titleView.setText(getString(R.string.notification_empty));
+		titleView.setTextColor(Color.LTGRAY);
 	}
 	
 	private void startLocationMeasurement() {
