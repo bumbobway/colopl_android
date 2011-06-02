@@ -96,6 +96,9 @@ public class MainActivity extends ColoplActivity implements
 
 	private AppState state;
 
+	// リロードボタン連打でアプリが落ちるため
+	private JavascriptInterface javascriptInterface = new JavascriptInterface();
+	
 	private static final String FOOTER_JSON_ICON = "icon";
 	private static final String FOOTER_JSON_LABEL = "label";
 	private static final String FOOTER_JSON_LINK = "link";
@@ -988,7 +991,7 @@ public class MainActivity extends ColoplActivity implements
 		enableButton(stopButton, true);
 		switch (state) {
 		case LOADING:
-			webView.addJavascriptInterface(new JavascriptInterface(), "android");
+			webView.addJavascriptInterface(javascriptInterface, "android");
 			webView.setVisibility(View.VISIBLE);
 			errorView.setVisibility(View.GONE);
 			reloadButton.setVisibility(View.GONE);
