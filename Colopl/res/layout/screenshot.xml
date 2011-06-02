@@ -3,5 +3,6 @@
   xmlns:android="http://schemas.android.com/apk/res/android"
   android:layout_width="fill_parent"
   android:layout_height="fill_parent">
-    <ImageView android:layout_height="wrap_content" android:layout_width="wrap_content" android:id="@+id/screenshot" android:src="@drawable/spacedog"></ImageView>
+    <ImageView android:layout_height="wrap_content" android:layout_width="wrap_content" android:id="@+id/screenshot" android:layout_centerInParent="true" android:src="@drawable/spacedog"></ImageView>
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/cropselect" android:src="@drawable/selectphoto"></ImageView>
 </RelativeLayout>
