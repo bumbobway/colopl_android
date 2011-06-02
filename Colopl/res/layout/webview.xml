@@ -106,11 +106,10 @@
 				android:layout_width="fill_parent"
 				android:visibility="gone"
 				android:paddingTop="5dip"
-				android:paddingBottom="5dip"
-				android:orientation="vertical">
+				android:paddingBottom="5dip">
     					<ImageView android:id="@+id/dogProgressImage"
-    					android:layout_width="40dip"
-    					android:layout_height="40dip"/>
+    					android:layout_width="30dip"
+    					android:layout_height="30dip"/>
  						<TextView android:id="@+id/slideProgressMessage"
  								android:layout_width="wrap_content"
  								android:layout_height="wrap_content"
