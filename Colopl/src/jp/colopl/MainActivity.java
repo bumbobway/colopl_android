@@ -366,6 +366,9 @@ public class MainActivity extends ColoplActivity implements
 
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
+			if (!isSameHost(wv.getUrl(), url)) {
+				setBottomBarState(BottomBarState.GONE);
+			}
 			setAuthenticationCookies();
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
@@ -1040,6 +1043,7 @@ public class MainActivity extends ColoplActivity implements
 		enableButton(stopButton, true);
 		switch (state) {
 		case LOADING:
+			footerButtonSize = 0;
 			webView.addJavascriptInterface(javascriptInterface, "android");
 			webView.setVisibility(View.VISIBLE);
 			errorView.setVisibility(View.GONE);
