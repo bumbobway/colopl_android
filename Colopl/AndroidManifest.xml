@@ -36,8 +36,7 @@
 		<activity android:name=".LocationConfirmActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
 		<activity android:name=".InquiryActivity" android:screenOrientation="portrait" />
 		<activity android:name=".ColoplPreferenceActivity" android:screenOrientation="portrait" />
-        <activity android:name=".MainActivity" android:configChanges="keyboardHidden|orientation" android:screenOrientation="portrait"
-        		  android:launchMode="singleTask">
+        <activity android:name=".MainActivity" android:configChanges="keyboardHidden|orientation" android:screenOrientation="portrait">
         	<intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
