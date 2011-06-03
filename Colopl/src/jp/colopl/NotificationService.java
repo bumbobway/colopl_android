@@ -36,7 +36,7 @@ public class NotificationService extends Service {
 		super.onStart(intent, startId);
 		config = new Config(this.getApplicationContext());
 		timer = new Timer();
-		timer.schedule(new NotificationTask(), 0, 5* 60 * 1000);
+		timer.schedule(new NotificationTask(), 0, 5 * 60 * 1000);
 	}
 
 	@Override
@@ -79,8 +79,8 @@ public class NotificationService extends Service {
 						if (app.importance == RunningAppProcessInfo.IMPORTANCE_SERVICE) {
 							Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("colopl://colopl.jp/notification"));
 							PendingIntent pending = PendingIntent.getActivity(NotificationService.this, 0, intent, PendingIntent.FLAG_ONE_SHOT);
-							Notification n = new Notification(R.drawable.icon, "新着情報が届きました", System.currentTimeMillis());
-							n.setLatestEventInfo(NotificationService.this, getString(R.string.app_name), getString(R.string.notification_arrival), pending);
+							Notification n = new Notification(R.drawable.icon, getString(R.string.notification_arrival), System.currentTimeMillis());
+							n.setLatestEventInfo(NotificationService.this, getString(R.string.app_name), getString(R.string.notification_new), pending);
 							NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
 							manager.notify(R.string.app_name, n);
 						}

@@ -42,7 +42,7 @@ public class Config {
 			put("IS05", wording_pattern1);
 			put("IS11SH", wording_pattern1); // ガラケーみたいなスマートフォン
 			put("SC-02B", wording_pattern2); // GalaxyS
-			put("SO-01B", wording_pattern2); // Experia
+			put("SO-01B", wording_pattern2); // Xperia
 			put("X06HT", wording_pattern3); // Desire(旧)
 		}
 	});
