@@ -207,7 +207,12 @@ public class MainActivity extends ColoplActivity implements
 				handler.post(new Runnable() {
 					@Override
 					public void run() {
-						setBottomBarState(BottomBarState.FOOTER_VISIBLE);
+						if( existsToggleMenu )  {
+							setBottomBarState(BottomBarState.FOOTER_VISIBLE);
+						}
+						else{
+							setBottomBarState(BottomBarState.GONE);
+						}
 						enableButton(menuButton, existsToggleMenu);
 					}
 				});
