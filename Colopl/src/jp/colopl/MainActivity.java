@@ -596,7 +596,7 @@ public class MainActivity extends ColoplActivity implements
 		switch (v.getId()) {
 		case R.id.button_reload_error:
 			switchState(AppState.LOADING);
-			setBottomBarState(BottomBarState.FOOTER_VISIBLE);
+			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			// fall through
 		case R.id.button_reload:
 			webView.stopLoading();
@@ -617,11 +617,11 @@ public class MainActivity extends ColoplActivity implements
 			webView.loadUrl("javascript:mainmenu.switchMenu()");
 			if (state == AppState.LOADED) {
 				switchState(AppState.MENU_VISIBLE);
-				setBottomBarState(BottomBarState.APPS_VISIBLE);
+				setBottomBarStateRunnable(BottomBarState.APPS_VISIBLE);
 				populateApps();
 			} else {
 				switchState(AppState.LOADED);
-				setBottomBarState(BottomBarState.FOOTER_VISIBLE);
+				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			}
 			break;
 		case R.id.button_checkin:
@@ -648,7 +648,7 @@ public class MainActivity extends ColoplActivity implements
 			break;
 		default:
 			if (isAppPickerVisible()) {
-				setBottomBarState(BottomBarState.FOOTER_VISIBLE);
+				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			}
 			FooterButton b = (FooterButton) v;
 			String targetUrl = b.getTargetUrl();
@@ -857,6 +857,43 @@ public class MainActivity extends ColoplActivity implements
 		return visible;
 	}
 	
+	
+	
+	private Runnable appsVisibleRunnable = new Runnable(){
+		public void run() {
+			setBottomBarState(BottomBarState.APPS_VISIBLE);
+		}
+	};
+
+	private Runnable footerVisibleRunnable = new Runnable(){
+		public void run() {
+			setBottomBarState(BottomBarState.FOOTER_VISIBLE);
+		}
+	};
+
+	private Runnable footerGoneRunnable = new Runnable(){
+		public void run() {
+			setBottomBarState(BottomBarState.GONE);
+		}
+	};
+	
+	private void setBottomBarStateRunnable(BottomBarState state){
+		handler.removeCallbacks(footerVisibleRunnable);
+		handler.removeCallbacks(footerGoneRunnable);
+		handler.removeCallbacks(appsVisibleRunnable);
+		switch (state) {
+		case GONE:
+			handler.post(footerGoneRunnable);
+			break;
+		case FOOTER_VISIBLE:
+			handler.post(footerVisibleRunnable);
+			break;
+		case APPS_VISIBLE:
+			handler.post(appsVisibleRunnable);
+			break;
+		}
+	}
+
 	private void setBottomBarState(BottomBarState state) {
 		this.bottomBarState = state;
 		switch (state) {
@@ -1005,7 +1042,7 @@ public class MainActivity extends ColoplActivity implements
 			titleView.setText(R.string.loading_error);
 			errorView.setVisibility(View.VISIBLE);
 			webView.setVisibility(View.GONE);
-			setBottomBarState(BottomBarState.GONE);
+			setBottomBarStateRunnable(BottomBarState.GONE);
 			showFooter(false);
 			// fall throw
 		case LOADED:
