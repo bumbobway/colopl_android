@@ -13,7 +13,7 @@
     	android:orientation="horizontal" 
     	android:layout_width="fill_parent" 
 		android:background="@drawable/header_back">
-		<ImageButton
+		<jp.colopl.view.ImageButton
 			android:id="@+id/button_back"
 			android:src="@drawable/back" 
         	android:padding="8dip"
@@ -29,7 +29,7 @@
 		<FrameLayout
             android:layout_height="fill_parent"
         	android:layout_width="48dip">
-	        <ImageButton
+	        <jp.colopl.view.ImageButton
 	        	android:id="@+id/button_stop" 
 	        	android:layout_height="fill_parent"
 	        	android:layout_width="fill_parent" 
@@ -38,7 +38,7 @@
 	        	android:src="@drawable/stop" 
 	        	android:layout_gravity="center_vertical|center_horizontal"
 	        	android:background="@drawable/navigationbar_button_background" />
-	        <ImageButton
+	        <jp.colopl.view.ImageButton
 	        	android:id="@+id/button_reload" 
 	        	android:layout_height="fill_parent"
 	        	android:layout_width="fill_parent" 
@@ -52,7 +52,7 @@
 			android:src="@drawable/divider" 
 			android:layout_height="wrap_content" 
 			android:layout_width="wrap_content"/>
-		<ImageButton
+		<jp.colopl.view.ImageButton
 			android:id="@+id/button_forward"
 			android:src="@drawable/forward" 
 			android:padding="8dip"
@@ -80,7 +80,7 @@
         	android:layout_width="wrap_content" 
         	android:layout_height="wrap_content" 
         	android:src="@drawable/divider"/>
-        <ImageButton android:id="@+id/button_menu" 
+        <jp.colopl.view.ImageButton android:id="@+id/button_menu" 
         	android:src="@drawable/menu" 
         	android:layout_height="fill_parent"
         	android:padding="8dip"
@@ -177,7 +177,7 @@
 			android:layout_height="fill_parent" 
 			android:gravity="center"
 			android:paddingBottom="2dip" >
-			<ImageButton android:id="@+id/button_checkin"
+			<jp.colopl.view.ImageButton android:id="@+id/button_checkin"
 				android:layout_width="fill_parent"
 				android:layout_height="wrap_content"
 				android:src="@drawable/checkin"

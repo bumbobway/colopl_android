@@ -52,7 +52,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
-import android.widget.ImageButton;
+import jp.colopl.view.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -213,7 +213,7 @@ public class MainActivity extends ColoplActivity implements
 						else{
 							setBottomBarState(BottomBarState.GONE);
 						}
-						enableButton(menuButton, existsToggleMenu);
+						menuButton.setEnabled(existsToggleMenu);
 					}
 				});
 			}
@@ -992,8 +992,8 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	private void switchState(AppState state) {
-		enableButton(reloadButton, true);
-		enableButton(stopButton, true);
+		reloadButton.setEnabled(true);
+		stopButton.setEnabled(true);
 		switch (state) {
 		case LOADING:
 			webView.addJavascriptInterface(javascriptInterface, "android");
@@ -1001,9 +1001,9 @@ public class MainActivity extends ColoplActivity implements
 			errorView.setVisibility(View.GONE);
 			reloadButton.setVisibility(View.GONE);
 			stopButton.setVisibility(View.VISIBLE);
-			enableButton(backButton, false);
-			enableButton(forwardButton, false);
-			enableButton(menuButton, false);
+			backButton.setEnabled(false);
+			forwardButton.setEnabled(false);
+			menuButton.setEnabled(false);
 			titleView.setEnabled(false);
 			break;
 		case ERROR:
@@ -1018,18 +1018,18 @@ public class MainActivity extends ColoplActivity implements
 			webView.setHorizontalScrollBarEnabled(true);
 			reloadButton.setVisibility(View.VISIBLE);
 			stopButton.setVisibility(View.GONE);
-			enableButton(backButton, webView.canGoBack());
-			enableButton(forwardButton, webView.canGoForward());
+			backButton.setEnabled(webView.canGoBack());
+			forwardButton.setEnabled(webView.canGoForward());
 			if (state == AppState.LOADED) {
 				//titleView.setEnabled(true);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
 			break;
 		case MENU_VISIBLE:
-			enableButton(backButton, false);
-			enableButton(reloadButton, false);
-			enableButton(forwardButton, false);
-			enableButton(stopButton, false);
+			backButton.setEnabled(false);
+			reloadButton.setEnabled(false);
+			forwardButton.setEnabled(false);
+			stopButton.setEnabled(false);
 			webView.scrollTo(0, 0);
 			webView.setVerticalScrollBarEnabled(false);
 			webView.setHorizontalScrollBarEnabled(false);
@@ -1037,15 +1037,7 @@ public class MainActivity extends ColoplActivity implements
 		}
 		this.state = state;
 	}
-
-	private void enableButton(ImageButton button, boolean enableButton) {
-		final int kDisableAlphaLevel = 75;
-		final int kEnableAlphaLevel = 255;
-
-		button.setEnabled(enableButton);
-		button.setAlpha(enableButton ? kEnableAlphaLevel : kDisableAlphaLevel);
-	}
-
+	
 	@Override
 	protected void onResume() {
 		super.onResume();
