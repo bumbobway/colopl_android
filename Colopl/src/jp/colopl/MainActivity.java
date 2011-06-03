@@ -188,6 +188,8 @@ public class MainActivity extends ColoplActivity implements
 	
 	private PageFinishedTask pageFinishedAsync;
 	
+	private int footerButtonSize = 0;
+
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
 		public void setTitle(final String title) {
@@ -225,10 +227,12 @@ public class MainActivity extends ColoplActivity implements
 				@Override
 				public void run() {
 					if (MainActivity.this.isFinishing()) {
+						footerButtonSize = 0;
 						return;
 					}
 					
 					if (data.equals("undefined") || data.equals("\"\"") || data.equals("null") || data.equals("")) {
+						footerButtonSize = 0;
 						showFooter(false);
 						return;
 					}	
@@ -254,6 +258,8 @@ public class MainActivity extends ColoplActivity implements
 						int width = displayWidth / (footerList.size() + 1);
 						FrameLayout checkinPanel = (FrameLayout) findViewById(R.id.button_checkin_panel);
 						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, displayHeight));
+						
+						footerButtonSize = footerList.size();
 						
 						for( int i = 0; i < footerList.size(); i++ ){
 							JSONObject footerJSON = (JSONObject) footerList.get(i);
@@ -292,6 +298,7 @@ public class MainActivity extends ColoplActivity implements
 						}
 
 					} catch (JSONException e) {
+						footerButtonSize = 0;
 						e.printStackTrace();
 					}
 				}
@@ -359,6 +366,9 @@ public class MainActivity extends ColoplActivity implements
 
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
+			if (!isSameHost(wv.getUrl(), url)) {
+				setBottomBarState(BottomBarState.GONE);
+			}
 			setAuthenticationCookies();
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
@@ -601,7 +611,7 @@ public class MainActivity extends ColoplActivity implements
 		switch (v.getId()) {
 		case R.id.button_reload_error:
 			switchState(AppState.LOADING);
-			setBottomBarState(BottomBarState.FOOTER_VISIBLE);
+			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			// fall through
 		case R.id.button_reload:
 			webView.stopLoading();
@@ -622,11 +632,11 @@ public class MainActivity extends ColoplActivity implements
 			webView.loadUrl("javascript:mainmenu.switchMenu()");
 			if (state == AppState.LOADED) {
 				switchState(AppState.MENU_VISIBLE);
-				setBottomBarState(BottomBarState.APPS_VISIBLE);
+				setBottomBarStateRunnable(BottomBarState.APPS_VISIBLE);
 				populateApps();
 			} else {
 				switchState(AppState.LOADED);
-				setBottomBarState(BottomBarState.FOOTER_VISIBLE);
+				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			}
 			break;
 		case R.id.button_checkin:
@@ -653,7 +663,7 @@ public class MainActivity extends ColoplActivity implements
 			break;
 		default:
 			if (isAppPickerVisible()) {
-				setBottomBarState(BottomBarState.FOOTER_VISIBLE);
+				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			}
 			FooterButton b = (FooterButton) v;
 			String targetUrl = b.getTargetUrl();
@@ -862,6 +872,43 @@ public class MainActivity extends ColoplActivity implements
 		return visible;
 	}
 	
+	
+	
+	private Runnable appsVisibleRunnable = new Runnable(){
+		public void run() {
+			setBottomBarState(BottomBarState.APPS_VISIBLE);
+		}
+	};
+
+	private Runnable footerVisibleRunnable = new Runnable(){
+		public void run() {
+			setBottomBarState(BottomBarState.FOOTER_VISIBLE);
+		}
+	};
+
+	private Runnable footerGoneRunnable = new Runnable(){
+		public void run() {
+			setBottomBarState(BottomBarState.GONE);
+		}
+	};
+	
+	private void setBottomBarStateRunnable(BottomBarState state){
+		handler.removeCallbacks(footerVisibleRunnable);
+		handler.removeCallbacks(footerGoneRunnable);
+		handler.removeCallbacks(appsVisibleRunnable);
+		switch (state) {
+		case GONE:
+			handler.post(footerGoneRunnable);
+			break;
+		case FOOTER_VISIBLE:
+			handler.post(footerVisibleRunnable);
+			break;
+		case APPS_VISIBLE:
+			handler.post(appsVisibleRunnable);
+			break;
+		}
+	}
+
 	private void setBottomBarState(BottomBarState state) {
 		this.bottomBarState = state;
 		switch (state) {
@@ -883,7 +930,7 @@ public class MainActivity extends ColoplActivity implements
 	private void showFooter(boolean show) {
 		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
 		if (layout != null)
-			layout.setVisibility(show ? View.VISIBLE : View.GONE);
+			layout.setVisibility( (show && footerButtonSize != 0) ? View.VISIBLE : View.GONE);
 	}
 
 	private void showAppPicker(boolean show) {
@@ -996,6 +1043,7 @@ public class MainActivity extends ColoplActivity implements
 		stopButton.setEnabled(true);
 		switch (state) {
 		case LOADING:
+			footerButtonSize = 0;
 			webView.addJavascriptInterface(javascriptInterface, "android");
 			webView.setVisibility(View.VISIBLE);
 			errorView.setVisibility(View.GONE);
@@ -1010,7 +1058,7 @@ public class MainActivity extends ColoplActivity implements
 			titleView.setText(R.string.loading_error);
 			errorView.setVisibility(View.VISIBLE);
 			webView.setVisibility(View.GONE);
-			setBottomBarState(BottomBarState.GONE);
+			setBottomBarStateRunnable(BottomBarState.GONE);
 			showFooter(false);
 			// fall throw
 		case LOADED:
