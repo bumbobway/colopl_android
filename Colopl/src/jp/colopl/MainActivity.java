@@ -188,6 +188,8 @@ public class MainActivity extends ColoplActivity implements
 	
 	private PageFinishedTask pageFinishedAsync;
 	
+	private int footerButtonSize = 0;
+
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
 		public void setTitle(final String title) {
@@ -225,10 +227,12 @@ public class MainActivity extends ColoplActivity implements
 				@Override
 				public void run() {
 					if (MainActivity.this.isFinishing()) {
+						footerButtonSize = 0;
 						return;
 					}
 					
 					if (data.equals("undefined") || data.equals("\"\"") || data.equals("null") || data.equals("")) {
+						footerButtonSize = 0;
 						showFooter(false);
 						return;
 					}	
@@ -254,6 +258,8 @@ public class MainActivity extends ColoplActivity implements
 						int width = displayWidth / (footerList.size() + 1);
 						FrameLayout checkinPanel = (FrameLayout) findViewById(R.id.button_checkin_panel);
 						checkinPanel.setLayoutParams(new LinearLayout.LayoutParams(width, displayHeight));
+						
+						footerButtonSize = footerList.size();
 						
 						for( int i = 0; i < footerList.size(); i++ ){
 							JSONObject footerJSON = (JSONObject) footerList.get(i);
@@ -292,6 +298,7 @@ public class MainActivity extends ColoplActivity implements
 						}
 
 					} catch (JSONException e) {
+						footerButtonSize = 0;
 						e.printStackTrace();
 					}
 				}
@@ -883,7 +890,7 @@ public class MainActivity extends ColoplActivity implements
 	private void showFooter(boolean show) {
 		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
 		if (layout != null)
-			layout.setVisibility(show ? View.VISIBLE : View.GONE);
+			layout.setVisibility( (show && footerButtonSize != 0) ? View.VISIBLE : View.GONE);
 	}
 
 	private void showAppPicker(boolean show) {
