@@ -108,7 +108,8 @@ public class MainActivity extends ColoplActivity implements
 	
 	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
-
+	private Felica felicaLib;
+	
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
@@ -731,7 +732,8 @@ public class MainActivity extends ColoplActivity implements
 	
 	private void showDialogToFriendInvite(){
 		// 実際にダイアログを表示する処理は Felica からコールバックされる successOpenFelica に実装している
-		new Felica(this).openFelicaClient(this);
+		felicaLib = new Felica(this, handler);
+		felicaLib.openFelicaClient(this);
 	}
 
 	@Override
