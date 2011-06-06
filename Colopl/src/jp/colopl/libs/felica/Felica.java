@@ -150,14 +150,10 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 			handler.post(new ErrorDialogRunnable(title, message));
 			mfc.open();
 		} catch ( Exception e ){
+			boolean isChipNotFormattingError = ( (e instanceof FelicaException) && (((FelicaException) e).getType() == FelicaException.TYPE_NOT_IC_CHIP_FORMATTING) );
 			String title = activity.getString(R.string.felica_dialog_title_open_error);
-			String message;
-			if( e instanceof FelicaException && ((FelicaException) e).getType() == FelicaException.TYPE_NOT_IC_CHIP_FORMATTING ) {
-				message = activity.getString(R.string.felica_dialog_msg_open_error_not_formatting);
-			}
-			else {
-				message = activity.getString(R.string.felica_dialog_msg_open_error);
-			}
+			String message = activity.getString( isChipNotFormattingError ? R.string.felica_dialog_msg_open_error_not_formatting
+													: R.string.felica_dialog_msg_open_error );
 			handler.post(new ErrorDialogRunnable(title, message));
 			
         	if( callback != null ){
@@ -183,17 +179,10 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 	@Override
 	public void failActivateFelica(int id, String msg, AppInfo otherAppInfo) {
 		String title = activity.getString(R.string.felica_dialog_title_activate_error);
-		String message;
-		if( id == FelicaEventListener.TYPE_USED_BY_OTHER_APP ){
-			// 他のアプリが Felica を利用中の場合はプロセス名を含んだメッセージを表示する
-			message = activity.getString(R.string.felica_dialog_msg_activate_callback_error_otherapp);
-		}
-		else if( id == FelicaEventListener.TYPE_HTTP_ERROR ){
-			message = activity.getString(R.string.felica_dialog_msg_activate_callback_error_http);
-		}
-		else {
-			message = activity.getString(R.string.felica_dialog_msg_activate_callback_error);
-		}
+		String message = activity.getString(
+						id == FelicaEventListener.TYPE_USED_BY_OTHER_APP ? R.string.felica_dialog_msg_activate_callback_error_otherapp
+						: id == FelicaEventListener.TYPE_HTTP_ERROR ? R.string.felica_dialog_msg_activate_callback_error_http
+						: R.string.felica_dialog_msg_activate_callback_error );
 		handler.post(new ErrorDialogRunnable(title, message));
 		disconnectFelicaService();
 	    return;
