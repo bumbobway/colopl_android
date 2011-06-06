@@ -20,6 +20,8 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		this.context = context;
 	}
 	
+	
+	/*----- Felica 機能を利用する クラスから呼ばれることを想定しているメソッド --------*/
 	public void openFelicaClient(FelicaCallback callback){
 		this.callback = callback;
 		connectToFelicaService();
@@ -29,6 +31,11 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		closeFelicaAndDisconnectService();
 	}
 	
+	
+	
+	/*----- Felica サービスとの接続を制御するメソッド -----------------------------*/
+	
+	// Felica サービスへの接続する。接続に成功すると、onFelicaServiceConnected が実行される。
 	public void connectToFelicaService(){
 		final FelicaServiceConnection felicaConnection = FelicaServiceConnection.getInstance();
 		if( felicaConnection.isConnected() ){
@@ -61,6 +68,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		}    
 	}
 
+	// Felica サービスへの接続断。接続断に成功すると onFelicaServiceDisconnected が呼ばれる。
 	public void disconnectFelicaService(){
 		try {
 			final FelicaServiceConnection felicaConnection = FelicaServiceConnection.getInstance();
@@ -70,12 +78,16 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		}
 	}
 	
+	
+	
+	/*----- FelicaServiceConnectin からのコールバック -------------------*/
+	
 	@Override
 	public void onFelicaServiceConnected() {
 		Log.d(TAG, "onFelicaServiceConnected"); 
 		MobileFelicaClient mfc = MobileFelicaClient.getInstance();
 		mfc.setCallback(this);
-		int result = mfc.activateFelica();
+		int result = mfc.activateFelica(); // activate の結果で successActivateFelica か failedActivateFelica がコールバックされる
 		if( result == MobileFelicaClient.ACTIVATE_ERROR ){
 			disconnectFelicaService();
 		}
@@ -91,6 +103,9 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		Log.d(TAG, "onFelicaServiceDisconnected");
 	}
 
+	
+	
+	/*----- MobileFelicaClient からのコールバック -------------------*/
 	
 	@Override
 	public void successActivateFelica() {
@@ -156,10 +171,12 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 	     return;
 	}
 
+	/*---- Felica ライブラリの接続を切断し、チップを inactivate して Felica 関連機能を完全に OFF にする ------------*/
 	public void closeFelicaAndDisconnectService(){
 		MobileFelicaClient mfc = MobileFelicaClient.getInstance();
 		mfc.close();
 		mfc.inactivateFelica();
 		disconnectFelicaService();
 	}
+
 }
