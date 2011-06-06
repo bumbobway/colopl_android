@@ -192,16 +192,6 @@ public class MainActivity extends ColoplActivity implements
 
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
-		public void setTitle(final String title) {
-			handler.post(new Runnable() {
-				@Override
-				public void run() {
-					titleView.setText(title);
-				}
-			});
-		}
-		
-		@SuppressWarnings("unused")
 		public void enableMenuButton(String defined) {
 			final boolean existsToggleMenu = Boolean.valueOf(defined);
 			// Menu Button
@@ -405,7 +395,6 @@ public class MainActivity extends ColoplActivity implements
 		@Override
 		public void onPageFinished(WebView view, String url) {
 			super.onPageFinished(view, url);
-			view.loadUrl("javascript:android.setTitle(document.title)");
 			cancelPageFinishedTask();
 			startPageFinishedTask(MainActivity.this);
 			
