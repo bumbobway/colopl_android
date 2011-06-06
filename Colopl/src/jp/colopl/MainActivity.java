@@ -618,6 +618,8 @@ public class MainActivity extends ColoplActivity implements
 			webView.reload();
 			break;
 		case R.id.button_stop:
+			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
+			webView.loadUrl("javascript:mainmenu.closeMenu()");
 			webView.stopLoading();
 			break;
 		case R.id.button_back:
