@@ -83,4 +83,17 @@
 	<string name="notification_arrival">お知らせが届きました</string>
 	<string name="notification_new">お知らせあり</string>
 	<string name="notification_empty">お知らせなし</string>
+	
+	<string name="felica_dialog_title_connect_error">Felica 接続エラー</string>
+	<string name="felica_dialog_message_connect_error">Felica 機能への接続に失敗しました。しばらくした後にもう一度お試しください。</string>
+	<string name="felica_dialog_title_activate_error">Felica 開始エラー</string>
+	<string name="felica_dialog_msg_activate_error_otherapp">他のアプリがおサイフケータイ機能を使用中です。おサイフケータイアプリを開くと使用中のアプリを調べられます。使用中のアプリを終了後、もう一度操作をお願いします。</string>
+	<string name="felica_dialog_msg_activate_error_http">通信エラーが発生しました。しばらくした後にもう一度お試しください。</string>
+	<string name="felica_dialog_msg_activate_error">Felica 機能の開始処理が失敗しました。しばらくした後にもう一度お試しください。</string>
+	<string name="felica_dialog_title_open_error">Felica エラー</string>
+	<string name="felica_dialog_msg_open_error_not_formatting">おサイフケータイの初期設定が未実施のため、push機能を利用できません。おサイフケータイアプリを開いて初期設定を終えてから、もう一度操作をお願いします。</string>
+	<string name="felica_dialog_msg_open_error">Felica 機能がオープンできませんでした。しばらくした後にもう一度お試しください。</string>
+	<string name="felica_dialog_title_push">かざしてお友達招待</string>
+	<string name="felica_dialog_msg_push">Felica 対応の Android端末を持っているお友達をタッチでコロプラに招待できます。\n自分とお友達の端末のFelicaマーク同士を併せた状態で「送信」を押して招待状を送ろう</string>
+	<string name="felica_dialog_posbutton_push">招待通知を送る</string>
 </resources>

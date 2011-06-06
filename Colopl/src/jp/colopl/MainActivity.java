@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.libs.felica.Felica;
+import jp.colopl.libs.felica.FelicaCallback;
+import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
@@ -65,7 +68,7 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class MainActivity extends ColoplActivity implements
-		View.OnClickListener {
+		View.OnClickListener, FelicaCallback {
 	private WebView webView;
 	private String checkinUrl;
 
@@ -724,6 +727,45 @@ public class MainActivity extends ColoplActivity implements
 		}
 
 		return super.onOptionsItemSelected(item);
+	}
+	
+	private void showDialogToFriendInvite(){
+		// 実際にダイアログを表示する処理は Felica からコールバックされる successOpenFelica に実装している
+		new Felica(this).openFelicaClient(this);
+	}
+
+	@Override
+	public void successOpenFelica(final Felica felicaLib, final MobileFelicaClient mfc) {
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				final AlertDialog alert = new AlertDialog.Builder(MainActivity.this)
+					.setTitle(R.string.felica_dialog_title_push)
+					.setMessage(R.string.felica_dialog_msg_push)
+					.setIcon(R.drawable.spacedog)
+					.setNegativeButton(android.R.string.cancel, null)
+					.setPositiveButton(R.string.felica_dialog_posbutton_push,  new  DialogInterface.OnClickListener(){
+						@Override
+						public void onClick(DialogInterface dialog, int which) {
+							// TODO: URL は未定
+							Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("http://colopl.jp/"));
+							mfc.pushToSendIntent(intent);
+						}
+					})
+					.create();
+				alert.setOnDismissListener(new DialogInterface.OnDismissListener(){
+					@Override
+					public void onDismiss(DialogInterface dialog) {
+						felicaLib.closeFelicaAndDisconnectService();
+					}
+				});
+				alert.show();
+			}
+		});
+	}
+
+	@Override
+	public void failedOpenFelica(Felica felicaLib, MobileFelicaClient mfc, Exception e) {
 	}
 	
 	// Location listeningを中止

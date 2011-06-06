@@ -45,6 +45,8 @@
             </intent-filter>
         </activity>
         <service android:name=".NotificationService" />
+        <service android:name="com.felicanetworks.mfc.Felica" android:exported="false" />
+        <service android:name="com.felicanetworks.mfc.FSC" android:exported="false" />
         <uses-library android:name="com.google.android.maps" /> 
 	</application>
     <uses-permission android:name="android.permission.INTERNET" />
@@ -53,4 +55,5 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />    
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="com.felicanetworks.mfc.permission.MFC_ACCESS" />
 </manifest> 
