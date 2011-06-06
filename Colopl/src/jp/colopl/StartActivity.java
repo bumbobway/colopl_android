@@ -35,8 +35,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
-		manager.cancel(R.string.app_name);
 		setContentView(R.layout.start);
 		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog("");
 

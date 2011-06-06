@@ -569,7 +569,6 @@ public class MainActivity extends ColoplActivity implements
 		WebSettings wb = webView.getSettings();
 		wb.setRenderPriority(WebSettings.RenderPriority.HIGH);
 
-		//webView.addJavascriptInterface(new JavascriptInterface(), "android");
 		// この設定がないとJavascriptのAlertやConfirmが表示できない
 		webView.setWebChromeClient(new WebChromeClient());
 		String mainUrl = getIntent().getStringExtra("url");
@@ -597,11 +596,10 @@ public class MainActivity extends ColoplActivity implements
 				return false;
 			}
 		});
-		/*
+		
 		startService(new Intent(this, NotificationService.class));
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		registerReceiver(receiver, filter);
-		*/
 	}
 
 	@Override
@@ -1069,7 +1067,7 @@ public class MainActivity extends ColoplActivity implements
 			backButton.setEnabled(webView.canGoBack());
 			forwardButton.setEnabled(webView.canGoForward());
 			if (state == AppState.LOADED) {
-				//titleView.setEnabled(true);
+				titleView.setEnabled(true);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
 			break;
@@ -1099,13 +1097,18 @@ public class MainActivity extends ColoplActivity implements
 	protected void onPause() {
 		super.onPause();
 	}
+	
+	@Override
+	protected void onNewIntent(Intent intent) {
+		super.onNewIntent(intent);
+		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+		manager.cancel(R.string.app_name);
+	}
 
 	@Override
 	protected void onStart() {
 		super.onStart();
 		Log.e("MainActivity", "onStart");
-		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
-		manager.cancel(R.string.app_name);
 		isToContinuingLocationFetch = false;
 		boolean toPrefetch = false;
 		toPrefetch = (webView != null && isPrefetchLocationUrl( webView.getUrl() ) );
@@ -1140,7 +1143,7 @@ public class MainActivity extends ColoplActivity implements
 	protected void onDestroy() {
 		super.onDestroy();
 		handler.removeCallbacksAndMessages(null);
-		//unregisterReceiver(receiver);
+		unregisterReceiver(receiver);
 		stopLocationMeasurement();
 		cancelAsyncTasks();
 		webView.destroy();
@@ -1230,5 +1233,4 @@ public class MainActivity extends ColoplActivity implements
 		}
 		
 	}
-
 }
