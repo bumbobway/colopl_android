@@ -25,6 +25,8 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageManager.NameNotFoundException;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.AnimationDrawable;
@@ -88,6 +90,7 @@ public class MainActivity extends ColoplActivity implements
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 5);
 
+	private static final int REQUEST_CODE_SHOW_LOADING_SCREEN = 0;
 	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
 
 	private boolean isToContinuingLocationFetch = false;
@@ -497,10 +500,9 @@ public class MainActivity extends ColoplActivity implements
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		setTitle(getString(R.string.app_name));
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
+		startActivityForResult(new Intent(this, StartActivity.class), REQUEST_CODE_SHOW_LOADING_SCREEN);
 		setContentView(R.layout.webview);
-		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
 		backButton.setOnClickListener(this);
@@ -541,7 +543,6 @@ public class MainActivity extends ColoplActivity implements
 		titleView.setOnClickListener(this);
 		
 		errorView = findViewById(R.id.panel_error);
-
 		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
@@ -560,9 +561,6 @@ public class MainActivity extends ColoplActivity implements
 
 		// この設定がないとJavascriptのAlertやConfirmが表示できない
 		webView.setWebChromeClient(new WebChromeClient());
-		String mainUrl = getIntent().getStringExtra("url");
-		setAuthenticationCookies();
-		webView.loadUrl(mainUrl);
 		
 		// initialize the droid-fu cache
 		ImageLoader.initialize(this.getApplicationContext());
@@ -589,6 +587,97 @@ public class MainActivity extends ColoplActivity implements
 		startService(new Intent(this, NotificationService.class));
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		registerReceiver(receiver, filter);
+	}
+
+	@Override
+	protected void onResume() {
+		super.onResume();
+		if (isToShowLocationRetryDialog) {
+			showLocationRetryDialog();
+			isToShowLocationRetryDialog = false;
+		}
+	}
+
+	@Override
+	protected void onPause() {
+		super.onPause();
+	}
+	
+	@Override
+	protected void onNewIntent(Intent intent) {
+		super.onNewIntent(intent);
+		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+		manager.cancel(R.string.app_name);
+	}
+
+	@Override
+	protected void onRestart() {
+		super.onRestart();
+		Log.e("MainActivity", "onRestart");
+		isToContinuingLocationFetch = false;
+		boolean toPrefetch = false;
+		toPrefetch = (webView != null && isPrefetchLocationUrl( webView.getUrl() ) );
+		if( toPrefetch && ! isResultOKBackFromLocationConfirmActivity ){
+			Log.e("MainActivity", "startLocationMeasurement");
+			startLocationMeasurement();
+		}
+		isResultOKBackFromLocationConfirmActivity = false;
+		
+		ColoplApplication application = ((ColoplApplication) getApplicationContext());
+		String docomoSPUrl = application.getUrlOfShowSPModeDialog();
+		if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){
+			handler.post(new RunnableToShowSPModeDialog(docomoSPUrl) );
+			application.setUrlOfShowSPModeDialog(null);
+		}
+		// アプリ一覧の取得
+		startLoadApplicationsTaskIfTimePassed();
+	}
+
+	@Override
+	protected void onStop() {
+		super.onStop();
+		Log.e("MainActivity", "onStop");
+		if( ! isToContinuingLocationFetch ){
+			Log.e("MainActivity", "onStop: remove updates");
+			stopLocationMeasurement();
+		}
+	}
+
+	@Override
+	protected void onDestroy() {
+		super.onDestroy();
+		webView.clearCache(true);
+		handler.removeCallbacksAndMessages(null);
+		unregisterReceiver(receiver);
+		stopLocationMeasurement();
+		cancelAsyncTasks();
+		webView.destroy();
+		webView = null;
+	}
+	
+	private void loadUrlInLaunch() {
+		
+		setAuthenticationCookies();
+
+		String mainUrl = getConfig().getUrlOfStart();
+		if (getConfig().getRequiredVersion() > getVersionCode()) {
+			mainUrl = getConfig().getUrlOfUpgrade();
+		} else if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
+			mainUrl = getIntent().getDataString();
+		}
+		webView.loadUrl(mainUrl);
+	}
+	
+	private int getVersionCode() {
+		int versionCode = 0;
+		try {
+			String packegeName = getPackageName();
+			versionCode = getPackageManager().getPackageInfo(packegeName,
+					PackageManager.GET_META_DATA).versionCode;
+		} catch (NameNotFoundException e) {
+			e.printStackTrace();
+		}
+		return versionCode;
 	}
 
 	@Override
@@ -665,12 +754,6 @@ public class MainActivity extends ColoplActivity implements
 	protected void onRestoreInstanceState(Bundle savedInstanceState) {
 		super.onRestoreInstanceState(savedInstanceState);
 		webView.restoreState(savedInstanceState);
-	}
-
-	@Override
-	protected void onSaveInstanceState(Bundle outState) {
-		super.onSaveInstanceState(outState);
-		webView.saveState(outState);
 	}
 
 	// メニューボタン押下時に実行
@@ -839,15 +922,20 @@ public class MainActivity extends ColoplActivity implements
 	@Override
 	protected void onActivityResult (int requestCode, int resultCode, Intent data){
 		Log.d("MainActivity", "onActivityResult");
-		if( requestCode != REQUEST_CODE_SHOW_LOCATION_CONFIRM){
-			return;
-		}
-		if( resultCode == RESULT_OK ){
-			Log.d("MainActivity", "onActivityResult: RESULT_OK");
-			isResultOKBackFromLocationConfirmActivity = true;
-			sendLocations(false);
-		} else if (resultCode == RESULT_CANCELED) {
-			isToShowLocationRetryDialog = true;
+		if (requestCode == REQUEST_CODE_SHOW_LOADING_SCREEN) {
+			if (resultCode == RESULT_OK) {
+				loadUrlInLaunch(); 
+			} else if (resultCode == RESULT_CANCELED) {
+				finish();
+			}
+		} else if (requestCode == REQUEST_CODE_SHOW_LOCATION_CONFIRM) {
+			if (resultCode == RESULT_OK) {
+				Log.d("MainActivity", "onActivityResult: RESULT_OK");
+				isResultOKBackFromLocationConfirmActivity = true;
+				sendLocations(false);
+			} else if (resultCode == RESULT_CANCELED) {
+				isToShowLocationRetryDialog = true;
+			}
 		}
 	}
 
@@ -1071,72 +1159,6 @@ public class MainActivity extends ColoplActivity implements
 			break;
 		}
 		this.state = state;
-	}
-	
-	@Override
-	protected void onResume() {
-		super.onResume();
-		if (isToShowLocationRetryDialog) {
-			showLocationRetryDialog();
-			isToShowLocationRetryDialog = false;
-		}
-	}
-
-	@Override
-	protected void onPause() {
-		super.onPause();
-	}
-	
-	@Override
-	protected void onNewIntent(Intent intent) {
-		super.onNewIntent(intent);
-		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
-		manager.cancel(R.string.app_name);
-	}
-
-	@Override
-	protected void onStart() {
-		super.onStart();
-		Log.e("MainActivity", "onStart");
-		isToContinuingLocationFetch = false;
-		boolean toPrefetch = false;
-		toPrefetch = (webView != null && isPrefetchLocationUrl( webView.getUrl() ) );
-		if( toPrefetch && ! isResultOKBackFromLocationConfirmActivity ){
-			Log.e("MainActivity", "startLocationMeasurement");
-			startLocationMeasurement();
-		}
-		isResultOKBackFromLocationConfirmActivity = false;
-		
-		ColoplApplication application = ((ColoplApplication) getApplicationContext());
-		String docomoSPUrl = application.getUrlOfShowSPModeDialog();
-		if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){
-			handler.post(new RunnableToShowSPModeDialog(docomoSPUrl) );
-			application.setUrlOfShowSPModeDialog(null);
-		}
-		// アプリ一覧の取得
-		startLoadApplicationsTaskIfTimePassed();
-	}
-
-	@Override
-	protected void onStop() {
-		super.onStop();
-		Log.e("MainActivity", "onStop");
-		webView.clearCache(true);
-		if( ! isToContinuingLocationFetch ){
-			Log.e("MainActivity", "onStop: remove updates");
-			stopLocationMeasurement();
-		}
-	}
-
-	@Override
-	protected void onDestroy() {
-		super.onDestroy();
-		handler.removeCallbacksAndMessages(null);
-		unregisterReceiver(receiver);
-		stopLocationMeasurement();
-		cancelAsyncTasks();
-		webView.destroy();
-		webView = null;
 	}
 
 	private List<Location> getLocations() {

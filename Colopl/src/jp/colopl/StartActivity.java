@@ -10,12 +10,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.app.AlertDialog;
-import android.app.NotificationManager;
-import android.content.Context;
 import android.content.DialogInterface;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -29,7 +24,6 @@ import android.widget.ImageView;
  */
 public class StartActivity extends ColoplActivity implements Runnable {
 
-	private int versionCode;
 	private boolean isFirstLaunch = true;
 	
 	@Override
@@ -108,17 +102,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			}
 		}
 
-		// バージョン取得
-		try {
-			String packegeName = getPackageName();
-			versionCode = getPackageManager().getPackageInfo(packegeName,
-					PackageManager.GET_META_DATA).versionCode;
-		} catch (NameNotFoundException e) {
-			finishAfterAlert(getString(R.string.error),
-					getString(R.string.system_error_occurred));
-			return;
-		}
-
 		// 古いクッキーを削除
 		setCookie(getConfig().getCookieDomain(), "androidRequestToken", "");
 
@@ -128,7 +111,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 			setCookie(getConfig().getCookieDomain(), getConfig().getSession()
 					.getName(), cookie);
 		}
-		
+		/*
 		Intent intent = new Intent(this, MainActivity.class);
 		if (getConfig().getRequiredVersion() > versionCode) {
 			intent.putExtra("url", getConfig().getUrlOfUpgrade());
@@ -145,11 +128,15 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		checkDoCoMoAPIIsAvailable(intent);
 				
 		startActivity(intent);
+		*/
+		
+		checkDoCoMoAPIIsAvailable();
+		setResult(RESULT_OK);
 		finish();
 
 	}
 
-	private boolean checkDoCoMoAPIIsAvailable(Intent intent){
+	private boolean checkDoCoMoAPIIsAvailable(){
 		
 		ColoplApplication app = (ColoplApplication) getApplicationContext();
 		Log.d("----", "isFirstLaunch() = "+ isFirstLaunch );
@@ -174,7 +161,6 @@ public class StartActivity extends ColoplActivity implements Runnable {
 
 		final String url = resultInfo.getErrorMessage();
 		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog(url);
-//        handler.post(new RunnableToShowSPModeDialog(intent, url));
 
 		return false;
 	}
@@ -209,6 +195,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 								@Override
 								public void onClick(DialogInterface dialog,
 										int whichButton) {
+									setResult(RESULT_CANCELED);
 									finish();
 								}
 							}).show();
@@ -258,6 +245,7 @@ public class StartActivity extends ColoplActivity implements Runnable {
 									@Override
 									public void onClick(DialogInterface dialog,
 											int whichButton) {
+										setResult(RESULT_CANCELED);
 										finish();
 									}
 								}).show();
