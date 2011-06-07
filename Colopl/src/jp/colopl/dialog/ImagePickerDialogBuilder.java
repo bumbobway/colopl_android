@@ -15,6 +15,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Picture;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.webkit.WebView;
@@ -24,6 +25,7 @@ public class ImagePickerDialogBuilder {
 	public static final int CHOICE_CAPTURE = 0x01;	
 	public static final int CHOICE_FOLDER = 0x02;
 	public static final int CHOICE_CAMERA = 0x04;
+	protected static final String TAG = "ImagePickerDialogBuilder";
 
 		private ArrayList<String> itemStrings = new ArrayList<String>();
 		private ArrayList<Integer> itemIds = new ArrayList<Integer>();
@@ -36,11 +38,11 @@ public class ImagePickerDialogBuilder {
 			this.webView = webView;
 		}
 		
-		public AlertDialog create(){
-			return create( CHOICE_CAPTURE | CHOICE_FOLDER | CHOICE_CAMERA );
+		public AlertDialog create(ImagePickerDialogCallback callback){
+			return create( CHOICE_CAPTURE | CHOICE_FOLDER | CHOICE_CAMERA, callback );
 		}
 
-		public AlertDialog create(int option){
+		public AlertDialog create(int option, final ImagePickerDialogCallback callback){
 			
 			if( (option & CHOICE_CAPTURE) != 0x00 && webView != null ){
 				itemStrings.add( activity.getString(R.string.image_picker_dialog_capture) );
@@ -66,14 +68,13 @@ public class ImagePickerDialogBuilder {
 						}
 						int itemId = itemIds.get(which);
 						if( itemId == CHOICE_CAPTURE ){
-							((ColoplApplication) activity.getApplicationContext()).screenShot = webView.capturePicture(); 
-						    Intent intent = new Intent(activity, ScreenshotActivity.class);	
-						    
-						    intent.putExtra(ScreenshotActivity.PictureWidth, webView.getWidth());
-						    intent.putExtra(ScreenshotActivity.PictureHeight, webView.getHeight());
-						    int scrollY = webView.getScrollY();
-							intent.putExtra(ScreenshotActivity.PictureOffset, scrollY);
-							activity.startActivity(intent);
+							if( callback != null ){
+								Picture picture = webView.capturePicture();
+								callback.onWebViewCaptured(picture);
+							}
+							else {
+								Log.d(TAG, "[CHOICE_CAPTURE] callback is null. skip");
+							}
 						}
 						else if( itemId == CHOICE_FOLDER ){
 							startImageGallery();

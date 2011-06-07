@@ -7,6 +7,7 @@ import java.util.List;
 
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
+import jp.colopl.dialog.ImagePickerDialogCallback;
 import jp.colopl.util.ContentResolverUtil;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
@@ -21,6 +22,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.app.ProgressDialog;
@@ -33,6 +35,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Picture;
 import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
@@ -72,7 +75,7 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class MainActivity extends ColoplActivity implements
-		View.OnClickListener {
+		View.OnClickListener, ImagePickerDialogCallback {
 	private WebView webView;
 	private String checkinUrl;
 
@@ -807,7 +810,7 @@ public class MainActivity extends ColoplActivity implements
 	}
 	
 	private void showImagePickerDialog(){
-		(new ImagePickerDialogBuilder(this, webView)).create().show();
+		(new ImagePickerDialogBuilder(this, webView)).create(this).show();
 	}
 
 	// Location listeningを中止
@@ -995,6 +998,17 @@ public class MainActivity extends ColoplActivity implements
 
 		// TODO start ScreenShotActivity
 
+	}
+	
+	@Override
+	public void onWebViewCaptured(Picture picture) {
+		((ColoplApplication) getApplicationContext()).screenShot = picture; 
+		Intent intent = new Intent(this, ScreenshotActivity.class);
+	    intent.putExtra(ScreenshotActivity.PictureWidth, webView.getWidth());
+	    intent.putExtra(ScreenshotActivity.PictureHeight, webView.getHeight());
+	    int scrollY = webView.getScrollY();
+		intent.putExtra(ScreenshotActivity.PictureOffset, scrollY);
+		startActivity(intent);
 	}
 
 	
@@ -1303,4 +1317,5 @@ public class MainActivity extends ColoplActivity implements
 		}
 		
 	}
+
 }
