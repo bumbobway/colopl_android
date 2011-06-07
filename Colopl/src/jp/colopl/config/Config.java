@@ -183,6 +183,10 @@ public class Config {
 		return getUrl("notificationClearUrl");
 	}
 	
+	public String getUrlOfPlTop() {
+		return "http://pl.colopl.jp/c/c/";
+	}
+	
 	private String getUrl(String url) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return urlOf(prefs.getString(url, ""));

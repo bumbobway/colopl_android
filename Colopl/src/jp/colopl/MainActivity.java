@@ -1,5 +1,7 @@
 package jp.colopl;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,6 +17,7 @@ import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ObservableHorizontalScrollView;
 
 import org.apache.http.NameValuePair;
+import org.apache.http.client.utils.URLEncodedUtils;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -367,13 +370,22 @@ public class MainActivity extends ColoplActivity implements
 			
 			startDogProgress();
 		}
-
+		
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
 			if (!isSameHost(wv.getUrl(), url)) {
 				setBottomBarState(BottomBarState.GONE);
 			}
 			setAuthenticationCookies();
+			if (url.startsWith(getConfig().getUrlOfPlTop())) { // "http://pl.colopl.jp/c/c/" で *始まる* url の場合
+				// url が "http://pl.colopl.jp/c/c/" かつ a, c, p パラメータがない場合は felica かざすフォルダの パラメータ付きの url へ移動する
+				String urlWithFelicaParam = getFelicaNewComerUrl(url); 
+				if( urlWithFelicaParam != null ){
+					wv.loadUrl(urlWithFelicaParam);
+					return true;
+				}
+				return false;
+			}
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
 				checkinUrl = getConfig().getUrlOfSingleCheckInPost()
@@ -429,6 +441,46 @@ public class MainActivity extends ColoplActivity implements
 				switchState(AppState.ERROR);
 			}
 		}
+		
+		// url が pl のトップ(ドーム一覧) の場合、かざすフォルダIDのパラメータを付与した URL を返す。
+		// かざすフォルダのID がない場合は null を返す
+		private String getFelicaNewComerUrl(String url){
+			String path = null;
+			List<NameValuePair> params = null;
+			try {
+				URI uri = new URI(url);
+				path = uri.getPath();
+				params = null;
+				params = URLEncodedUtils.parse( new URI(url), "UTF-8");
+			} catch (URISyntaxException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+			if( path != null && path.equals("/c/c/") ){
+				boolean hasAdParam = false;
+				ArrayList<BasicNameValuePair> newNvpList = new ArrayList<BasicNameValuePair>();
+				if( params != null ){
+					for( NameValuePair nvp : params ){
+						String name = nvp.getName();
+						String value = nvp.getValue();
+						newNvpList.add(new BasicNameValuePair(name, value));
+						if( name.equals("c") || name.equals("a") || name.equals("p") ){
+							hasAdParam = true;
+						}
+					}
+				}
+				if( ! hasAdParam ){
+					// TODO: felica チップから ID を読み取る 
+					 newNvpList.add(new BasicNameValuePair("c", "1234567890"));
+					 newNvpList.add(new BasicNameValuePair("a", "123456789012345678901234567890"));
+					String newQueryString = URLEncodedUtils.format(newNvpList, "UTF-8");
+					String newUrl = getConfig().getUrlOfPlTop() + "?" + newQueryString;
+					return newUrl;
+				}
+			}
+			return null;
+		}
+		
 	}
 	
 	private void startDogProgress() {
