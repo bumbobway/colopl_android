@@ -60,6 +60,7 @@ public class ImagePickerDialogBuilder {
 			return new AlertDialog.Builder(activity)
 				.setIcon(R.drawable.spacedog)
 				.setTitle(R.string.image_picker_dialog_title)
+				.setNeutralButton(android.R.string.cancel, null)
 				.setItems((String[])itemStrings.toArray(new String[itemStrings.size()]) , new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface dialog, int which) {
 						if( which < 0 ){
