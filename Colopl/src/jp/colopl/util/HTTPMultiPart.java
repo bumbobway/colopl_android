@@ -1,0 +1,46 @@
+package jp.colopl.util;
+
+import java.io.File;
+import java.io.IOException;
+
+import org.apache.commons.httpclient.HttpClient;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.multipart.FilePart;
+import org.apache.commons.httpclient.methods.multipart.MultipartRequestEntity;
+import org.apache.commons.httpclient.methods.multipart.Part;
+import org.apache.commons.httpclient.methods.multipart.StringPart;
+
+public class HTTPMultiPart {
+
+	public static void uploadFile(String postURL, String filePath, String mainToken) throws HttpException, IOException{
+		HttpClient client = new HttpClient();
+		PostMethod post = new PostMethod(postURL);
+
+		String responseURLString = null;
+
+
+		File f = new File(filePath);
+		Part [] parts = {
+		new FilePart("file", f),
+		new StringPart("mainToken", mainToken)
+		};
+
+		post.setRequestEntity(
+		new MultipartRequestEntity(parts, post.getParams())
+		);
+		
+		client.getHttpConnectionManager().getParams().setConnectionTimeout(5000);
+
+
+		int status;
+		status = client.executeMethod(post);
+		if (status == HttpStatus.SC_OK) {
+			System.out.println("UPLOAD COMPLETE SUCCESSFULLY.");
+			byte [] responseBody = post.getResponseBody();
+			responseURLString = new String(responseBody);
+			
+		}
+	}
+}
