@@ -447,16 +447,19 @@ public class MainActivity extends ColoplActivity implements
 		private String getFelicaNewComerUrl(String url){
 			String path = null;
 			List<NameValuePair> params = null;
+			String plTopUrl = getConfig().getUrlOfPlTop();
+			String plTopPath = getConfig().getPathOfPlTop();
 			try {
 				URI uri = new URI(url);
 				path = uri.getPath();
 				params = null;
-				params = URLEncodedUtils.parse( new URI(url), "UTF-8");
+				params = URLEncodedUtils.parse( uri, "UTF-8");
 			} catch (URISyntaxException e) {
 				// TODO Auto-generated catch block
-				e.printStackTrace();
+				Log.e("MainActivity", "failed to new URI object. url = " + url + ", Exception = " + e.toString());
+				return null;
 			}
-			if( path != null && path.equals("/c/c/") ){
+			if( path != null && plTopPath != null && path.equals(plTopPath) ){
 				boolean hasAdParam = false;
 				ArrayList<BasicNameValuePair> newNvpList = new ArrayList<BasicNameValuePair>();
 				if( params != null ){
@@ -474,7 +477,7 @@ public class MainActivity extends ColoplActivity implements
 					 newNvpList.add(new BasicNameValuePair("c", "1234567890"));
 					 newNvpList.add(new BasicNameValuePair("a", "123456789012345678901234567890"));
 					String newQueryString = URLEncodedUtils.format(newNvpList, "UTF-8");
-					String newUrl = getConfig().getUrlOfPlTop() + "?" + newQueryString;
+					String newUrl = plTopUrl + "?" + newQueryString;
 					return newUrl;
 				}
 			}
