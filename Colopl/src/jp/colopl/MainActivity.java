@@ -96,8 +96,6 @@ public class MainActivity extends ColoplActivity implements
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 5);
 
-	private static final int REQUEST_CODE_SHOW_LOADING_SCREEN = 0;
-
 	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
 	private boolean isResultOKBackFromLocationConfirmActivity = false;
@@ -506,7 +504,7 @@ public class MainActivity extends ColoplActivity implements
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
-		startActivityForResult(new Intent(this, StartActivity.class), REQUEST_CODE_SHOW_LOADING_SCREEN);
+		startActivityForResult(new Intent(this, StartActivity.class), ColoplApplication.REQUEST_SHOW_LOADING_SCREEN);
 		setContentView(R.layout.webview);
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
@@ -938,12 +936,8 @@ public class MainActivity extends ColoplActivity implements
 	@Override
 	protected void onActivityResult (int requestCode, int resultCode, Intent data){
 		Log.d("MainActivity", "onActivityResult");
-		if (requestCode == REQUEST_CODE_SHOW_LOADING_SCREEN) {
-			if (resultCode == RESULT_OK) {
-				loadUrlInLaunch(); 
-			} else if (resultCode == RESULT_CANCELED) {
-				finish();
-			}
+		if (requestCode == ColoplApplication.REQUEST_SHOW_LOADING_SCREEN) {
+			onActivityResultShowLoadingScreen(requestCode, resultCode, data);
 		} else if( requestCode == ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM ){
 			onActivityResultShowLocaitonConfirm(requestCode, resultCode, data);
 		}
@@ -952,6 +946,14 @@ public class MainActivity extends ColoplActivity implements
 		}
 		else if ( requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE ){
 			onActivityResultCameraCapture(requestCode, resultCode, data);
+		}
+	}
+
+	private void onActivityResultShowLoadingScreen(int requestCode, int resultCode, Intent data) {
+		if (resultCode == RESULT_OK) {
+			loadUrlInLaunch(); 
+		} else if (resultCode == RESULT_CANCELED) {
+			finish();
 		}
 	}
 
