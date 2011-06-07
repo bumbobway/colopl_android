@@ -5,13 +5,21 @@
       android:versionName="2.1.7">
     <uses-sdk android:minSdkVersion="4" />
     <application android:icon="@drawable/icon" android:label="@string/app_name" android:name="ColoplApplication">
-        <activity android:name=".StartActivity" android:label="@string/app_name" android:clearTaskOnLaunch="true"
-                  android:screenOrientation="portrait" android:theme="@android:style/Theme.NoTitleBar">
-            <intent-filter>
+        <activity android:name=".StartActivity" android:screenOrientation="portrait">
+        </activity>
+		<activity android:name=".LocationConfirmActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
+		<activity android:name=".InquiryActivity" android:screenOrientation="portrait" />
+		<activity android:name=".ColoplPreferenceActivity" android:screenOrientation="portrait" />
+		<activity android:name=".ScreenshotActivity" android:screenOrientation="portrait" />
+        <activity android:name=".MainActivity" android:clearTaskOnLaunch="true" 
+        		  android:configChanges="keyboardHidden|orientation"
+        		  android:screenOrientation="portrait"
+        		  android:launchMode="singleTop">
+        	<intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-           	<intent-filter>
+        	<intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -31,14 +39,8 @@
                 <data android:scheme="http" android:host="stg.clpt.colopl.jp"/>
                 <data android:scheme="http" android:host="stg.crisis.colopl.jp"/>
                 <data android:scheme="http" android:host="stg.kicks.colopl.jp"/>
-		    </intent-filter>
-        </activity>
-		<activity android:name=".ScreenshotActivity" android:screenOrientation="portrait" />
-		<activity android:name=".LocationConfirmActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
-		<activity android:name=".InquiryActivity" android:screenOrientation="portrait" />
-		<activity android:name=".ColoplPreferenceActivity" android:screenOrientation="portrait" />
-        <activity android:name=".MainActivity" android:configChanges="keyboardHidden|orientation" android:screenOrientation="portrait">
-        	<intent-filter>
+            </intent-filter>
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
