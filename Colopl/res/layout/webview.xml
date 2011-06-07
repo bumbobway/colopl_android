@@ -97,15 +97,14 @@
 		<WebView android:id="@+id/webview" 
 			android:layout_width="fill_parent"
 			android:layout_height="fill_parent"/>
-		<LinearLayout android:id="@+id/slideProgressView"
+		<jp.colopl.view.LoadingPanel android:id="@+id/slideProgressView"
 				android:gravity="center"
-				android:background="@drawable/slideprogressbar"
 				android:layout_gravity="center_horizontal"
 				android:layout_height="wrap_content"
 				android:layout_width="fill_parent"
 				android:visibility="gone"
 				android:paddingTop="5dip"
-				android:paddingBottom="5dip">
+				android:paddingBottom="20dip">
     					<ImageView android:id="@+id/dogProgressImage"
     					android:layout_width="30dip"
     					android:layout_height="30dip"/>
@@ -120,7 +119,7 @@
  								android:shadowDx="3.0"
     							android:shadowDy="5.0"
     							android:shadowRadius="2.0"/>
-		</LinearLayout>
+		</jp.colopl.view.LoadingPanel>
 	</FrameLayout>
 	<LinearLayout android:id="@+id/panel_error"
 		android:layout_width="fill_parent"
