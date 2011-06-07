@@ -5,6 +5,7 @@ import com.felicanetworks.mfc.FelicaEventListener;
 import com.felicanetworks.mfc.FelicaException;
 
 import jp.colopl.R;
+import jp.colopl.dialog.ErrorDialogBuilder;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Handler;
@@ -17,33 +18,6 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 	private Activity activity;
 	private Handler handler;
 	private FelicaCallback callback;
-	
-	private class ErrorDialogRunnable implements Runnable{
-		String message;
-		String title;
-		
-		public ErrorDialogRunnable(int titleRid, int messageRid){
-			this(activity.getString(titleRid), activity.getString(messageRid));
-		}
-		
-		public ErrorDialogRunnable(String title, String message) {
-			this.title = title;
-			this.message = message;
-		}
-
-		@Override
-		public void run() {
-			if( activity.isFinishing() ){
-				return;
-			}
-			new AlertDialog.Builder(activity)
-				.setTitle(title)
-				.setIcon(R.drawable.error_dog)
-				.setMessage(message)
-				.setNeutralButton(R.string.ok, null)
-				.show();
-		}	
-	}
 	
 	public Felica(Activity activity, Handler handler){
 		this.activity = activity;
@@ -68,6 +42,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 	// Felica サービスへの接続する。接続に成功すると、onFelicaServiceConnected が実行される。
 	public void connectToFelicaService(){
 		final FelicaServiceConnection felicaConnection = FelicaServiceConnection.getInstance();
+		handler.post( ErrorDialogBuilder.generateRunnable( activity, R.string.felica_dialog_title_connect_error, R.string.felica_dialog_message_connect_error) );
 		if( felicaConnection.isConnected() ){
 			Log.d(TAG, "already connected.");
 			// すでに service に接続済みの場合は明示的に onFelicaServiceConnected を呼ぶ
@@ -84,10 +59,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		} catch (Exception e) { 
 			Log.e(TAG,e.toString());
 			// 接続要求に失敗した場合、エラーメッセージを表示して終了
-			handler.post(
-					new ErrorDialogRunnable(R.string.felica_dialog_title_connect_error,
-									R.string.felica_dialog_message_connect_error)
-				);
+			handler.post( ErrorDialogBuilder.generateRunnable( activity, R.string.felica_dialog_title_connect_error, R.string.felica_dialog_message_connect_error) );
 		} finally {
 			if (!connected) {
 				try {
@@ -122,7 +94,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		if( result == MobileFelicaClient.ACTIVATE_ERROR ){
 			Log.e(TAG, "activate error.");
 			// TODO お持ちの端末がおサイフケータイ対応であることを確認してください、のダイアログ
-			handler.post(new ErrorDialogRunnable(R.string.felica_dialog_title_activate_error, R.string.felica_dialog_msg_activate_error));
+			handler.post(ErrorDialogBuilder.generateRunnable(activity, R.string.felica_dialog_title_activate_error, R.string.felica_dialog_msg_activate_error));
 			disconnectFelicaService();
 		}
 		else if( result == MobileFelicaClient.ACTIVATE_ALREADY ){
@@ -151,7 +123,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 			String title = activity.getString(R.string.felica_dialog_title_open_error);
 			String message = activity.getString( isChipNotFormattingError ? R.string.felica_dialog_msg_open_error_not_formatting
 													: R.string.felica_dialog_msg_open_error );
-			handler.post(new ErrorDialogRunnable(title, message));
+			handler.post(ErrorDialogBuilder.generateRunnable(activity, title, message));
 			
         	if( callback != null ){
     			// callback が 存在する時は closeFelicaAndDisconnectService を行うのは callback の責任
@@ -180,7 +152,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 						id == FelicaEventListener.TYPE_USED_BY_OTHER_APP ? R.string.felica_dialog_msg_activate_callback_error_otherapp
 						: id == FelicaEventListener.TYPE_HTTP_ERROR ? R.string.felica_dialog_msg_activate_callback_error_http
 						: R.string.felica_dialog_msg_activate_callback_error );
-		handler.post(new ErrorDialogRunnable(title, message));
+		handler.post(ErrorDialogBuilder.generateRunnable(activity, title, message));
 		disconnectFelicaService();
 	    return;
 	}
