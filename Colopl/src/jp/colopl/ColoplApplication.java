@@ -29,6 +29,11 @@ import com.github.droidfu.DroidFuApplication;
 public class ColoplApplication extends DroidFuApplication implements LocationListener {
 
 	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
+	
+	public static final int REQUEST_SHOW_LOCATION_CONFIRM = 1;
+	public static final int REQUEST_CHOICE_IMAGE = 2;
+	public static final int REQUEST_CAMERA_CAPTURE = 3;
+
 	private LocationManager locationManager;
 	private WakeLock wakelock;
 	private List<Location> locations = new ArrayList<Location>();

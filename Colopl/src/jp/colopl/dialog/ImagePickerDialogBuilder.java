@@ -1,12 +1,21 @@
-package jp.colopl;
+package jp.colopl.dialog;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 
+import jp.colopl.ColoplApplication;
+import jp.colopl.R;
+import jp.colopl.ScreenshotActivity;
+import jp.colopl.R.drawable;
+import jp.colopl.R.string;
+
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.Intent;
+import android.provider.MediaStore;
 import android.util.Log;
 import android.webkit.WebView;
 
@@ -19,11 +28,11 @@ public class ImagePickerDialogBuilder {
 		private ArrayList<String> itemStrings = new ArrayList<String>();
 		private ArrayList<Integer> itemIds = new ArrayList<Integer>();
 		
-		private Context context;
+		private Activity activity;
 		private WebView webView;
 
-		public ImagePickerDialogBuilder(Context context, WebView webView){
-			this.context = context;
+		public ImagePickerDialogBuilder(Activity activity, WebView webView){
+			this.activity = activity;
 			this.webView = webView;
 		}
 		
@@ -33,20 +42,20 @@ public class ImagePickerDialogBuilder {
 
 		public AlertDialog create(int option){
 			
-			if( (option & CHOICE_CAPTURE) != 0x00 ){
-				itemStrings.add( context.getString(R.string.image_picker_dialog_capture) );
+			if( (option & CHOICE_CAPTURE) != 0x00 && webView != null ){
+				itemStrings.add( activity.getString(R.string.image_picker_dialog_capture) );
 				itemIds.add(CHOICE_CAPTURE);
 			}
 			if( (option & CHOICE_FOLDER) != 0x00 ){
-				itemStrings.add( context.getString(R.string.image_picker_dialog_folder) );
+				itemStrings.add( activity.getString(R.string.image_picker_dialog_folder) );
 				itemIds.add(CHOICE_FOLDER);
 			}
 			if( (option & CHOICE_CAMERA) != 0x00 ){
-				itemStrings.add( context.getString(R.string.image_picker_dialog_camera) );
+				itemStrings.add( activity.getString(R.string.image_picker_dialog_camera) );
 				itemIds.add(CHOICE_CAMERA);
 			}
 			
-			return new AlertDialog.Builder(context)
+			return new AlertDialog.Builder(activity)
 				.setIcon(R.drawable.spacedog)
 				.setTitle(R.string.image_picker_dialog_title)
 				.setItems((String[])itemStrings.toArray(new String[itemStrings.size()]) , new DialogInterface.OnClickListener() {
@@ -57,25 +66,34 @@ public class ImagePickerDialogBuilder {
 						}
 						int itemId = itemIds.get(which);
 						if( itemId == CHOICE_CAPTURE ){
-							((ColoplApplication) context.getApplication()).screenShot = webView.capturePicture(); 
-						    Intent intent = new Intent(this, ScreenshotActivity.class);	
+							((ColoplApplication) activity.getApplicationContext()).screenShot = webView.capturePicture(); 
+						    Intent intent = new Intent(activity, ScreenshotActivity.class);	
 						    
 						    intent.putExtra(ScreenshotActivity.PictureWidth, webView.getWidth());
 						    intent.putExtra(ScreenshotActivity.PictureHeight, webView.getHeight());
 						    int scrollY = webView.getScrollY();
 							intent.putExtra(ScreenshotActivity.PictureOffset, scrollY);
-							startActivity(intent);
+							activity.startActivity(intent);
 						}
 						else if( itemId == CHOICE_FOLDER ){
-							itemId = 1;
+							startImageGallery();
 						}
 						else {
-							itemId = 1;
-							// CHOICE_CAMERA
+							startCamera();
 						}
 					}
 				})
 				.create();
 		}
 	
+		private void startImageGallery(){
+			Intent intent = new Intent(Intent.ACTION_GET_CONTENT); // アクションとしてピックを指定する
+			intent.setType("image/*"); // タイプとしてimageを指定、要するに画像をピックするインテントを作成
+			activity.startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE); // アクティビティのスタート　
+		}
+		
+		private void startCamera(){
+			Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+			activity.startActivityForResult(i, ColoplApplication.REQUEST_CAMERA_CAPTURE);
+		}
 }

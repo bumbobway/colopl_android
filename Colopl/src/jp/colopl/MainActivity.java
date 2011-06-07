@@ -1,9 +1,13 @@
 package jp.colopl;
 
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.dialog.ImagePickerDialogBuilder;
+import jp.colopl.util.ContentResolverUtil;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
@@ -34,6 +38,7 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -92,7 +97,6 @@ public class MainActivity extends ColoplActivity implements
 	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 5);
 
 	private static final int REQUEST_CODE_SHOW_LOADING_SCREEN = 0;
-	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
 
 	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
@@ -805,7 +809,7 @@ public class MainActivity extends ColoplActivity implements
 	}
 	
 	private void showImagePickerDialog(){
-		(new ImagePickerDialogBuilder(this)).create().show();
+		(new ImagePickerDialogBuilder(this, webView)).create().show();
 	}
 
 	// Location listeningを中止
@@ -928,7 +932,7 @@ public class MainActivity extends ColoplActivity implements
 		Location locationToBeSent = (locationForMap != null) ? new Location(locationForMap) : null;
 		Intent intent = new Intent(this, LocationConfirmActivity.class);
 		intent.putExtra(LocationConfirmActivity.EXTRAS_KEY_LOCATION, locationToBeSent);
-		startActivityForResult(intent, REQUEST_CODE_SHOW_LOCATION_CONFIRM);
+		startActivityForResult(intent, ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM);
 	}
 
 	@Override
@@ -940,17 +944,58 @@ public class MainActivity extends ColoplActivity implements
 			} else if (resultCode == RESULT_CANCELED) {
 				finish();
 			}
-		} else if (requestCode == REQUEST_CODE_SHOW_LOCATION_CONFIRM) {
-			if (resultCode == RESULT_OK) {
-				Log.d("MainActivity", "onActivityResult: RESULT_OK");
-				isResultOKBackFromLocationConfirmActivity = true;
-				sendLocations(false);
-			} else if (resultCode == RESULT_CANCELED) {
-				isToShowLocationRetryDialog = true;
-			}
+		} else if( requestCode == ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM ){
+			onActivityResultShowLocaitonConfirm(requestCode, resultCode, data);
+		}
+		else if ( requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE ){
+			onActivityResultChoiceImage(requestCode, resultCode, data);
+		}
+		else if ( requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE ){
+			onActivityResultCameraCapture(requestCode, resultCode, data);
 		}
 	}
 
+	private void onActivityResultShowLocaitonConfirm (int requestCode, int resultCode, Intent data){
+		if( resultCode == RESULT_OK ) {
+			Log.d("MainActivity", "onActivityResult: RESULT_OK");
+			isResultOKBackFromLocationConfirmActivity = true;
+			sendLocations(false);
+		} else if (resultCode == RESULT_CANCELED) {
+			isToShowLocationRetryDialog = true;
+		}
+	}
+
+	private void onActivityResultChoiceImage(int requestCode, int resultCode, Intent data) {
+		Bitmap bitmap = null;
+		if( resultCode == RESULT_OK ){
+			Uri contentUri = data.getData();
+			bitmap = ContentResolverUtil.getBitmapFromMedia(this, contentUri);
+		}
+		
+		if( bitmap == null ){
+			// TODO show error dialog
+			return;
+		}
+
+		// TODO start ScreenShotActivity
+	}
+	
+	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
+		Bitmap bitmap = null;
+		if( resultCode == RESULT_OK ){
+			bitmap = (Bitmap) data.getExtras().get("data");
+		}
+		
+		if( bitmap == null ){
+			// TODO show error dialog
+			return;
+		}
+
+		// TODO start ScreenShotActivity
+
+	}
+
+	
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
