@@ -17,7 +17,6 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 	private Activity activity;
 	private Handler handler;
 	private FelicaCallback callback;
-	private AlertDialog showingDialog;
 	
 	private class ErrorDialogRunnable implements Runnable{
 		String message;
@@ -71,6 +70,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		final FelicaServiceConnection felicaConnection = FelicaServiceConnection.getInstance();
 		if( felicaConnection.isConnected() ){
 			Log.d(TAG, "already connected.");
+			// すでに service に接続済みの場合は明示的に onFelicaServiceConnected を呼ぶ
 			onFelicaServiceConnected();
 			return;
 		}
@@ -121,7 +121,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		int result = mfc.activateFelica(); // activate の結果で successActivateFelica か failedActivateFelica がコールバックされる
 		if( result == MobileFelicaClient.ACTIVATE_ERROR ){
 			Log.e(TAG, "activate error.");
-			// TODO お持ちの端末がおサイフケータイ対応であることを確認して管際のダイアログ
+			// TODO お持ちの端末がおサイフケータイ対応であることを確認してください、のダイアログ
 			handler.post(new ErrorDialogRunnable(R.string.felica_dialog_title_activate_error, R.string.felica_dialog_msg_activate_error));
 			disconnectFelicaService();
 		}
@@ -145,9 +145,6 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 	public void successActivateFelica() {
 		final MobileFelicaClient mfc = MobileFelicaClient.getInstance();
 		try{
-			String title = activity.getString(R.string.felica_dialog_title_open_error);
-			String	message = activity.getString(R.string.felica_dialog_msg_open_error_not_formatting);
-			handler.post(new ErrorDialogRunnable(title, message));
 			mfc.open();
 		} catch ( Exception e ){
 			boolean isChipNotFormattingError = ( (e instanceof FelicaException) && (((FelicaException) e).getType() == FelicaException.TYPE_NOT_IC_CHIP_FORMATTING) );
