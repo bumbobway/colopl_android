@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +25,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import com.github.droidfu.DroidFuApplication;
+import com.github.droidfu.imageloader.ImageLoader;
 
 
 public class ColoplApplication extends DroidFuApplication implements LocationListener {
@@ -43,6 +45,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private Config config;
 	private String urlOfShowSPModeDialog = null;
 	public Picture screenShot;
+	
+	private static final String TEMP_PHOTO_FILE = "cropimage.jpeg";
 	
 	public List<Location> getLocations() {
 		return locations;
@@ -230,4 +234,11 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public String getUrlOfShowSPModeDialog(){
 		return urlOfShowSPModeDialog;
 	}
+	
+	public File getPhotoTempFile() {
+		File returnFile = new File(ImageLoader.getImageCache().getDiskCacheDirectory());
+		returnFile = new File(returnFile, TEMP_PHOTO_FILE);
+		return returnFile;   
+	}
+
 }

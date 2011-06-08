@@ -1,5 +1,7 @@
 package jp.colopl.dialog;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -16,6 +18,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Picture;
+import android.net.Uri;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.webkit.WebView;
@@ -91,6 +94,14 @@ public class ImagePickerDialogBuilder {
 		private void startImageGallery(){
 			Intent intent = new Intent(Intent.ACTION_GET_CONTENT); // アクションとしてピックを指定する
 			intent.setType("image/*"); // タイプとしてimageを指定、要するに画像をピックするインテントを作成
+			intent.putExtra("crop", "true");
+			intent.putExtra("outputX", 160);
+			intent.putExtra("outputY", 160);
+			intent.putExtra("aspectX", 1);
+            intent.putExtra("aspectY", 1);
+			intent.putExtra("scale", true);
+			intent.putExtra("return-data", false);
+			intent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(((ColoplApplication)activity.getApplication()).getPhotoTempFile()));
 			activity.startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE); // アクティビティのスタート　
 		}
 		

@@ -9,13 +9,16 @@ import org.apache.http.ParseException;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.graphics.Picture;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.ImageView;
+import android.widget.ImageView.ScaleType;
 
 public class ScreenshotActivity extends ColoplActivity {
 	
@@ -52,15 +55,27 @@ public class ScreenshotActivity extends ColoplActivity {
 		viewBitmap.setImageBitmap(bDst);
 		bSrc.recycle();
 		
+//		ImageView viewBitmap = (ImageView)findViewById(R.id.screenshot);
+//		
+//		
+//		Matrix m = new Matrix();
+//		RectF drawableRect = new RectF(0, 0, p.getWidth(), p.getHeight());
+//		RectF viewRect = new RectF(0, 0, width, height);
+//		m.setRectToRect(drawableRect, viewRect, Matrix.ScaleToFit.START);
+//		viewBitmap.setImageBitmap(bSrc);
+//		viewBitmap.setImageMatrix(m);
+//		viewBitmap.setScaleType(ScaleType.MATRIX);
+		
 		shootSound();
 		
-		sendPhoto();
+//		sendPhoto();
 	}
 
 	private void sendPhoto() {
 		String tokenId = getConfig().getSession().getSid();
 		try {
-			HTTPMultiPart.uploadFile(uploadUrl, filePath, tokenId);
+			// use cookies when this is working
+			HTTPMultiPart.uploadFile(uploadUrl, filePath, tokenId, null);
 		} catch (ParseException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();

@@ -1,6 +1,5 @@
 package jp.colopl;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,18 +12,19 @@ import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.notification.NotificationService;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
+import jp.colopl.util.HTTPMultiPart;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ObservableHorizontalScrollView;
 
 import org.apache.http.NameValuePair;
+import org.apache.http.ParseException;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.app.ProgressDialog;
@@ -383,6 +383,10 @@ public class MainActivity extends ColoplActivity implements
 				checkinUrl = getConfig().getUrlOfMulticastCheckInPost()
 						+ url.replace(getConfig().getUrlOfMulticastCheckInLink(), "");
 				clickHandlerWhenLocationRegisterUrl();
+				return true;
+			}
+			if (url.startsWith(getConfig().getUrlOfProfileCameraButton())) {
+				takeGalleryImage();
 				return true;
 			}
 			// httpとhttps,javascript
@@ -800,7 +804,7 @@ public class MainActivity extends ColoplActivity implements
 					new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), 0);
 			return true;
 		case MENU_ID_SCREEN_SHOT:
-			showImagePickerDialog();
+			takeGalleryImage();
 			return true;
 		case MENU_ID_INQUIRY:
 			startActivity(new Intent(this, InquiryActivity.class));
@@ -811,6 +815,21 @@ public class MainActivity extends ColoplActivity implements
 		}
 
 		return super.onOptionsItemSelected(item);
+	}
+	
+	private void takeGalleryImage() {
+		Intent intent = new Intent(Intent.ACTION_GET_CONTENT); // アクションとしてピックを指定する
+		intent.setType("image/*"); // タイプとしてimageを指定、要するに画像をピックするインテントを作成
+		intent.putExtra("crop", "true");
+		intent.putExtra("outputX", 160);
+		intent.putExtra("outputY", 160);
+		intent.putExtra("aspectX", 1);
+        intent.putExtra("aspectY", 1);
+		intent.putExtra("scale", true);
+		intent.putExtra("return-data", false);
+		intent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(((ColoplApplication)getApplication()).getPhotoTempFile()));
+		startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE); // アクティビティのスタート　
+
 	}
 	
 	private void showImagePickerDialog(){
@@ -975,18 +994,37 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	private void onActivityResultChoiceImage(int requestCode, int resultCode, Intent data) {
-		Bitmap bitmap = null;
-		if( resultCode == RESULT_OK ){
-			Uri contentUri = data.getData();
-			bitmap = ContentResolverUtil.getBitmapFromMedia(this, contentUri);
-		}
-		
-		if( bitmap == null ){
-			// TODO show error dialog
-			return;
-		}
+		if (resultCode == RESULT_OK) {
+			
+			String tokenId = getConfig().getSession().getSid();
+			try {
+				List<String> cookies = new ArrayList<String>();	
+				
+				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
 
-		// TODO start ScreenShotActivity
+				if (Config.debuggable) {
+					long currentTime = System.currentTimeMillis();
+					try {
+						String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+						cookies.add("_dyhsiuj" + "=" + value);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+				}	
+				
+				String urlOfPhotoUpload = getConfig().getUrlOfPhotoUpload();
+				HTTPMultiPart.uploadFile(urlOfPhotoUpload, ((ColoplApplication)getApplication()).getPhotoTempFile().getAbsolutePath(), tokenId, cookies);
+				webView.reload();
+			} catch (ParseException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}		
 	}
 	
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {

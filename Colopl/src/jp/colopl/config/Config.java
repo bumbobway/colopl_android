@@ -183,6 +183,15 @@ public class Config {
 		return getUrl("notificationClearUrl");
 	}
 	
+	public String getUrlOfProfileCameraButton() {
+		String hookUrl = getUrl("nativeHookUrl");
+		return hookUrl.equals("") ? "" : hookUrl + "?type=prfcam";
+	}
+	
+	public String getUrlOfPhotoUpload() {
+		return getUrl("photoUploadUrl");
+	}
+	
 	private String getUrl(String url) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return urlOf(prefs.getString(url, ""));
@@ -234,6 +243,9 @@ public class Config {
 			prefs.edit().putString("notificationCountUrl", settings.getJSONObject("urlSetting").getString("notificationCountUrl")).commit();
 			prefs.edit().putString("notificationListUrl", settings.getJSONObject("urlSetting").getString("notificationListUrl")).commit();
 			prefs.edit().putString("notificationClearUrl", settings.getJSONObject("urlSetting").getString("notificationClearUrl")).commit();
+			prefs.edit().putString("nativeHookUrl", settings.getJSONObject("urlSetting").getString("nativeHookUrl")).commit();
+			prefs.edit().putString("photoUploadUrl", settings.getJSONObject("urlSetting").getString("photoUploadUrl")).commit();
+			
 		} catch (Exception e) {
 			return false;
 		}
