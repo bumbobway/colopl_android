@@ -83,6 +83,7 @@
 	<string name="notification_arrival">お知らせが届きました</string>
 	<string name="notification_new">お知らせあり</string>
 	<string name="notification_empty">お知らせなし</string>
+	<string name="notification_empty_list">お知らせはありません</string>
 	<string name="menu_screen_shot">写真を取る</string>
 
 	<string name="image_picker_dialog_title">画像を選ぶ</string>
