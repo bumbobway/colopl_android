@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.notification.NotificationListActivity;
+import jp.colopl.notification.NotificationService;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
@@ -255,7 +257,7 @@ public class MainActivity extends ColoplActivity implements
 						footerButtonSize = footerList.size();
 						
 						for( int i = 0; i < footerList.size(); i++ ){
-							JSONObject footerJSON = (JSONObject) footerList.get(i);
+							JSONObject footerJSON = footerList.get(i);
 							String title = getStringFromJSONObject(footerJSON, FOOTER_JSON_LABEL);
 							String iconUrl = getStringFromJSONObject(footerJSON, FOOTER_JSON_ICON);
 							String targetUrl = getStringFromJSONObject(footerJSON, FOOTER_JSON_LINK);
@@ -721,6 +723,8 @@ public class MainActivity extends ColoplActivity implements
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
 			break;
 		case R.id.text_title:
+			startActivity(new Intent(this, NotificationListActivity.class));
+			/*
 			final String mainToken = getConfig().getSession().getSid();
 			if (mainToken == null) {
 				return;
@@ -737,7 +741,7 @@ public class MainActivity extends ColoplActivity implements
 					Log.i("Notidication Clear", response);
 				}
 			}).start();
-			clearTitleView();
+			clearTitleView();*/
 			break;
 		default:
 			if (isAppPickerVisible()) {

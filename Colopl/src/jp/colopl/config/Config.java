@@ -17,10 +17,10 @@ import android.preference.PreferenceManager;
 // 設定保持クラス
 public class Config {
 	
-	public static boolean debuggable = false;
+	public static boolean debuggable = true;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://stg.pl.colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
@@ -175,8 +175,8 @@ public class Config {
 		return getUrl("notificationCountUrl");
 	}
 	
-	public String getUrlOfNotificationPage() {
-		return getUrl("notificationPageUrl");
+	public String getUrlOfNotificationList() {
+		return getUrl("notificationListUrl");
 	}
 	
 	public String getUrlOfNotificationClear() {
@@ -232,7 +232,7 @@ public class Config {
 			prefs.edit().putString("multicastCheckinLinkUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinLinkUrl")).commit();
 			prefs.edit().putString("multicastCheckinPostUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinPostUrl")).commit();
 			prefs.edit().putString("notificationCountUrl", settings.getJSONObject("urlSetting").getString("notificationCountUrl")).commit();
-			prefs.edit().putString("notificationPageUrl", settings.getJSONObject("urlSetting").getString("notificationPageUrl")).commit();
+			prefs.edit().putString("notificationListUrl", settings.getJSONObject("urlSetting").getString("notificationListUrl")).commit();
 			prefs.edit().putString("notificationClearUrl", settings.getJSONObject("urlSetting").getString("notificationClearUrl")).commit();
 		} catch (Exception e) {
 			return false;

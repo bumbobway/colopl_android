@@ -1,12 +1,14 @@
-package jp.colopl;
+package jp.colopl.notification;
 
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
-import org.json.JSONObject;
 
+import jp.colopl.R;
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
+
+import org.json.JSONObject;
 
 import android.app.ActivityManager;
 import android.app.ActivityManager.RunningAppProcessInfo;
@@ -23,8 +25,7 @@ public class NotificationService extends Service {
 
 	private Timer timer;
 	private Config config;
-	static final String ACTION_CHANGED_NOTIFICATION = "actionChangedNotification";
-	static final String ACTION_SHOW_NOTIFICATION = "actionShowNotification";
+	public static final String ACTION_CHANGED_NOTIFICATION = "actionChangedNotification";
 	
 	@Override
 	public IBinder onBind(Intent arg0) {

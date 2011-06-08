@@ -46,7 +46,8 @@
                 <data android:scheme="colopl" android:host="colopl.jp" android:pathPrefix="/notification" />
             </intent-filter>
         </activity>
-        <service android:name=".NotificationService" />
+        <activity android:name="jp.colopl.notification.NotificationListActivity" android:screenOrientation="portrait" />
+        <service android:name="jp.colopl.notification.NotificationService" />
         <uses-library android:name="com.google.android.maps" /> 
 	</application>
     <uses-permission android:name="android.permission.INTERNET" />
