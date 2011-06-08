@@ -780,8 +780,6 @@ public class MainActivity extends ColoplActivity implements
 			.setIcon(R.drawable.locationsetting);
 		menu.add(Menu.NONE, MENU_ID_MAP, Menu.NONE, R.string.menu_map)
 			.setIcon(R.drawable.near);
-		menu.add(Menu.NONE, MENU_ID_SCREEN_SHOT, Menu.NONE, R.string.menu_screen_shot)
-			.setIcon(R.drawable.camera);
 		menu.add(Menu.NONE, MENU_ID_INQUIRY, Menu.NONE, R.string.menu_inquiry)
 			.setIcon(android.R.drawable.ic_menu_help);
 		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app)
