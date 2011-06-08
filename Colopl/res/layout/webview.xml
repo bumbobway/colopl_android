@@ -104,7 +104,7 @@
 				android:layout_width="fill_parent"
 				android:visibility="gone"
 				android:paddingTop="5dip"
-				android:paddingBottom="20dip">
+				android:paddingBottom="5dip">
     					<ImageView android:id="@+id/dogProgressImage"
     					android:layout_width="30dip"
     					android:layout_height="30dip"/>
