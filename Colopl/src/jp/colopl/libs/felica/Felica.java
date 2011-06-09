@@ -17,13 +17,13 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 	private Activity activity;
 	private Handler handler;
 	private FelicaCallback callback;
+	private boolean showDialogOnError = false;
 	
 	public Felica(Activity activity, Handler handler){
 		this.activity = activity;
 		this.handler = handler;
 	}
-	
-	
+
 	/*----- Felica 機能を利用する クラスから呼ばれることを想定しているメソッド --------*/
 	public void openFelicaClient(FelicaCallback callback){
 		this.callback = callback;
@@ -34,6 +34,9 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		closeFelicaAndDisconnectService();
 	}
 	
+	public void setShowDialogOnError(boolean show){
+		showDialogOnError = show;
+	}
 	
 	
 	/*----- Felica サービスとの接続を制御するメソッド -----------------------------*/
@@ -57,7 +60,9 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		} catch (Exception e) { 
 			Log.e(TAG,e.toString());
 			// 接続要求に失敗した場合、エラーメッセージを表示して終了
-			handler.post( ErrorDialogBuilder.generateRunnable( activity, R.string.felica_dialog_title_connect_error, R.string.felica_dialog_message_connect_error) );
+			if( showDialogOnError ){
+				handler.post( ErrorDialogBuilder.generateRunnable( activity, R.string.felica_dialog_title_connect_error, R.string.felica_dialog_message_connect_error) );
+			}
 		} finally {
 			if (!connected) {
 				try {
@@ -92,7 +97,9 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		if( result == MobileFelicaClient.ACTIVATE_ERROR ){
 			Log.e(TAG, "activate error.");
 			// TODO お持ちの端末がおサイフケータイ対応であることを確認してください、のダイアログ
-			handler.post(ErrorDialogBuilder.generateRunnable(activity, R.string.felica_dialog_title_activate_error, R.string.felica_dialog_msg_activate_error));
+			if( showDialogOnError ){
+				handler.post(ErrorDialogBuilder.generateRunnable(activity, R.string.felica_dialog_title_activate_error, R.string.felica_dialog_msg_activate_error));
+			}
 			disconnectFelicaService();
 		}
 		else if( result == MobileFelicaClient.ACTIVATE_ALREADY ){
@@ -117,12 +124,13 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		try{
 			mfc.open();
 		} catch ( Exception e ){
-			boolean isChipNotFormattingError = ( (e instanceof FelicaException) && (((FelicaException) e).getType() == FelicaException.TYPE_NOT_IC_CHIP_FORMATTING) );
-			String title = activity.getString(R.string.felica_dialog_title_open_error);
-			String message = activity.getString( isChipNotFormattingError ? R.string.felica_dialog_msg_open_error_not_formatting
-													: R.string.felica_dialog_msg_open_error );
-			handler.post(ErrorDialogBuilder.generateRunnable(activity, title, message));
-			
+			if( showDialogOnError ){
+				boolean isChipNotFormattingError = ( (e instanceof FelicaException) && (((FelicaException) e).getType() == FelicaException.TYPE_NOT_IC_CHIP_FORMATTING) );
+				String title = activity.getString(R.string.felica_dialog_title_open_error);
+				String message = activity.getString( isChipNotFormattingError ? R.string.felica_dialog_msg_open_error_not_formatting
+														: R.string.felica_dialog_msg_open_error );
+				handler.post(ErrorDialogBuilder.generateRunnable(activity, title, message));
+			}
         	if( callback != null ){
     			// callback が 存在する時は closeFelicaAndDisconnectService を行うのは callback の責任
         		callback.failedOpenFelica(this, mfc, e);
@@ -145,12 +153,14 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 
 	@Override
 	public void failActivateFelica(int id, String msg, AppInfo otherAppInfo) {
-		String title = activity.getString(R.string.felica_dialog_title_activate_error);
-		String message = activity.getString(
-						id == FelicaEventListener.TYPE_USED_BY_OTHER_APP ? R.string.felica_dialog_msg_activate_callback_error_otherapp
-						: id == FelicaEventListener.TYPE_HTTP_ERROR ? R.string.felica_dialog_msg_activate_callback_error_http
-						: R.string.felica_dialog_msg_activate_callback_error );
-		handler.post(ErrorDialogBuilder.generateRunnable(activity, title, message));
+		if( showDialogOnError ){
+			String title = activity.getString(R.string.felica_dialog_title_activate_error);
+			String message = activity.getString(
+							id == FelicaEventListener.TYPE_USED_BY_OTHER_APP ? R.string.felica_dialog_msg_activate_callback_error_otherapp
+									: id == FelicaEventListener.TYPE_HTTP_ERROR ? R.string.felica_dialog_msg_activate_callback_error_http
+									: R.string.felica_dialog_msg_activate_callback_error );
+			handler.post(ErrorDialogBuilder.generateRunnable(activity, title, message));
+		}
 		disconnectFelicaService();
 	    return;
 	}
