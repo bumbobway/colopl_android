@@ -83,7 +83,8 @@
 	<string name="notification_arrival">お知らせが届きました</string>
 	<string name="notification_new">お知らせあり</string>
 	<string name="notification_empty">お知らせなし</string>
-	
+	<string name="notification_empty_list">お知らせはありません</string>
+
 	<string name="felica_dialog_title_connect_error">Felica 接続エラー</string>
 	<string name="felica_dialog_message_connect_error">Felica 機能への接続に失敗しました。しばらくした後にもう一度お試しください。</string>
 	<string name="felica_dialog_title_activate_error">Felica 開始エラー</string>
