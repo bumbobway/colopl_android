@@ -4,6 +4,7 @@ import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
+import jp.colopl.libs.felica.FelicaReadKZSTask;
 import jp.colopl.util.HTTP;
 
 import org.json.JSONException;
@@ -65,6 +66,13 @@ public class StartActivity extends ColoplActivity implements Runnable {
 		}
 	}
 
+	@Override
+	protected void onStart(){
+		super.onStart();
+		// Felica かざすフォルダID 読み込み
+		new FelicaReadKZSTask(this, null).execute();
+	}
+	
 	@Override
 	public void run() {
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、5秒待つ）

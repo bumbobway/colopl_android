@@ -1,18 +1,20 @@
 package jp.colopl.libs.felica;
 
 import com.felicanetworks.mfc.AppInfo;
+import com.felicanetworks.mfc.Felica;
 import com.felicanetworks.mfc.FelicaEventListener;
 import com.felicanetworks.mfc.FelicaException;
 
 import jp.colopl.R;
 import jp.colopl.dialog.ErrorDialogBuilder;
+import jp.colopl.util.Util;
 import android.app.Activity;
 import android.os.Handler;
 import android.util.Log;
 
-public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClientCallback {
+public class FelicaLib implements FelicaServiceConnectionCallback, MobileFelicaClientCallback {
 
-	private static final String TAG = "jp.colopl.libs.Felica";
+	private static final String TAG = "FelicaLib";
 	
 	private static final int ERROR_TYPE_CONNECT_FAILED = 0;   // サービスへの接続エラー
 	private static final int ERROR_TYPE_ACTIVATE_ERROR = 1;   // activateFelica の返り値がエラー
@@ -24,7 +26,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 	private FelicaCallback callback;
 	private boolean showDialogOnError = false;
 	
-	public Felica(Activity activity, Handler handler){
+	public FelicaLib(Activity activity, Handler handler){
 		this.activity = activity;
 		this.handler = handler;
 	}
@@ -43,6 +45,15 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		showDialogOnError = show;
 	}
 	
+	// null が返ればおサイフケータイ非対応
+	public String getMFCVersion(){
+		String versionCode = null;
+		try{
+			versionCode = Felica.getMFCVersion(activity);
+		} catch (Exception e ){
+		}
+		return versionCode;
+	}
 	
 	/*----- Felica サービスとの接続を制御するメソッド -----------------------------*/
 	
@@ -65,7 +76,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		} catch (Exception e) { 
 			Log.e(TAG,e.toString());
 			// 接続要求に失敗した場合、エラーメッセージを表示して終了
-			if( showDialogOnError ){
+			if( showDialogOnError && activity != null && handler != null ){
 				handler.post( ErrorDialogBuilder.generateRunnable( activity, R.string.felica_dialog_title_connect_error, R.string.felica_dialog_message_connect_error) );
 			}
 			if( callback != null ){
@@ -90,6 +101,8 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		} catch (Exception e) {
 			Log.e(TAG,e.toString());
 		}
+		Log.d(TAG, "disconnectFelicaService done");
+
 	}
 	
 	
@@ -105,7 +118,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		if( result == MobileFelicaClient.ACTIVATE_ERROR ){
 			Log.e(TAG, "activate error.");
 			// TODO お持ちの端末がおサイフケータイ対応であることを確認してください、のダイアログ
-			if( showDialogOnError ){
+			if( showDialogOnError && activity != null && handler != null ){
 				handler.post(ErrorDialogBuilder.generateRunnable(activity, R.string.felica_dialog_title_activate_error, R.string.felica_dialog_msg_activate_error));
 			}
 			if( callback != null ){
@@ -135,7 +148,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 		try{
 			mfc.open();
 		} catch ( Exception e ){
-			if( showDialogOnError ){
+			if( showDialogOnError && activity != null && handler != null ){
 				boolean isChipNotFormattingError = ( (e instanceof FelicaException) && (((FelicaException) e).getType() == FelicaException.TYPE_NOT_IC_CHIP_FORMATTING) );
 				String title = activity.getString(R.string.felica_dialog_title_open_error);
 				String message = activity.getString( isChipNotFormattingError ? R.string.felica_dialog_msg_open_error_not_formatting
@@ -166,7 +179,7 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 
 	@Override
 	public void failActivateFelica(int id, String msg, AppInfo otherAppInfo) {
-		if( showDialogOnError ){
+		if( showDialogOnError && activity != null && handler != null ){
 			String title = activity.getString(R.string.felica_dialog_title_activate_error);
 			String message = activity.getString(
 							id == FelicaEventListener.TYPE_USED_BY_OTHER_APP ? R.string.felica_dialog_msg_activate_callback_error_otherapp
@@ -184,9 +197,28 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 	/*---- Felica ライブラリの接続を切断し、チップを inactivate して Felica 関連機能を完全に OFF にする ------------*/
 	public void closeFelicaAndDisconnectService(){
 		MobileFelicaClient mfc = MobileFelicaClient.getInstance();
-		mfc.close();
-		mfc.inactivateFelica();
+		if( mfc != null ){
+			mfc.close();
+			Log.d(TAG, "close mfc");
+			mfc.inactivateFelica();
+		}
 		disconnectFelicaService();
+	}
+
+	public String getIDm() {
+		MobileFelicaClient mfc = MobileFelicaClient.getInstance();
+		byte[] result = null;
+		if( mfc != null ){
+			result = mfc.getIDm();
+		}
+		result = new byte[]{(byte)0x01,(byte)0x0a,(byte)0xfa};
+		return result == null ? null : Util.asHex(result);
+	}
+	
+	public String readKZSId() {
+		// TODO: read kazasu id;
+		byte[] result = new byte[]{0x01, 0x02, 0x03, 0x04, 0x05};
+		return result == null ? null : Util.asHex(result);
 	}
 
 }

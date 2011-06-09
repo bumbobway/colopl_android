@@ -58,10 +58,26 @@ public class MobileFelicaClient implements FelicaEventListener {
 		this.callback = callback;
 	}
 
+	public byte[] getIDm(){
+		// 状態チェック
+		if( ! checkFelica() ){
+			printErrorLog("Felica#getIDm() failed.");
+			return null;
+		}
+		byte[] idm = null;
+		try{
+			idm = felica.getIDm();
+		} catch (Exception e){
+			printErrorLog("Felica#getIDm() exception = " + e.toString() );
+		}
+		return idm;
+	}
+
 	/*
 	 * 共通処理のサンプルコード
 	 */
 
+	
 	/**
 	 * Felicaの利用開始処理を実行します。
 	 */

@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
-import jp.colopl.libs.felica.Felica;
+import jp.colopl.libs.felica.FelicaLib;
 import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.notification.NotificationListActivity;
@@ -116,7 +116,7 @@ public class MainActivity extends ColoplActivity implements
 	
 	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
-	private Felica felicaLib;
+	private FelicaLib felicaLib;
 	
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
@@ -863,12 +863,12 @@ public class MainActivity extends ColoplActivity implements
 	
 	private void showDialogToFriendInvite(){
 		// 実際にダイアログを表示する処理は Felica からコールバックされる successOpenFelica に実装している
-		felicaLib = new Felica(this, handler);
+		felicaLib = new FelicaLib(this, handler);
 		felicaLib.openFelicaClient(this);
 	}
 
 	@Override
-	public void successOpenFelica(final Felica felicaLib, final MobileFelicaClient mfc) {
+	public void successOpenFelica(final FelicaLib felicaLib, final MobileFelicaClient mfc) {
 		handler.post(new Runnable(){
 			@Override
 			public void run() {
@@ -898,7 +898,7 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	@Override
-	public void failedOpenFelica(final Felica felicaLib, final int errorType, Exception e){
+	public void failedOpenFelica(final FelicaLib felicaLib, final int errorType, Exception e){
 	}
 	
 	// Location listeningを中止

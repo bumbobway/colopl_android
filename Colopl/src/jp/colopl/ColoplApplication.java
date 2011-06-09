@@ -34,6 +34,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private float maxAccuracy = Float.MAX_VALUE;
 	private Config config;
 	private String urlOfShowSPModeDialog = null;
+	private String felicaKazasuID = null;
 	
 	public List<Location> getLocations() {
 		return locations;
@@ -220,5 +221,13 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	
 	public String getUrlOfShowSPModeDialog(){
 		return urlOfShowSPModeDialog;
+	}
+	
+	public void setFelicaKazasuID(String id){
+		felicaKazasuID = id;
+	}
+	
+	public String getFelicaKazasuID(){
+		return felicaKazasuID;
 	}
 }
