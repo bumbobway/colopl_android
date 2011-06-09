@@ -5,15 +5,15 @@
       android:versionName="2.1.7">
     <uses-sdk android:minSdkVersion="4" />
     <application android:icon="@drawable/icon" android:label="@string/app_name" android:name="ColoplApplication">
-        <activity android:name=".StartActivity" android:screenOrientation="portrait">
-        </activity>
+        <activity android:name=".SplashActivity" android:screenOrientation="portrait" android:theme="@style/ThemeNoAnimation" />
 		<activity android:name=".LocationConfirmActivity" android:screenOrientation="portrait" android:theme="@style/customTheme" />
 		<activity android:name=".InquiryActivity" android:screenOrientation="portrait" />
 		<activity android:name=".ColoplPreferenceActivity" android:screenOrientation="portrait" />
-        <activity android:name=".MainActivity" android:clearTaskOnLaunch="true" 
+        <activity android:name=".StartActivity" android:clearTaskOnLaunch="true" 
         		  android:configChanges="keyboardHidden|orientation"
         		  android:screenOrientation="portrait"
-        		  android:launchMode="singleTop">
+        		  android:launchMode="singleTop"
+        		  android:theme="@style/ThemeNoAnimation">
         	<intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

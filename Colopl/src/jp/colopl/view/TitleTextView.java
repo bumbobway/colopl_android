@@ -1,6 +1,6 @@
 package jp.colopl.view;
 
-import jp.colopl.MainActivity;
+import jp.colopl.StartActivity;
 import jp.colopl.R;
 import android.app.Activity;
 import android.content.Context;
@@ -35,7 +35,7 @@ public class TitleTextView extends GestureDetectableTextView {
 
 	public WebView getWebView(){
 		if( webView == null ){
-			webView = (WebView) ((MainActivity) getContext()).findViewById(rid);
+			webView = (WebView) ((StartActivity) getContext()).findViewById(rid);
 		}
 		return webView;
 	}
