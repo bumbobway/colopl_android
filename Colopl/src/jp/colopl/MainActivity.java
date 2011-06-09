@@ -1,11 +1,12 @@
 package jp.colopl;
 
+import java.io.EOFException;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import jp.colopl.MainActivity.PhotoUploadError;
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
@@ -821,15 +822,13 @@ public class MainActivity extends ColoplActivity implements
 		Intent intent = new Intent(Intent.ACTION_GET_CONTENT); // アクションとしてピックを指定する
 		intent.setType("image/*"); // タイプとしてimageを指定、要するに画像をピックするインテントを作成
 		intent.putExtra("crop", "true");
-		intent.putExtra("outputX", 160);
+		intent.putExtra("outputX", 160); // 160 x 160 pixels
 		intent.putExtra("outputY", 160);
-		intent.putExtra("aspectX", 1);
+		intent.putExtra("aspectX", 1); // 1:1 aspect ratio
         intent.putExtra("aspectY", 1);
-		intent.putExtra("scale", true);
-		intent.putExtra("return-data", false);
-		intent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(((ColoplApplication)getApplication()).getPhotoTempFile()));
+		intent.putExtra("scale", true); // scale down to 160x160
+		intent.putExtra("return-data", true); // return data as Bitmap (only do for small images)
 		startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE); // アクティビティのスタート　
-
 	}
 	
 	private void showImagePickerDialog(){
@@ -1000,50 +999,51 @@ public class MainActivity extends ColoplActivity implements
 		if (resultCode == RESULT_CANCELED) {
 			showError = PhotoUploadError.NONE;
 		}
-		else if (resultCode == RESULT_OK) {
-			
-			File croppedImage = ((ColoplApplication)getApplication()).getPhotoTempFile();
-			if (croppedImage.length() == 0) {
-				showError = PhotoUploadError.RESIZE_ERROR;
-			}
-			else {
-			
+		else if (resultCode == RESULT_OK) {			
+			try {
+				File croppedImage = ((ColoplApplication)getApplication()).getPhotoTempFile();
 				String croppedImagePath = croppedImage.getAbsolutePath();
+				FileOutputStream out = null;
 				
-				String tokenId = getConfig().getSession().getSid();
-				try {
-					List<String> cookies = new ArrayList<String>();	
-					
-					cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
-					cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
-	
-					if (Config.debuggable) {
-						long currentTime = System.currentTimeMillis();
-						try {
-							String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
-							cookies.add("_dyhsiuj" + "=" + value);
-						} catch (Exception e) {
-							e.printStackTrace();
-						}
-						cookies.add("_yomr" + "=" + String.valueOf(currentTime));
-					}	
-					
-					String urlOfPhotoUpload = getConfig().getUrlOfPhotoUpload();
-					if (HTTPMultiPart.uploadFile(urlOfPhotoUpload, croppedImagePath, tokenId, cookies)) {
-						webView.reload();
-					}
-					else
-						showError = PhotoUploadError.UPLOAD_ERROR;
-					
-				} catch (ParseException e) {
-			
-					showError = PhotoUploadError.READ_ERROR;
-					e.printStackTrace();
-				} catch (IOException e) {
-			
-					showError = PhotoUploadError.READ_ERROR;
+				out = new FileOutputStream(croppedImagePath);
+				Bitmap bitmap = (Bitmap) data.getExtras().get("data");
+				bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+				out.close();
+				
+				if (croppedImage.length() == 0) {
+					throw new EOFException("File zero length");
 				}
-			}
+				
+				List<String> cookies = new ArrayList<String>();	
+				
+				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+
+				if (Config.debuggable) {
+					long currentTime = System.currentTimeMillis();
+					try {
+						String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+						cookies.add("_dyhsiuj" + "=" + value);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+				}	
+				
+				String urlOfPhotoUpload = getConfig().getUrlOfPhotoUpload();
+				if (HTTPMultiPart.uploadFile(urlOfPhotoUpload, croppedImagePath, getConfig().getSession().getSid(), cookies)) {
+					webView.reload();
+				}
+				else
+					showError = PhotoUploadError.UPLOAD_ERROR;
+				
+			} catch (ParseException e) {
+				showError = PhotoUploadError.READ_ERROR;
+			} catch (EOFException e) {
+				showError = PhotoUploadError.RESIZE_ERROR;
+			} catch (IOException e) {
+				showError = PhotoUploadError.READ_ERROR;
+			} 		
 		}
 		else {
 			showError = PhotoUploadError.UPLOAD_ERROR;

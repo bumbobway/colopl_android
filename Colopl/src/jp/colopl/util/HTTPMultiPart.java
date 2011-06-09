@@ -34,7 +34,6 @@ public class HTTPMultiPart {
 		
 		String responseURLString = null;
 
-
 		File f = new File(filePath);
 		Part [] parts = {new FilePart("file", f), new StringPart("mainToken", mainToken)};
 
@@ -43,8 +42,7 @@ public class HTTPMultiPart {
 		
 		client.getHttpConnectionManager().getParams().setConnectionTimeout(5000);
 
-		int status;
-		status = client.executeMethod(post);
+		int status = client.executeMethod(post);
 		if (status == HttpStatus.SC_OK) {
 			byte [] responseBody = post.getResponseBody();
 			responseURLString = new String(responseBody);
