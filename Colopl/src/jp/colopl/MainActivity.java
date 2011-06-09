@@ -1,9 +1,11 @@
 package jp.colopl;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.colopl.MainActivity.PhotoUploadError;
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
@@ -992,37 +994,65 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	private void onActivityResultChoiceImage(int requestCode, int resultCode, Intent data) {
-		if (resultCode == RESULT_OK) {
+		
+		PhotoUploadError showError = PhotoUploadError.NONE;
+		
+		if (resultCode == RESULT_CANCELED) {
+			showError = PhotoUploadError.NONE;
+		}
+		else if (resultCode == RESULT_OK) {
 			
-			String tokenId = getConfig().getSession().getSid();
-			try {
-				List<String> cookies = new ArrayList<String>();	
-				
-				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
-				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
-
-				if (Config.debuggable) {
-					long currentTime = System.currentTimeMillis();
-					try {
-						String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
-						cookies.add("_dyhsiuj" + "=" + value);
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
-				}	
-				
-				String urlOfPhotoUpload = getConfig().getUrlOfPhotoUpload();
-				HTTPMultiPart.uploadFile(urlOfPhotoUpload, ((ColoplApplication)getApplication()).getPhotoTempFile().getAbsolutePath(), tokenId, cookies);
-				webView.reload();
-			} catch (ParseException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
+			File croppedImage = ((ColoplApplication)getApplication()).getPhotoTempFile();
+			if (croppedImage.length() == 0) {
+				showError = PhotoUploadError.RESIZE_ERROR;
 			}
-		}		
+			else {
+			
+				String croppedImagePath = croppedImage.getAbsolutePath();
+				
+				String tokenId = getConfig().getSession().getSid();
+				try {
+					List<String> cookies = new ArrayList<String>();	
+					
+					cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+					cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+	
+					if (Config.debuggable) {
+						long currentTime = System.currentTimeMillis();
+						try {
+							String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+							cookies.add("_dyhsiuj" + "=" + value);
+						} catch (Exception e) {
+							e.printStackTrace();
+						}
+						cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+					}	
+					
+					String urlOfPhotoUpload = getConfig().getUrlOfPhotoUpload();
+					if (HTTPMultiPart.uploadFile(urlOfPhotoUpload, croppedImagePath, tokenId, cookies)) {
+						webView.reload();
+					}
+					else
+						showError = PhotoUploadError.UPLOAD_ERROR;
+					
+				} catch (ParseException e) {
+			
+					showError = PhotoUploadError.READ_ERROR;
+					e.printStackTrace();
+				} catch (IOException e) {
+			
+					showError = PhotoUploadError.READ_ERROR;
+				}
+			}
+		}
+		else {
+			showError = PhotoUploadError.UPLOAD_ERROR;
+		}
+		
+		
+		if (showError != PhotoUploadError.NONE) {
+			showPhotoUploadErrorDialog(showError);
+		}
 	}
 	
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
@@ -1224,6 +1254,49 @@ public class MainActivity extends ColoplActivity implements
 								webView.reload();
 							}
 						}).show();
+	}
+	
+	public enum PhotoUploadError {
+		NONE, READ_ERROR, RESIZE_ERROR, UPLOAD_ERROR
+	}
+	
+	private void showPhotoUploadErrorDialog(PhotoUploadError error) {
+		
+		int title = 0;
+		int message = 0;
+		switch (error) {
+			case READ_ERROR:
+				title = R.string.image_read_error_title;
+				message = R.string.image_read_error_message;
+				break;
+			case RESIZE_ERROR:
+				title = R.string.image_resize_error_title;
+				message = R.string.image_resize_error_message;
+				break;
+			case UPLOAD_ERROR:
+				// falls through
+			default:
+				title = R.string.image_upload_error_title;
+				message = R.string.image_upload_error_message;
+				break;
+		}
+			
+		new AlertDialog.Builder(this)
+		.setTitle(title)
+		.setIcon(R.drawable.spacedog)
+		.setMessage(message)
+		.setCancelable(false)
+		.setPositiveButton(R.string.ok,
+				new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog,
+							int whichButton) {
+						setAuthenticationCookies();
+						dialog.dismiss();
+						webView.reload();
+					}
+				}).show();
+		
 	}
 
 	private void switchState(AppState state) {

@@ -20,7 +20,8 @@ import org.apache.http.params.HttpProtocolParams;
 
 public class HTTPMultiPart {
 
-	public static void uploadFile(String postURL, String filePath, String mainToken, List<String> cookies) throws HttpException, IOException{
+	public static boolean uploadFile(String postURL, String filePath, String mainToken, List<String> cookies) throws HttpException, IOException{
+		boolean success = false;
 		HttpClient client = new HttpClient();
 		PostMethod post = new PostMethod(postURL);
 				
@@ -47,7 +48,8 @@ public class HTTPMultiPart {
 		if (status == HttpStatus.SC_OK) {
 			byte [] responseBody = post.getResponseBody();
 			responseURLString = new String(responseBody);
-			
+			success = true;
 		}
+		return success;
 	}
 }
