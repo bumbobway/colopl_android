@@ -822,7 +822,7 @@ public class MainActivity extends ColoplActivity implements
 	}
 
 	@Override
-	public void failedOpenFelica(Felica felicaLib, MobileFelicaClient mfc, Exception e) {
+	public void failedOpenFelica(final Felica felicaLib, final int errorType, Exception e){
 	}
 	
 	// Location listeningを中止

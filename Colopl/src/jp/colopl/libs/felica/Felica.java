@@ -14,6 +14,11 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 
 	private static final String TAG = "jp.colopl.libs.Felica";
 	
+	private static final int ERROR_TYPE_CONNECT_FAILED = 0;   // サービスへの接続エラー
+	private static final int ERROR_TYPE_ACTIVATE_ERROR = 1;   // activateFelica の返り値がエラー
+	private static final int ERROR_TYPE_ACTIVATE_ERROR2 = 2;  // activateFelica で errorOccured がコールバックされた
+	private static final int ERROR_TYPE_OPEN_ERROR = 3;       // mfc の open エラー
+	
 	private Activity activity;
 	private Handler handler;
 	private FelicaCallback callback;
@@ -63,6 +68,9 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 			if( showDialogOnError ){
 				handler.post( ErrorDialogBuilder.generateRunnable( activity, R.string.felica_dialog_title_connect_error, R.string.felica_dialog_message_connect_error) );
 			}
+			if( callback != null ){
+				callback.failedOpenFelica(this, ERROR_TYPE_CONNECT_FAILED, e);
+			}
 		} finally {
 			if (!connected) {
 				try {
@@ -100,6 +108,9 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 			if( showDialogOnError ){
 				handler.post(ErrorDialogBuilder.generateRunnable(activity, R.string.felica_dialog_title_activate_error, R.string.felica_dialog_msg_activate_error));
 			}
+			if( callback != null ){
+				callback.failedOpenFelica(this, ERROR_TYPE_ACTIVATE_ERROR, null);
+			}
 			disconnectFelicaService();
 		}
 		else if( result == MobileFelicaClient.ACTIVATE_ALREADY ){
@@ -132,8 +143,10 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 				handler.post(ErrorDialogBuilder.generateRunnable(activity, title, message));
 			}
         	if( callback != null ){
-    			// callback が 存在する時は closeFelicaAndDisconnectService を行うのは callback の責任
-        		callback.failedOpenFelica(this, mfc, e);
+    			if( callback != null ){
+    				callback.failedOpenFelica(this, ERROR_TYPE_OPEN_ERROR, null);
+    			}
+        		closeFelicaAndDisconnectService();
         	}
         	else{
         		closeFelicaAndDisconnectService();
@@ -160,6 +173,9 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 									: id == FelicaEventListener.TYPE_HTTP_ERROR ? R.string.felica_dialog_msg_activate_callback_error_http
 									: R.string.felica_dialog_msg_activate_callback_error );
 			handler.post(ErrorDialogBuilder.generateRunnable(activity, title, message));
+		}
+		if( callback != null ){
+			callback.failedOpenFelica(this, ERROR_TYPE_ACTIVATE_ERROR2, null);
 		}
 		disconnectFelicaService();
 	    return;
