@@ -827,6 +827,7 @@ public class MainActivity extends ColoplActivity implements
 		intent.putExtra("aspectX", 1); // 1:1 aspect ratio
         intent.putExtra("aspectY", 1);
 		intent.putExtra("scale", true); // scale down to 160x160
+		intent.putExtra("noFaceDetection", true); 
 		intent.putExtra("return-data", true); // return data as Bitmap (only do for small images)
 		startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE); // アクティビティのスタート　
 	}
