@@ -61,7 +61,7 @@ public class NotificationService extends Service {
 				if (countJson != null) {
 					int count = countJson.getInt("count");
 					Intent intent = new Intent(ACTION_CHANGED_NOTIFICATION);
-					intent.putExtra("notification", count);
+					intent.putExtra("count", count);
 					sendBroadcast(intent);
 					if (count > 0) {
 						notifyActivity();

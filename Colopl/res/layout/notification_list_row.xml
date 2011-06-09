@@ -1,24 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
 	xmlns:android="http://schemas.android.com/apk/res/android"
-	android:orientation="horizontal"
+	android:id="@+id/notification_row"
+	android:orientation="vertical"
 	android:layout_width="fill_parent"
 	android:layout_height="fill_parent">
-	<ImageView
-		android:id="@+id/thumbnail"
-	    android:layout_width="70dip"
-	    android:layout_height="70dip" />
 	<LinearLayout
-		android:orientation="vertical"
+		android:orientation="horizontal"
 		android:layout_width="fill_parent"
-		android:layout_height="fill_parent">
+		android:layout_height="fill_parent"
+		android:paddingTop="10dip"
+		android:paddingLeft="10dip">
+		<ImageView
+			android:id="@+id/thumbnail"
+		    android:layout_width="70dip"
+		    android:layout_height="70dip" />
 		<TextView
 			android:id="@+id/content"
-		    android:layout_width="fill_parent"
-		    android:layout_height="wrap_content" />
-		<TextView
-			android:id="@+id/fedAt"
-		    android:layout_width="fill_parent"
-		    android:layout_height="wrap_content" />
+			android:layout_width="fill_parent"
+			android:layout_height="wrap_content"
+			android:textColor="#696969"
+			android:paddingLeft="10dip" />
 	</LinearLayout>
- </LinearLayout>
+	<TextView
+		android:id="@+id/fedAt"
+		android:layout_width="fill_parent"
+		android:layout_height="wrap_content"
+		android:paddingRight="10dip"
+		android:gravity="right" />
+	<TextView
+		android:id="@+id/notification_url"
+		android:layout_width="0dip"
+		android:layout_height="0dip" />
+</LinearLayout>

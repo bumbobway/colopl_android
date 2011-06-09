@@ -10,6 +10,7 @@ import com.github.droidfu.imageloader.ImageLoader;
 import jp.colopl.R;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,12 +22,14 @@ public class NotificationAdapter extends ArrayAdapter<JSONObject> {
 
 	private List<JSONObject> items;
 	private LayoutInflater inflater;
+	private int numOfNewNotification;
 	
 	public NotificationAdapter(Context context, int textViewResourceId,
-			List<JSONObject> items) {
+			List<JSONObject> items, int numOfNewNotification) {
 		super(context, textViewResourceId, items);
 		this.items= items;
 		this.inflater = (LayoutInflater)context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+		this.numOfNewNotification = numOfNewNotification;
 	}
 	
 	@Override
@@ -34,13 +37,21 @@ public class NotificationAdapter extends ArrayAdapter<JSONObject> {
 		if(convertView == null){  
 			convertView = inflater.inflate(R.layout.notification_list_row, null);  
         }
+		View view = convertView.findViewById(R.id.notification_row);
+		if (numOfNewNotification >= (position + 1)) {
+			view.setBackgroundColor(Color.argb(50, 0, 0, 255));
+		} else {
+			view.setBackgroundColor(Color.TRANSPARENT);
+		}
 		TextView content = (TextView)convertView.findViewById(R.id.content);
 		TextView fedAt = (TextView)convertView.findViewById(R.id.fedAt);
 		ImageView thumb = (ImageView)convertView.findViewById(R.id.thumbnail);
+		TextView notificationUrl = (TextView)convertView.findViewById(R.id.notification_url);
 		JSONObject o = items.get(position);
 		try {
 			content.setText(o.getString("content"));
 			fedAt.setText(o.getString("fedAt"));
+			notificationUrl.setText(o.getString("url"));
 			ImageLoader.start(o.getString("thumbnailUrl"), thumb);
 		} catch (JSONException e) {
 			e.printStackTrace();

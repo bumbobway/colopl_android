@@ -80,8 +80,11 @@
 	<string name="goto_sp_mode_site">spモードのサイトへ</string>
 	
 	<string name="not_show_again_text">次からは表示しない</string>
+	
+	<string name="notification_title">お知らせ一覧</string>
 	<string name="notification_arrival">お知らせが届きました</string>
 	<string name="notification_new">お知らせあり</string>
 	<string name="notification_empty">お知らせなし</string>
 	<string name="notification_empty_list">お知らせはありません</string>
+	<string name="notification_loading">お知らせ一覧を取得中です</string>
 </resources>

@@ -17,10 +17,10 @@ import android.preference.PreferenceManager;
 // 設定保持クラス
 public class Config {
 	
-	public static boolean debuggable = true;
+	public static boolean debuggable = false;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://stg.pl.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
