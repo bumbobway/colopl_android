@@ -7,7 +7,6 @@ import com.felicanetworks.mfc.FelicaException;
 import jp.colopl.R;
 import jp.colopl.dialog.ErrorDialogBuilder;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.os.Handler;
 import android.util.Log;
 
@@ -42,7 +41,6 @@ public class Felica implements FelicaServiceConnectionCallback, MobileFelicaClie
 	// Felica サービスへの接続する。接続に成功すると、onFelicaServiceConnected が実行される。
 	public void connectToFelicaService(){
 		final FelicaServiceConnection felicaConnection = FelicaServiceConnection.getInstance();
-		handler.post( ErrorDialogBuilder.generateRunnable( activity, R.string.felica_dialog_title_connect_error, R.string.felica_dialog_message_connect_error) );
 		if( felicaConnection.isConnected() ){
 			Log.d(TAG, "already connected.");
 			// すでに service に接続済みの場合は明示的に onFelicaServiceConnected を呼ぶ
