@@ -953,15 +953,19 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onActivityResult (int requestCode, int resultCode, Intent data){
 		Log.d("MainActivity", "onActivityResult");
+
 		if (requestCode == ColoplApplication.REQUEST_SHOW_LOADING_SCREEN) {
 			onActivityResultShowLoadingScreen(requestCode, resultCode, data);
 		} else if( requestCode == ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM ){
 			onActivityResultShowLocaitonConfirm(requestCode, resultCode, data);
-		}
-		else if ( requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE ){
+		} else if (requestCode == REQUEST_CODE_SHOW_NOTIFICATION) {
+			if (resultCode == RESULT_OK) {
+				setAuthenticationCookies();
+				webView.loadUrl(data.getStringExtra("url"));
+			}
+		} else if ( requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE) {
 			onActivityResultChoiceImage(requestCode, resultCode, data);
-		}
-		else if ( requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE ){
+		} else if ( requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE) {
 			onActivityResultCameraCapture(requestCode, resultCode, data);
 		}
 	}
