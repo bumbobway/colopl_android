@@ -193,6 +193,11 @@ public class Config {
 		return "http://pl.colopl.jp/c/c/";
 	}
 	
+	// Felica のかざすフォルダで新規入会用アライアンスコード
+	public String getFelicaAllianceCode() {
+		return "1300";
+	}
+	
 	private String getUrl(String url) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return urlOf(prefs.getString(url, ""));

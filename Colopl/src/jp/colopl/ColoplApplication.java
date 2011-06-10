@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.util.Crypto;
 
 import android.content.Context;
 import android.content.Intent;
@@ -28,6 +29,8 @@ import com.github.droidfu.DroidFuApplication;
 public class ColoplApplication extends DroidFuApplication implements LocationListener {
 
 	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
+	private static final String TAG = "ColoplApplication";
+	
 	private LocationManager locationManager;
 	private WakeLock wakelock;
 	private List<Location> locations = new ArrayList<Location>();
@@ -229,5 +232,18 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	
 	public String getFelicaKazasuID(){
 		return felicaKazasuID;
+	}
+	
+	public String getEncryptedFelicaKazasuID(){
+		String rawKazasuID = getFelicaKazasuID();
+		String encrypted = null;
+		if( rawKazasuID != null ){
+			try {
+				encrypted = Crypto.encrypt(rawKazasuID);
+			} catch (Exception e) {
+				Log.e(TAG, "failed to encrypt at getEncryptedFelicaKazasuID");
+			}
+		}
+		return encrypted;
 	}
 }

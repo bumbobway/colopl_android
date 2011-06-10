@@ -469,14 +469,15 @@ public class StartActivity extends ColoplActivity implements
 						String value = nvp.getValue();
 						newNvpList.add(new BasicNameValuePair(name, value));
 						if( name.equals("c") || name.equals("a") || name.equals("p") ){
+							// すでにアライアンスコードが付いている時は Felica 入会用の URL を返さない
 							hasAdParam = true;
 						}
 					}
 				}
 				if( ! hasAdParam ){
 					// TODO: felica チップから ID を読み取る 
-					 newNvpList.add(new BasicNameValuePair("c", "1234567890"));
-					 newNvpList.add(new BasicNameValuePair("a", "123456789012345678901234567890"));
+					 newNvpList.add(new BasicNameValuePair("c", getConfig().getFelicaAllianceCode() ));
+					 newNvpList.add(new BasicNameValuePair("a", ((ColoplApplication) getApplicationContext()).getEncryptedFelicaKazasuID()));
 					String newQueryString = URLEncodedUtils.format(newNvpList, "UTF-8");
 					String newUrl = plTopUrl + "?" + newQueryString;
 					return newUrl;
