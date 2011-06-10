@@ -1,13 +1,20 @@
 package jp.colopl;
 
+import java.io.EOFException;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.dialog.ImagePickerDialogBuilder;
+import jp.colopl.dialog.ImagePickerDialogCallback;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.notification.NotificationService;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
+import jp.colopl.util.HTTPMultiPart;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
@@ -31,9 +38,11 @@ import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Picture;
 import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
+import android.net.ParseException;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -69,7 +78,7 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class StartActivity extends ColoplActivity implements
-		View.OnClickListener {
+		View.OnClickListener, ImagePickerDialogCallback {
 	
 	private static final String TAG = "StartActivity";
 	private WebView webView;
@@ -381,6 +390,10 @@ public class StartActivity extends ColoplActivity implements
 				checkinUrl = getConfig().getUrlOfMulticastCheckInPost()
 						+ url.replace(getConfig().getUrlOfMulticastCheckInLink(), "");
 				clickHandlerWhenLocationRegisterUrl();
+				return true;
+			}
+			if (url.startsWith(getConfig().getUrlOfProfileCameraButton())) {
+				takeGalleryImage();
 				return true;
 			}
 			// httpとhttps,javascript
@@ -796,9 +809,27 @@ public class StartActivity extends ColoplActivity implements
 		return super.onOptionsItemSelected(item);
 	}
 	
+	private void takeGalleryImage() {		
+		Intent intent = new Intent(Intent.ACTION_GET_CONTENT); // アクションとしてピックを指定する
+		intent.setType("image/*"); // タイプとしてimageを指定、要するに画像をピックするインテントを作成
+		intent.putExtra("crop", "true");
+		intent.putExtra("outputX", 160); // 160 x 160 pixels
+		intent.putExtra("outputY", 160);
+		intent.putExtra("aspectX", 1); // 1:1 aspect ratio
+        intent.putExtra("aspectY", 1);
+		intent.putExtra("scale", true); // scale down to 160x160
+		intent.putExtra("noFaceDetection", true); // don't need this
+		intent.putExtra("return-data", true); // return data as Bitmap (only do for small images)
+		startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE); // アクティビティのスタート　
+	}
+	
 	// Location listeningを中止
 	private void stopLocationMeasurement() {
 		((ColoplApplication) getApplication()).stopLocationMeasurement(true);
+	}
+	
+	private void showImagePickerDialog(){
+		(new ImagePickerDialogBuilder(this, webView)).create(this).show();
 	}
 
 	// キー押下時
@@ -921,29 +952,116 @@ public class StartActivity extends ColoplActivity implements
 
 	@Override
 	protected void onActivityResult (int requestCode, int resultCode, Intent data){
-		Log.d(TAG, "onActivityResult");
-		if (requestCode == REQUEST_CODE_SHOW_LOADING_SCREEN) {
-			if (resultCode == RESULT_OK) {
-				loadUrlInLaunch(); 
-			} else if (resultCode == RESULT_CANCELED) {
-				finish();
-			}
-		} else if (requestCode == REQUEST_CODE_SHOW_LOCATION_CONFIRM) {
-			if (resultCode == RESULT_OK) {
-				Log.d(TAG, "onActivityResult: RESULT_OK");
-				isResultOKBackFromLocationConfirmActivity = true;
-				sendLocations(false);
-			} else if (resultCode == RESULT_CANCELED) {
-				isToShowLocationRetryDialog = true;
-			}
-		} else if (requestCode == REQUEST_CODE_SHOW_NOTIFICATION) {
-			if (resultCode == RESULT_OK) {
-				setAuthenticationCookies();
-				webView.loadUrl(data.getStringExtra("url"));
-			}
+		Log.d("MainActivity", "onActivityResult");
+		if (requestCode == ColoplApplication.REQUEST_SHOW_LOADING_SCREEN) {
+			onActivityResultShowLoadingScreen(requestCode, resultCode, data);
+		} else if( requestCode == ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM ){
+			onActivityResultShowLocaitonConfirm(requestCode, resultCode, data);
+		}
+		else if ( requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE ){
+			onActivityResultChoiceImage(requestCode, resultCode, data);
+		}
+		else if ( requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE ){
+			onActivityResultCameraCapture(requestCode, resultCode, data);
 		}
 	}
 
+	private void onActivityResultShowLoadingScreen(int requestCode, int resultCode, Intent data) {
+		if (resultCode == RESULT_OK) {
+			loadUrlInLaunch(); 
+		} else if (resultCode == RESULT_CANCELED) {
+			finish();
+		}
+	}
+
+	private void onActivityResultShowLocaitonConfirm (int requestCode, int resultCode, Intent data){
+		if( resultCode == RESULT_OK ) {
+			Log.d("MainActivity", "onActivityResult: RESULT_OK");
+			isResultOKBackFromLocationConfirmActivity = true;
+			sendLocations(false);
+		} else if (resultCode == RESULT_CANCELED) {
+			isToShowLocationRetryDialog = true;
+		}
+	}
+
+	private void onActivityResultChoiceImage(int requestCode, int resultCode, Intent data) {
+		
+		PhotoUploadError showError = PhotoUploadError.NONE;
+		
+		if (resultCode == RESULT_CANCELED) {
+			showError = PhotoUploadError.NONE;
+		}
+		else if (resultCode == RESULT_OK) {			
+			try {
+				File croppedImage = ((ColoplApplication)getApplication()).getPhotoTempFile();
+				String croppedImagePath = croppedImage.getAbsolutePath();
+				FileOutputStream out = null;
+				
+				out = new FileOutputStream(croppedImagePath);
+				Bitmap bitmap = (Bitmap) data.getExtras().get("data");
+				bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+				out.close();
+				
+				if (croppedImage.length() == 0) {
+					throw new EOFException("File zero length");
+				}
+				
+				List<String> cookies = new ArrayList<String>();	
+				
+				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+
+				if (Config.debuggable) {
+					long currentTime = System.currentTimeMillis();
+					try {
+						String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+						cookies.add("_dyhsiuj" + "=" + value);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+				}	
+				
+				String urlOfPhotoUpload = getConfig().getUrlOfPhotoUpload();
+				if (HTTPMultiPart.uploadFile(urlOfPhotoUpload, croppedImagePath, getConfig().getSession().getSid(), cookies)) {
+					webView.reload();
+				}
+				else
+					showError = PhotoUploadError.UPLOAD_ERROR;
+				
+			} catch (ParseException e) {
+				showError = PhotoUploadError.READ_ERROR;
+			} catch (EOFException e) {
+				showError = PhotoUploadError.RESIZE_ERROR;
+			} catch (IOException e) {
+				showError = PhotoUploadError.READ_ERROR;
+			} 		
+		}
+		else {
+			showError = PhotoUploadError.UPLOAD_ERROR;
+		}
+		
+		
+		if (showError != PhotoUploadError.NONE) {
+			showPhotoUploadErrorDialog(showError);
+		}
+	}
+	
+	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
+		
+		takeGalleryImage();
+	}
+	
+	@Override
+	public void onWebViewCaptured(Picture picture) {
+		((ColoplApplication) getApplicationContext()).screenShot = picture; 
+		Intent intent = new Intent(this, ScreenshotActivity.class);
+	    intent.putExtra(ScreenshotActivity.PictureWidth, webView.getWidth());
+	    intent.putExtra(ScreenshotActivity.PictureHeight, webView.getHeight());
+	    int scrollY = webView.getScrollY();
+		intent.putExtra(ScreenshotActivity.PictureOffset, scrollY);
+		startActivity(intent);
+	}
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
@@ -1116,6 +1234,49 @@ public class StartActivity extends ColoplActivity implements
 								webView.reload();
 							}
 						}).show();
+	}
+	
+	public enum PhotoUploadError {
+		NONE, READ_ERROR, RESIZE_ERROR, UPLOAD_ERROR
+	}
+	
+	private void showPhotoUploadErrorDialog(PhotoUploadError error) {
+		
+		int title = 0;
+		int message = 0;
+		switch (error) {
+			case READ_ERROR:
+				title = R.string.image_read_error_title;
+				message = R.string.image_read_error_message;
+				break;
+			case RESIZE_ERROR:
+				title = R.string.image_resize_error_title;
+				message = R.string.image_resize_error_message;
+				break;
+			case UPLOAD_ERROR:
+				// falls through
+			default:
+				title = R.string.image_upload_error_title;
+				message = R.string.image_upload_error_message;
+				break;
+		}
+			
+		new AlertDialog.Builder(this)
+		.setTitle(title)
+		.setIcon(R.drawable.spacedog)
+		.setMessage(message)
+		.setCancelable(false)
+		.setPositiveButton(R.string.ok,
+				new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog,
+							int whichButton) {
+						setAuthenticationCookies();
+						dialog.dismiss();
+						webView.reload();
+					}
+				}).show();
+		
 	}
 
 	private void switchState(AppState state) {
