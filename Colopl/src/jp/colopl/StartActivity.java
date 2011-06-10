@@ -1009,15 +1009,6 @@ public class StartActivity extends ColoplActivity implements
 				}
 				
 				// TODO 別スレッドで実行
-				File f = new File(croppedImagePath);
-				byte[] b = new byte[10];
-				FileInputStream fis = new FileInputStream(f);
-				ByteArrayOutputStream bo = new ByteArrayOutputStream();
-				while(fis.read(b)>0){
-					bo.write(b);
-				}
-				bo.close();
-				fis.close();
 				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 				postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
 				List<String> cookies = new ArrayList<String>();
@@ -1032,7 +1023,7 @@ public class StartActivity extends ColoplActivity implements
 					}
 					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
 				}
-				String res = HTTP.postMultipart(getConfig().getUrlOfPhotoUpload(), postData, cookies, f.getName(), bo.toByteArray());
+				String res = HTTP.postMultipart(getConfig().getUrlOfPhotoUpload(), postData, cookies, croppedImagePath);
 				if (res != null) {
 					webView.reload();					
 				} else {

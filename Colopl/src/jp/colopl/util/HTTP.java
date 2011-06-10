@@ -147,8 +147,8 @@ public class HTTP {
 	 * @param fileBytes
 	 * @return レスポンス文字列、失敗したらnull
 	 */
-	public static String postMultipart(String url, List<NameValuePair> postData, List<String> cookies, String fileName, byte[] fileBytes) {
-		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, fileName, fileBytes);
+	public static String postMultipart(String url, List<NameValuePair> postData, List<String> cookies, String imagePath) {
+		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, imagePath);
 		request.setConnectionTimeout(CONNECT_TIMEOUT);
 		request.setReadingTimeout(READ_TIMEOUT);
 		return request.send();

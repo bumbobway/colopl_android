@@ -1,6 +1,9 @@
 package jp.colopl.util;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -19,17 +22,15 @@ public class HttpMultipartRequest {
 	private String url;
 	private List<NameValuePair> postData;
 	private List<String> cookies;
-	private String fileName;
-	private byte[] fileBytes;
+	private String imagePath;
 	
 	public HttpMultipartRequest(String url, List<NameValuePair> postData,
-			List<String> cookies, String fileName, byte[] fileBytes) {
+			List<String> cookies, String imagePath) {
 		super();
 		this.url = url;
 		this.postData = postData;
 		this.cookies = cookies;
-		this.fileName = fileName;
-		this.fileBytes = fileBytes;
+		this.imagePath = imagePath;
 	}
 
 	private int connectionTimeout = 0; 
@@ -58,39 +59,32 @@ public class HttpMultipartRequest {
  
 		return res.toString();
 	}
- 
-	private byte[] createPostBytes(String boundaryMessage, byte[] fileBytes) {
-		// TODO 処理効率悪いので見直し
-		String endBoundary = "\r\n--" + BOUNDARY + "--\r\n";
-		 
-		ByteArrayOutputStream bos = new ByteArrayOutputStream();
- 
-		byte[] bytes = null;
-		
+	
+	private byte[] getImageBytes(File file) {
+		byte[] b = new byte[10];
+		FileInputStream fis = null;
+		ByteArrayOutputStream bo = new ByteArrayOutputStream();
 		try {
-			bos.write(boundaryMessage.getBytes());
-			bos.write(fileBytes);
-			bos.write(endBoundary.getBytes());
-			bytes = bos.toByteArray();
+			fis = new FileInputStream(file);
+			while(fis.read(b)>0){
+				bo.write(b);
+			}
+		} catch (FileNotFoundException e) {
+			e.printStackTrace();
 		} catch (IOException e) {
-			//
+			e.printStackTrace();
 		} finally {
 			try {
-				bos.close();
+				bo.close();
+				if (fis != null) fis.close();
 			} catch (IOException e) {
-				//
+				e.printStackTrace();
 			}
 		}
-		return bytes;
+		return bo.toByteArray();
 	}
 	
 	public String send() {
-		
-		String boundaryMessage = getBoundaryMessage(postData, fileName);
-		 
-		byte[] postBytes = createPostBytes(boundaryMessage, fileBytes);
-		
-		if (postBytes == null) return null;
 		
 		URLConnection conn = null;
  
@@ -122,8 +116,12 @@ public class HttpMultipartRequest {
 			conn.connect();
 			
 			// send data
+			File file =new File(imagePath);
 			OutputStream os = conn.getOutputStream();
-			os.write(postBytes);
+			os.write(getBoundaryMessage(postData, file.getName()).getBytes());
+			os.write(getImageBytes(file));
+			String endBoundary = "\r\n--" + BOUNDARY + "--\r\n";
+			os.write(endBoundary.getBytes());
 			os.close();
 			
 			// get response
