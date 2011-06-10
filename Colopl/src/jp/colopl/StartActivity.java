@@ -15,6 +15,7 @@ import jp.colopl.notification.NotificationService;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.HTTPMultiPart;
+import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
@@ -37,6 +38,7 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Picture;
 import android.graphics.drawable.AnimationDrawable;
@@ -393,7 +395,7 @@ public class StartActivity extends ColoplActivity implements
 				return true;
 			}
 			if (url.startsWith(getConfig().getUrlOfProfileCameraButton())) {
-				takeGalleryImage();
+				showImagePickerDialog();
 				return true;
 			}
 			// httpとhttps,javascript
@@ -809,20 +811,6 @@ public class StartActivity extends ColoplActivity implements
 		return super.onOptionsItemSelected(item);
 	}
 	
-	private void takeGalleryImage() {		
-		Intent intent = new Intent(Intent.ACTION_GET_CONTENT); // アクションとしてピックを指定する
-		intent.setType("image/*"); // タイプとしてimageを指定、要するに画像をピックするインテントを作成
-		intent.putExtra("crop", "true");
-		intent.putExtra("outputX", 160); // 160 x 160 pixels
-		intent.putExtra("outputY", 160);
-		intent.putExtra("aspectX", 1); // 1:1 aspect ratio
-        intent.putExtra("aspectY", 1);
-		intent.putExtra("scale", true); // scale down to 160x160
-		intent.putExtra("noFaceDetection", true); // don't need this
-		intent.putExtra("return-data", true); // return data as Bitmap (only do for small images)
-		startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE); // アクティビティのスタート　
-	}
-	
 	// Location listeningを中止
 	private void stopLocationMeasurement() {
 		((ColoplApplication) getApplication()).stopLocationMeasurement(true);
@@ -1052,8 +1040,14 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
-		
-		takeGalleryImage();
+		if (resultCode == RESULT_OK) {
+			if (ImageUtil.isSdCardWriteable()) {
+				File savedFile = ((ColoplApplication)getApplication()).getTempFile();
+
+					ImageUtil.saveFileToExternalContent(getApplicationContext(), savedFile.getAbsolutePath(), "Colopl");
+					ImagePickerDialogBuilder.startImageGallery(this);
+			}			
+		}
 	}
 	
 	@Override

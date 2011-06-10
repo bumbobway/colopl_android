@@ -18,6 +18,7 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.telephony.TelephonyManager;
@@ -239,6 +240,23 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		File returnFile = new File(ImageLoader.getImageCache().getDiskCacheDirectory());
 		returnFile = new File(returnFile, TEMP_PHOTO_FILE);
 		return returnFile;   
+	}
+	
+
+	public File getTempFile() {
+
+	  //it will return /sdcard/image.tmp
+
+	  final File path = new File( Environment.getExternalStorageDirectory(), getPackageName() );
+
+	  if(!path.exists()){
+
+	    path.mkdir();
+
+	  }
+
+	  return new File(path, "image.tmp");
+
 	}
 
 }
