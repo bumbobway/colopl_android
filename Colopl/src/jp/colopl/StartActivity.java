@@ -45,6 +45,9 @@ import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.telephony.CellLocation;
+import android.telephony.PhoneStateListener;
+import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -127,6 +130,8 @@ public class StartActivity extends ColoplActivity implements
 		APPS_VISIBLE
 	}
 	
+	private ColoplPhoneStateListener phoneStateListener;
+
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
 
