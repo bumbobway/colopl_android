@@ -12,7 +12,7 @@ import android.util.Log;
 
 public class FelicaReadKZSTask extends AsyncTask<String,Integer,Boolean> implements FelicaCallback {
 
-	private static final String TAG ="ReadFelicaKazasuIdTask";
+	private static final String TAG ="FelicaReadKZSTask";
 	
 	public enum Status{
 		busy,    // 処理中
@@ -42,6 +42,7 @@ public class FelicaReadKZSTask extends AsyncTask<String,Integer,Boolean> impleme
 			felica = new FelicaLib(activity, handler);
 			String versionCode = felica.getMFCVersion();
 			if( versionCode == null ){
+				Log.d(TAG, "Non-felica device.");
 				return Boolean.FALSE;
 			}
 			felica.openFelicaClient(this);
@@ -99,9 +100,11 @@ public class FelicaReadKZSTask extends AsyncTask<String,Integer,Boolean> impleme
 
 	@Override
 	protected void onPostExecute (Boolean result){
+		Log.d(TAG, "onPostExecute: result = " + result );
 		if( result == false ) {
-			Log.e(TAG, "onPostExecture: result = false");
 			return;
+		}
+		else {
 		}
 	}
 
