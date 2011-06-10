@@ -3,17 +3,23 @@ package jp.colopl.libs.felica;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import jp.colopl.util.Util;
+
 import android.content.ComponentName;
 import android.content.Intent;
 import android.util.Log;
 
 import com.felicanetworks.mfc.AppInfo;
+import com.felicanetworks.mfc.Block;
+import com.felicanetworks.mfc.BlockList;
+import com.felicanetworks.mfc.Data;
 import com.felicanetworks.mfc.Felica;
 import com.felicanetworks.mfc.FelicaEventListener;
 import com.felicanetworks.mfc.FelicaException;
 import com.felicanetworks.mfc.PushIntentSegment;
 import com.felicanetworks.mfc.PushStartBrowserSegment;
 import com.felicanetworks.mfc.PushStartMailerSegment;
+import com.felicanetworks.mfc.RandomData;
 
 /**
  * MFCの利用方法のサンプルを示すクラス
@@ -31,6 +37,8 @@ public class MobileFelicaClient implements FelicaEventListener {
 	 * 許可証配列。必要に応じて適切な値を設定。 (サンプルアプリケーションではnullとしている)
 	 */
 	private static final String[] PERMITS = null;
+	
+	private static final int SYSTEM_CODE = 0x00;
 
 	/**
 	 * Felicaインスタンス
@@ -66,6 +74,7 @@ public class MobileFelicaClient implements FelicaEventListener {
 		}
 		byte[] idm = null;
 		try{
+			felica.select(Felica.INTERFACE_WIRED, SYSTEM_CODE);
 			idm = felica.getIDm();
 		} catch (Exception e){
 			printErrorLog("Felica#getIDm() exception = " + e.toString() );
@@ -73,7 +82,38 @@ public class MobileFelicaClient implements FelicaEventListener {
 		return idm;
 	}
 
-	/*
+    /**
+     * ランダムサービスリード用ラップ
+     * @param serviceCode		サービスコード
+     * @param blockFrom	read希望のブロック番号from
+     * @param blockTo		read希望のブロック番号from
+     * @return	読み込み結果を１６進表意文字列で返却
+     * @throws Exception
+     */
+    public String[] readRandom(String serviceCode,int blockFrom,int blockTo) throws Exception {
+    	int i;
+    	String[] result;
+    	Data[] data;
+    	RandomData[] m_rdmData;
+    	BlockList blockList = new BlockList();
+
+    	for (i = blockFrom ; i <= blockTo ; i++) {
+    		blockList.add(new Block(Util.hexStr2int(serviceCode),i));
+    	}
+    	data  = felica.read(blockList);
+
+    	m_rdmData = new RandomData[data.length];
+    	for(i = 0 ; i < data.length ; i++) {
+    		m_rdmData[i] = (RandomData)data[i];
+    	}
+    	result = new String[m_rdmData.length];
+    	for(i = 0 ; i < m_rdmData.length ; i++) {
+    		result[i] = Util.getDump(m_rdmData[i].getBytes());
+    	}
+    	return result;
+    }
+    
+    /*
 	 * 共通処理のサンプルコード
 	 */
 

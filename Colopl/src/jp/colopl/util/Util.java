@@ -1,5 +1,6 @@
 package jp.colopl.util;
 
+import java.nio.ByteBuffer;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
@@ -17,8 +18,8 @@ public class Util {
 
 		// バイト配列の要素数分、処理を繰り返す。
 		for (int index = 0; index < bytes.length; index++) {
-			// バイト値を自然数に変換。
-			int bt = bytes[index] & 0xff;
+
+			int bt = ubyte2int(bytes[index]);
 
 			// バイト値が0x10以下か判定。
 			if (bt < 0x10) {
@@ -57,6 +58,61 @@ public class Util {
 		return bytes;
 	}
 
+	/**
+	 * 16進数を表す文字列を受け取り該当のバイト配列を返す。
+	 * @param str	16進数を表す文字列
+	 * @return	バイト配列
+	 */
+  	public static final int hexStr2int(String str) {
+		//チェック
+		if (str.length() < 2) {
+			throw new NumberFormatException("Number of digits is less than 2.");
+		}
+		if (str.length() % 2 == 1) {
+			throw new NumberFormatException("Odd number of hex digits");
+		}
+		Integer m_ans = Integer.parseInt(str,16);
+		return m_ans.intValue();
+	}
+
+	/**
+	 * 16進ダンプ<BR>
+	 * 文字列を１６進表現文字列に変換したものを返却する。
+	 * @param byteBuff
+	 * @return	16進文字列
+	 */
+  	public static String getDump(ByteBuffer byteBuff) {
+  		byte tmpByte ;
+  		int tmpInt;
+  		StringBuffer tmpStr = null;
+  		StringBuffer result = new StringBuffer();
+  		int i;
+  		
+  		byteBuff.position(0);
+  		//	   文字列の頭から最後までループする
+  		while (byteBuff.hasRemaining()) {
+  			tmpByte = byteBuff.get();
+  			tmpInt = ubyte2int(tmpByte);
+  			// 文字列から指定位置の文字を取り出す。
+  			// 文字をInteger.toHexStringを使い、16進数の文字列に変換したものを表示
+  			tmpStr = new StringBuffer(Integer.toHexString(tmpInt));
+  			//ゼロ埋め固定長で一旦作成
+  			if (tmpStr.length() <= 1) {
+  				tmpStr.insert(0,"0");
+			}
+  			result.append(tmpStr);
+		}
+  		return result.toString().toUpperCase();
+	}
+
+  	public static String getDump(byte[] I_Bytes) {
+  		return getDump(ByteBuffer.wrap(I_Bytes));
+	}
+
+  	public static int ubyte2int(byte bt){
+  		return bt & 0xff;
+  	}
+  	
 	/**
 	 * 日付 + 時間　形式でのSimpleDateFormatを返す。
 	 * 
