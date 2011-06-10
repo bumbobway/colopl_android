@@ -70,6 +70,8 @@ import com.github.droidfu.imageloader.ImageLoader;
  */
 public class StartActivity extends ColoplActivity implements
 		View.OnClickListener {
+	
+	private static final String TAG = "StartActivity";
 	private WebView webView;
 	private String checkinUrl;
 
@@ -617,12 +619,12 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onRestart() {
 		super.onRestart();
-		Log.e("MainActivity", "onRestart");
+		Log.e(TAG, "onRestart");
 		isToContinuingLocationFetch = false;
 		boolean toPrefetch = false;
 		toPrefetch = (webView != null && isPrefetchLocationUrl( webView.getUrl() ) );
 		if( toPrefetch && ! isResultOKBackFromLocationConfirmActivity ){
-			Log.e("MainActivity", "startLocationMeasurement");
+			Log.e(TAG, "startLocationMeasurement");
 			startLocationMeasurement();
 		}
 		isResultOKBackFromLocationConfirmActivity = false;
@@ -640,9 +642,9 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onStop() {
 		super.onStop();
-		Log.e("MainActivity", "onStop");
+		Log.e(TAG, "onStop");
 		if( ! isToContinuingLocationFetch ){
-			Log.e("MainActivity", "onStop: remove updates");
+			Log.e(TAG, "onStop: remove updates");
 			stopLocationMeasurement();
 		}
 	}
@@ -919,7 +921,7 @@ public class StartActivity extends ColoplActivity implements
 
 	@Override
 	protected void onActivityResult (int requestCode, int resultCode, Intent data){
-		Log.d("MainActivity", "onActivityResult");
+		Log.d(TAG, "onActivityResult");
 		if (requestCode == REQUEST_CODE_SHOW_LOADING_SCREEN) {
 			if (resultCode == RESULT_OK) {
 				loadUrlInLaunch(); 
@@ -928,7 +930,7 @@ public class StartActivity extends ColoplActivity implements
 			}
 		} else if (requestCode == REQUEST_CODE_SHOW_LOCATION_CONFIRM) {
 			if (resultCode == RESULT_OK) {
-				Log.d("MainActivity", "onActivityResult: RESULT_OK");
+				Log.d(TAG, "onActivityResult: RESULT_OK");
 				isResultOKBackFromLocationConfirmActivity = true;
 				sendLocations(false);
 			} else if (resultCode == RESULT_CANCELED) {
