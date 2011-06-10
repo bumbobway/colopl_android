@@ -33,7 +33,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		super.onCreate(savedInstanceState);
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.start);
-		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog("");
+		getApplicationContext().setUrlOfShowSPModeDialog("");
 
 		if (isAUDevice()) {
 			ImageView img = (ImageView) findViewById(R.id.start_image);
@@ -91,7 +91,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			}
 		}
 
-		isFirstLaunch = ((ColoplApplication) getApplicationContext()).isFirstLaunch();
+		isFirstLaunch = getApplicationContext().isFirstLaunch();
 
 		// サーバーから設定情報の取得
 		JSONObject settings = null;
@@ -148,7 +148,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 
 	private boolean checkDoCoMoAPIIsAvailable(){
 		
-		ColoplApplication app = (ColoplApplication) getApplicationContext();
+		ColoplApplication app = getApplicationContext();
 		Log.d("----", "isFirstLaunch() = "+ isFirstLaunch );
 		// DOCOMO 端末かつ、Wifi 接続ではない、かつ、初回起動ではない場合のみ SP モードの利用可否確認を行う
 		if( isFirstLaunch || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
@@ -170,7 +170,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		}
 
 		final String url = resultInfo.getErrorMessage();
-		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog(url);
+		getApplicationContext().setUrlOfShowSPModeDialog(url);
 
 		return false;
 	}

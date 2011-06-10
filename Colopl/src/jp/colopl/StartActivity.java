@@ -477,7 +477,7 @@ public class StartActivity extends ColoplActivity implements
 				if( ! hasAdParam ){
 					// TODO: felica チップから ID を読み取る 
 					 newNvpList.add(new BasicNameValuePair("c", getConfig().getFelicaAllianceCode() ));
-					 newNvpList.add(new BasicNameValuePair("a", ((ColoplApplication) getApplicationContext()).getEncryptedFelicaKazasuID()));
+					 newNvpList.add(new BasicNameValuePair("a", getApplicationContext().getEncryptedFelicaKazasuID()));
 					String newQueryString = URLEncodedUtils.format(newNvpList, "UTF-8");
 					String newUrl = plTopUrl + "?" + newQueryString;
 					return newUrl;
@@ -690,7 +690,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 		isResultOKBackFromLocationConfirmActivity = false;
 		
-		ColoplApplication application = ((ColoplApplication) getApplicationContext());
+		ColoplApplication application = getApplicationContext();
 		String docomoSPUrl = application.getUrlOfShowSPModeDialog();
 		if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){
 			handler.post(new RunnableToShowSPModeDialog(docomoSPUrl) );

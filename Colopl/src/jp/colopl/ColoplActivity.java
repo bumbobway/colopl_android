@@ -98,4 +98,9 @@ abstract class ColoplActivity extends Activity {
 			}
 		});
 	}
+	
+	public ColoplApplication getApplicationContext(){
+		return (ColoplApplication) super.getApplicationContext();
+	}
+	
 }
