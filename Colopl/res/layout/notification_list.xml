@@ -3,14 +3,49 @@
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	android:orientation="vertical"
 	android:layout_width="fill_parent"
-	android:layout_height="fill_parent">
+	android:layout_height="fill_parent"
+	android:background="@color/background">
+	<LinearLayout android:id="@+id/navigationbar" 
+    	android:layout_height="48dip" 
+    	android:orientation="horizontal" 
+    	android:layout_width="fill_parent" 
+		android:background="@drawable/header_back">
+        <TextView android:id="@+id/text_title"
+        	android:layout_width="wrap_content" 
+        	android:layout_height="fill_parent" 
+        	android:layout_weight="1" 
+        	android:text="@string/notification_title" 
+        	android:ellipsize="end" 
+        	android:gravity="center" 
+        	android:cursorVisible="false" 
+        	android:focusable="false" 
+        	android:textStyle="bold" />
+        <ImageView 
+        	android:layout_width="wrap_content" 
+        	android:layout_height="wrap_content" 
+        	android:src="@drawable/divider"/>
+        <jp.colopl.view.ImageButton
+	        android:id="@+id/button_close" 
+	       	android:layout_height="fill_parent"
+	       	android:layout_width="48dip" 
+           	android:padding="8dip"
+           	android:scaleType="centerInside"
+	       	android:src="@drawable/stop" 
+	       	android:layout_gravity="center_vertical|center_horizontal"
+	       	android:background="@drawable/navigationbar_button_background" />
+    </LinearLayout>
 	<ListView 
-	    android:layout_width="wrap_content"
-	    android:layout_height="wrap_content"
-	    android:id="@+id/android:list" />
+	    android:layout_width="fill_parent"
+	    android:layout_height="fill_parent"
+	    android:id="@+id/android:list"
+	    android:cacheColorHint="#00000000"
+	    android:divider="#a9a9a9"
+	    
+	    android:dividerHeight="1dip" />
 	<TextView 
-	    android:layout_width="wrap_content"
+	    android:layout_width="fill_parent"
 	    android:layout_height="wrap_content"
         android:id="@+id/android:empty"
-        android:text="@string/notification_empty_list" />
+        android:textColor="#696969"
+        android:gravity="center" />
  </LinearLayout>

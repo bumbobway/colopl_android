@@ -3,34 +3,116 @@ package jp.colopl.notification;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.http.NameValuePair;
+import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import jp.colopl.R;
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
+import jp.colopl.view.ImageButton;
 import android.app.ListActivity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
+import android.preference.PreferenceManager;
+import android.util.Log;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.ListView;
+import android.widget.TextView;
 
 public class NotificationListActivity extends ListActivity implements Runnable {
 
 	private Config config;
 	private Handler handler = new Handler();
+	private TextView emptyText;
+	private ImageButton closeButton;
+	private int numOfNewNotification;
 	
+	private BroadcastReceiver receiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			numOfNewNotification = intent.getIntExtra("count", 0);
+			new Thread(NotificationListActivity.this).start();
+		}
+	};
+		
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
+		getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
+		registerReceiver(receiver, filter);
 		config = new Config(this.getApplicationContext());
 		setContentView(R.layout.notification_list);
+		emptyText = (TextView)findViewById(android.R.id.empty);
+		emptyText.setText(R.string.notification_loading);
+		closeButton = (ImageButton)findViewById(R.id.button_close);
+		closeButton.setOnClickListener(new View.OnClickListener() {
+			@Override
+			public void onClick(View v) {
+				finish();
+			}
+		});
+		numOfNewNotification = getIntent().getIntExtra("count", 0);
+		String response = getLastResponse();
+		if (response != null) {
+			List<JSONObject> list = convertToList(response);
+			NotificationAdapter adapter = new NotificationAdapter(NotificationListActivity.this, R.layout.notification_list_row, list, numOfNewNotification);
+			getListView().setAdapter(adapter);
+		}
 		new Thread(this).start();
 	}
 
 	@Override
+	protected void onDestroy() {
+		super.onDestroy();
+		unregisterReceiver(receiver);
+	}
+	
+	@Override
+	protected void onListItemClick(ListView l, View v, int position, long id) {
+		super.onListItemClick(l, v, position, id);
+		Intent data = new Intent();
+		TextView tv = (TextView)v.findViewById(R.id.notification_url);
+		data.putExtra("url", tv.getText());
+		setResult(RESULT_OK, data);
+		finish();
+	}
+
+	@Override
 	public void run() {
-		String url = "http://stg.pl.colopl.jp/c/p/notification/sp/latest/list?mainToken=" + config.getSession().getSid();
+		String mainToken = config.getSession().getSid();
+		String url = config.getUrlOfNotificationList() + mainToken + "&count=20";
 		String cookie = config.getAndroidTokenCookieName() + "=" + config.generateToken();
 		String response = HTTP.get(url, cookie);
+		final List<JSONObject> list = convertToList(response);
+		setLastResponse(response);
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				NotificationAdapter adapter = new NotificationAdapter(NotificationListActivity.this, R.layout.notification_list_row, list, numOfNewNotification);
+				getListView().setAdapter(adapter);
+				emptyText.setText(R.string.notification_empty_list);
+			}
+		});
+		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+		postData.add(new BasicNameValuePair("mainToken", mainToken));
+		List<String> cookies = new ArrayList<String>();
+		cookies.add(cookie);
+		String postResponse = HTTP.post(config.getUrlOfNotificationClear(), postData, cookies);
+		Log.i("Notidication Clear", postResponse);
+	}
+	
+	private List<JSONObject> convertToList(String response) {
 		final List<JSONObject> list = new ArrayList<JSONObject>();
 		try {
 			JSONObject json = new JSONObject(response);
@@ -42,13 +124,18 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		handler.post(new Runnable() {
-			@Override
-			public void run() {
-				NotificationAdapter adapter = new NotificationAdapter(NotificationListActivity.this, R.layout.notification_list_row, list);
-				getListView().setAdapter(adapter);
-			}
-		});
+		return list;
 	}
 	
+	private void setLastResponse(String response) {
+		SharedPreferences preferences = PreferenceManager
+				.getDefaultSharedPreferences(getApplicationContext());
+		preferences.edit().putString("notificationList", response).commit();
+	}
+	
+	private String getLastResponse() {
+		SharedPreferences preferences = PreferenceManager
+				.getDefaultSharedPreferences(getApplicationContext());
+		return preferences.getString("notificationList", null);
+	}
 }

@@ -365,7 +365,7 @@
                 <!-- If android rules are used for a test project, its classpath should include
                      tested project's location -->
                 <condition property="extensible.classpath"
-                        value="${tested.project.absolute.dir}/bin/classes"
+                        value="${tested.project.absolute.dir}/bin-ant/classes"
                         else=".">
                     <isset property="tested.project.absolute.dir" />
                 </condition>
