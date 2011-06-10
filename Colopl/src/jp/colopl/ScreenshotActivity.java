@@ -72,6 +72,7 @@ public class ScreenshotActivity extends ColoplActivity {
 	}
 
 	private void sendPhoto() {
+		/*
 		String tokenId = getConfig().getSession().getSid();
 		try {
 			// use cookies when this is working
@@ -82,7 +83,7 @@ public class ScreenshotActivity extends ColoplActivity {
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
-		}
+		}*/
 	}
 	
 	private void shootSound() {

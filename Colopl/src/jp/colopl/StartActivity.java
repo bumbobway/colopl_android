@@ -1,7 +1,9 @@
 package jp.colopl;
 
+import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -102,10 +104,6 @@ public class StartActivity extends ColoplActivity implements
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 5);
-
-	private static final int REQUEST_CODE_SHOW_LOADING_SCREEN = 0;
-	private static final int REQUEST_CODE_SHOW_LOCATION_CONFIRM = 1;
-	private static final int REQUEST_CODE_SHOW_NOTIFICATION = 2;
 
 	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
@@ -520,7 +518,7 @@ public class StartActivity extends ColoplActivity implements
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
-		startActivityForResult(new Intent(this, SplashActivity.class), REQUEST_CODE_SHOW_LOADING_SCREEN);
+		startActivityForResult(new Intent(this, SplashActivity.class), ColoplApplication.REQUEST_SHOW_LOADING_SCREEN);
 		setContentView(R.layout.webview);
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
@@ -747,7 +745,7 @@ public class StartActivity extends ColoplActivity implements
 				titleView.setTag(null);
 			} 
 			intent.putExtra("count", count);
-			startActivityForResult(intent, REQUEST_CODE_SHOW_NOTIFICATION);
+			startActivityForResult(intent, ColoplApplication.REQUEST_SHOW_NOTIFICATION);
 			clearTitleView();
 			break;
 		default:
@@ -947,7 +945,7 @@ public class StartActivity extends ColoplActivity implements
 		Location locationToBeSent = (locationForMap != null) ? new Location(locationForMap) : null;
 		Intent intent = new Intent(this, LocationConfirmActivity.class);
 		intent.putExtra(LocationConfirmActivity.EXTRAS_KEY_LOCATION, locationToBeSent);
-		startActivityForResult(intent, REQUEST_CODE_SHOW_LOCATION_CONFIRM);
+		startActivityForResult(intent, ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM);
 	}
 
 	@Override
@@ -958,7 +956,7 @@ public class StartActivity extends ColoplActivity implements
 			onActivityResultShowLoadingScreen(requestCode, resultCode, data);
 		} else if( requestCode == ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM ){
 			onActivityResultShowLocaitonConfirm(requestCode, resultCode, data);
-		} else if (requestCode == REQUEST_CODE_SHOW_NOTIFICATION) {
+		} else if (requestCode == ColoplApplication.REQUEST_SHOW_NOTIFICATION) {
 			if (resultCode == RESULT_OK) {
 				setAuthenticationCookies();
 				webView.loadUrl(data.getStringExtra("url"));
@@ -1010,11 +1008,20 @@ public class StartActivity extends ColoplActivity implements
 					throw new EOFException("File zero length");
 				}
 				
-				List<String> cookies = new ArrayList<String>();	
-				
+				// TODO 別スレッドで実行
+				File f = new File(croppedImagePath);
+				byte[] b = new byte[10];
+				FileInputStream fis = new FileInputStream(f);
+				ByteArrayOutputStream bo = new ByteArrayOutputStream();
+				while(fis.read(b)>0){
+					bo.write(b);
+				}
+				bo.close();
+				fis.close();
+				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+				postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
+				List<String> cookies = new ArrayList<String>();
 				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
-				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
-
 				if (Config.debuggable) {
 					long currentTime = System.currentTimeMillis();
 					try {
@@ -1024,15 +1031,13 @@ public class StartActivity extends ColoplActivity implements
 						e.printStackTrace();
 					}
 					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
-				}	
-				
-				String urlOfPhotoUpload = getConfig().getUrlOfPhotoUpload();
-				if (HTTPMultiPart.uploadFile(urlOfPhotoUpload, croppedImagePath, getConfig().getSession().getSid(), cookies)) {
-					webView.reload();
 				}
-				else
+				String res = HTTP.postMultipart(getConfig().getUrlOfPhotoUpload(), postData, cookies, f.getName(), bo.toByteArray());
+				if (res != null) {
+					webView.reload();					
+				} else {
 					showError = PhotoUploadError.UPLOAD_ERROR;
-				
+				}
 			} catch (ParseException e) {
 				showError = PhotoUploadError.READ_ERROR;
 			} catch (EOFException e) {

@@ -11,23 +11,25 @@ import java.util.List;
 
 import org.apache.http.NameValuePair;
 
+import android.util.Log;
+
  
 public class HttpMultipartRequest {
 	private static final String BOUNDARY = "----------V2ymHFg03ehbqgZCaKO6jy";
 	private String url;
 	private List<NameValuePair> postData;
+	private List<String> cookies;
 	private String fileName;
 	private byte[] fileBytes;
-	private String cookie;
 	
 	public HttpMultipartRequest(String url, List<NameValuePair> postData,
-			String fileName, byte[] fileBytes, String cookie) {
+			List<String> cookies, String fileName, byte[] fileBytes) {
 		super();
 		this.url = url;
 		this.postData = postData;
+		this.cookies = cookies;
 		this.fileName = fileName;
 		this.fileBytes = fileBytes;
-		this.cookie = cookie;
 	}
 
 	private int connectionTimeout = 0; 
@@ -49,15 +51,16 @@ public class HttpMultipartRequest {
 				.append("\r\n").append(nv.getValue()).append("\r\n")
 				.append("--").append(BOUNDARY).append("\r\n");
 		}
-		String[] fileChunks = fileName.split(".");
+		String[] fileChunks = fileName.split("\\.");
 		String fileType = "image/" + fileChunks[fileChunks.length - 1];
-		res.append("Content-Disposition: form-data; name=\"image_upload\"").append("; filename=\"").append(fileName).append("\"\r\n") 
+		res.append("Content-Disposition: form-data; name=\"file\"").append("; filename=\"").append(fileName).append("\"\r\n") 
 			.append("Content-Type: ").append(fileType).append("\r\n\r\n");
  
 		return res.toString();
 	}
  
 	private byte[] createPostBytes(String boundaryMessage, byte[] fileBytes) {
+		// TODO 処理効率悪いので見直し
 		String endBoundary = "\r\n--" + BOUNDARY + "--\r\n";
 		 
 		ByteArrayOutputStream bos = new ByteArrayOutputStream();
@@ -106,8 +109,14 @@ public class HttpMultipartRequest {
 			
 			((HttpURLConnection)conn).setRequestMethod("POST");
 			
-			if (cookie != null) {
-				conn.setRequestProperty("Cookie", cookie);
+			conn.setDoOutput(true);
+			
+			if (cookies != null) {
+				StringBuffer cookieValue = new StringBuffer();
+				for (String cookie : cookies) {
+					cookieValue.append(cookie).append("; ");
+				}
+				conn.setRequestProperty("Cookie", cookieValue.toString());
 			}
 			
 			conn.connect();
@@ -122,7 +131,7 @@ public class HttpMultipartRequest {
 			res = StringUtil.convertToString(is);
 			
 		} catch(Exception e) {
-			// do nothing
+			Log.d("", e.getMessage());
 		} finally {
 			if (conn != null ) 
 				((HttpURLConnection)conn).disconnect();
