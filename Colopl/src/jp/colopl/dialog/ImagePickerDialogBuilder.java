@@ -19,6 +19,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Picture;
 import android.net.Uri;
+import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.webkit.WebView;
@@ -42,15 +43,11 @@ public class ImagePickerDialogBuilder {
 		}
 		
 		public AlertDialog create(ImagePickerDialogCallback callback){
-			return create( CHOICE_CAPTURE | CHOICE_FOLDER | CHOICE_CAMERA, callback );
+			return create( CHOICE_FOLDER | CHOICE_CAMERA, callback );
 		}
 
 		public AlertDialog create(int option, final ImagePickerDialogCallback callback){
 			
-			if( (option & CHOICE_CAPTURE) != 0x00 && webView != null ){
-				itemStrings.add( activity.getString(R.string.image_picker_dialog_capture) );
-				itemIds.add(CHOICE_CAPTURE);
-			}
 			if( (option & CHOICE_FOLDER) != 0x00 ){
 				itemStrings.add( activity.getString(R.string.image_picker_dialog_folder) );
 				itemIds.add(CHOICE_FOLDER);
@@ -81,7 +78,7 @@ public class ImagePickerDialogBuilder {
 							}
 						}
 						else if( itemId == CHOICE_FOLDER ){
-							startImageGallery();
+							startImageGallery(activity);
 						}
 						else {
 							startCamera();
@@ -91,22 +88,24 @@ public class ImagePickerDialogBuilder {
 				.create();
 		}
 	
-		private void startImageGallery(){
+		public static void startImageGallery(Activity a){
 			Intent intent = new Intent(Intent.ACTION_GET_CONTENT); // アクションとしてピックを指定する
 			intent.setType("image/*"); // タイプとしてimageを指定、要するに画像をピックするインテントを作成
 			intent.putExtra("crop", "true");
-			intent.putExtra("outputX", 160);
+			intent.putExtra("outputX", 160); // 160 x 160 pixels
 			intent.putExtra("outputY", 160);
-			intent.putExtra("aspectX", 1);
-            intent.putExtra("aspectY", 1);
-			intent.putExtra("scale", true);
-			intent.putExtra("return-data", false);
-			intent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(((ColoplApplication)activity.getApplication()).getPhotoTempFile()));
-			activity.startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE); // アクティビティのスタート　
+			intent.putExtra("aspectX", 1); // 1:1 aspect ratio
+	        intent.putExtra("aspectY", 1);
+			intent.putExtra("scale", true); // scale down to 160x160
+			intent.putExtra("noFaceDetection", true); // don't need this
+			intent.putExtra("return-data", true); // return data as Bitmap (only do for small images)
+			a.startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE); // アクティビティのスタート　
 		}
 		
 		private void startCamera(){
 			Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+			File tempFile = ((ColoplApplication)activity.getApplication()).getTempFile();
+			i.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(tempFile));
 			activity.startActivityForResult(i, ColoplApplication.REQUEST_CAMERA_CAPTURE);
 		}
 }
