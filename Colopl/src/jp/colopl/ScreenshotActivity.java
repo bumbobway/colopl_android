@@ -1,34 +1,21 @@
 package jp.colopl;
 
-import java.io.IOException;
-
-import jp.colopl.util.HTTPMultiPart;
-
-import org.apache.http.ParseException;
-
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Matrix;
 import android.graphics.Picture;
 import android.graphics.Rect;
-import android.graphics.RectF;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.ImageView;
-import android.widget.ImageView.ScaleType;
 
 public class ScreenshotActivity extends ColoplActivity {
 	
 	public static final String PictureWidth = "picture_width";
 	public static final String PictureHeight = "picture_height";
 	public static final String PictureOffset = "picture_offset";
-	
-	private static String uploadUrl = "http://gitter.colopl.jp/c/c/photo/upload";
-	private static String filePath = "/sdcard/download/teddy_20bear.gif";
-	
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -69,20 +56,6 @@ public class ScreenshotActivity extends ColoplActivity {
 		shootSound();
 		
 //		sendPhoto();
-	}
-
-	private void sendPhoto() {
-		String tokenId = getConfig().getSession().getSid();
-		try {
-			// use cookies when this is working
-			HTTPMultiPart.uploadFile(uploadUrl, filePath, tokenId, null);
-		} catch (ParseException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
 	}
 	
 	private void shootSound() {
