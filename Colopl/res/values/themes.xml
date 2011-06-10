@@ -3,4 +3,10 @@
     <style name="customTheme" parent="android:Theme"> 
         <item name="android:windowTitleBackgroundStyle">@style/WindowTitleBackground</item>
     </style>
+    <style name="ThemeNoAnimation" parent="android:Theme">   
+		<item name="android:windowAnimationStyle">@style/Animation.MainActivity</item> 
+    </style>
+    <style name="ThemeTranslateDown" parent="android:Theme">   
+		<item name="android:windowAnimationStyle">@style/Animation.NotificationActivity</item> 
+    </style>
 </resources>
