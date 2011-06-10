@@ -1,5 +1,6 @@
-package jp.colopl;
+package jp.colopl.tests;
 
+import jp.colopl.StartActivity;
 import android.test.ActivityInstrumentationTestCase2;
 
 /**

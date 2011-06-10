@@ -1,4 +1,4 @@
-package jp.colopl.test;
+package jp.colopl.tests;
 
 import junit.framework.Test;
 import junit.framework.TestSuite;
