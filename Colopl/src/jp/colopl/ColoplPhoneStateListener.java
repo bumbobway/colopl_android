@@ -22,17 +22,16 @@ public class ColoplPhoneStateListener extends PhoneStateListener {
 	@Override
 	public void onCellLocationChanged(CellLocation location){
 		if( true ){
-			@SuppressWarnings("rawtypes")
-			Class clazz;
 			try {
-				clazz = Class.forName("android.telephony.cdma.CdmaCellLocation");
+				@SuppressWarnings("rawtypes")
+				Class clazz = Class.forName("android.telephony.cdma.CdmaCellLocation");
 				if( clazz.isInstance(location) ){
-					Method method_getBaseStationId = clazz.getMethod("getBaseStationId", null);
-					int stationId = (Integer) method_getBaseStationId.invoke(location, null);
-					Method method_getBaseStationLatitude = clazz.getMethod("getBaseStationLatitude", null);
-					int latitude = (Integer) method_getBaseStationLatitude.invoke(location, null);
-					Method method_getBaseStationLongitude = clazz.getMethod("getBaseStationLongitude", null);
-					int longitude = (Integer) method_getBaseStationLongitude.invoke(location, null);
+					Method getBaseStationId = clazz.getMethod("getBaseStationId", (Class[]) null);
+					int stationId = (Integer) getBaseStationId.invoke(location, (Object[]) null);
+					Method getBaseStationLatitude = clazz.getMethod("getBaseStationLatitude", (Class[]) null);
+					int latitude = (Integer) getBaseStationLatitude.invoke(location, (Object[]) null);
+					Method getBaseStationLongitude = clazz.getMethod("getBaseStationLongitude", (Class[]) null);
+					int longitude = (Integer) getBaseStationLongitude.invoke(location, (Object[]) null);
 					if( latitude == INVALID_LAT_LONG || longitude == INVALID_LAT_LONG ){
 						Log.d("ColoplPhoneStateListener", "Location is invalid. stationId = " + stationId + ", latitude = " + latitude + ", longitude = " + longitude);
 					}
