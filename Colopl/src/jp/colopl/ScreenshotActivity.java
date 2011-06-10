@@ -57,6 +57,21 @@ public class ScreenshotActivity extends ColoplActivity {
 		
 //		sendPhoto();
 	}
+
+	private void sendPhoto() {
+		/*
+		String tokenId = getConfig().getSession().getSid();
+		try {
+			// use cookies when this is working
+			HTTPMultiPart.uploadFile(uploadUrl, filePath, tokenId, null);
+		} catch (ParseException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}*/
+	}
 	
 	private void shootSound() {
 	    AudioManager meng = (AudioManager)getSystemService(Context.AUDIO_SERVICE);
