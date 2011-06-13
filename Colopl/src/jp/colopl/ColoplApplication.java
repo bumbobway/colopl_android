@@ -48,8 +48,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private String urlOfShowSPModeDialog = null;
 	public Picture screenShot;
 	
-	private static final String TEMP_PHOTO_FILE = "cropimage.jpeg";
-	
 	public List<Location> getLocations() {
 		return locations;
 	}
@@ -237,27 +235,12 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return urlOfShowSPModeDialog;
 	}
 	
-	public File getPhotoTempFile() {
-		File returnFile = new File(ImageLoader.getImageCache().getDiskCacheDirectory());
-		returnFile = new File(returnFile, TEMP_PHOTO_FILE);
-		return returnFile;   
-	}
-	
-
 	public File getTempFile() {
-
-	  //it will return /sdcard/image.tmp
-
-	  final File path = new File( Environment.getExternalStorageDirectory(), getPackageName() );
-
-	  if(!path.exists()){
-
-	    path.mkdir();
-
-	  }
-
-	  return new File(path, "image.tmp");
-
+		//it will return /sdcard/image.tmp
+		final File path = new File( Environment.getExternalStorageDirectory(), getPackageName() );
+		if(!path.exists()){
+			path.mkdir();
+		}
+		return new File(path, "image.tmp");
 	}
-
 }
