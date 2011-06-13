@@ -1,16 +1,23 @@
 package jp.colopl.util;
 
+import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.OutputStream;
 
+import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Bitmap.CompressFormat;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.MediaStore.Audio.Media;
+import android.provider.MediaStore.Images;
+import android.text.format.DateFormat;
 
 public class ImageUtil {
 	public static void saveDataToExternalContent(Context context, byte[] data, String name)
@@ -35,18 +42,90 @@ public class ImageUtil {
 
 		ContentValues values = new ContentValues();
 		values.put(Media.DISPLAY_NAME, name);
-		//values.put (Media.DESCRIPTION, "taken with Android"); // machine-dependent
 		values.put(Media.MIME_TYPE, "image/jpeg"); // MIME
-		String uriStr = MediaStore.Images.Media.insertImage(context.getContentResolver(), bitmap, name, null); 
-			
-
+		MediaStore.Images.Media.insertImage(context.getContentResolver(), bitmap, name, null);
 	}
-	
+
+	public static void saveFileToColoplFolder(Context context, String file, String name) {
+		Bitmap bitmap = BitmapFactory.decodeFile(file);
+		addImageAsApplication(context.getContentResolver(), bitmap);
+	}
+
 	public static boolean isSdCardWriteable() {
 		String status = Environment.getExternalStorageState();
 		if (status.equals(Environment.MEDIA_MOUNTED)) {
 			return true;
 		}
 		return false;
+	}
+	
+	public static final String APPLICATION_NAME = "コロプラ";  
+	public static final String PATH = Environment.getExternalStorageDirectory().toString() + "/" + APPLICATION_NAME;
+	
+	public static File getSaveImage(Context context, String filename) {
+		final File path = new File(PATH, context.getPackageName());
+
+		if (!path.exists()) {
+			path.mkdir();
+		}
+
+		return new File(path, filename);
+	}
+	
+	public static String createName(long dateTaken) {  
+        return DateFormat.format("yyyy-MM-dd_kk.mm.ss", dateTaken).toString();  
+    } 
+	
+	public static String createNameFromDate() {  
+        return createName(System.currentTimeMillis());  
+    } 
+	
+	public static Uri addImageAsApplication(ContentResolver cr, Bitmap bitmap) {  
+	    long dateTaken = System.currentTimeMillis();  
+	    String name = createName(dateTaken) + ".jpeg";  
+	    return addImageAsApplication(cr, name, dateTaken, PATH, name, bitmap, null);  
+	}  
+	  
+	public static Uri addImageAsApplication(ContentResolver cr, String name,  
+	        long dateTaken, String directory,  
+	        String filename, Bitmap source, byte[] jpegData) {  
+	  
+	    OutputStream outputStream = null;  
+	    String filePath = directory + "/" + filename;  
+	    try {  
+	        File dir = new File(directory);  
+	        if (!dir.exists()) {  
+	            dir.mkdirs();  
+	        }  
+	        File file = new File(directory, filename);  
+	        if (file.createNewFile()) {  
+	            outputStream = new FileOutputStream(file);  
+	            if (source != null) {  
+	                source.compress(CompressFormat.JPEG, 90, outputStream);  
+	            } else {  
+	                outputStream.write(jpegData);  
+	            }  
+	        }  
+	  
+	    } catch (FileNotFoundException ex) {  
+	        return null;  
+	    } catch (IOException ex) {  
+	        return null;  
+	    } finally {  
+	        if (outputStream != null) {  
+	            try {  
+	                outputStream.close();  
+	            } catch (Throwable t) {  
+	            }  
+	        }  
+	    }  
+	      
+	    ContentValues values = new ContentValues(7);  
+	    values.put(Images.Media.TITLE, name);  
+	    values.put(Images.Media.DISPLAY_NAME, filename);  
+	    values.put(Images.Media.DATE_TAKEN, dateTaken);  
+	    values.put(Images.Media.MIME_TYPE, "image/jpeg");  
+	    values.put(Images.Media.DATA, filePath);  
+	    return cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);  
 	}
 }
