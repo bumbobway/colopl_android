@@ -39,7 +39,7 @@ public class NotificationAdapter extends ArrayAdapter<JSONObject> {
         }
 		View view = convertView.findViewById(R.id.notification_row);
 		if (numOfNewNotification >= (position + 1)) {
-			view.setBackgroundColor(Color.argb(50, 0, 0, 255));
+			view.setBackgroundColor(Color.argb(50, 0xBC, 0xDD, 0xF4));
 		} else {
 			view.setBackgroundColor(Color.TRANSPARENT);
 		}
