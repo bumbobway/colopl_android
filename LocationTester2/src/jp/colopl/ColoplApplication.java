@@ -1,0 +1,225 @@
+package jp.colopl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.github.droidfu.DroidFuApplication;
+
+import jp.colopl.config.Config;
+
+import android.app.Application;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageManager.NameNotFoundException;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.PowerManager;
+import android.os.PowerManager.WakeLock;
+import android.telephony.TelephonyManager;
+import android.util.Log;
+import android.widget.Toast;
+
+
+public class ColoplApplication extends DroidFuApplication implements LocationListener {
+
+	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
+	private LocationManager locationManager;
+	private WakeLock wakelock;
+	private List<Location> locations = new ArrayList<Location>();
+	private float maxAccuracy = Float.MAX_VALUE;
+	private Config config;
+	private String urlOfShowSPModeDialog = null;
+	
+	public List<Location> getLocations() {
+		return locations;
+	}
+
+	@Override
+	public void onCreate() {
+		super.onCreate();
+		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
+		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
+		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
+		config = new Config(this);
+
+	}
+
+	public boolean releaseWakeLock(){
+		if (wakelock != null && wakelock.isHeld()) {
+			Log.d("ColoplApplication", "====== releaseWakeLock ======");
+			wakelock.release();
+			return true;
+		}
+		return false;
+	}
+	
+	public boolean startLocationMeasurement() {
+		List<String> providers = locationManager.getProviders(true);
+		if (!isAnyLocationProviderEnabled()) {
+			return false;
+		}
+		maxAccuracy = Float.MAX_VALUE;
+		locations.clear();
+		// WakeLockを有効にする
+		wakelock.acquire();
+		Log.d("ColoplApplication", "====== acquire WakeLock ======");
+		for (String provider : providers) {
+			locationManager.requestLocationUpdates(provider, 0, 0, this);
+		}
+		return true;
+	}
+	
+	public void stopLocationMeasurement(boolean isReleaseWakeLock) {
+		if( isReleaseWakeLock ){
+			releaseWakeLock();
+		}
+		if (locationManager != null) {
+			locationManager.removeUpdates(this);
+		}
+	}
+	
+	public float getNowAccuracy(){
+		return maxAccuracy;
+	}
+	
+	@Override
+	public void onLocationChanged(Location location) {
+
+		Log.d("ColoplApplication", "onLocationChanged = " + location.toString() );
+		boolean updateLocation = updateLocation(location);
+		
+		if( updateLocation ){
+			Log.d("ColoplApplication", location.toString() );
+			locations.add(location);
+			Intent intent = new Intent(ACTION_CHANGED_LOCATION);
+			intent.putExtra("location", location);
+			sendBroadcast(intent);
+		}
+	}
+
+	private boolean updateLocation(Location location){
+		boolean update = false;
+		// ひとつ目の位置情報と、以降は精度が良くなったときのみ locations に入れる
+		if( locations.size() == 0 ){
+			update = true;
+			if( location.hasAccuracy() ){
+				maxAccuracy = location.getAccuracy();
+			}
+		}
+		else if( location.hasAccuracy() ){
+			float nowAccuracy = location.getAccuracy();
+			if( nowAccuracy < maxAccuracy ){
+				update = true;
+				maxAccuracy = nowAccuracy;
+			}
+		}
+		return update;
+	}
+
+	@Override
+	public void onProviderDisabled(String provider) {
+	}
+
+	@Override
+	public void onProviderEnabled(String provider) {
+	}
+
+	@Override
+	public void onStatusChanged(String provider, int status, Bundle extras) {
+		String providerJp = provider;
+		if (provider.equals(LocationManager.NETWORK_PROVIDER)) {
+			providerJp = "ネットワークを使った位置情報サービス";
+		}
+		String message;
+		if (status == 0) {
+			message = "使用できなく";
+		} else if (status == 1) {
+			message = "一時的に使用できなく";
+		} else {
+			message = "使用できるように";
+		}
+		Toast.makeText(this, providerJp + "が" + message + "なりました", Toast.LENGTH_LONG).show();
+	}
+
+	public boolean isAnyLocationProviderEnabled() {
+		return isGPSLocationEnabled() || isNetworkLocationEnabled();
+	}
+	
+	public boolean isNetworkLocationEnabled(){
+		return locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+	}
+	
+	public boolean isGPSLocationEnabled(){
+		return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
+	}
+	
+	public int getVersionCode(){
+		int versionCode = 0;
+		String packegeName = getPackageName();
+		try {
+			versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
+		} catch (NameNotFoundException e) {
+		}
+		return versionCode;
+	}
+
+
+	/**
+	 * デバイスがエミュレーターかどうかを判定
+	 * 
+	 * @return true if the current device is an emulator and false otherwise
+	 */
+	public static boolean isEmulator() {
+		return (Build.PRODUCT.equals("sdk") || Build.PRODUCT
+				.equals("google_sdk"));
+	}
+
+	/**
+	 * ネットワークに接続されているかどうかをboolで返す
+	 * 
+	 * @return true if network is connected and false otherwise
+	 */
+	public boolean networkIsConnected() {
+		ConnectivityManager con = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+		NetworkInfo net = con.getActiveNetworkInfo();
+		return (net != null && net.isConnected());
+	}
+	
+	public Config getConfig(){
+		return config;
+	}
+	
+	public boolean isFirstLaunch() {
+		return getConfig().getBaseUrl().equals("");
+	}
+
+	// 使用中のキャリアが DoCoMo かどうか
+	public boolean isCarrierDoCoMo() {
+		String carrierName = ((TelephonyManager)getSystemService(TELEPHONY_SERVICE)).getNetworkOperatorName();
+		if( carrierName.toUpperCase().indexOf("DOCOMO") > 0 ){
+			return true;
+		}   
+		return false;
+	}   
+
+	// モバイル接続(3G 回線かどうか) 
+	public boolean isMobileConnectivity() {
+		ConnectivityManager cm = (ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+		NetworkInfo ni = cm.getActiveNetworkInfo();
+		return ni.getType() == ConnectivityManager.TYPE_MOBILE;
+	}
+	
+	public void setUrlOfShowSPModeDialog(String url){
+		urlOfShowSPModeDialog = url;
+	}
+	
+	public String getUrlOfShowSPModeDialog(){
+		return urlOfShowSPModeDialog;
+	}
+}
