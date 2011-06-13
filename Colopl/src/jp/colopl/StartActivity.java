@@ -1,9 +1,6 @@
 package jp.colopl;
 
-import java.io.ByteArrayOutputStream;
-import java.io.EOFException;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -16,11 +13,11 @@ import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.notification.NotificationService;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
-import jp.colopl.util.HTTPMultiPart;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
+import jp.colopl.view.ImageButton;
 import jp.colopl.view.ObservableHorizontalScrollView;
 
 import org.apache.http.NameValuePair;
@@ -40,13 +37,11 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Picture;
 import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
-import android.net.ParseException;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -69,7 +64,6 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
-import jp.colopl.view.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -975,63 +969,59 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void onActivityResultChoiceImage(int requestCode, int resultCode, Intent data) {
+		if (resultCode != RESULT_OK) return;
 		
-		PhotoUploadError showError = PhotoUploadError.NONE;
-		
-		if (resultCode == RESULT_CANCELED) {
-			showError = PhotoUploadError.NONE;
+		File croppedImage = getPhotoTempFile();
+		if (croppedImage.length() == 0) {
+			showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+			return;
 		}
-		else if (resultCode == RESULT_OK) {			
+		
+		String croppedImagePath = croppedImage.getAbsolutePath();
+		FileOutputStream out = null;
+		try {
+			out = new FileOutputStream(croppedImagePath);
+			Bitmap bitmap = (Bitmap) data.getExtras().get("data");
+			bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+			out.close();
+		} catch (IOException e) {
+			//
+		}
+		if (out == null) {
+			showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
+			return;
+		}
+		
+		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
+		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
+		List<String> cookies = new ArrayList<String>();
+		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+		if (Config.debuggable) {
+			long currentTime = System.currentTimeMillis();
 			try {
-				File croppedImage = ((ColoplApplication)getApplication()).getPhotoTempFile();
-				String croppedImagePath = croppedImage.getAbsolutePath();
-				FileOutputStream out = null;
-				
-				out = new FileOutputStream(croppedImagePath);
-				Bitmap bitmap = (Bitmap) data.getExtras().get("data");
-				bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
-				out.close();
-				
-				if (croppedImage.length() == 0) {
-					throw new EOFException("File zero length");
-				}
-				
-				// TODO 別スレッドで実行
-				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
-				postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
-				List<String> cookies = new ArrayList<String>();
-				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
-				if (Config.debuggable) {
-					long currentTime = System.currentTimeMillis();
-					try {
-						String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
-						cookies.add("_dyhsiuj" + "=" + value);
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
-				}
-				String res = HTTP.postMultipart(getConfig().getUrlOfPhotoUpload(), postData, cookies, croppedImagePath);
-				if (res != null) {
-					webView.reload();					
-				} else {
-					showError = PhotoUploadError.UPLOAD_ERROR;
-				}
-			} catch (ParseException e) {
-				showError = PhotoUploadError.READ_ERROR;
-			} catch (EOFException e) {
-				showError = PhotoUploadError.RESIZE_ERROR;
-			} catch (IOException e) {
-				showError = PhotoUploadError.READ_ERROR;
-			} 		
+				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+				cookies.add("_dyhsiuj" + "=" + value);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
 		}
-		else {
-			showError = PhotoUploadError.UPLOAD_ERROR;
-		}
-		
-		
-		if (showError != PhotoUploadError.NONE) {
-			showPhotoUploadErrorDialog(showError);
+		String res = HTTP.postMultipart(getConfig().getUrlOfPhotoUpload(), postData, cookies, croppedImagePath);
+		if (res != null) {
+			JSONObject json = null;
+			try {
+				json = new JSONObject(res);
+				JSONObject status = (JSONObject)json.get("status");
+				int code = status.getInt("code");
+				if (code != 100) {
+					showPhotoUploadErrorDialog(PhotoUploadError.UPLOAD_ERROR);
+					return;
+				}
+			} catch (JSONException e) {
+			}
+			webView.reload();					
+		} else {
+			showPhotoUploadErrorDialog(PhotoUploadError.UPLOAD_ERROR);
 		}
 	}
 	
@@ -1039,11 +1029,15 @@ public class StartActivity extends ColoplActivity implements
 		if (resultCode == RESULT_OK) {
 			if (ImageUtil.isSdCardWriteable()) {
 				File savedFile = ((ColoplApplication)getApplication()).getTempFile();
-
-					ImageUtil.saveFileToExternalContent(getApplicationContext(), savedFile.getAbsolutePath(), "Colopl");
-					ImagePickerDialogBuilder.startImageGallery(this);
-			}			
+				ImageUtil.saveFileToExternalContent(getApplicationContext(), savedFile.getAbsolutePath(), "Colopl");
+				ImagePickerDialogBuilder.startImageGallery(this);
+			}
 		}
+	}
+	
+	private File getPhotoTempFile() {
+		File returnFile = new File(ImageLoader.getImageCache().getDiskCacheDirectory());
+		return new File(returnFile, "cropimage.jpeg");   
 	}
 	
 	@Override
