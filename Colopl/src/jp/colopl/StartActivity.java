@@ -1029,7 +1029,7 @@ public class StartActivity extends ColoplActivity implements
 		if (resultCode == RESULT_OK) {
 			if (ImageUtil.isSdCardWriteable()) {
 				File savedFile = ((ColoplApplication)getApplication()).getTempFile();
-					ImageUtil.saveFileToColoplFolder(getApplicationContext(), savedFile.getAbsolutePath(), "Colopl");
+					ImageUtil.saveFileToExternalContent(getApplicationContext(), savedFile.getAbsolutePath(), "Colopl");
 					ImagePickerDialogBuilder.startImageGallery(this);
 			}			
 		}
