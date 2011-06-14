@@ -234,13 +234,4 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public String getUrlOfShowSPModeDialog(){
 		return urlOfShowSPModeDialog;
 	}
-	
-	public File getTempFile() {
-		//it will return /sdcard/image.tmp
-		final File path = new File( Environment.getExternalStorageDirectory(), getPackageName() );
-		if(!path.exists()){
-			path.mkdir();
-		}
-		return new File(path, "image.tmp");
-	}
 }

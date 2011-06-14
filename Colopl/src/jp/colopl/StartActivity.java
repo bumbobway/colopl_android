@@ -971,18 +971,18 @@ public class StartActivity extends ColoplActivity implements
 	private void onActivityResultChoiceImage(int requestCode, int resultCode, Intent data) {
 		if (resultCode != RESULT_OK) return;
 		
-		File croppedImage = getPhotoTempFile();
-		if (croppedImage.length() == 0) {
-			showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
-			return;
-		}
+		File croppedImage = ImageUtil.getTempFile(this);
 		
 		String croppedImagePath = croppedImage.getAbsolutePath();
 		FileOutputStream out = null;
 		try {
 			out = new FileOutputStream(croppedImagePath);
 			Bitmap bitmap = (Bitmap) data.getExtras().get("data");
-			bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+			if (!compressed) {
+				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+				return;
+			}
 			out.close();
 		} catch (IOException e) {
 			//
@@ -1028,16 +1028,11 @@ public class StartActivity extends ColoplActivity implements
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
 			if (ImageUtil.isSdCardWriteable()) {
-				File savedFile = ((ColoplApplication)getApplication()).getTempFile();
+				File savedFile = ImageUtil.getTempFile(this);
 					ImageUtil.saveFileToExternalContent(getApplicationContext(), savedFile.getAbsolutePath(), "Colopl");
 					ImagePickerDialogBuilder.startImageGallery(this);
 			}			
 		}
-	}
-	
-	private File getPhotoTempFile() {
-		File returnFile = new File(ImageLoader.getImageCache().getDiskCacheDirectory());
-		return new File(returnFile, "cropimage.jpeg");   
 	}
 	
 	@Override

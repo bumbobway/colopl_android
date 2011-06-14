@@ -11,6 +11,7 @@ import jp.colopl.R;
 import jp.colopl.ScreenshotActivity;
 import jp.colopl.R.drawable;
 import jp.colopl.R.string;
+import jp.colopl.util.ImageUtil;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -104,7 +105,7 @@ public class ImagePickerDialogBuilder {
 		
 		private void startCamera(){
 			Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-			File tempFile = ((ColoplApplication)activity.getApplication()).getTempFile();
+			File tempFile = ImageUtil.getTempFile(activity);;
 			i.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(tempFile));
 			activity.startActivityForResult(i, ColoplApplication.REQUEST_CAMERA_CAPTURE);
 		}

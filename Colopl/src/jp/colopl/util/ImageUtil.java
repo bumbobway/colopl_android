@@ -128,4 +128,13 @@ public class ImageUtil {
 	    values.put(Images.Media.DATA, filePath);  
 	    return cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);  
 	}
+	
+	public static File getTempFile(Context context) {
+		//it will return /sdcard/image.tmp
+		final File path = new File( Environment.getExternalStorageDirectory(), context.getPackageName() );
+		if(!path.exists()){
+			path.mkdir();
+		}
+		return new File(path, "image.jpeg");
+	}
 }
