@@ -12,6 +12,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Bitmap.CompressFormat;
 import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
@@ -137,4 +138,39 @@ public class ImageUtil {
 		}
 		return new File(path, "image.jpeg");
 	}
+	
+
+	public static Bitmap resizeBitmapByEdge(Bitmap bm, int maxEdge) {
+		
+		int width = bm.getWidth();
+		int height = bm.getHeight();
+				
+		if (width == 0 || height == 0) {
+			return bm;
+		}
+		
+		if (width < maxEdge && height < maxEdge) {
+			return bm;
+		}
+		
+		int newWidth = 0;
+		int newHeight = 0;
+		
+		if (width > height) {
+			newWidth = maxEdge;
+			newHeight = (int)((float)maxEdge * (float)height/width);
+		} else {
+			newHeight = maxEdge;
+			newWidth = (int)((float)maxEdge * (float)width/height);
+		}
+		
+		float scaleWidth = ((float) newWidth) / width;
+		float scaleHeight = ((float) newHeight) / height;
+
+		Matrix matrix = new Matrix();
+		matrix.postScale(scaleWidth, scaleHeight);
+
+		return Bitmap.createBitmap(bm, 0, 0, width, height, matrix, false);
+	}
+
 }

@@ -105,8 +105,7 @@ public class ImagePickerDialogBuilder {
 		
 		private void startCamera(){
 			Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-			File tempFile = ImageUtil.getTempFile(activity);;
-			i.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(tempFile));
+			i.putExtra("return-data", true); // return data as Bitmap (only do for small images)
 			activity.startActivityForResult(i, ColoplApplication.REQUEST_CAMERA_CAPTURE);
 		}
 }
