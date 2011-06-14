@@ -18,6 +18,8 @@ import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.telephony.PhoneStateListener;
+import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -29,7 +31,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 public class MainActivity extends Activity 
-		implements View.OnClickListener {
+		implements View.OnClickListener, ColoplPhoneStateListenerCallback {
 	
 	private static final String TAG = "MainActivity";
 	private Button buttonStart;
@@ -38,6 +40,7 @@ public class MainActivity extends Activity
 	private boolean isReceiverRegistered = false;
 	private LocationArrayAdapter adapter;
 	private LocationTester2Application application = (LocationTester2Application) getApplication();
+	private ColoplPhoneStateListener phoneStateListener;
 	
 	String dbFilePath = "/sdcard/com.koozyt.sample/databases/pedb.dat";
 	static final String PE_APPK = "testkey";
@@ -111,7 +114,7 @@ public class MainActivity extends Activity
     public void onCreate(Bundle savedInstanceState) {
     	
     	application = (LocationTester2Application) getApplication();
-    	super.onCreate(savedInstanceState);
+    	super.onCreate(savedInstanceState );
         setContentView(R.layout.main);
         buttonStart = (Button)findViewById(R.id.button_start);
 		buttonStart.setOnClickListener(this);
@@ -133,6 +136,9 @@ public class MainActivity extends Activity
 			return; /* failed */
 		}
 
+		phoneStateListener = new ColoplPhoneStateListener(this);
+		phoneStateListener.setCallback(this);
+		
     }
 
 	@Override
@@ -184,6 +190,8 @@ public class MainActivity extends Activity
 	protected void onStop() {
 		super.onStop();
 		stopLocationMeasurement();
+		TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+		telephonyManager.listen(phoneStateListener, PhoneStateListener.LISTEN_NONE);
 	}
     
     @Override
@@ -195,10 +203,14 @@ public class MainActivity extends Activity
 //    		new GetLocationTask("getLocation").execute("");
     		new GetLocationTask("online").execute("");
 //    		new GetLocationTask("offline").execute("");
+    		TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+    		telephonyManager.listen(phoneStateListener, PhoneStateListener.LISTEN_CELL_LOCATION);
     	}
     	else if (v.getId() == R.id.button_stop) {
     		stopLocationMeasurement();
 			setGetLocationButtonEnable(true);
+			TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+			telephonyManager.listen(phoneStateListener, PhoneStateListener.LISTEN_NONE);
     	}
 	}
 
@@ -305,6 +317,19 @@ public class MainActivity extends Activity
 				Log.e(TAG, e.getMessage());
 			}
 		}
+	}
+
+	@Override
+	public void onCellLocationChanged(Location location) {
+		application.onLocationChanged(location);
+		TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+		telephonyManager.listen(phoneStateListener, PhoneStateListener.LISTEN_NONE);
+	}
+
+	@Override
+	public void onOtherThanCdmaCellLocationGiven(ColoplPhoneStateListener coloplPhoneStateListener) {
+		TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+		telephonyManager.listen(phoneStateListener, PhoneStateListener.LISTEN_NONE);
 	}
 
 	

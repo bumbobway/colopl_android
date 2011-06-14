@@ -2,7 +2,7 @@ package jp.colopl.api.docomo;
 
 import java.io.InputStream;
 
-import jp.colopl.ColoplApplication;
+import jp.colopl.locationtester2.LocationTester2Application;
 import jp.colopl.util.HTTP;
 
 public class DoCoMoAPI {
@@ -42,7 +42,7 @@ public class DoCoMoAPI {
 		return ENTRY_POINT;
 	}
 	
-	public static boolean isAvailableDoCoMoAPI(ColoplApplication app){
+	public static boolean isAvailableDoCoMoAPI(LocationTester2Application app){
 		return app.isCarrierDoCoMo() && app.isMobileConnectivity();
 	}
 	
