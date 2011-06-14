@@ -1292,6 +1292,7 @@ public class StartActivity extends ColoplActivity implements
 			stopButton.setVisibility(View.GONE);
 			backButton.setEnabled(webView.canGoBack());
 			forwardButton.setEnabled(webView.canGoForward());
+			webView.clearFocus();
 			if (state == AppState.LOADED) {
 				titleView.setEnabled(getConfig().getSession().getSid() != null);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
