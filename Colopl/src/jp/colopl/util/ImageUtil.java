@@ -12,6 +12,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Bitmap.CompressFormat;
 import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
@@ -20,6 +21,13 @@ import android.provider.MediaStore.Images;
 import android.text.format.DateFormat;
 
 public class ImageUtil {
+	
+	private static final String TemporaryImageFilename = "image.jpeg";
+	public static final int ThumbnailMaxEdge = 160;
+	public static final int OutputQuality = 100;
+	public static final String ApplicationName = "コロプラ";  
+	public static final String SavePath = Environment.getExternalStorageDirectory().toString() + "/" + ApplicationName;
+	
 	public static void saveDataToExternalContent(Context context, byte[] data, String name)
 			throws Exception {
 		Bitmap bitmap = BitmapFactory.decodeByteArray(data, 0, data.length);
@@ -31,7 +39,7 @@ public class ImageUtil {
 		try {
 			OutputStream stream = context.getContentResolver()
 					.openOutputStream(uri);
-			bitmap.compress(Bitmap.CompressFormat.JPEG, 90, stream);
+			bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, stream);
 		} catch (Exception e) {
 			throw e;
 		}
@@ -59,11 +67,9 @@ public class ImageUtil {
 		return false;
 	}
 	
-	public static final String APPLICATION_NAME = "コロプラ";  
-	public static final String PATH = Environment.getExternalStorageDirectory().toString() + "/" + APPLICATION_NAME;
 	
 	public static File getSaveImage(Context context, String filename) {
-		final File path = new File(PATH, context.getPackageName());
+		final File path = new File(SavePath, context.getPackageName());
 
 		if (!path.exists()) {
 			path.mkdir();
@@ -83,7 +89,7 @@ public class ImageUtil {
 	public static Uri addImageAsApplication(ContentResolver cr, Bitmap bitmap) {  
 	    long dateTaken = System.currentTimeMillis();  
 	    String name = createName(dateTaken) + ".jpeg";  
-	    return addImageAsApplication(cr, name, dateTaken, PATH, name, bitmap, null);  
+	    return addImageAsApplication(cr, name, dateTaken, SavePath, name, bitmap, null);  
 	}  
 	  
 	public static Uri addImageAsApplication(ContentResolver cr, String name,  
@@ -135,6 +141,41 @@ public class ImageUtil {
 		if(!path.exists()){
 			path.mkdir();
 		}
-		return new File(path, "image.jpeg");
+		return new File(path, ImageUtil.TemporaryImageFilename);
 	}
+	
+
+	public static Bitmap resizeBitmapByEdge(Bitmap bm, int maxEdge) {
+		
+		int width = bm.getWidth();
+		int height = bm.getHeight();
+				
+		if (width == 0 || height == 0) {
+			return bm;
+		}
+		
+		if (width <= maxEdge && height <= maxEdge) {
+			return bm;
+		}
+		
+		int newWidth = 0;
+		int newHeight = 0;
+		
+		if (width > height) {
+			newWidth = maxEdge;
+			newHeight = (int)((float)maxEdge * (float)height/width);
+		} else {
+			newHeight = maxEdge;
+			newWidth = (int)((float)maxEdge * (float)width/height);
+		}
+		
+		float scaleWidth = ((float) newWidth) / width;
+		float scaleHeight = ((float) newHeight) / height;
+
+		Matrix matrix = new Matrix();
+		matrix.postScale(scaleWidth, scaleHeight);
+
+		return Bitmap.createBitmap(bm, 0, 0, width, height, matrix, false);
+	}
+
 }

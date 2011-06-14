@@ -979,11 +979,11 @@ public class StartActivity extends ColoplActivity implements
 			out = new FileOutputStream(croppedImagePath);
 			Bitmap bitmap = (Bitmap) data.getExtras().get("data");
 			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+			out.close();
 			if (!compressed) {
 				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
 				return;
 			}
-			out.close();
 		} catch (IOException e) {
 			//
 		}
@@ -992,6 +992,48 @@ public class StartActivity extends ColoplActivity implements
 			return;
 		}
 		
+		uploadProfileImage(croppedImagePath);
+	}
+	
+	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
+		if (resultCode == RESULT_OK) {
+			File tempFile = ImageUtil.getTempFile(this);
+			String tempFilePath = tempFile.getAbsolutePath();
+			FileOutputStream out = null;
+			try {
+				out = new FileOutputStream(tempFilePath);
+				Bitmap bitmap = (Bitmap) data.getExtras().get("data");
+				if (bitmap == null) {
+					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
+					return;
+				}
+				
+				Bitmap resizedBitmap = ImageUtil.resizeBitmapByEdge(bitmap, 160);
+
+				if (resizedBitmap == null) {
+					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
+					return;
+				}
+				
+				boolean compressed = resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+				out.close();
+				if (!compressed) {
+					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+					return;
+				}
+			} catch (IOException e) {
+				//
+			}
+			if (out == null) {
+				showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
+				return;
+			}
+			
+			uploadProfileImage(tempFilePath);
+		}
+	}
+
+	private void uploadProfileImage(String croppedImagePath) {
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
 		List<String> cookies = new ArrayList<String>();
@@ -1023,17 +1065,7 @@ public class StartActivity extends ColoplActivity implements
 			showPhotoUploadErrorDialog(PhotoUploadError.UPLOAD_ERROR);
 		}
 	}
-	
-	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
-		if (resultCode == RESULT_OK) {
-			if (ImageUtil.isSdCardWriteable()) {
-				File savedFile = ImageUtil.getTempFile(this);
-					ImageUtil.saveFileToExternalContent(getApplicationContext(), savedFile.getAbsolutePath(), "Colopl");
-					ImagePickerDialogBuilder.startImageGallery(this);
-			}			
-		}
-	}
-	
+		
 	@Override
 	public void onWebViewCaptured(Picture picture) {
 		((ColoplApplication) getApplicationContext()).screenShot = picture; 
