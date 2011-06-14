@@ -1011,8 +1011,7 @@ public class StartActivity extends ColoplActivity implements
 			JSONObject json = null;
 			try {
 				json = new JSONObject(res);
-				JSONObject status = (JSONObject)json.get("status");
-				int code = status.getInt("code");
+				int code = json.getJSONObject("status").getInt("code");
 				if (code != 100) {
 					showPhotoUploadErrorDialog(PhotoUploadError.UPLOAD_ERROR);
 					return;

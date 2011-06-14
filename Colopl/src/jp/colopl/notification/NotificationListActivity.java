@@ -34,12 +34,10 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 	private Handler handler = new Handler();
 	private TextView emptyText;
 	private ImageButton closeButton;
-	private int numOfNewNotification;
 	
 	private BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {
-			numOfNewNotification = intent.getIntExtra("count", 0);
 			new Thread(NotificationListActivity.this).start();
 		}
 	};
@@ -62,11 +60,10 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 				finish();
 			}
 		});
-		numOfNewNotification = getIntent().getIntExtra("count", 0);
 		String response = getLastResponse();
 		if (response != null) {
 			List<JSONObject> list = convertToList(response);
-			NotificationAdapter adapter = new NotificationAdapter(NotificationListActivity.this, R.layout.notification_list_row, list, numOfNewNotification);
+			NotificationAdapter adapter = new NotificationAdapter(NotificationListActivity.this, R.layout.notification_list_row, list, 0);
 			getListView().setAdapter(adapter);
 		}
 		new Thread(this).start();
@@ -94,16 +91,27 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 		String url = config.getUrlOfNotificationList() + mainToken + "&count=20";
 		String cookie = config.getAndroidTokenCookieName() + "=" + config.generateToken();
 		String response = HTTP.get(url, cookie);
-		final List<JSONObject> list = convertToList(response);
-		setLastResponse(response);
-		handler.post(new Runnable() {
-			@Override
-			public void run() {
-				NotificationAdapter adapter = new NotificationAdapter(NotificationListActivity.this, R.layout.notification_list_row, list, numOfNewNotification);
-				getListView().setAdapter(adapter);
-				emptyText.setText(R.string.notification_empty_list);
+		final List<JSONObject> list = new ArrayList<JSONObject>();
+		try {
+			JSONObject json = new JSONObject(response);
+			final int count = json.getJSONObject("latestCount").getInt("count");
+			JSONArray array = json.getJSONArray("latestList");
+ 			for (int i = 0; i < array.length(); i++) {
+				JSONObject o = (JSONObject)array.get(i);
+				list.add(o);
 			}
-		});
+ 			handler.post(new Runnable() {
+ 				@Override
+ 				public void run() {
+ 					NotificationAdapter adapter = new NotificationAdapter(NotificationListActivity.this, R.layout.notification_list_row, list, count);
+ 					getListView().setAdapter(adapter);
+ 					emptyText.setText(R.string.notification_empty_list);
+ 				}
+ 			});
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		setLastResponse(response);
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("mainToken", mainToken));
 		List<String> cookies = new ArrayList<String>();

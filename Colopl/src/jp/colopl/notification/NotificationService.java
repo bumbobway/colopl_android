@@ -37,7 +37,7 @@ public class NotificationService extends Service {
 		super.onStart(intent, startId);
 		config = new Config(this.getApplicationContext());
 		timer = new Timer();
-		timer.schedule(new NotificationTask(), 0, 5 * 60 * 1000);
+		timer.schedule(new NotificationTask(), 0, 30 * 1000);
 	}
 
 	@Override
