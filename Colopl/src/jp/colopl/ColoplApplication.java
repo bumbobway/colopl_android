@@ -1,11 +1,9 @@
 package jp.colopl;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
-
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -18,7 +16,6 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.telephony.TelephonyManager;
@@ -26,7 +23,6 @@ import android.util.Log;
 import android.widget.Toast;
 
 import com.github.droidfu.DroidFuApplication;
-import com.github.droidfu.imageloader.ImageLoader;
 
 
 public class ColoplApplication extends DroidFuApplication implements LocationListener {
