@@ -1008,14 +1008,14 @@ public class StartActivity extends ColoplActivity implements
 					return;
 				}
 				
-				Bitmap resizedBitmap = ImageUtil.resizeBitmapByEdge(bitmap, 160);
+				Bitmap resizedBitmap = ImageUtil.resizeBitmapByEdge(bitmap, ImageUtil.ThumbnailMaxEdge);
 
 				if (resizedBitmap == null) {
 					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
 					return;
 				}
 				
-				boolean compressed = resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+				boolean compressed = resizedBitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
 				out.close();
 				if (!compressed) {
 					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
