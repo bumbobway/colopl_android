@@ -30,4 +30,13 @@
 		<item name="android:activityCloseEnterAnimation">@anim/notificationactivity_close_enter</item>
 		<item name="android:activityCloseExitAnimation">@anim/notificationactivity_close_exit</item>
 	</style>
+
+
+    <!-- カスタムダイアログのテーマ -->
+    <style name="Theme_FelicaDialog" parent="android:style/Theme.Dialog">
+        <item name="android:windowBackground">@drawable/felica_dialog_bg</item>
+        <item name="android:textColor">#fff</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    
 </resources>

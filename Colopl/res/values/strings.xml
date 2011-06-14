@@ -101,4 +101,5 @@
 	<string name="felica_dialog_title_push">かざしてお友達招待</string>
 	<string name="felica_dialog_msg_push">Felica 対応の Android端末を持っているお友達をタッチでコロプラに招待できます。\n自分とお友達の端末のFelicaマーク同士を併せた状態で下のボタンを押して招待状を送ろう</string>
 	<string name="felica_dialog_posbutton_push">招待通知を送る</string>
+	<string name="felica_dialog_exists_felica_mark">お使いのケータイに\nFeliCaマークはありますか?</string>
 </resources>
