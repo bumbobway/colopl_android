@@ -26,7 +26,7 @@ public class ImageUtil {
 	public static final int ThumbnailMaxEdge = 160;
 	public static final int OutputQuality = 100;
 	public static final String ApplicationName = "コロプラ";  
-	public static final String SavePath = Environment.getExternalStorageDirectory().toString() + "/" + ApplicationName;
+	public static final String SavePath = Environment.getExternalStorageDirectory().toString() + "/" + "image.jpeg";
 	
 	public static void saveDataToExternalContent(Context context, byte[] data, String name)
 			throws Exception {

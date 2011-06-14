@@ -37,6 +37,7 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Picture;
 import android.graphics.drawable.AnimationDrawable;
@@ -997,24 +998,19 @@ public class StartActivity extends ColoplActivity implements
 	
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			File tempFile = ImageUtil.getTempFile(this);
-			String tempFilePath = tempFile.getAbsolutePath();
 			FileOutputStream out = null;
 			try {
-				out = new FileOutputStream(tempFilePath);
-				Bitmap bitmap = (Bitmap) data.getExtras().get("data");
-				if (bitmap == null) {
-					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
-					return;
-				}
 				
-				Bitmap resizedBitmap = ImageUtil.resizeBitmapByEdge(bitmap, 160);
+				Bitmap input = BitmapFactory.decodeFile(ImageUtil.SavePath);
+				Bitmap resizedBitmap = ImageUtil.resizeBitmapByEdge(input, 300);	
 
 				if (resizedBitmap == null) {
 					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
 					return;
 				}
 				
+				File tempFile = new File(ImageUtil.SavePath);
+				out = new FileOutputStream(tempFile);
 				boolean compressed = resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
 				out.close();
 				if (!compressed) {
@@ -1029,7 +1025,7 @@ public class StartActivity extends ColoplActivity implements
 				return;
 			}
 			
-			uploadProfileImage(tempFilePath);
+			uploadProfileImage(ImageUtil.SavePath);
 		}
 	}
 
