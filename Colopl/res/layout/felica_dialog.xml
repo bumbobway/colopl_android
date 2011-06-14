@@ -15,6 +15,10 @@
 	android:layout_height="wrap_content"
 	android:gravity="center"
 	android:textSize="20dp"
+	    android:shadowColor="#555"
+    android:shadowDx="2.0"
+    android:shadowDy="2.0"
+    android:shadowRadius="2.0"
 	android:text="@string/felica_dialog_exists_felica_mark"
 	/>
   <RelativeLayout
@@ -45,22 +49,18 @@
   	>
   	<Button
   		android:id="@+id/button_ok"
-		android:layout_width="1px"
-		android:layout_height="wrap_content"
-		android:layout_weight="1"
-		android:textSize="16dp"
+  		style="@style/felica_dialog_button"
 		android:textColor="#fff"
-  		android:layout_marginRight="5dp"
+		android:shadowColor="#000"
+		android:layout_marginRight="5dp"
   		android:background="@drawable/felica_dialog_button_ok"
   		android:text="OK"
   		/>
   	<Button
   		android:id="@+id/button_cancel"
-		android:layout_width="1px"
-		android:layout_height="wrap_content"
-		android:layout_weight="1"
-		android:textSize="18dp"
+  		style="@style/felica_dialog_button"
 		android:textColor="#000"
+		android:shadowColor="#aaa"
   		android:layout_marginLeft="5dp"
   		android:background="@drawable/felica_dialog_button_cancel"
   		android:text="戻る"
