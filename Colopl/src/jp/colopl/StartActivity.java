@@ -3,6 +3,8 @@ package jp.colopl;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +14,7 @@ import jp.colopl.dialog.ImagePickerDialogCallback;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.notification.NotificationService;
 import jp.colopl.util.Crypto;
+import jp.colopl.util.Exif;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
@@ -26,6 +29,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.app.ProgressDialog;
@@ -36,15 +40,21 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Matrix;
 import android.graphics.Picture;
+import android.graphics.Rect;
 import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
+import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -995,23 +1005,72 @@ public class StartActivity extends ColoplActivity implements
 		
 		uploadProfileImage(croppedImagePath);
 	}
-	
+
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
 			FileOutputStream out = null;
 			try {
+								
+				File photo = ImageUtil.getTempFile(this.getApplicationContext());								
+				/// currently crashing on second read. Is file input stream closed after transfer?
+				Bitmap input = BitmapFactory.decodeFile(photo.getAbsolutePath().toString());
+				if (input == null) {
+					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
+					return;
+				}
+				input = ImageUtil.resizeBitmapByEdge(input, ImageUtil.ScaleDownSize);
+				if (input == null) {
+					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+					return;
+				}
+				int newWidth = input.getWidth();
+				int newHeight = input.getHeight();
+				int cropAmount = ImageUtil.ScaleDownSize - ImageUtil.ThumbnailMaxEdge;
+				int startX, startY;
+				if (newWidth > newHeight) {
+					startX = cropAmount / 2;
+					startY = 0;
+				}
+				else {
+					startX = 0;
+					startY = cropAmount / 2;
+				}
 				
-				Bitmap input = BitmapFactory.decodeFile(ImageUtil.SavePath);
-				Bitmap resizedBitmap = ImageUtil.resizeBitmapByEdge(input, 300);	
+				input = Bitmap.createBitmap(input, startX, startY, ImageUtil.ThumbnailMaxEdge, ImageUtil.ThumbnailMaxEdge);
+				if (input == null) {
+					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+					return;
+				}
+				
+				// replace this with reflection method when ready
+				ExifInterface exif = new ExifInterface(photo.getAbsolutePath());
+				final int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED);
 
-				if (resizedBitmap == null) {
+				int degrees = 0;
+				switch(orientation) {
+				case ExifInterface.ORIENTATION_ROTATE_90:
+					degrees = 90;
+					break;
+				case ExifInterface.ORIENTATION_ROTATE_180:
+					degrees = 180;
+					break;
+				case ExifInterface.ORIENTATION_ROTATE_270:
+					degrees = 270;
+					break;
+				}
+				Matrix mat = new Matrix();
+		        mat.postRotate(degrees);
+		        input = Bitmap.createBitmap(input, 0, 0, input.getWidth(), input.getHeight(), mat, true);	
+				if (input == null) {
 					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
 					return;
 				}
 				
-				File tempFile = new File(ImageUtil.SavePath);
+				File tempFile = ImageUtil.getTempFile(this.getApplicationContext());	
 				out = new FileOutputStream(tempFile);
-				boolean compressed = resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+				boolean compressed = input.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
+				input.recycle();
+
 				out.close();
 				if (!compressed) {
 					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
@@ -1025,7 +1084,7 @@ public class StartActivity extends ColoplActivity implements
 				return;
 			}
 			
-			uploadProfileImage(ImageUtil.SavePath);
+			uploadProfileImage(ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath());
 		}
 	}
 
