@@ -14,6 +14,7 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
@@ -229,5 +230,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	
 	public String getUrlOfShowSPModeDialog(){
 		return urlOfShowSPModeDialog;
+	}
+	
+	public Uri imageUri;
+	public void setImageUri(Uri image) {
+		imageUri = image;
 	}
 }

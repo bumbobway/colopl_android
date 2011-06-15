@@ -4,6 +4,7 @@ import jp.colopl.config.AppConfig;
 import jp.colopl.config.Config;
 import android.app.Activity;
 import android.app.ProgressDialog;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.webkit.CookieManager;
@@ -97,5 +98,10 @@ abstract class ColoplActivity extends Activity {
 				}
 			}
 		});
+	}
+	
+	public Uri theImage;
+	public void setImageUri(Uri image) {
+		theImage = image;
 	}
 }

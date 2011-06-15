@@ -5,14 +5,18 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.lang.reflect.Method;
 
+import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Bitmap.CompressFormat;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
@@ -23,10 +27,9 @@ import android.text.format.DateFormat;
 public class ImageUtil {
 	
 	private static final String TemporaryImageFilename = "image.jpeg";
-	public static final int ThumbnailMaxEdge = 160;
-	public static final int OutputQuality = 100;
-	public static final String ApplicationName = "コロプラ";  
-	public static final String SavePath = Environment.getExternalStorageDirectory().toString() + "/" + "image.jpeg";
+	public static final int ScaleDownSize = 640;
+	public static final int ThumbnailMaxEdge = 480;
+	public static final int OutputQuality = 90;
 	
 	public static void saveDataToExternalContent(Context context, byte[] data, String name)
 			throws Exception {
@@ -54,28 +57,12 @@ public class ImageUtil {
 		MediaStore.Images.Media.insertImage(context.getContentResolver(), bitmap, name, null);
 	}
 
-	public static void saveFileToColoplFolder(Context context, String file, String name) {
-		Bitmap bitmap = BitmapFactory.decodeFile(file);
-		addImageAsApplication(context.getContentResolver(), bitmap);
-	}
-
 	public static boolean isSdCardWriteable() {
 		String status = Environment.getExternalStorageState();
 		if (status.equals(Environment.MEDIA_MOUNTED)) {
 			return true;
 		}
 		return false;
-	}
-	
-	
-	public static File getSaveImage(Context context, String filename) {
-		final File path = new File(SavePath, context.getPackageName());
-
-		if (!path.exists()) {
-			path.mkdir();
-		}
-
-		return new File(path, filename);
 	}
 	
 	public static String createName(long dateTaken) {  
@@ -86,10 +73,10 @@ public class ImageUtil {
         return createName(System.currentTimeMillis());  
     } 
 	
-	public static Uri addImageAsApplication(ContentResolver cr, Bitmap bitmap) {  
+	public static Uri addImageAsApplication(ContentResolver cr, Bitmap bitmap, String savePath) {  
 	    long dateTaken = System.currentTimeMillis();  
 	    String name = createName(dateTaken) + ".jpeg";  
-	    return addImageAsApplication(cr, name, dateTaken, SavePath, name, bitmap, null);  
+	    return addImageAsApplication(cr, name, dateTaken, savePath, name, bitmap, null);  
 	}  
 	  
 	public static Uri addImageAsApplication(ContentResolver cr, String name,  
@@ -136,12 +123,17 @@ public class ImageUtil {
 	}
 	
 	public static File getTempFile(Context context) {
-		//it will return /sdcard/image.tmp
 		final File path = new File( Environment.getExternalStorageDirectory(), context.getPackageName() );
-		if(!path.exists()){
+		if (!path.exists()){
 			path.mkdir();
 		}
 		return new File(path, ImageUtil.TemporaryImageFilename);
+	}
+	
+	public static Uri getTempFileUri(Context context) {
+		File tempFile = ImageUtil.getTempFile(context);
+		Uri uri = Uri.fromFile(tempFile);
+		return uri;
 	}
 	
 
@@ -176,6 +168,65 @@ public class ImageUtil {
 		matrix.postScale(scaleWidth, scaleHeight);
 
 		return Bitmap.createBitmap(bm, 0, 0, width, height, matrix, false);
+	}
+	
+	public static File convertImageUriToFile(Uri imageUri, Activity activity) {
+		Cursor cursor = null;
+		try {
+			String[] proj = { MediaStore.Images.Media.DATA,
+					MediaStore.Images.Media._ID,
+					MediaStore.Images.ImageColumns.ORIENTATION };
+			cursor = activity.managedQuery(
+					imageUri, 
+					proj, // Which columns to return
+					null, // WHERE clause; which rows to return (all rows)
+					null, // WHERE clause selection arguments (none)
+					null); // Order-by clause (ascending by name)
+			int file_ColumnIndex = cursor
+					.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
+			int orientation_ColumnIndex = cursor
+					.getColumnIndexOrThrow(MediaStore.Images.ImageColumns.ORIENTATION);
+			if (cursor.moveToFirst()) {
+				String orientation = cursor.getString(orientation_ColumnIndex);
+				return new File(cursor.getString(file_ColumnIndex));
+			}
+			return null;
+		} finally {
+			if (cursor != null) {
+				cursor.close();
+			}
+		}
+	}
+	
+	public static int getExifRotationDegrees(String filename) {
+		
+		int degrees = 0;
+		try {
+			Class<?> clazz = (Class<?>) Class.forName("android.media.ExifInterface");
+			if (clazz.isInstance(filename)) {
+				Method getAttributeIntMethod = clazz.getMethod("getAttributeInt", int.class, int.class);
+				final String TAG_ORIENTATION = (String) clazz.getDeclaredField("TAG_ORIENTATION").get(String.class);
+				final int ORIENTATION_ROTATE_90 = (Integer) clazz.getDeclaredField("ORIENTATION_ROTATE_90").get(int.class);
+				final int ORIENTATION_ROTATE_180 = (Integer) clazz.getDeclaredField("ORIENTATION_ROTATE_180").get(int.class);
+				final int ORIENTATION_ROTATE_270 = (Integer) clazz.getDeclaredField("ORIENTATION_ROTATE_270").get(int.class);
+				final int ORIENTATION_UNDEFINED = (Integer) clazz.getDeclaredField("ORIENTATION_UNDEFINED").get(int.class);
+
+				int orientation = (Integer) getAttributeIntMethod.invoke(
+						ExifInterface.TAG_ORIENTATION,
+						ORIENTATION_UNDEFINED);
+
+				if (orientation == ORIENTATION_ROTATE_90)
+					degrees = 90;
+				else if (orientation == ORIENTATION_ROTATE_180)
+					degrees = 180;
+				else if (orientation == ORIENTATION_ROTATE_270)
+					degrees = 270;
+			}
+		} catch (Exception e) {
+
+		}
+
+		return degrees;
 	}
 
 }

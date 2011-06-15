@@ -15,9 +15,11 @@ import jp.colopl.util.ImageUtil;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.database.Cursor;
 import android.graphics.Picture;
 import android.net.Uri;
 import android.os.Environment;
@@ -103,9 +105,10 @@ public class ImagePickerDialogBuilder {
 			a.startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE); // アクティビティのスタート　
 		}
 		
+		
 		private void startCamera(){
-			Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-			i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, Uri.fromFile(new File(ImageUtil.SavePath)));
-			activity.startActivityForResult(i, ColoplApplication.REQUEST_CAMERA_CAPTURE);
+			Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+			intent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(ImageUtil.getTempFile(activity.getApplicationContext())));
+			activity.startActivityForResult(intent, ColoplApplication.REQUEST_CAMERA_CAPTURE);
 		}
 }
