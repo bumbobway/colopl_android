@@ -9,6 +9,7 @@ import jp.colopl.R;
 import jp.colopl.dialog.ErrorDialogBuilder;
 import jp.colopl.util.Util;
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Handler;
 import android.util.Log;
 
@@ -219,6 +220,15 @@ public class FelicaLib implements FelicaServiceConnectionCallback, MobileFelicaC
 		// TODO: read kazasu id;
 		byte[] result = new byte[]{0x01, 0x02, 0x03, 0x04, 0x05};
 		return result == null ? null : Util.asHex(result);
+	}
+
+	public boolean pushToSendIntent(Intent intent){
+		MobileFelicaClient mfc = MobileFelicaClient.getInstance();
+		boolean result = false;
+		if( mfc != null ){
+			result = mfc.pushToSendIntent(intent);
+		}
+		return result;
 	}
 
 }

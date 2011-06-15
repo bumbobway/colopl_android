@@ -21,9 +21,7 @@
   >
   <TextView
   	android:paddingTop="10dp"
-    android:paddingLeft="5dp"
-    android:paddingRight="5dp"
-  	android:id="@+id/text"
+  	android:id="@+id/text1"
   	android:layout_width="fill_parent"
 	android:layout_height="wrap_content"
 	android:gravity="center"
@@ -32,7 +30,21 @@
 	android:shadowDx="2.0"
 	android:shadowDy="2.0"
 	android:shadowRadius="2.0"
-	android:text="@string/felica_dialog_exists_felica_mark"
+	android:text=""
+	/>
+ <TextView
+  	android:paddingTop="10dp"
+  	android:id="@+id/text2"
+  	android:layout_width="fill_parent"
+	android:layout_height="wrap_content"
+	android:gravity="center"
+	android:textSize="16dp"
+	android:shadowColor="#555"
+	android:shadowDx="2.0"
+	android:shadowDy="2.0"
+	android:shadowRadius="2.0"
+	android:text=""
+	android:layout_marginTop="4dp"
 	/>
   <RelativeLayout
   	android:layout_width="fill_parent"
@@ -84,7 +96,7 @@
   </LinearLayout>
   
   	<Button
-		android:id="@+id/close"
+		android:id="@+id/button_close"
 		android:layout_height="wrap_content"
 		android:layout_width="wrap_content"
 		android:layout_alignParentRight="true"

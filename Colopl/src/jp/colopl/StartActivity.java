@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.dialog.FelicaDialog;
 import jp.colopl.libs.felica.FelicaLib;
 import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.MobileFelicaClient;
@@ -26,6 +27,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.NotificationManager;
 import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
@@ -850,51 +852,60 @@ public class StartActivity extends ColoplActivity implements
 			startActivity(new Intent(this, InquiryActivity.class));
 			return true;
 		case MENU_ID_APP_END:
-			finish();
+			felicaDialogBuilder = new FelicaDialog.Builder(this, "http://yahoo.co.jp");
+			FelicaDialog dialog = felicaDialogBuilder.createConfirmFelicaMarkDialog();
+			dialog.show();
+//			finish();
 			return true;
 		}
 
 		return super.onOptionsItemSelected(item);
 	}
 	
-	private void showDialogToFriendInvite(){
-		// 実際にダイアログを表示する処理は Felica からコールバックされる successOpenFelica に実装している
+	private FelicaDialog.Builder felicaDialogBuilder;
+	private String pushUrl;
+	private ProgressDialog dogProgress;
+	
+	public void pushFelica(String pushUrl) {
+
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				dogProgress = new ProgressDialog(StartActivity.this);
+				dogProgress.setMessage(getString(R.string.felica_in_sending));
+				dogProgress.show();
+			}
+			
+		});
+		        
+		// 実際の push 処理は Felica からコールバックされる successOpenFelica に実装している
+		this.pushUrl = pushUrl;
 		felicaLib = new FelicaLib(this, handler);
 		felicaLib.openFelicaClient(this);
 	}
 
 	@Override
 	public void successOpenFelica(final FelicaLib felicaLib, final MobileFelicaClient mfc) {
-		handler.post(new Runnable(){
-			@Override
-			public void run() {
-				final AlertDialog alert = new AlertDialog.Builder(StartActivity.this)
-					.setTitle(R.string.felica_dialog_title_push)
-					.setMessage(R.string.felica_dialog_msg_push)
-					.setIcon(R.drawable.spacedog)
-					.setNegativeButton(android.R.string.cancel, null)
-					.setPositiveButton(R.string.felica_dialog_posbutton_push,  new  DialogInterface.OnClickListener(){
-						@Override
-						public void onClick(DialogInterface dialog, int which) {
-							// TODO: URL は未定
-							Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("http://colopl.jp/"));
-							mfc.pushToSendIntent(intent);
-						}
-					})
-					.create();
-				alert.setOnDismissListener(new DialogInterface.OnDismissListener(){
-					@Override
-					public void onDismiss(DialogInterface dialog) {
-						felicaLib.closeFelicaAndDisconnectService();
-					}
-				});
-				alert.show();
-			}
-		});
+		Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(pushUrl));
+		mfc.pushToSendIntent(intent);
+		felicaLib.closeFelicaAndDisconnectService();
+		showFelicaConfirmSentDialog();
 	}
 
 	@Override
 	public void failedOpenFelica(final FelicaLib felicaLib, final int errorType, Exception e){
+		showFelicaConfirmSentDialog();
+	}
+
+	private void showFelicaConfirmSentDialog(){
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				dogProgress.dismiss();
+				FelicaDialog dialog = felicaDialogBuilder.createConfirmSentDialog();
+				dialog.show();
+			}
+		});
 	}
 	
 	// Location listeningを中止
