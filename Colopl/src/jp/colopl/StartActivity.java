@@ -982,14 +982,14 @@ public class StartActivity extends ColoplActivity implements
 	private void onActivityResultChoiceImage(int requestCode, int resultCode, Intent data) {
 		if (resultCode != RESULT_OK) return;
 		
-		File croppedImage = ImageUtil.getTempFile(this);
+		File croppedImage = ImageUtil.getTempFile(this.getApplicationContext());
 		
 		String croppedImagePath = croppedImage.getAbsolutePath();
 		FileOutputStream out = null;
 		try {
 			out = new FileOutputStream(croppedImagePath);
 			Bitmap bitmap = (Bitmap) data.getExtras().get("data");
-			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
 			out.close();
 			if (!compressed) {
 				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
