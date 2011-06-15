@@ -1,24 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<RelativeLayout
   xmlns:android="http://schemas.android.com/apk/res/android"
   android:id="@+id/layout_root"
   android:layout_width="wrap_content"
   android:layout_height="wrap_content"
   android:orientation="vertical"
+  android:paddingRight="10dp"
+  android:paddingLeft="10dp"
+  >
+
+  <LinearLayout
+  android:layout_width="fill_parent"
+  android:layout_height="wrap_content"
+  android:layout_marginTop="33dp"
+  android:layout_marginLeft="15dp"
+  android:layout_marginRight="15dp"
+  android:layout_centerInParent="true"
+  android:background="@drawable/felica_dialog_bg"
+  android:orientation="vertical"
   >
   <TextView
   	android:paddingTop="10dp"
-    android:paddingLeft="10dp"
-    android:paddingRight="10dp"
+    android:paddingLeft="5dp"
+    android:paddingRight="5dp"
   	android:id="@+id/text"
   	android:layout_width="fill_parent"
 	android:layout_height="wrap_content"
 	android:gravity="center"
 	android:textSize="20dp"
-	    android:shadowColor="#555"
-    android:shadowDx="2.0"
-    android:shadowDy="2.0"
-    android:shadowRadius="2.0"
+	android:shadowColor="#555"
+	android:shadowDx="2.0"
+	android:shadowDy="2.0"
+	android:shadowRadius="2.0"
 	android:text="@string/felica_dialog_exists_felica_mark"
 	/>
   <RelativeLayout
@@ -43,6 +56,7 @@
 	android:layout_width="fill_parent"
 	android:layout_height="wrap_content"
 	android:layout_marginTop="10dp"
+	android:layout_marginBottom="10dp"
 	android:paddingLeft="5dp"
 	android:paddingRight="5dp"
 	android:orientation="horizontal"
@@ -66,4 +80,16 @@
   		android:text="戻る"
   		/>
   </LinearLayout>
-</LinearLayout>
+  
+  </LinearLayout>
+  
+  	<Button
+		android:id="@+id/close"
+		android:layout_height="wrap_content"
+		android:layout_width="wrap_content"
+		android:layout_alignParentRight="true"
+		android:layout_alignParentTop="true"
+  		android:background="@drawable/felica_dialog_button_close"
+		/>		
+		
+</RelativeLayout>
