@@ -47,12 +47,14 @@ public class NotificationAdapter extends ArrayAdapter<JSONObject> {
 		TextView fedAt = (TextView)convertView.findViewById(R.id.fedAt);
 		ImageView thumb = (ImageView)convertView.findViewById(R.id.thumbnail);
 		TextView notificationUrl = (TextView)convertView.findViewById(R.id.notification_url);
+		ImageView icon = (ImageView)convertView.findViewById(R.id.icon);
 		JSONObject o = items.get(position);
 		try {
 			content.setText(o.getString("content"));
 			fedAt.setText(o.getString("fedAt"));
 			notificationUrl.setText(o.getString("url"));
 			ImageLoader.start(o.getString("thumbnailUrl"), thumb);
+			ImageLoader.start(o.getString("iconUrl"), icon);
 		} catch (JSONException e) {
 			e.printStackTrace();
 		}
