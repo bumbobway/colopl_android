@@ -52,15 +52,15 @@
 	android:layout_marginTop="10dp"
 	android:layout_marginBottom="10dp"
 	>
-	<ImageView android:src="@drawable/icon_inu"
-		android:layout_height="wrap_content"
-		android:layout_width="wrap_content"
+	<ImageView
 		android:id="@+id/image1"
+		android:layout_height="wrap_content"
+		android:layout_width="wrap_content"
 		android:layout_centerInParent="true" />
-	<ImageView android:src="@drawable/arrow"
+	<ImageView
+		android:id="@+id/image2"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:id="@+id/image2"
 		android:paddingRight="2dp"
 		android:layout_toLeftOf="@id/image1" />
   </RelativeLayout>

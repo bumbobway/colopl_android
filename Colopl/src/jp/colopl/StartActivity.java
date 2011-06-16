@@ -852,7 +852,7 @@ public class StartActivity extends ColoplActivity implements
 			startActivity(new Intent(this, InquiryActivity.class));
 			return true;
 		case MENU_ID_APP_END:
-			felicaDialogBuilder = new FelicaDialog.Builder(this, "http://yahoo.co.jp");
+			felicaDialogBuilder = new FelicaDialog.Builder(this, "http://colopl.jp/");
 			FelicaDialog dialog = felicaDialogBuilder.createConfirmFelicaMarkDialog();
 			dialog.show();
 //			finish();

@@ -130,6 +130,9 @@ public class FelicaDialog extends Dialog implements View.OnClickListener {
 					if( nowPushUrl.equals(MARKET_URL) ){
 						dialog = createPleaseNextInviteDialog();
 					}
+					else{
+						dialog = createPleaseAccessDialog();
+					}
 					felicaAlertDialog.dismiss();
 					if( dialog != null ){
 						dialog.show();
@@ -149,7 +152,9 @@ public class FelicaDialog extends Dialog implements View.OnClickListener {
 
 		public FelicaDialog createPleaseNextInviteDialog(){
 			final FelicaDialog felicaAlertDialog = new FelicaDialog(activity);
-			felicaAlertDialog.setText1(R.string.felica_dialog_install_done_text);
+			felicaAlertDialog.setText1(R.string.felica_dialog_install_done_text1);
+			felicaAlertDialog.setText2(R.string.felica_dialog_install_done_text2);
+			felicaAlertDialog.setText2Gravity(Gravity.LEFT);
 			felicaAlertDialog.setImage1Resource(R.drawable.spacedog);
 			felicaAlertDialog.setPositiveButton(R.string.felica_dialog_install_done_button, new View.OnClickListener() {
 				@Override
@@ -163,7 +168,29 @@ public class FelicaDialog extends Dialog implements View.OnClickListener {
 			});
 			return felicaAlertDialog;
 		}
-		
+
+		public FelicaDialog createPleaseAccessDialog(){
+			final FelicaDialog felicaAlertDialog = new FelicaDialog(activity);
+			felicaAlertDialog.setText1(R.string.felica_dialog_please_access_text1);
+			felicaAlertDialog.setText2(R.string.felica_dialog_please_access_text2);
+			felicaAlertDialog.setText2Gravity(Gravity.LEFT);
+			felicaAlertDialog.setImage1Resource(R.drawable.spacedog);
+			felicaAlertDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					felicaAlertDialog.dismiss();
+				}
+			});
+			felicaAlertDialog.setNegativeButton(R.string.retry, new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					FelicaDialog dialog = createPushDialog();
+					felicaAlertDialog.dismiss();
+					dialog.show();
+				}
+			});
+			return felicaAlertDialog;
+		}		
 	}
 	
 	public FelicaDialog(Context context) {
