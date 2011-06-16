@@ -14,7 +14,6 @@ import jp.colopl.dialog.ImagePickerDialogCallback;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.notification.NotificationService;
 import jp.colopl.util.Crypto;
-import jp.colopl.util.Exif;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
@@ -1068,21 +1067,7 @@ public class StartActivity extends ColoplActivity implements
 				}
 				
 				// replace this with reflection method when ready
-				ExifInterface exif = new ExifInterface(photo.getAbsolutePath());
-				final int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED);
-
-				int degrees = 0;
-				switch(orientation) {
-				case ExifInterface.ORIENTATION_ROTATE_90:
-					degrees = 90;
-					break;
-				case ExifInterface.ORIENTATION_ROTATE_180:
-					degrees = 180;
-					break;
-				case ExifInterface.ORIENTATION_ROTATE_270:
-					degrees = 270;
-					break;
-				}
+				final int degrees = ImageUtil.getExifRotationDegrees(photo.getAbsolutePath());
 				Matrix mat = new Matrix();
 		        mat.postRotate(degrees);
 		        

@@ -5,6 +5,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
 import android.app.Activity;
@@ -203,17 +204,17 @@ public class ImageUtil {
 		int degrees = 0;
 		try {
 			Class<?> clazz = (Class<?>) Class.forName("android.media.ExifInterface");
-			if (clazz.isInstance(filename)) {
-				Method getAttributeIntMethod = clazz.getMethod("getAttributeInt", int.class, int.class);
-				final String TAG_ORIENTATION = (String) clazz.getDeclaredField("TAG_ORIENTATION").get(String.class);
-				final int ORIENTATION_ROTATE_90 = (Integer) clazz.getDeclaredField("ORIENTATION_ROTATE_90").get(int.class);
-				final int ORIENTATION_ROTATE_180 = (Integer) clazz.getDeclaredField("ORIENTATION_ROTATE_180").get(int.class);
-				final int ORIENTATION_ROTATE_270 = (Integer) clazz.getDeclaredField("ORIENTATION_ROTATE_270").get(int.class);
-				final int ORIENTATION_UNDEFINED = (Integer) clazz.getDeclaredField("ORIENTATION_UNDEFINED").get(int.class);
+			Constructor<?> exifIFConstructor = clazz.getConstructor(new Class[]{ String.class } );
+			Object exifIFInstance = exifIFConstructor.newInstance(filename);
+			Method getAttributeIntMethod = clazz.getMethod("getAttributeInt", new Class[]{ String.class, int.class});
+			
+			final String TAG_ORIENTATION = (String) clazz.getDeclaredField("TAG_ORIENTATION").get(String.class);
+			final int ORIENTATION_ROTATE_90 = (Integer) clazz.getDeclaredField("ORIENTATION_ROTATE_90").get(int.class);
+			final int ORIENTATION_ROTATE_180 = (Integer) clazz.getDeclaredField("ORIENTATION_ROTATE_180").get(int.class);
+			final int ORIENTATION_ROTATE_270 = (Integer) clazz.getDeclaredField("ORIENTATION_ROTATE_270").get(int.class);
+			final int ORIENTATION_UNDEFINED = (Integer) clazz.getDeclaredField("ORIENTATION_UNDEFINED").get(int.class);
 
-				int orientation = (Integer) getAttributeIntMethod.invoke(
-						ExifInterface.TAG_ORIENTATION,
-						ORIENTATION_UNDEFINED);
+				int orientation = (Integer) getAttributeIntMethod.invoke( exifIFInstance, new Object[]{ TAG_ORIENTATION, new Integer(ORIENTATION_UNDEFINED) } );
 
 				if (orientation == ORIENTATION_ROTATE_90)
 					degrees = 90;
@@ -221,7 +222,6 @@ public class ImageUtil {
 					degrees = 180;
 				else if (orientation == ORIENTATION_ROTATE_270)
 					degrees = 270;
-			}
 		} catch (Exception e) {
 
 		}
