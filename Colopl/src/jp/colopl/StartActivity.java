@@ -1020,103 +1020,81 @@ public class StartActivity extends ColoplActivity implements
 
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
+						
+			File photo = ImageUtil.getTempFile(this.getApplicationContext());								
+			
+			Bitmap input = null;				
+			input = BitmapFactory.decodeFile(photo.getAbsolutePath());
+			if (input == null) {
+				showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
+				return;
+			}
+			
+			int originalWidth = input.getWidth();
+			int originalHeight = input.getHeight();
+							
+			Bitmap resizedImage = null;
+			if (originalWidth > ImageUtil.ThumbnailMaxEdge && originalHeight > ImageUtil.ThumbnailMaxEdge) { 
+				resizedImage = ImageUtil.resizeBitmapByEdge(input, ImageUtil.ScaleDownSize);
+				input.recycle();
+			} else {
+				resizedImage = input;
+			}
+			
+			int newWidth = resizedImage.getWidth();
+			int newHeight = resizedImage.getHeight();
+			int cropAmount = ImageUtil.ScaleDownSize - ImageUtil.ThumbnailMaxEdge;
+			int startX, startY;
+			if (newWidth > newHeight) {
+				startX = cropAmount / 2;
+				startY = 0;
+			} else {
+				startX = 0;
+				startY = cropAmount / 2;
+			}
+			
+			// 端を確認するため
+			int squareEdge = Math.min(Math.min(newWidth, newHeight), ImageUtil.ThumbnailMaxEdge);
+			if (startX + squareEdge > resizedImage.getWidth()) {
+				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+				return;
+			} else if (startY + squareEdge > resizedImage.getHeight()) {
+				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+				return;
+			}				
+			Bitmap squareImage = Bitmap.createBitmap(resizedImage, startX, startY, squareEdge, squareEdge);
+			resizedImage.recycle();
+			
+			// replace this with reflection method when ready
+			final int degrees = ImageUtil.getExifRotationDegrees(photo.getAbsolutePath());
+			Matrix mat = new Matrix();
+	        mat.postRotate(degrees);
+	        
+	        Bitmap rotatedImage = null;
+	        if (degrees > 0) {
+	        	rotatedImage = Bitmap.createBitmap(squareImage, 0, 0, squareImage.getWidth(), squareImage.getHeight(), mat, true);
+	        	squareImage.recycle();
+	        } else {
+	        	rotatedImage = squareImage;
+	        }
+			
 			FileOutputStream out = null;
 			try {
-								
-				File photo = ImageUtil.getTempFile(this.getApplicationContext());								
-				
-				Bitmap input = null;				
-				input = BitmapFactory.decodeFile(photo.getAbsolutePath());
-				if (input == null) {
-					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
-					return;
-				}
-				
-				int originalWidth = input.getWidth();
-				int originalHeight = input.getHeight();
-				
-				boolean resize = true;
-				if (originalWidth <= ImageUtil.ThumbnailMaxEdge || originalHeight <= ImageUtil.ThumbnailMaxEdge) {
-					resize = false;
-				}
-				
-				Bitmap resizedImage = null;
-				if (resize) { 
-					resizedImage = ImageUtil.resizeBitmapByEdge(input, ImageUtil.ScaleDownSize);
-					input.recycle();
-				}
-				else {
-					resizedImage = input;
-				}
-
-				if (resizedImage == null) {
-					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
-					return;
-				}
-					
-				
-				int newWidth = resizedImage.getWidth();
-				int newHeight = resizedImage.getHeight();
-				int cropAmount = ImageUtil.ScaleDownSize - ImageUtil.ThumbnailMaxEdge;
-				int startX, startY;
-				if (newWidth > newHeight) {
-					startX = cropAmount / 2;
-					startY = 0;
-				}
-				else {
-					startX = 0;
-					startY = cropAmount / 2;
-				}
-				
-				// 端を確認するため
-				int squareEdge = Math.min(Math.min(newWidth, newHeight), ImageUtil.ThumbnailMaxEdge);
-				if (startX + squareEdge > resizedImage.getWidth()) {
-					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
-					return;
-				} else if (startY + squareEdge > resizedImage.getHeight()) {
-					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
-					return;
-				}				
-				Bitmap squareImage = Bitmap.createBitmap(resizedImage, startX, startY, squareEdge, squareEdge);
-				resizedImage.recycle();
-				if (squareImage == null) {
-					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
-					return;
-				}
-				
-				// replace this with reflection method when ready
-				final int degrees = ImageUtil.getExifRotationDegrees(photo.getAbsolutePath());
-				Matrix mat = new Matrix();
-		        mat.postRotate(degrees);
-		        
-		        Bitmap rotatedImage = null;
-		        if (degrees > 0) {
-		        	rotatedImage = Bitmap.createBitmap(squareImage, 0, 0, squareImage.getWidth(), squareImage.getHeight(), mat, true);
-		        	squareImage.recycle();
-		        }
-		        else {
-		        	rotatedImage = squareImage;
-		        }
-		        
-				if (rotatedImage == null) {
-					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
-					return;
-				}		        	
-				
 				File tempFile = ImageUtil.getTempFile(this.getApplicationContext());	
 				out = new FileOutputStream(tempFile);
-				
-				boolean saved = rotatedImage.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
-				rotatedImage.recycle();
-				if (!saved) {
-					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
-					return;
-				}
 			} catch (IOException e) {
 				//
 			} finally {
 				if (out != null) try { out.close(); } catch (IOException e) {}
 			}
+			
+			boolean saved = rotatedImage.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
+			rotatedImage.recycle();
+			if (!saved) {
+				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+				return;
+			}
+
 			if (out == null) {
 				showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
 				return;
