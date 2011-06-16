@@ -22,14 +22,27 @@
 			android:textColor="#696969"
 			android:paddingLeft="10dip" />
 	</LinearLayout>
-	<TextView
-		android:id="@+id/fedAt"
+	<LinearLayout
+		android:orientation="horizontal"
 		android:layout_width="fill_parent"
-		android:layout_height="wrap_content"
-		android:paddingRight="10dip"
-		android:gravity="right" />
-	<TextView
-		android:id="@+id/notification_url"
-		android:layout_width="0dip"
-		android:layout_height="0dip" />
+		android:layout_height="fill_parent">
+		<TextView
+			android:layout_weight="1"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content" />
+		<ImageView
+			android:id="@+id/icon"
+			android:layout_width="20dip"
+			android:layout_height="20dip" />
+		<TextView
+			android:id="@+id/fedAt"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:paddingRight="10dip"
+			android:paddingLeft="10dip" />
+		<TextView
+			android:id="@+id/notification_url"
+			android:layout_width="0dip"
+			android:layout_height="0dip" />
+	</LinearLayout>
 </LinearLayout>

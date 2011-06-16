@@ -214,6 +214,16 @@ public class StartActivity extends ColoplActivity implements
 
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
+		public void setTitle(final String title) {
+            handler.post(new Runnable() {
+                @Override
+                public void run() {
+                    titleView.setText(title);
+                }
+            });
+		}
+		
+		@SuppressWarnings("unused")
 		public void enableMenuButton(String defined) {
 			final boolean existsToggleMenu = Boolean.valueOf(defined);
 			// Menu Button
@@ -427,6 +437,7 @@ public class StartActivity extends ColoplActivity implements
 			if (Config.debuggable) {
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
+			view.loadUrl("javascript:android.setTitle(document.title)");
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			stopDogProgress();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
@@ -609,7 +620,7 @@ public class StartActivity extends ColoplActivity implements
 		
 		startService(new Intent(this, NotificationService.class));
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
-		registerReceiver(receiver, filter);
+		//registerReceiver(receiver, filter);
 	}
 
 	@Override
@@ -671,7 +682,7 @@ public class StartActivity extends ColoplActivity implements
 		super.onDestroy();
 		webView.clearCache(true);
 		handler.removeCallbacksAndMessages(null);
-		unregisterReceiver(receiver);
+		//unregisterReceiver(receiver);
 		stopLocationMeasurement();
 		cancelAsyncTasks();
 		webView.destroy();
@@ -990,13 +1001,14 @@ public class StartActivity extends ColoplActivity implements
 			Bitmap bitmap = (Bitmap) data.getExtras().get("data");
 			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
 			bitmap.recycle();
-			out.close();
 			if (!compressed) {
 				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
 				return;
 			}
 		} catch (IOException e) {
 			//
+		} finally {
+			if (out != null) try { out.close(); } catch (IOException e) {}
 		}
 		if (out == null) {
 			showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
@@ -1096,13 +1108,14 @@ public class StartActivity extends ColoplActivity implements
 				
 				boolean saved = rotatedImage.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
 				rotatedImage.recycle();
-				out.close();
 				if (!saved) {
 					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
 					return;
 				}
 			} catch (IOException e) {
 				//
+			} finally {
+				if (out != null) try { out.close(); } catch (IOException e) {}
 			}
 			if (out == null) {
 				showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
@@ -1405,7 +1418,7 @@ public class StartActivity extends ColoplActivity implements
 			forwardButton.setEnabled(webView.canGoForward());
 			webView.clearFocus();
 			if (state == AppState.LOADED) {
-				titleView.setEnabled(getConfig().getSession().getSid() != null);
+				//titleView.setEnabled(getConfig().getSession().getSid() != null);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
 			break;
