@@ -107,9 +107,9 @@
 	<string name="felica_dialog_sorry_only_felica">申しわけありません</string>
 	<string name="felica_dialog_sorry_only_felica2">おサイフケータイを使った友達招待機能は、おふたりともにおサイフケータイ対応のAndroid端末が必要です。</string>
 	<string name="felica_dialog_app_installed">お友達のケータイに\nアプリは入っていますか?</string>
-	<string name="felica_dialog_put_and_push">FeliCaマークを重ねあわせて\n送信ボタンを押してください。</string>
-	<string name="felica_dialog_push_invite">お友達に招待URLを\n送信します。</string>
-	<string name="felica_dialog_push_market">お友達にアプリの\nダウンロードURLを\n送信します。</string>
+	<string name="felica_dialog_put_and_push">FeliCaマークを重ねあわせて下のボタンを押してください。</string>
+	<string name="felica_dialog_push_invite">お友達に\n招待URLを送信します</string>
+	<string name="felica_dialog_push_market">お友達にアプリの\nダウンロードURLを\n送信します</string>
 	<string name="felica_dialog_push_confirm_send">お友達に届きましたか？</string>
 	<string name="felica_dialog_push_send">友達招待URLを送る</string>
 	<string name="felica_dialog_push_send_complete">送信できた</string>

@@ -5,6 +5,7 @@ import jp.colopl.StartActivity;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -90,6 +91,7 @@ public class FelicaDialog extends Dialog implements View.OnClickListener {
 			final FelicaDialog felicaAlertDialog = new FelicaDialog(activity);
 			felicaAlertDialog.setText1(R.string.felica_dialog_sorry_only_felica);
 			felicaAlertDialog.setText2(R.string.felica_dialog_sorry_only_felica2);
+			felicaAlertDialog.setText2Gravity(Gravity.LEFT);
 			felicaAlertDialog.setImage1Resource(R.drawable.error_dog);
 			felicaAlertDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
 				@Override
@@ -104,6 +106,7 @@ public class FelicaDialog extends Dialog implements View.OnClickListener {
 			final FelicaDialog felicaAlertDialog = new FelicaDialog(activity);
 			felicaAlertDialog.setText1(textWhenPush);
 			felicaAlertDialog.setText2(activity.getString(R.string.felica_dialog_put_and_push));
+			felicaAlertDialog.setText2Gravity(Gravity.LEFT);
 			felicaAlertDialog.setImage1Resource(R.drawable.icon_phone);
 			felicaAlertDialog.setPositiveButton(R.string.felica_dialog_push_send, new View.OnClickListener() {
 				@Override
@@ -181,6 +184,10 @@ public class FelicaDialog extends Dialog implements View.OnClickListener {
 		image1View.setVisibility(View.GONE);
 		image2View.setVisibility(View.GONE);
 		closeButton.setOnClickListener(this);
+	}
+
+	public void setText2Gravity(int gravity) {
+		text2View.setGravity(gravity);
 	}
 
 	@Override
