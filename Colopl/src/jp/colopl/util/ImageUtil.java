@@ -30,6 +30,7 @@ public class ImageUtil {
 	private static final String TemporaryImageFilename = "image.jpeg";
 	public static final int ScaleDownSize = 640;
 	public static final int ThumbnailMaxEdge = 480;
+	public static final int CropMaxEdge = 320;
 	public static final int OutputQuality = 90;
 	
 	public static void saveDataToExternalContent(Context context, byte[] data, String name)

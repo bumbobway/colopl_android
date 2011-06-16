@@ -1036,7 +1036,7 @@ public class StartActivity extends ColoplActivity implements
 				int originalHeight = input.getHeight();
 				
 				boolean resize = true;
-				if (originalWidth < ImageUtil.ThumbnailMaxEdge && originalHeight < ImageUtil.ThumbnailMaxEdge) {
+				if (originalWidth <= ImageUtil.ThumbnailMaxEdge || originalHeight <= ImageUtil.ThumbnailMaxEdge) {
 					resize = false;
 				}
 				
