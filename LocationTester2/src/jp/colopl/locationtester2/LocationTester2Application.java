@@ -25,7 +25,9 @@ public class LocationTester2Application extends Application implements LocationL
 	
 	private static final String TAG = "LocationTester2Application";
 	public static final String PROVIDER_PE = "PLACE_ENGINE";
+	public static final String PROVIDER_CDMACELL = "CdmaCellLocation";
 	public static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
+	
 	private LocationManager locationManager;
 	private WakeLock wakelock;
 	private List<Location> locations = new ArrayList<Location>();

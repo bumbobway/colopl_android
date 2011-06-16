@@ -60,6 +60,7 @@ public class LogActivity extends MapActivity {
 		Drawable pin = getResources().getDrawable(R.drawable.pin);
 		Drawable pin_cyan = getResources().getDrawable(R.drawable.pin_cyan);
 		Drawable pin_green = getResources().getDrawable(R.drawable.pin_green);
+		Drawable pin_yellow = getResources().getDrawable(R.drawable.pin_yellow);
 		PinItemizedOverlay overlay_gps = new PinItemizedOverlay(pin_green) {
 			@Override
 			protected boolean onTap(int index) {
@@ -96,12 +97,24 @@ public class LogActivity extends MapActivity {
 				return super.onTap(index);
 			}
 		};
-
+		PinItemizedOverlay overlay_cdmacelllocation = new PinItemizedOverlay(pin_yellow) {
+			@Override
+			protected boolean onTap(int index) {
+				OverlayItem item = (OverlayItem)getItem(index);
+				TextView title = (TextView)findViewById(R.id.text_location_title);
+				title.setText(item.getTitle());
+				TextView snippet = (TextView)findViewById(R.id.text_location_snippet);
+				snippet.setText(item.getSnippet());
+				map.getController().setCenter(item.getPoint());
+				return super.onTap(index);
+			}
+		};
 		for (Location location : locations) {
 			GeoPoint point = new GeoPoint((int)(location.getLatitude() * 1E6),  (int)(location.getLongitude() * 1E6));
 			String provider = location.getProvider();
 			PinItemizedOverlay overlay = provider.equals( LocationManager.GPS_PROVIDER) ? overlay_gps
 	    									: provider.equals( "PLACE_ENGINE") ? overlay_placeengine 
+	    									: provider.equals(LocationTester2Application.PROVIDER_CDMACELL) ? overlay_cdmacelllocation
 	    									: overlay_network;  
 			overlay.addPin(point,
 					"位置情報:" + new Date(location.getTime()).toLocaleString(),
