@@ -979,13 +979,14 @@ public class StartActivity extends ColoplActivity implements
 			out = new FileOutputStream(croppedImagePath);
 			Bitmap bitmap = (Bitmap) data.getExtras().get("data");
 			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
-			out.close();
 			if (!compressed) {
 				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
 				return;
 			}
 		} catch (IOException e) {
 			//
+		} finally {
+			if (out != null) try { out.close(); } catch (IOException e) {}
 		}
 		if (out == null) {
 			showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
@@ -1009,20 +1010,20 @@ public class StartActivity extends ColoplActivity implements
 				}
 				
 				Bitmap resizedBitmap = ImageUtil.resizeBitmapByEdge(bitmap, 160);
-
 				if (resizedBitmap == null) {
 					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
 					return;
 				}
 				
 				boolean compressed = resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
-				out.close();
 				if (!compressed) {
 					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
 					return;
 				}
 			} catch (IOException e) {
 				//
+			} finally {
+				if (out != null) try { out.close(); } catch (IOException e) {}
 			}
 			if (out == null) {
 				showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);

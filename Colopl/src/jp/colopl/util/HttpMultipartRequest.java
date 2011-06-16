@@ -74,12 +74,8 @@ public class HttpMultipartRequest {
 		} catch (IOException e) {
 			e.printStackTrace();
 		} finally {
-			try {
-				bo.close();
-				if (fis != null) fis.close();
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
+			try { bo.close(); } catch (IOException e) {}
+			if (fis != null) try { fis.close(); } catch (IOException e) {}
 		}
 		return bo.toByteArray();
 	}
