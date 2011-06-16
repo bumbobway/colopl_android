@@ -141,13 +141,18 @@ public class ImageUtil {
 		
 		int width = bm.getWidth();
 		int height = bm.getHeight();
-				
+		
+		// 端を確認するため
 		if (width == 0 || height == 0) {
 			return bm;
 		}
 		
 		if (width <= maxEdge && height <= maxEdge) {
 			return bm;
+		}
+		
+		if (maxEdge > bm.getWidth() || maxEdge > bm.getHeight()) {
+			return null;
 		}
 		
 		int newWidth = 0;
@@ -166,7 +171,7 @@ public class ImageUtil {
 
 		Matrix matrix = new Matrix();
 		matrix.postScale(scaleWidth, scaleHeight);
-
+		
 		return Bitmap.createBitmap(bm, 0, 0, width, height, matrix, false);
 	}
 	

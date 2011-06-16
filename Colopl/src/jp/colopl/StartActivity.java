@@ -990,6 +990,7 @@ public class StartActivity extends ColoplActivity implements
 			out = new FileOutputStream(croppedImagePath);
 			Bitmap bitmap = (Bitmap) data.getExtras().get("data");
 			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
+			bitmap.recycle();
 			out.close();
 			if (!compressed) {
 				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
@@ -1012,15 +1013,9 @@ public class StartActivity extends ColoplActivity implements
 			try {
 								
 				File photo = ImageUtil.getTempFile(this.getApplicationContext());								
-				/// currently crashing on second read. Is file input stream closed after transfer?
 				
 				Bitmap input = null;				
-				// use try / catch to prevent crash on decodeFile
-				try {
-					input = BitmapFactory.decodeFile(photo.getAbsolutePath());
-				} catch (Exception e) {
-					// do nothing, input will be null;
-				}
+				input = BitmapFactory.decodeFile(photo.getAbsolutePath());
 				if (input == null) {
 					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
 					return;
@@ -1034,16 +1029,23 @@ public class StartActivity extends ColoplActivity implements
 					resize = false;
 				}
 				
+				Bitmap resizedImage = null;
 				if (resize) { 
-					input = ImageUtil.resizeBitmapByEdge(input, ImageUtil.ScaleDownSize);
-					if (input == null) {
-						showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
-						return;
-					}
+					resizedImage = ImageUtil.resizeBitmapByEdge(input, ImageUtil.ScaleDownSize);
+					input.recycle();
 				}
+				else {
+					resizedImage = input;
+				}
+
+				if (resizedImage == null) {
+					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+					return;
+				}
+					
 				
-				int newWidth = input.getWidth();
-				int newHeight = input.getHeight();
+				int newWidth = resizedImage.getWidth();
+				int newHeight = resizedImage.getHeight();
 				int cropAmount = ImageUtil.ScaleDownSize - ImageUtil.ThumbnailMaxEdge;
 				int startX, startY;
 				if (newWidth > newHeight) {
@@ -1055,14 +1057,18 @@ public class StartActivity extends ColoplActivity implements
 					startY = cropAmount / 2;
 				}
 				
+				// 端を確認するため
 				int squareEdge = Math.min(Math.min(newWidth, newHeight), ImageUtil.ThumbnailMaxEdge);
-				// use try / catch to prevent crash on createBitmap
-				try  {
-					input = Bitmap.createBitmap(input, startX, startY, squareEdge, squareEdge);
-				} catch (Exception e) {
-					// do nothing, input will be null
-				}
-				if (input == null) {
+				if (startX + squareEdge > resizedImage.getWidth()) {
+					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+					return;
+				} else if (startY + squareEdge > resizedImage.getHeight()) {
+					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+					return;
+				}				
+				Bitmap squareImage = Bitmap.createBitmap(resizedImage, startX, startY, squareEdge, squareEdge);
+				resizedImage.recycle();
+				if (squareImage == null) {
 					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
 					return;
 				}
@@ -1086,33 +1092,27 @@ public class StartActivity extends ColoplActivity implements
 				Matrix mat = new Matrix();
 		        mat.postRotate(degrees);
 		        
-		        // use try / catch to prevent crash on createBitmap
-		        try { 
-		        	input = Bitmap.createBitmap(input, 0, 0, input.getWidth(), input.getHeight(), mat, true);
-		        } catch (Exception e) {
-		        	// do nothing, input will be null
+		        Bitmap rotatedImage = null;
+		        if (degrees > 0) {
+		        	rotatedImage = Bitmap.createBitmap(squareImage, 0, 0, squareImage.getWidth(), squareImage.getHeight(), mat, true);
+		        	squareImage.recycle();
 		        }
-				if (input == null) {
+		        else {
+		        	rotatedImage = squareImage;
+		        }
+		        
+				if (rotatedImage == null) {
 					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
 					return;
-				}
+				}		        	
 				
 				File tempFile = ImageUtil.getTempFile(this.getApplicationContext());	
 				out = new FileOutputStream(tempFile);
 				
-				boolean compressed = false;
-				// use try / catch to prevent crash on createBitmap
-				try {
-					compressed = input.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
-				}
-				catch (Exception e) {
-					// do nothing, compressed will 
-				} 
-				input.recycle();
-				
-				
+				boolean saved = rotatedImage.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
+				rotatedImage.recycle();
 				out.close();
-				if (!compressed) {
+				if (!saved) {
 					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
 					return;
 				}
