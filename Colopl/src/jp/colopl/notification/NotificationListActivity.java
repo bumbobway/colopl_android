@@ -3,15 +3,16 @@ package jp.colopl.notification;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.colopl.R;
+import jp.colopl.config.Config;
+import jp.colopl.util.HTTP;
+import jp.colopl.view.ImageButton;
+
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import jp.colopl.R;
-import jp.colopl.config.Config;
-import jp.colopl.util.HTTP;
-import jp.colopl.view.ImageButton;
 import android.app.ListActivity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -21,7 +22,6 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
-import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
