@@ -130,8 +130,6 @@ public class StartActivity extends ColoplActivity implements
 		APPS_VISIBLE
 	}
 	
-	private ColoplPhoneStateListener phoneStateListener;
-
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
 

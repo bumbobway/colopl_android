@@ -11,6 +11,8 @@ import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.Feature;
 import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
+import jp.colopl.libs.ColoplCellLocationListener;
+import jp.colopl.libs.ColoplCellLocationListenerCallback;
 import jp.colopl.overlay.PinItemizedOverlay;
 import jp.colopl.util.LocationUtil;
 
@@ -46,7 +48,7 @@ import com.google.android.maps.MapController;
 import com.google.android.maps.MapView;
 import com.google.android.maps.MyLocationOverlay;
 
-public class LocationConfirmActivity extends MapActivity implements OnClickListener, DoCoMoAsyncTaskDelegate {
+public class LocationConfirmActivity extends MapActivity implements OnClickListener, DoCoMoAsyncTaskDelegate, ColoplCellLocationListenerCallback {
 
 	static final String EXTRAS_KEY_LOCATION = "location";
 	static final int DEFAULT_MAP_ZOOM_LEVEL = 18;
@@ -92,6 +94,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private DoCoMoLocationInfo docomoLocationInfo = null;
 	private DoCoMoAsyncTask docomoAsyncTask = null;
 	private String urlForAuthorizeDoCoMoAPI = null;
+	
+	private ColoplCellLocationListener cellLocationListener = null;
 
 	protected Config getConfig() {
 		return config;
@@ -338,6 +342,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		
 		showLocationRegisterMessage();
 		
+		cellLocationListener = new ColoplCellLocationListener(this);
+		
 		isFirstOnStart = true;
 		
 	}
@@ -432,6 +438,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			if ( isFirstOnStart ){
 				isFirstOnStart = false;
 				registerLocationReceiver();
+				ColoplCellLocationListener.startListenCellLocationChange(this, cellLocationListener);
 			}
 			else if( locationToRegister == null ){
 				updateViewForNonLocation();
@@ -800,6 +807,17 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 					})
 				.create();
 			alert.show();
+	}
+
+	@Override
+	public void receiveSuccessCdmaCellLocation( ColoplCellLocationListener listener, Location location) {		
+		ColoplCellLocationListener.stopListenCellLocationChange(this, listener);
+		((ColoplApplication) getApplicationContext()).onLocationChanged(location); // LocationManager から位置が取れた時と同じ処理をする。
+	}
+
+	@Override
+	public void receiveFailedCdmaCellLocation( ColoplCellLocationListener listener) {
+		ColoplCellLocationListener.stopListenCellLocationChange(this, listener);
 	}
 
 }
