@@ -1,0 +1,25 @@
+#!/bin/sh
+#
+# An example hook script to verify what is about to be committed.
+# Called by "git commit" with no arguments.  The hook should
+# exit with non-zero status after issuing an appropriate message if
+# it wants to stop the commit.
+#
+# To enable this hook, rename this file to "pre-commit".
+
+REQUIRED="Google Inc.:Google APIs:4"
+CHECK_SCRIPT=./script/check_api_level.sh
+
+RESULT=`${CHECK_SCRIPT} "${REQUIRED}" ./Colopl`
+
+if [ $RESULT -ne 1 ]; then
+	echo "########################################################"
+	echo "Defined target in Colopl/default.properties is wrong!! "
+	echo "Required target is '${REQUIRED}' "
+	echo "########################################################"
+	STATUS=1
+else
+	STATUS=0
+fi
+
+exit ${STATUS}
