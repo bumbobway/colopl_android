@@ -10,6 +10,7 @@ import jp.colopl.config.Config;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
 import jp.colopl.notification.NotificationListActivity;
+import jp.colopl.notification.NotificationService;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
@@ -32,6 +33,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.graphics.Bitmap;
@@ -148,7 +150,6 @@ public class StartActivity extends ColoplActivity implements
 			titleView.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
 			titleView.setText(getString(R.string.notification_new));
 			titleView.setTextColor(Color.WHITE);
-			titleView.setTag(new Integer(count));
 			titleView.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
 		}
 	};
@@ -608,9 +609,9 @@ public class StartActivity extends ColoplActivity implements
 			}
 		});
 		
-		//startService(new Intent(this, NotificationService.class));
-		//IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
-		//registerReceiver(receiver, filter);
+		startService(new Intent(this, NotificationService.class));
+		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
+		registerReceiver(receiver, filter);
 	}
 
 	@Override
@@ -672,7 +673,7 @@ public class StartActivity extends ColoplActivity implements
 		super.onDestroy();
 		webView.clearCache(true);
 		handler.removeCallbacksAndMessages(null);
-		//unregisterReceiver(receiver);
+		unregisterReceiver(receiver);
 		stopLocationMeasurement();
 		cancelAsyncTasks();
 		webView.destroy();
@@ -746,12 +747,6 @@ public class StartActivity extends ColoplActivity implements
 			break;
 		case R.id.text_title:
 			Intent intent = new Intent(this, NotificationListActivity.class);
-			int count = 0;
-			if (titleView.getTag() != null) {
-				count = (Integer)titleView.getTag();
-				titleView.setTag(null);
-			} 
-			intent.putExtra("count", count);
 			startActivityForResult(intent, ColoplApplication.REQUEST_SHOW_NOTIFICATION);
 			clearTitleView();
 			break;
@@ -1408,7 +1403,7 @@ public class StartActivity extends ColoplActivity implements
 			forwardButton.setEnabled(webView.canGoForward());
 			webView.clearFocus();
 			if (state == AppState.LOADED) {
-				//titleView.setEnabled(getConfig().getSession().getSid() != null);
+				titleView.setEnabled(getConfig().getSession().getSid() != null);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
 			break;
@@ -1431,7 +1426,8 @@ public class StartActivity extends ColoplActivity implements
 	
 	private void clearTitleView() {
 		titleView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
-		titleView.setText(getString(R.string.notification_empty));
+		//titleView.setText(getString(R.string.notification_empty));
+		webView.loadUrl("javascript:android.setTitle(document.title)");
 		titleView.setTextColor(Color.LTGRAY);
 	}
 	
