@@ -618,8 +618,8 @@ public class StartActivity extends ColoplActivity implements
 			}
 		});
 		
-		startService(new Intent(this, NotificationService.class));
-		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
+		//startService(new Intent(this, NotificationService.class));
+		//IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		//registerReceiver(receiver, filter);
 	}
 
