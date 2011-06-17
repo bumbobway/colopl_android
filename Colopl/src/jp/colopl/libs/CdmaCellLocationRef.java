@@ -10,10 +10,12 @@ import android.util.Log;
 
 public class CdmaCellLocationRef{
 
+	private static final String TAG = "CdmaCellLocationRef";
+	
 	private static final String CDMA_CELL_LOCATION_CLASS_NAME = "android.telephony.cdma.CdmaCellLocation";
 	private static final String PSEUDO_NAME_AS_LOCATION_PROVIDER = "CdmaCellLocationProvider";
 	private static final float PSEUDO_ACCURACY = 350.0f;  // CdmaCellLocation は精度を持たないので便宜上精度を付ける必要がある
-	private static final int INVALID_LAT_LONG = Integer.MAX_VALUE;
+	private static final int INVALID_LAT_LON = Integer.MAX_VALUE; // described at Javadoc of CdmaCellLocation
 	
 	private CellLocation location;
 	
@@ -66,7 +68,7 @@ public class CdmaCellLocationRef{
 	}
 		
 	public int getBaseStationLatitude() {
-		int lat = INVALID_LAT_LONG;
+		int lat = INVALID_LAT_LON;
 		try {
 			lat = (Integer) getBaseStationLatitude.invoke(location, (Object[]) null);
 		} catch (NullPointerException e){
@@ -78,7 +80,7 @@ public class CdmaCellLocationRef{
 	}
 	
 	public int getBaseStationLongitude()  {
-		int lon = INVALID_LAT_LONG;
+		int lon = INVALID_LAT_LON;
 		try {
 			lon = (Integer) getBaseStationLongitude.invoke(location, (Object[]) null);
 		} catch (NullPointerException e){
@@ -92,8 +94,8 @@ public class CdmaCellLocationRef{
 	public Location getLocation(){
 		int latitude = getBaseStationLatitude();
 		int longitude = getBaseStationLongitude();
-		if( latitude == INVALID_LAT_LONG || longitude == INVALID_LAT_LONG ){
-			Log.i("ColoplPhoneStateListener", "Location is invalid. latitude = " + latitude + ", longitude = " + longitude);
+		if( latitude == INVALID_LAT_LON || longitude == INVALID_LAT_LON ){
+			Log.i(TAG, "Location is invalid. latitude = " + latitude + ", longitude = " + longitude);
 			return null;
 		}
 		/*
