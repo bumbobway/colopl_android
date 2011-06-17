@@ -52,19 +52,25 @@
 			android:src="@drawable/divider" 
 			android:layout_height="wrap_content" 
 			android:layout_width="wrap_content"/>
-		<jp.colopl.view.ImageButton
-			android:id="@+id/button_forward"
-			android:src="@drawable/forward" 
-			android:padding="8dip"
-			android:scaleType="centerInside"
-			android:layout_height="fill_parent" 
-			android:layout_width="48dip" 
-			android:layout_gravity="center_vertical|center_horizontal|center"
-			android:background="@drawable/navigationbar_button_background" />
-        <ImageView
-        	android:layout_width="wrap_content" 
-        	android:layout_height="wrap_content" 
-        	android:src="@drawable/divider"/>
+		<LinearLayout
+			android:id="@+id/forward_button_panel" 
+    		android:layout_height="wrap_content"
+    		android:layout_width="wrap_content"
+    		android:orientation="horizontal" >
+			<jp.colopl.view.ImageButton
+				android:id="@+id/button_forward"
+				android:src="@drawable/forward" 
+				android:padding="8dip"
+				android:scaleType="centerInside"
+				android:layout_height="fill_parent" 
+				android:layout_width="48dip" 
+				android:layout_gravity="center_vertical|center_horizontal|center"
+				android:background="@drawable/navigationbar_button_background" />
+			<ImageView
+        		android:layout_width="wrap_content" 
+        		android:layout_height="wrap_content" 
+        		android:src="@drawable/divider"/>
+		</LinearLayout>
         <TextView android:id="@+id/text_title"
         	android:layout_width="wrap_content" 
         	android:layout_height="fill_parent" 
@@ -75,7 +81,7 @@
         	android:cursorVisible="false" 
         	android:focusable="false" 
         	android:textStyle="bold"
-        	 />
+        	android:clickable="true" />
         <ImageView 
         	android:layout_width="wrap_content" 
         	android:layout_height="wrap_content" 

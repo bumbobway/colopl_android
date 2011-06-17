@@ -97,6 +97,7 @@ public class StartActivity extends ColoplActivity implements
 	private LinearLayout slideProgressView;
 	private ImageView dogProgressImageView;
 	private AnimationDrawable dogProgressAnimation;
+	private LinearLayout forwardButtonPanel;
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
@@ -150,6 +151,7 @@ public class StartActivity extends ColoplActivity implements
 			titleView.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
 			titleView.setText(getString(R.string.notification_new));
 			titleView.setTextColor(Color.WHITE);
+			forwardButtonPanel.setVisibility(View.GONE);
 			titleView.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
 		}
 	};
@@ -559,6 +561,7 @@ public class StartActivity extends ColoplActivity implements
 		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
 		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
 		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
+		forwardButtonPanel = (LinearLayout)findViewById(R.id.forward_button_panel);
 		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
@@ -1427,6 +1430,7 @@ public class StartActivity extends ColoplActivity implements
 	private void clearTitleView() {
 		titleView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
 		//titleView.setText(getString(R.string.notification_empty));
+		forwardButtonPanel.setVisibility(View.VISIBLE);
 		webView.loadUrl("javascript:android.setTitle(document.title)");
 		titleView.setTextColor(Color.LTGRAY);
 	}
