@@ -751,7 +751,6 @@ public class StartActivity extends ColoplActivity implements
 		case R.id.text_title:
 			Intent intent = new Intent(this, NotificationListActivity.class);
 			startActivityForResult(intent, ColoplApplication.REQUEST_SHOW_NOTIFICATION);
-			clearTitleView();
 			break;
 		default:
 			if (isAppPickerVisible()) {
@@ -948,6 +947,7 @@ public class StartActivity extends ColoplActivity implements
 		} else if( requestCode == ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM ){
 			onActivityResultShowLocaitonConfirm(requestCode, resultCode, data);
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_NOTIFICATION) {
+			clearTitleView();
 			if (resultCode == RESULT_OK) {
 				setAuthenticationCookies();
 				webView.loadUrl(data.getStringExtra("url"));
