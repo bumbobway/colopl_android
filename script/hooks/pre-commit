@@ -7,10 +7,15 @@
 #
 # To enable this hook, rename this file to "pre-commit".
 
+GREP=`which grep`
 REQUIRED="Google Inc.:Google APIs:4"
-CHECK_SCRIPT=./script/check_api_level.sh
+PRJROOT=./Colopl
 
-RESULT=`${CHECK_SCRIPT} "${REQUIRED}" ./Colopl`
+TARGET="^target=${REQUIRED}"
+
+RESULT=`${GREP} -c "${TARGET}" ${PRJROOT}/default.properties`
+echo ${GREP} -c "${TARGET}" ${PRJROOT}/default.properties
+echo ${RESULT}
 
 if [ $RESULT -ne 1 ]; then
 	echo "########################################################"
