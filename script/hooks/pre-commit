@@ -14,8 +14,6 @@ PRJROOT=./Colopl
 TARGET="^target=${REQUIRED}"
 
 RESULT=`${GREP} -c "${TARGET}" ${PRJROOT}/default.properties`
-echo ${GREP} -c "${TARGET}" ${PRJROOT}/default.properties
-echo ${RESULT}
 
 if [ $RESULT -ne 1 ]; then
 	echo "########################################################"
