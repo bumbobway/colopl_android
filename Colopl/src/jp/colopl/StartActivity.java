@@ -91,13 +91,14 @@ public class StartActivity extends ColoplActivity implements
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
 	private TextView titleView;
+	private View notificationBar;
+	private TextView notificationView;
 	private View errorView;
 	
 	private Animation fadeoutAnimation, fadeinAnimation;
 	private LinearLayout slideProgressView;
 	private ImageView dogProgressImageView;
 	private AnimationDrawable dogProgressAnimation;
-	private LinearLayout forwardButtonPanel;
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
@@ -138,7 +139,7 @@ public class StartActivity extends ColoplActivity implements
 		public void onReceive(Context context, Intent intent) {	
 			int count = intent.getIntExtra("count", 0);
 			if (count == 0) {
-				clearTitleView();
+				clearNotificationView();
 				return;
 			}
 			int id = 0;
@@ -148,11 +149,9 @@ public class StartActivity extends ColoplActivity implements
 				id = R.drawable.more;
 			}
 			Drawable d = getResources().getDrawable(id);
-			titleView.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
-			titleView.setText(getString(R.string.notification_new));
-			titleView.setTextColor(Color.WHITE);
-			forwardButtonPanel.setVisibility(View.GONE);
-			titleView.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
+			notificationView.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
+			notificationView.setTextColor(Color.WHITE);
+			//notificationView.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
 		}
 	};
 	
@@ -561,14 +560,17 @@ public class StartActivity extends ColoplActivity implements
 		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
 		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
 		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
-		forwardButtonPanel = (LinearLayout)findViewById(R.id.forward_button_panel);
 		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
 
 		titleView = (TextView) findViewById(R.id.text_title);
-		titleView.setOnClickListener(this);
+		
+		notificationView = (TextView)findViewById(R.id.text_notification);
+		
+		notificationBar = findViewById(R.id.notificationbar);
+		notificationBar.setOnClickListener(this);
 		
 		errorView = findViewById(R.id.panel_error);
 		
@@ -748,7 +750,7 @@ public class StartActivity extends ColoplActivity implements
 		case R.id.button_checkin:
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
 			break;
-		case R.id.text_title:
+		case R.id.notificationbar:
 			Intent intent = new Intent(this, NotificationListActivity.class);
 			startActivityForResult(intent, ColoplApplication.REQUEST_SHOW_NOTIFICATION);
 			break;
@@ -947,7 +949,7 @@ public class StartActivity extends ColoplActivity implements
 		} else if( requestCode == ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM ){
 			onActivityResultShowLocaitonConfirm(requestCode, resultCode, data);
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_NOTIFICATION) {
-			clearTitleView();
+			clearNotificationView();
 			if (resultCode == RESULT_OK) {
 				setAuthenticationCookies();
 				webView.loadUrl(data.getStringExtra("url"));
@@ -1227,10 +1229,9 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void showAppPicker(boolean show) {
-
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
-		if (layout != null)
-			layout.setVisibility(show ? View.VISIBLE : View.GONE);
+		layout.setVisibility(show ? View.VISIBLE : View.GONE);
+		notificationBar.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
 	
 	private void populateApps() {
@@ -1406,7 +1407,6 @@ public class StartActivity extends ColoplActivity implements
 			forwardButton.setEnabled(webView.canGoForward());
 			webView.clearFocus();
 			if (state == AppState.LOADED) {
-				titleView.setEnabled(getConfig().getSession().getSid() != null);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
 			break;
@@ -1427,12 +1427,9 @@ public class StartActivity extends ColoplActivity implements
 		return ((ColoplApplication) getApplication()).getLocations();
 	}
 	
-	private void clearTitleView() {
-		titleView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
-		//titleView.setText(getString(R.string.notification_empty));
-		forwardButtonPanel.setVisibility(View.VISIBLE);
-		webView.loadUrl("javascript:android.setTitle(document.title)");
-		titleView.setTextColor(Color.LTGRAY);
+	private void clearNotificationView() {
+		notificationView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
+		notificationView.setTextColor(Color.LTGRAY);
 	}
 	
 	private void startLocationMeasurement() {

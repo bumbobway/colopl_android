@@ -7,7 +7,8 @@
 	android:layout_width="fill_parent"
 	android:layout_height="fill_parent"
 	android:layout_gravity="right" 
-	android:background="@drawable/header_back">
+	android:background="#ffffff"
+	>
     <LinearLayout android:id="@+id/navigationbar" 
     	android:layout_height="48dip" 
     	android:orientation="horizontal" 
@@ -52,25 +53,19 @@
 			android:src="@drawable/divider" 
 			android:layout_height="wrap_content" 
 			android:layout_width="wrap_content"/>
-		<LinearLayout
-			android:id="@+id/forward_button_panel" 
-    		android:layout_height="wrap_content"
-    		android:layout_width="wrap_content"
-    		android:orientation="horizontal" >
-			<jp.colopl.view.ImageButton
-				android:id="@+id/button_forward"
-				android:src="@drawable/forward" 
-				android:padding="8dip"
-				android:scaleType="centerInside"
-				android:layout_height="fill_parent" 
-				android:layout_width="48dip" 
-				android:layout_gravity="center_vertical|center_horizontal|center"
-				android:background="@drawable/navigationbar_button_background" />
-			<ImageView
-        		android:layout_width="wrap_content" 
-        		android:layout_height="wrap_content" 
-        		android:src="@drawable/divider"/>
-		</LinearLayout>
+		<jp.colopl.view.ImageButton
+			android:id="@+id/button_forward"
+			android:src="@drawable/forward" 				
+			android:padding="8dip"
+			android:scaleType="centerInside"
+			android:layout_height="fill_parent" 
+			android:layout_width="48dip" 
+			android:layout_gravity="center_vertical|center_horizontal|center"
+			android:background="@drawable/navigationbar_button_background" />
+		<ImageView
+        	android:layout_width="wrap_content" 
+        	android:layout_height="wrap_content" 
+        	android:src="@drawable/divider"/>
         <TextView android:id="@+id/text_title"
         	android:layout_width="wrap_content" 
         	android:layout_height="fill_parent" 
@@ -95,6 +90,19 @@
         	android:layout_gravity="left|center_vertical|center_horizontal"
         	android:background="@drawable/navigationbar_button_background"/>
     </LinearLayout>
+    <FrameLayout android:id="@+id/notificationbar"
+    	android:gravity="center"
+    	android:layout_height="wrap_content"
+    	android:layout_width="fill_parent"
+    	android:background="@drawable/slideprogressbar"
+    	android:visibility="gone">
+	    <TextView android:id="@+id/text_notification"
+		 	android:layout_width="wrap_content"
+		 	android:layout_height="wrap_content"
+			android:text="お知らせ"
+		 	android:layout_gravity="center_horizontal"
+		 	android:textStyle="bold" />
+	</FrameLayout>
     <!-- layout_heightが0pxなのはAndroid1.6,2.1のクリックタッチイベントが効かないバグ回避のため -->
     <FrameLayout android:gravity="center"
     	android:layout_height="0px"
@@ -154,7 +162,6 @@
     		android:layout_height="wrap_content"
     		android:text="@string/reload"/>
    	</LinearLayout>
-	
 	<LinearLayout android:id="@+id/app_picker_root" 
     	android:layout_height="72dip" 
     	android:layout_width="fill_parent" 
@@ -175,6 +182,7 @@
 	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="48dip"
 		android:layout_width="fill_parent" 
+		android:background="@drawable/header_back"
 		android:visibility="gone">
 		<FrameLayout 
 			android:id="@+id/button_checkin_panel"
