@@ -36,7 +36,7 @@ public class NotificationService extends Service {
 	public void onStart(Intent intent, int startId) {
 		super.onStart(intent, startId);
 		config = new Config(this.getApplicationContext());
-		handler.postDelayed(task, DELAY_TIME);
+		handler.post(task);
 	}
 
 	@Override
