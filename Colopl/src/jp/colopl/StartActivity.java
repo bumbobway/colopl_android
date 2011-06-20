@@ -636,6 +636,7 @@ public class StartActivity extends ColoplActivity implements
 		super.onNewIntent(intent);
 		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
 		manager.cancel(R.string.app_name);
+		startActivityForResult(new Intent(this, NotificationListActivity.class), ColoplApplication.REQUEST_SHOW_NOTIFICATION);
 	}
 
 	@Override
@@ -674,6 +675,7 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
+		stopService(new Intent(this, NotificationService.class));
 		webView.clearCache(true);
 		handler.removeCallbacksAndMessages(null);
 		unregisterReceiver(receiver);
