@@ -97,34 +97,34 @@
     </LinearLayout>
     <!-- layout_heightが0pxなのはAndroid1.6,2.1のクリックタッチイベントが効かないバグ回避のため -->
     <FrameLayout android:gravity="center"
-    			android:layout_height="0px"
-    			android:layout_width="fill_parent"
-    			android:layout_weight="1">
+    	android:layout_height="0px"
+    	android:layout_width="fill_parent"
+    	android:layout_weight="1">
 		<WebView android:id="@+id/webview" 
 			android:layout_width="fill_parent"
 			android:layout_height="fill_parent"/>
 		<jp.colopl.view.LoadingPanel android:id="@+id/slideProgressView"
-				android:gravity="center"
-				android:layout_gravity="center_horizontal"
-				android:layout_height="wrap_content"
-				android:layout_width="fill_parent"
-				android:visibility="gone"
-				android:paddingTop="5dip"
-				android:paddingBottom="5dip">
-    					<ImageView android:id="@+id/dogProgressImage"
-    					android:layout_width="30dip"
-    					android:layout_height="30dip"/>
- 						<TextView android:id="@+id/slideProgressMessage"
- 								android:layout_width="wrap_content"
- 								android:layout_height="wrap_content"
- 								android:paddingLeft="10dip"
- 								android:text="@string/loading"
- 								android:textStyle="bold"
- 								android:textColor="#ffffff"
- 								android:shadowColor="#000000"
- 								android:shadowDx="3.0"
-    							android:shadowDy="5.0"
-    							android:shadowRadius="2.0"/>
+			android:gravity="center"
+			android:layout_gravity="center_horizontal"
+			android:layout_height="wrap_content"
+			android:layout_width="fill_parent"
+			android:visibility="gone"
+			android:paddingTop="5dip"
+			android:paddingBottom="5dip">
+    		<ImageView android:id="@+id/dogProgressImage"
+    			android:layout_width="30dip"
+    			android:layout_height="30dip"/>
+ 			<TextView android:id="@+id/slideProgressMessage"
+ 				android:layout_width="wrap_content"
+ 				android:layout_height="wrap_content"
+ 				android:paddingLeft="10dip"
+ 				android:text="@string/loading"
+ 				android:textStyle="bold"
+ 				android:textColor="#ffffff"
+ 				android:shadowColor="#000000"
+ 				android:shadowDx="3.0"
+    			android:shadowDy="5.0"
+    			android:shadowRadius="2.0"/>
 		</jp.colopl.view.LoadingPanel>
 	</FrameLayout>
 	<LinearLayout android:id="@+id/panel_error"
@@ -161,16 +161,16 @@
     	android:orientation="horizontal" 
     	android:background="@drawable/header_back"
 		android:visibility="gone">
-			<jp.colopl.view.ObservableHorizontalScrollView 
-				android:id="@+id/app_picker_hscroll"
-				android:layout_width="fill_parent"
-				android:layout_height="fill_parent" 
-				android:fillViewport="true" android:paddingLeft="10dip" android:paddingRight="10dip" android:fadingEdge="none">
-				<LinearLayout android:id="@+id/app_picker"
-					android:layout_height="fill_parent"
-					android:layout_width="fill_parent" 
-					android:orientation="horizontal"/>
-			</jp.colopl.view.ObservableHorizontalScrollView>
+		<jp.colopl.view.ObservableHorizontalScrollView 
+			android:id="@+id/app_picker_hscroll"
+			android:layout_width="fill_parent"
+			android:layout_height="fill_parent" 
+			android:fillViewport="true" android:paddingLeft="10dip" android:paddingRight="10dip" android:fadingEdge="none">
+			<LinearLayout android:id="@+id/app_picker"
+				android:layout_height="fill_parent"
+				android:layout_width="fill_parent" 
+				android:orientation="horizontal"/>
+		</jp.colopl.view.ObservableHorizontalScrollView>
 	</LinearLayout>
 	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="48dip"
