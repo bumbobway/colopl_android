@@ -92,7 +92,8 @@ public class StartActivity extends ColoplActivity implements
 	private ImageButton checkinButton;
 	private TextView titleView;
 	private View notificationBar;
-	private TextView notificationView;
+	private Button notificationButton;
+	private TextView notificationText;
 	private View errorView;
 	
 	private Animation fadeoutAnimation, fadeinAnimation;
@@ -149,8 +150,8 @@ public class StartActivity extends ColoplActivity implements
 				id = R.drawable.more;
 			}
 			Drawable d = getResources().getDrawable(id);
-			notificationView.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
-			notificationView.setTextColor(Color.WHITE);
+			notificationText.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
+			notificationText.setTextColor(Color.WHITE);
 			//notificationView.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
 		}
 	};
@@ -567,10 +568,10 @@ public class StartActivity extends ColoplActivity implements
 
 		titleView = (TextView) findViewById(R.id.text_title);
 		
-		notificationView = (TextView)findViewById(R.id.text_notification);
-		
+		notificationText = (TextView)findViewById(R.id.text_notification);
 		notificationBar = findViewById(R.id.notificationbar);
-		notificationBar.setOnClickListener(this);
+		notificationButton = (Button)findViewById(R.id.button_notification);
+		notificationButton.setOnClickListener(this);
 		
 		errorView = findViewById(R.id.panel_error);
 		
@@ -752,7 +753,7 @@ public class StartActivity extends ColoplActivity implements
 		case R.id.button_checkin:
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
 			break;
-		case R.id.notificationbar:
+		case R.id.button_notification:
 			Intent intent = new Intent(this, NotificationListActivity.class);
 			startActivityForResult(intent, ColoplApplication.REQUEST_SHOW_NOTIFICATION);
 			break;
@@ -1430,8 +1431,8 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	private void clearNotificationView() {
-		notificationView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
-		notificationView.setTextColor(Color.LTGRAY);
+		notificationText.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
+		notificationText.setTextColor(Color.LTGRAY);
 	}
 	
 	private void startLocationMeasurement() {
