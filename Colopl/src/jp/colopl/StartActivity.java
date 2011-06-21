@@ -28,8 +28,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.NotificationManager;
-import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -55,6 +55,7 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
 import android.view.animation.Animation;
@@ -92,9 +93,11 @@ public class StartActivity extends ColoplActivity implements
 	private TextView titleView;
 	private View errorView;
 	
+	//読込中のプログレスビュー用
 	private Animation fadeoutAnimation, fadeinAnimation;
-	private LinearLayout slideProgressView;
+	private LinearLayout dogProgressView;
 	private ImageView dogProgressImageView;
+	private TextView dogProgressMessage;
 	private AnimationDrawable dogProgressAnimation;
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
@@ -446,15 +449,18 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	private void startDogProgress() {
-		slideProgressView.setVisibility(View.VISIBLE);
-		slideProgressView.setAnimation(fadeinAnimation);//set animation
+		dogProgressView.setVisibility(View.VISIBLE);
+		dogProgressImageView.setVisibility(View.VISIBLE); //progressDialogを出したときはGONEになっているため
+		dogProgressMessage.setVisibility(View.VISIBLE);//progressDialogを出したときはGONEになっているため
+		dogProgressView.setAnimation(fadeinAnimation);//set animation
+		if(dogProgressAnimation.isRunning()) return;
 		dogProgressAnimation.start();
 	}
 	
 	private void stopDogProgress() {
-		slideProgressView.setAnimation(fadeoutAnimation);//set animation
+		dogProgressView.setAnimation(fadeoutAnimation);//set animation
 		dogProgressAnimation.stop();
-		slideProgressView.setVisibility(View.GONE);
+		dogProgressView.setVisibility(View.GONE);
 	}
 	
 	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
@@ -555,8 +561,9 @@ public class StartActivity extends ColoplActivity implements
 		menuButton.setOnClickListener(this);
 
 		//spacedog progress
-		slideProgressView = (LinearLayout) findViewById(R.id.slideProgressView);
+		dogProgressView = (LinearLayout) findViewById(R.id.progressView);
 		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
+		dogProgressMessage = (TextView) findViewById(R.id.progressMessage);
 		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
 		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
 		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
@@ -858,10 +865,8 @@ public class StartActivity extends ColoplActivity implements
 	private synchronized void sendLocations(boolean isAutoRegistered) {
 		// 位置情報のアップデート中止
 		stopLocationMeasurement();
-		progressDialog = new ProgressDialog(this);
-		progressDialog.setIndeterminate(true);
-		progressDialog.setMessage( getString( isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction));
-		progressDialog.show();
+		showProgressDialog(isAutoRegistered ? getString(R.string.sending_location_auto) : getString(R.string.sending_loaction));
+	    dogProgressView.setVisibility(View.VISIBLE);
 		ArrayList<Location> loc = new ArrayList<Location>();
 		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
 		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
@@ -886,7 +891,7 @@ public class StartActivity extends ColoplActivity implements
 				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 				postData.add(new BasicNameValuePair("location", locations));
 				final String response = HTTP.post(checkinUrl, postData, cookies);
-				progressDialog.dismiss();
+				dismissProgressDialog();
 				// ネットワークトラブル等
 				if (response == null) {
 					// UIスレッドで実行
@@ -911,7 +916,7 @@ public class StartActivity extends ColoplActivity implements
 														DialogInterface dialog,
 														int whichButton) {
 													sendLocations(false);
-													dialog.dismiss();
+													dismissProgressDialog();
 												}
 											})
 									.setNeutralButton(
@@ -932,7 +937,7 @@ public class StartActivity extends ColoplActivity implements
 				} else {
 					webView.loadDataWithBaseURL(getConfig().getBaseUrl(), response, "text/html", "UTF-8", null);
 				}
-				progressDialog.dismiss();
+				dismissProgressDialog();
 			}
 		}).start();
 	}
@@ -1054,6 +1059,8 @@ public class StartActivity extends ColoplActivity implements
 		}
 		String res = HTTP.postMultipart(getConfig().getUrlOfPhotoUpload(), postData, cookies, croppedImagePath);
 		if (res != null) {
+			showProgressDialog(getString(R.string.upload_profile_image));
+			dogProgressView.setVisibility(View.VISIBLE);
 			JSONObject json = null;
 			try {
 				json = new JSONObject(res);
@@ -1064,6 +1071,8 @@ public class StartActivity extends ColoplActivity implements
 				}
 			} catch (JSONException e) {
 			}
+			dismissProgressDialog();
+			dogProgressView.setVisibility(View.GONE);
 			webView.reload();					
 		} else {
 			showPhotoUploadErrorDialog(PhotoUploadError.UPLOAD_ERROR);
@@ -1396,6 +1405,44 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
+	@Override
+   	protected void showProgressDialog(String message) {
+	    dialog = new Dialog(this, R.style.Dialog);
+	    dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+	    dialog.setContentView(R.layout.custom_progress_dialog);
+	    //表示位置を上部に変更（読込中と同じ位置に）
+        WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+        
+        //Navigationbarの高さを取得
+		int navigationBarHeight = titleView.getHeight();
+		
+		//Toolbarの高さを取得
+		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
+		int toolbarHeight = layout.getHeight();
+		
+		//デバイス全体の高さを取得
+		LinearLayout appHeight = (LinearLayout) findViewById(R.id.panel_root);
+		int displayHeight = appHeight.getHeight();
+		
+		//webviewheightの高さを計算
+		int webViewHeight = displayHeight - (navigationBarHeight + toolbarHeight);
+		
+		//progressViewの高さを取得
+		LinearLayout dialogLayout = (LinearLayout) findViewById(R.id.progressView);
+		int progressViewHeight = dialogLayout.getHeight();
+		
+		params.y = - webViewHeight/2 + progressViewHeight/2;
+        
+        //message変更
+	    dialogMessage = (TextView) dialog.findViewById(R.id.progressDialogMessage);
+	    dialogMessage.setText(message);
+	    dialog.show();
+	    
+        //読込中用の犬と、メッセージを非表示に
+		dogProgressImageView.setVisibility(View.GONE);
+		dogProgressMessage.setVisibility(View.GONE);
+	}
+   	
 	private class RunnableToShowSPModeDialog implements Runnable, DialogInterface.OnClickListener{
 		private String authorizeUrl;
 		private CheckBox notShowAgain;
