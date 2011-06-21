@@ -198,6 +198,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		stopTimer();
 		Log.d("LocationConfirmActivity", "timer stop");
 		((ColoplApplication)getApplication()).stopLocationMeasurement(isReleaseWakeLock);
+		ColoplCellLocationListener.stopListenCellLocationChange(this, cellLocationListener);
 		unregisterLocationReceiver();
 	}
 	
