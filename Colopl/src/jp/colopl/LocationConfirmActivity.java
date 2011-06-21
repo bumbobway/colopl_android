@@ -11,6 +11,7 @@ import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.Feature;
 import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
+import jp.colopl.libs.CdmaCellLocationRef;
 import jp.colopl.libs.ColoplCellLocationListener;
 import jp.colopl.libs.ColoplCellLocationListenerCallback;
 import jp.colopl.overlay.PinItemizedOverlay;
@@ -553,13 +554,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			overlayPins = new PinItemizedOverlay(pin);
 			map.getOverlays().add(overlayPins);
 		}
-		int accuracy = 0;
-		if( location.hasAccuracy() ){
-			accuracy = Math.round(location.getAccuracy());
-			if( accuracy < PinItemizedOverlay.ACCURACY_THRESHOLD ){
-				accuracy = PinItemizedOverlay.ACCURACY_THRESHOLD;
-			}
-		}
+		int accuracy = LocationUtil.getAccuracyForPin(location);
 		overlayPins.add(point, "", "", accuracy);
 		map.getController().animateTo(point);
 		if (Config.debuggable) {

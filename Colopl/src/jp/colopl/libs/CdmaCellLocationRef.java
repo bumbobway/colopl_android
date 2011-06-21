@@ -13,8 +13,10 @@ public class CdmaCellLocationRef{
 	private static final String TAG = "CdmaCellLocationRef";
 	
 	private static final String CDMA_CELL_LOCATION_CLASS_NAME = "android.telephony.cdma.CdmaCellLocation";
-	private static final String PSEUDO_NAME_AS_LOCATION_PROVIDER = "CdmaCellLocationProvider";
-	private static final float PSEUDO_ACCURACY = 350.0f;  // CdmaCellLocation は精度を持たないので便宜上精度を付ける必要がある
+	public static final String PSEUDO_NAME_AS_LOCATION_PROVIDER = "CdmaCellLocationProvider";
+	private static final float PSEUDO_ACCURACY = 350.0f;  // CdmaCellLocation は精度を持たないので便宜上精度を付ける必要がある(位置登録はこの精度を使う)
+	public static final float PSEUDO_ACCURACY_FOR_PIN = 1500.0f;  // CdmaCellLocation は精度を持たないので便宜上精度を付ける必要がある(ピン表示はこの精度を使う)
+	                                                               // 基地局情報は精度が曖昧なのでピン表示する時は大きめの精度の円を描画してお客さんに違和感を与えないようにする
 	private static final int INVALID_LAT_LON = Integer.MAX_VALUE; // described at Javadoc of CdmaCellLocation
 	
 	private CellLocation location;
