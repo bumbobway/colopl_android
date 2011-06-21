@@ -55,6 +55,7 @@ public class LocationArrayAdapter extends ArrayAdapter<Location> {
 	    String provider = item.getProvider();
 	    text.setTextColor( provider.equals( LocationManager.GPS_PROVIDER) ? Color.GREEN
 	    					: provider.equals( LocationTester2Application.PROVIDER_PE ) ? Color.CYAN 
+	    					: provider.equals(LocationTester2Application.PROVIDER_CDMACELL ) ? Color.YELLOW
 	    					: PINK
 	    					);  
 	    

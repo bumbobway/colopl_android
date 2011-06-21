@@ -88,6 +88,21 @@
 	<string name="notification_new">お知らせあり</string>
 	<string name="notification_empty">お知らせなし</string>
 	<string name="notification_empty_list">お知らせはありません</string>
+	<string name="menu_screen_shot">写真を取る</string>
+
+	<string name="image_picker_dialog_title">画像を選ぶ</string>
+	<string name="image_picker_dialog_capture">画面のキャプチャ</string>
+	<string name="image_picker_dialog_folder">画像フォルダから</string>
+	<string name="image_picker_dialog_camera">カメラで撮影する</string>
+	
+	<string name="image_read_error_title">読み込みエラー</string>
+	<string name="image_resize_error_title">画像編集エラー</string>
+	<string name="image_upload_error_title">画像更新エラー</string>
+	
+	<string name="image_read_error_message">画像を読み込めませんでした。</string>
+	<string name="image_resize_error_message">画像の編集に失敗しました。</string>
+	<string name="image_upload_error_message">画像の更新処理が失敗しました。お手数ですがもう一度お願いします。</string>
+
 	<string name="notification_loading">お知らせ一覧を取得中です</string>
 
 	<string name="felica_dialog_title_connect_error">Felica 接続エラー</string>

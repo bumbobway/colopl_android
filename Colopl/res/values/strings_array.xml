@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+<string-array name="colopl_domain">
+	<item>^[^.]*\\.colopl\\.jp$</item>
+    <item>^stg\\.[^.]*\\.colopl\\.jp$</item>
+	<item>^colopl\\.jp$</item>
+</string-array>
+
+
+    
+</resources>

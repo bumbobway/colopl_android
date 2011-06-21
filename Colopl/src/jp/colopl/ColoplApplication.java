@@ -10,11 +10,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.graphics.Picture;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
@@ -31,6 +33,13 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
 	private static final String TAG = "ColoplApplication";
 	
+	public static final int REQUEST_SHOW_LOADING_SCREEN = 0;
+	public static final int REQUEST_SHOW_LOCATION_CONFIRM = 1;
+	public static final int REQUEST_CHOICE_IMAGE = 2;
+	public static final int REQUEST_CAMERA_CAPTURE = 3;
+	public static final int REQUEST_SCREEN_CAPTURE = 4;
+	public static final int REQUEST_SHOW_NOTIFICATION = 5;
+	
 	private LocationManager locationManager;
 	private WakeLock wakelock;
 	private List<Location> locations = new ArrayList<Location>();
@@ -38,6 +47,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private Config config;
 	private String urlOfShowSPModeDialog = null;
 	private String felicaKazasuID = null;
+	public Picture screenShot;
 	
 	public List<Location> getLocations() {
 		return locations;
@@ -245,5 +255,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			}
 		}
 		return encrypted;
+
+	public Uri imageUri;
+	public void setImageUri(Uri image) {
+		imageUri = image;
 	}
 }
