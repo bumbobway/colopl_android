@@ -46,7 +46,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -1491,12 +1490,33 @@ public class StartActivity extends ColoplActivity implements
 	    dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 	    dialog.setContentView(R.layout.custom_progress_dialog);
 	    //表示位置を上部に変更（読込中と同じ位置に）
-        WindowManager.LayoutParams params = dialog.getWindow().getAttributes(); 
-        params.y = -280;
+        WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+        
+        //Navigationbarの高さを取得
+		int navigationBarHeight = titleView.getHeight();
+		
+		//Toolbarの高さを取得
+		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
+		int toolbarHeight = layout.getHeight();
+		
+		//デバイス全体の高さを取得
+		LinearLayout appHeight = (LinearLayout) findViewById(R.id.panel_root);
+		int displayHeight = appHeight.getHeight();
+		
+		//webviewheightの高さを計算
+		int webViewHeight = displayHeight - (navigationBarHeight + toolbarHeight);
+		
+		//progressViewの高さを取得
+		LinearLayout dialogLayout = (LinearLayout) findViewById(R.id.progressView);
+		int progressViewHeight = dialogLayout.getHeight();
+		
+		params.y = - webViewHeight/2 + progressViewHeight/2;
+        
         //message変更
 	    dialogMessage = (TextView) dialog.findViewById(R.id.progressDialogMessage);
 	    dialogMessage.setText(message);
 	    dialog.show();
+	    
         //読込中用の犬と、メッセージを非表示に
 		dogProgressImageView.setVisibility(View.GONE);
 		dogProgressMessage.setVisibility(View.GONE);
