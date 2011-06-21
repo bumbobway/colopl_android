@@ -927,7 +927,7 @@ public class StartActivity extends ColoplActivity implements
 
 	@Override
 	public void failedOpenFelica(final FelicaLib felicaLib, final int errorType, Exception e){
-		showFelicaConfirmSentDialog();
+		showFelicaOpenErrorDialog();
 	}
 
 	private void showFelicaConfirmSentDialog(){
@@ -936,6 +936,17 @@ public class StartActivity extends ColoplActivity implements
 			public void run() {
 				dogProgress.dismiss();
 				FelicaDialog dialog = felicaDialogBuilder.createConfirmSentDialog();
+				dialog.show();
+			}
+		});
+	}
+
+	private void showFelicaOpenErrorDialog(){
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				dogProgress.dismiss();
+				FelicaDialog dialog = felicaDialogBuilder.createOpenErrorDialog();
 				dialog.show();
 			}
 		});

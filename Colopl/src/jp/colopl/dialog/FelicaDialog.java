@@ -190,6 +190,21 @@ public class FelicaDialog extends Dialog implements View.OnClickListener {
 				}
 			});
 			return felicaAlertDialog;
+		}
+
+		public FelicaDialog createOpenErrorDialog() {
+			final FelicaDialog felicaAlertDialog = new FelicaDialog(activity);
+			felicaAlertDialog.setText1(R.string.felica_dialog_open_error1);
+			felicaAlertDialog.setText2(R.string.felica_dialog_open_error2);
+			felicaAlertDialog.setText2Gravity(Gravity.LEFT);
+			felicaAlertDialog.setImage1Resource(R.drawable.error_dog);
+			felicaAlertDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					felicaAlertDialog.dismiss();
+				}
+			});
+			return felicaAlertDialog;
 		}		
 	}
 	

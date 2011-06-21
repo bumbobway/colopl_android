@@ -118,7 +118,7 @@
 	<string name="felica_dialog_title_push">かざしてお友達招待</string>
 	<string name="felica_dialog_msg_push">Felica 対応の Android端末を持っているお友達をタッチでコロプラに招待できます。\n自分とお友達の端末のFelicaマーク同士を併せた状態で下のボタンを押して招待状を送ろう</string>
 	<string name="felica_dialog_posbutton_push">招待通知を送る</string>
-	<string name="felica_dialog_exists_felica_mark">あなたとお友達のケータイにFeliCaマークはありますか?</string>
+	<string name="felica_dialog_exists_felica_mark">あなたとお友達の端末にFeliCaマークはありますか?</string>
 	<string name="felica_dialog_sorry_only_felica">申しわけありません</string>
 	<string name="felica_dialog_sorry_only_felica2">おサイフケータイを使った友達招待機能は、おふたりともにおサイフケータイ対応のAndroid端末が必要です。\n\nメールなど他の方法でご招待をお願いします。</string>
 	<string name="felica_dialog_app_installed">お友達のケータイに\nアプリは入っていますか?</string>
@@ -134,4 +134,6 @@
 	<string name="felica_dialog_please_access_text1">アプリを起動してもらおう</string>
 	<string name="felica_dialog_please_access_text2">受け取った招待URLをコロプラ＋のアプリで開くようにお友達に伝えてください</string>
 	<string name="felica_in_sending">送信中です…</string>
+	<string name="felica_dialog_open_error1">URL 送信エラー</string>
+	<string name="felica_dialog_open_error2">FeliCaでURLを送信するのに失敗しました。お使いの端末がおサイフケータイ対応端末であることをご確認の上、もう一度おねがいします。</string>
 </resources>
