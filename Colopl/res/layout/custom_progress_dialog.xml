@@ -3,7 +3,7 @@
 	xmlns:colopl="http://schemas.android.com/apk/res/jp.colopl"
     android:id="@+id/rootProgressDialog" 
     android:layout_width="fill_parent"
-    android:layout_height="44dip"
+    android:layout_height="wrap_content"
     android:padding="8dip"
     android:layout_gravity="center">
  <!-- 
@@ -18,7 +18,8 @@
     android:indeterminateDrawable="@anim/progress_dialog_anim"/>-->
 <ImageView android:id="@+id/progressDialogImage"
     android:layout_width="30dip"
-    android:layout_height="30dip"/>
+    android:layout_height="30dip"
+    android:background="@drawable/waiting1"/>
 <TextView android:id="@+id/progressDialogMessage" 
 	android:text="位置情報送信中..."
     android:layout_marginLeft="5dip"
