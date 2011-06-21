@@ -9,6 +9,8 @@ import java.util.List;
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
+import jp.colopl.image.PhotoCropAsyncTask;
+import jp.colopl.image.PhotoCropAsyncTaskDelegate;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
@@ -76,8 +78,7 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class StartActivity extends ColoplActivity implements
-		View.OnClickListener, ImagePickerDialogCallback {
-	
+		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate {	
 	private static final String TAG = "StartActivity";
 	private WebView webView;
 	private String checkinUrl;
@@ -1007,90 +1008,20 @@ public class StartActivity extends ColoplActivity implements
 		
 		uploadProfileImage(croppedImagePath);
 	}
+	
+	public void photoCropSuccess() {
+		uploadProfileImage(ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath());
+	}
+	
+	public void photoCropFailure(AsyncCropReturnValue error) {
+		
+	}
 
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-						
-			File photo = ImageUtil.getTempFile(this.getApplicationContext());								
-			
-			Bitmap input = null;				
-			input = BitmapFactory.decodeFile(photo.getAbsolutePath());
-			if (input == null) {
-				showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
-				return;
-			}
-			
-			int originalWidth = input.getWidth();
-			int originalHeight = input.getHeight();
-							
-			Bitmap resizedImage = null;
-			if (originalWidth > ImageUtil.ThumbnailMaxEdge && originalHeight > ImageUtil.ThumbnailMaxEdge) { 
-				resizedImage = ImageUtil.resizeBitmapByEdge(input, ImageUtil.ScaleDownSize);
-				input.recycle();
-			} else {
-				resizedImage = input;
-			}
-			
-			int newWidth = resizedImage.getWidth();
-			int newHeight = resizedImage.getHeight();
-			int cropAmount = ImageUtil.ScaleDownSize - ImageUtil.ThumbnailMaxEdge;
-			int startX, startY;
-			if (newWidth > newHeight) {
-				startX = cropAmount / 2;
-				startY = 0;
-			} else {
-				startX = 0;
-				startY = cropAmount / 2;
-			}
-			
-			// 端を確認するため
-			int squareEdge = Math.min(Math.min(newWidth, newHeight), ImageUtil.ThumbnailMaxEdge);
-			if (startX + squareEdge > resizedImage.getWidth()) {
-				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
-				return;
-			} else if (startY + squareEdge > resizedImage.getHeight()) {
-				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
-				return;
-			}				
-			Bitmap squareImage = Bitmap.createBitmap(resizedImage, startX, startY, squareEdge, squareEdge);
-			resizedImage.recycle();
-			
-			// replace this with reflection method when ready
-			final int degrees = ImageUtil.getExifRotationDegrees(photo.getAbsolutePath());
-			Matrix mat = new Matrix();
-	        mat.postRotate(degrees);
-	        
-	        Bitmap rotatedImage = null;
-	        if (degrees > 0) {
-	        	rotatedImage = Bitmap.createBitmap(squareImage, 0, 0, squareImage.getWidth(), squareImage.getHeight(), mat, true);
-	        	squareImage.recycle();
-	        } else {
-	        	rotatedImage = squareImage;
-	        }
-			
-			FileOutputStream out = null;
-			try {
-				File tempFile = ImageUtil.getTempFile(this.getApplicationContext());	
-				out = new FileOutputStream(tempFile);
-			} catch (IOException e) {
-				//
-			} finally {
-				if (out != null) try { out.close(); } catch (IOException e) {}
-			}
-			
-			boolean saved = rotatedImage.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
-			rotatedImage.recycle();
-			if (!saved) {
-				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
-				return;
-			}
-
-			if (out == null) {
-				showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
-				return;
-			}
-			
-			uploadProfileImage(ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath());
+			PhotoCropAsyncTask task = new PhotoCropAsyncTask(this);
+			task.setDelegate(this);
+			task.execute(null);
 		}
 	}
 
@@ -1486,4 +1417,5 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 	}
+
 }
