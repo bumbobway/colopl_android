@@ -255,6 +255,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			}
 		}
 		return encrypted;
+	}
 
 	public Uri imageUri;
 	public void setImageUri(Uri image) {
