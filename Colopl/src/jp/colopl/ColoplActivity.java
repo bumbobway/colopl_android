@@ -21,7 +21,6 @@ import android.widget.TextView;
  */
 abstract class ColoplActivity extends Activity {
 	protected Handler handler = new Handler();
-	protected ProgressDialog progressDialog;
 	private Config config;
 	private AppConfig appConfig;
 

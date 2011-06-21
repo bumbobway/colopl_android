@@ -67,6 +67,7 @@ import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -1487,41 +1488,11 @@ public class StartActivity extends ColoplActivity implements
 	//中身なしのdialogを表示させ、読込中のメッセージを変更する
 	@Override
    	protected void showProgressDialog(String message) {
-	    dialog = new Dialog(this, R.style.Dialog);
-	    dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-	    dialog.setContentView(R.layout.custom_progress_dialog);
-	    //表示位置を上部に変更（読込中と同じ位置に）
-        WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-        
-        //Navigationbarの高さを取得
-		int navigationBarHeight = titleView.getHeight();
-		
-		//Toolbarの高さを取得
-		LinearLayout layout = (LinearLayout) findViewById(R.id.toolbar);
-		int toolbarHeight = layout.getHeight();
-		
-		//デバイス全体の高さを取得
-		LinearLayout appHeight = (LinearLayout) findViewById(R.id.panel_root);
-		int displayHeight = appHeight.getHeight();
-		
-		//webviewheightの高さを計算
-		int webViewHeight = displayHeight - (navigationBarHeight + toolbarHeight);
-		
-		//progressViewの高さを取得
-		LinearLayout dialogLayout = (LinearLayout) findViewById(R.id.progressView);
-		int progressViewHeight = dialogLayout.getHeight();
-		
-		params.y = - webViewHeight/2 + progressViewHeight/2;
-        
-        //message変更
-//	    dialogMessage = (TextView) dialog.findViewById(R.id.progressDialogMessage);
-//	    dialogMessage.setText(null);
-	    		
+	    dialog = new Dialog(this, R.style.Dialog);		
         //読込中用の犬の背景を表示、犬とメッセージを非表示に
 	    startDogProgress();
 		dogProgressMessage.setText(message);		
 	    dialog.show();
-	    
 	    isProgressDialog = true;
 	}
 
