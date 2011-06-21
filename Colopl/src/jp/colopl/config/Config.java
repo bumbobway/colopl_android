@@ -190,7 +190,8 @@ public class Config {
 	}
 	
 	public String getUrlOfPlTop() {
-		return "http://pl.colopl.jp/c/c/";
+		String url = getUrl("platformTopForNonMemberUrl");
+		return url.equals("") ? "http://pl.colopl.jp/c/c/" : url;
 	}
 	
 	// Felica のかざすフォルダで新規入会用アライアンスコード
@@ -202,7 +203,12 @@ public class Config {
 		String hookUrl = getUrl("nativeHookUrl");
 		return hookUrl.equals("") ? "" : hookUrl + "?type=prfcam";
 	}
-	
+
+	public String getUrlOfFelicaInviteButton() {
+		String hookUrl = getUrl("nativeHookUrl");
+		return hookUrl.equals("") ? "" : hookUrl + "?type=flcinv";
+	}
+
 	public String getUrlOfPhotoUpload() {
 		return getUrl("photoUploadUrl");
 	}
