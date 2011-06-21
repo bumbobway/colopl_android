@@ -98,6 +98,7 @@ public class StartActivity extends ColoplActivity implements
 	private ImageView dogProgressImageView;
 	private TextView dogProgressMessage;
 	private AnimationDrawable dogProgressAnimation;
+	private Boolean isProgressDialog = false;
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
@@ -447,11 +448,11 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	private void startDogProgress() {
+		if(!isProgressDialog) dogProgressMessage.setText(R.string.loading); //progressDialog表示中はメッセージを変更しない
 		dogProgressView.setVisibility(View.VISIBLE);
 		dogProgressImageView.setVisibility(View.VISIBLE); //progressDialogを出したときはGONEになっているため
 		dogProgressMessage.setVisibility(View.VISIBLE);//progressDialogを出したときはGONEになっているため
 		dogProgressView.setAnimation(fadeinAnimation);//set animation
-		if(dogProgressAnimation.isRunning()) return;
 		dogProgressAnimation.start();
 	}
 	
@@ -459,6 +460,7 @@ public class StartActivity extends ColoplActivity implements
 		dogProgressView.setAnimation(fadeoutAnimation);//set animation
 		dogProgressAnimation.stop();
 		dogProgressView.setVisibility(View.GONE);
+		if(isProgressDialog) isProgressDialog = false;
 	}
 	
 	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
@@ -565,7 +567,7 @@ public class StartActivity extends ColoplActivity implements
 		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
 		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
 		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
-		
+				
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
@@ -1139,7 +1141,6 @@ public class StartActivity extends ColoplActivity implements
 		String res = HTTP.postMultipart(getConfig().getUrlOfPhotoUpload(), postData, cookies, croppedImagePath);
 		if (res != null) {
 			showProgressDialog(getString(R.string.upload_profile_image));
-			dogProgressView.setVisibility(View.VISIBLE);
 			JSONObject json = null;
 			try {
 				json = new JSONObject(res);
@@ -1151,7 +1152,6 @@ public class StartActivity extends ColoplActivity implements
 			} catch (JSONException e) {
 			}
 			dismissProgressDialog();
-			dogProgressView.setVisibility(View.GONE);
 			webView.reload();					
 		} else {
 			showPhotoUploadErrorDialog(PhotoUploadError.UPLOAD_ERROR);
@@ -1484,6 +1484,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
+	//中身なしのdialogを表示させ、読込中のメッセージを変更する
 	@Override
    	protected void showProgressDialog(String message) {
 	    dialog = new Dialog(this, R.style.Dialog);
@@ -1513,15 +1514,17 @@ public class StartActivity extends ColoplActivity implements
 		params.y = - webViewHeight/2 + progressViewHeight/2;
         
         //message変更
-	    dialogMessage = (TextView) dialog.findViewById(R.id.progressDialogMessage);
-	    dialogMessage.setText(message);
+//	    dialogMessage = (TextView) dialog.findViewById(R.id.progressDialogMessage);
+//	    dialogMessage.setText(null);
+	    		
+        //読込中用の犬の背景を表示、犬とメッセージを非表示に
+	    startDogProgress();
+		dogProgressMessage.setText(message);		
 	    dialog.show();
 	    
-        //読込中用の犬と、メッセージを非表示に
-		dogProgressImageView.setVisibility(View.GONE);
-		dogProgressMessage.setVisibility(View.GONE);
+	    isProgressDialog = true;
 	}
-   	
+
 	private class RunnableToShowSPModeDialog implements Runnable, DialogInterface.OnClickListener{
 		private String authorizeUrl;
 		private CheckBox notShowAgain;
