@@ -20,6 +20,7 @@ import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
+import jp.colopl.util.StringUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
@@ -399,6 +400,15 @@ public class StartActivity extends ColoplActivity implements
 					wv.loadUrl(urlWithFelicaParam);
 					return true;
 				}
+			}
+			if (url.startsWith(getConfig().getUrlOfFelicaInviteButton())) {
+				String urlOfFelicaInvite = getFelicaInviteUrl(url);
+				if( urlOfFelicaInvite != null ){
+					felicaDialogBuilder = new FelicaDialog.Builder(StartActivity.this, urlOfFelicaInvite);
+					FelicaDialog dialog = felicaDialogBuilder.createConfirmFelicaMarkDialog();
+					dialog.show();
+					return true;
+				}
 				return false;
 			}
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
@@ -505,6 +515,11 @@ public class StartActivity extends ColoplActivity implements
 			}
 			return null;
 		}
+		
+	private String getFelicaInviteUrl(String url){
+		String inviteUrl = StringUtil.getQueryParamter(url, "url");
+		return inviteUrl;		
+	}
 		
 	private void startDogProgress() {
 		slideProgressView.setVisibility(View.VISIBLE);

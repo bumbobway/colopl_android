@@ -190,7 +190,7 @@ public class Config {
 	}
 	
 	public String getUrlOfPlTop() {
-		String url = getUrl("platformTopForNonMemberUrl");
+		String url = getUrl("platformTop");
 		return url.equals("") ? "http://pl.colopl.jp/c/c/" : url;
 	}
 	
