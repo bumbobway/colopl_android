@@ -117,6 +117,7 @@ public class StartActivity extends ColoplActivity implements
 	
 	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
+	private PhotoCropAsyncTask photoCropAsyncTask;
 
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
@@ -519,6 +520,7 @@ public class StartActivity extends ColoplActivity implements
 	private void cancelAsyncTasks() {
 		cancelLoadApplicationsTask();
 		cancelPageFinishedTask();
+		cancelPhotoCropAsyncTask();
 	}
 
 	// 画面作成時に実行
@@ -1019,12 +1021,22 @@ public class StartActivity extends ColoplActivity implements
 
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			PhotoCropAsyncTask task = new PhotoCropAsyncTask(this);
-			task.setDelegate(this);
-			task.execute(null);
+			startPhotoCropSyncTask();
 		}
 	}
 
+	private void startPhotoCropSyncTask() {
+		photoCropAsyncTask = new PhotoCropAsyncTask(this);
+		photoCropAsyncTask.setDelegate(this);
+		photoCropAsyncTask.execute((Void[])null);
+	}
+	
+	private void cancelPhotoCropAsyncTask() {
+		if (photoCropAsyncTask != null) {
+			photoCropAsyncTask.cancel(true);
+		}
+	}
+	
 	private void uploadProfileImage(String croppedImagePath) {
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
