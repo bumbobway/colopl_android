@@ -800,8 +800,7 @@ public class StartActivity extends ColoplActivity implements
 			startActivity(new Intent(this, ColoplPreferenceActivity.class));
 			return true;
 		case MENU_ID_MAP:
-			startActivityForResult(
-					new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), 0);
+			startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")));
 			return true;
 		case MENU_ID_INQUIRY:
 			startActivity(new Intent(this, InquiryActivity.class));
