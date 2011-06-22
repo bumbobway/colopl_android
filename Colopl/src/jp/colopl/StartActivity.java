@@ -992,7 +992,10 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void onActivityResultChoiceImage(int requestCode, int resultCode, Intent data) {
-		if (resultCode != RESULT_OK) return;
+		if (resultCode != RESULT_OK) 
+			return;
+		
+		showProgressDialog(getString(R.string.upload_profile_image));
 		
 		File croppedImage = ImageUtil.getTempFile(this.getApplicationContext());
 		
@@ -1005,6 +1008,7 @@ public class StartActivity extends ColoplActivity implements
 			bitmap.recycle();
 			if (!compressed) {
 				showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error.RESIZE_ERROR);
+				dismissProgressDialog();
 				return;
 			}
 		} catch (IOException e) {
@@ -1014,22 +1018,29 @@ public class StartActivity extends ColoplActivity implements
 		}
 		if (out == null) {
 			showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error.READ_ERROR);
+			dismissProgressDialog();
 			return;
 		}
 		
 		uploadProfileImage(croppedImagePath);
+		dismissProgressDialog();
+		webView.reload();
 	}
 	
 	public void photoCropSuccess() {
 		uploadProfileImage(ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath());
+		dismissProgressDialog();
+		webView.reload();
 	}
 	
 	public void photoCropFailure(PhotoUploadStatusCode.Error error) {
+		dismissProgressDialog();
 		showPhotoUploadErrorDialog(error);
 	}
 
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
+			showProgressDialog(getString(R.string.upload_profile_image));
 			startPhotoCropSyncTask();
 		}
 	}
@@ -1063,7 +1074,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 		String res = HTTP.postMultipart(getConfig().getUrlOfPhotoUpload(), postData, cookies, croppedImagePath);
 		if (res != null) {
-			showEmptyDialog(getString(R.string.upload_profile_image));
+			//showEmptyDialog(getString(R.string.upload_profile_image));
 			JSONObject json = null;
 			try {
 				json = new JSONObject(res);
@@ -1073,9 +1084,7 @@ public class StartActivity extends ColoplActivity implements
 					return;
 				}
 			} catch (JSONException e) {
-			}
-			dismissProgressDialog();
-			webView.reload();					
+			}				
 		} else {
 			showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error.UPLOAD_ERROR);
 		}
