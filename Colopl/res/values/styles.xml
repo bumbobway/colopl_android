@@ -43,6 +43,7 @@
 	<style name="Dialog" parent="@android:style/Theme.Dialog">
     	<item name="android:textColor">#ffffff</item>
     	<item name="android:windowBackground">@android:color/transparent</item>
+    	<item name="android:windowNoTitle">true</item>
 	</style>
 	
 	<style name="Widget.ProgressBar" parent="@android:style/Theme.Light">

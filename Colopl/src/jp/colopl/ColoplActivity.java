@@ -89,7 +89,6 @@ abstract class ColoplActivity extends Activity {
 	 */
 	protected void showProgressDialog(String message) {
 	    dialog = new Dialog(this, R.style.Dialog);
-	    dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 	    dialog.setContentView(R.layout.custom_progress_dialog);
         //message変更
 	    dialogMessage = (TextView) dialog.findViewById(R.id.progressDialogMessage);
