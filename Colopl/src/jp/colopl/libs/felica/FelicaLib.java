@@ -212,7 +212,6 @@ public class FelicaLib implements FelicaServiceConnectionCallback, MobileFelicaC
 		if( mfc != null ){
 			result = mfc.getIDm();
 		}
-		result = new byte[]{(byte)0x01,(byte)0x0a,(byte)0xfa};
 		return result == null ? null : Util.asHex(result);
 	}
 	

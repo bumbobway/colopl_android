@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import jp.colopl.config.Config;
@@ -21,6 +22,7 @@ import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.StringUtil;
+import jp.colopl.util.Util;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
@@ -126,7 +128,8 @@ public class StartActivity extends ColoplActivity implements
 	
 	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
-	private FelicaLib felicaLib;
+	private FelicaLib felicaLib;    // push で友達招待用の felicaLib
+	private FelicaLib felicaKazasu; // かざすフォルダ情報を読む時の felicaLib
 
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
@@ -686,6 +689,9 @@ public class StartActivity extends ColoplActivity implements
 			}
 		});
 		
+		// Felica かざすフォルダID 読み込み
+		felicaKazasu = new FelicaLib(this, handler);
+		felicaKazasu.openFelicaClient(this);
 		//startService(new Intent(this, NotificationService.class));
 		//IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		//registerReceiver(receiver, filter);
@@ -885,10 +891,12 @@ public class StartActivity extends ColoplActivity implements
 			startActivity(new Intent(this, InquiryActivity.class));
 			return true;
 		case MENU_ID_APP_END:
+			/*
 			felicaDialogBuilder = new FelicaDialog.Builder(this, "http://colopl.jp/");
 			FelicaDialog dialog = felicaDialogBuilder.createConfirmFelicaMarkDialog();
 			dialog.show();
-//			finish();
+			*/
+			finish();
 			return true;
 		}
 
@@ -919,15 +927,49 @@ public class StartActivity extends ColoplActivity implements
 
 	@Override
 	public void successOpenFelica(final FelicaLib felicaLib, final MobileFelicaClient mfc) {
-		Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(pushUrl));
-		mfc.pushToSendIntent(intent);
-		felicaLib.closeFelicaAndDisconnectService();
-		showFelicaConfirmSentDialog();
+		if( felicaLib == felicaKazasu){
+			Log.i(TAG, "successOpenFelica (felicaKazasu)");
+			String kazasuID = felicaLib.readKZSId();
+			String IDm = felicaLib.getIDm();
+			felicaLib.closeFelicaAndDisconnectService();
+			if( kazasuID != null && IDm != null){
+				Log.i(TAG, "IDm = " + IDm);
+				// IDm と かざすフォルダID を取得できれば日付をカンマ区切りで連結する
+				String date = Util.getDateTimeFormat(new Date(), "yyyyMMddHHmmss");
+				String raw = new StringBuffer(kazasuID).append(",")
+									.append(IDm).append(",")
+									.append(date).toString();
+				String encrypted = "";
+				try {
+					encrypted = Crypto.encrypt(kazasuID);
+				} catch (Exception e) {
+					Log.e(TAG, "failed to encrypt");
+					return;
+				}
+				getApplicationContext().setFelicaKazasuID(encrypted);
+			}
+			else{
+				Log.e(TAG, "failed to readKZSId");
+			}
+
+		}
+		else{ // felicaLib == this.felicaLib
+			Log.e(TAG, "successOpenFelica (felicaLib)");
+			Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(pushUrl));
+			mfc.pushToSendIntent(intent);
+			felicaLib.closeFelicaAndDisconnectService();
+			showFelicaConfirmSentDialog();
+		}
 	}
 
 	@Override
 	public void failedOpenFelica(final FelicaLib felicaLib, final int errorType, Exception e){
-		showFelicaOpenErrorDialog();
+		if( felicaLib == felicaKazasu){
+			Log.e(TAG, "successOpenFelica (felicaLib)");
+		}
+		else{ // felicaLib == this.felicaLib
+			showFelicaOpenErrorDialog();
+		}
 	}
 
 	private void showFelicaConfirmSentDialog(){
@@ -1081,7 +1123,7 @@ public class StartActivity extends ColoplActivity implements
 
 	@Override
 	protected void onActivityResult (int requestCode, int resultCode, Intent data){
-		Log.d("MainActivity", "onActivityResult");
+		Log.d(TAG, "onActivityResult");
 
 		if (requestCode == ColoplApplication.REQUEST_SHOW_LOADING_SCREEN) {
 			onActivityResultShowLoadingScreen(requestCode, resultCode, data);

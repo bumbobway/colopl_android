@@ -4,7 +4,6 @@ import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
-import jp.colopl.libs.felica.FelicaReadKZSTask;
 import jp.colopl.util.HTTP;
 
 import org.json.JSONException;
@@ -69,8 +68,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	@Override
 	protected void onStart(){
 		super.onStart();
-		// Felica かざすフォルダID 読み込み
-		new FelicaReadKZSTask(this, null).execute();
+		
 	}
 
 	@Override
