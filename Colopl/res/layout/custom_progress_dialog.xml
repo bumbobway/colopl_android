@@ -4,13 +4,12 @@
     android:id="@+id/rootProgressDialog" 
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
-    android:padding="8dip"
+    android:padding="3dip"
     android:layout_gravity="center">
 <ProgressBar android:id="@+id/progressSpinner" 
     android:layout_height="wrap_content"
     android:layout_width="wrap_content"
-    android:indeterminateDrawable="@anim/progress_dialog_anim"
-    style="?android:attr/progressBarStyle"/>
+    android:indeterminateDrawable="@anim/progress_dialog_anim"/>
 <TextView android:id="@+id/progressDialogMessage" 
     android:layout_marginLeft="5dip"
     android:layout_gravity="center"
