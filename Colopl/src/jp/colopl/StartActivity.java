@@ -91,10 +91,13 @@ public class StartActivity extends ColoplActivity implements
 	private TextView titleView;
 	private View errorView;
 	
-	private Animation fadeoutAnimation, fadeinAnimation;
+	private Animation fadeoutAnimation, fadeinAnimation, rightinAnimation;
 	private LinearLayout slideProgressView;
 	private ImageView dogProgressImageView;
 	private AnimationDrawable dogProgressAnimation;
+	
+	private View webViewMask;
+	private FrameLayout webViewRoot;
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
@@ -424,6 +427,9 @@ public class StartActivity extends ColoplActivity implements
 			cancelPageFinishedTask();
 			startPageFinishedTask(StartActivity.this);
 			
+			webView.loadUrl("javascript:mainmenu.closeMenu()");
+			if(webViewMask.getVisibility() == View.VISIBLE) webViewMask.setVisibility(View.GONE);
+			
 			if (Config.debuggable) {
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
@@ -558,6 +564,10 @@ public class StartActivity extends ColoplActivity implements
 		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
 		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
 		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
+		
+		//
+		webViewMask = (View) findViewById(R.id.webview_mask);
+		webViewRoot = (FrameLayout) findViewById(R.id.webviewRoot);
 		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
@@ -721,6 +731,7 @@ public class StartActivity extends ColoplActivity implements
 			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			webView.loadUrl("javascript:mainmenu.closeMenu()");
 			webView.stopLoading();
+			if(webViewMask.getVisibility() == View.VISIBLE) webViewMask.setVisibility(View.GONE);
 			break;
 		case R.id.button_back:
 			if (webView.canGoBack())
@@ -759,10 +770,16 @@ public class StartActivity extends ColoplActivity implements
 			if (isAppPickerVisible()) {
 				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			}
+			webView.loadUrl("javascript:mainmenu.closeMenu()");
 			FooterButton b = (FooterButton) v;
 			String targetUrl = b.getTargetUrl();
 			if( targetUrl != null ){
+				//itabashi
+				
 				webView.loadUrl(targetUrl);
+				webViewMask.setVisibility(View.VISIBLE);
+				rightinAnimation = AnimationUtils.loadAnimation(this, R.anim.right_in);
+				webViewRoot.setAnimation(rightinAnimation);
 			}
 			break;
 		}

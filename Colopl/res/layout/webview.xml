@@ -90,13 +90,19 @@
         	android:background="@drawable/navigationbar_button_background"/>
     </LinearLayout>
     <!-- layout_heightが0pxなのはAndroid1.6,2.1のクリックタッチイベントが効かないバグ回避のため -->
-    <FrameLayout android:gravity="center"
-    			android:layout_height="0px"
-    			android:layout_width="fill_parent"
-    			android:layout_weight="1">
+    <FrameLayout android:id="@+id/webviewRoot" 
+    	android:gravity="center"
+    	android:layout_height="0px"
+    	android:layout_width="fill_parent"
+    	android:layout_weight="1">
 		<WebView android:id="@+id/webview" 
 			android:layout_width="fill_parent"
 			android:layout_height="fill_parent"/>
+ 		<View android:id="@+id/webview_mask"
+    		android:layout_width="fill_parent"
+    		android:layout_height="fill_parent"
+    		android:visibility="gone"
+    		android:background="@android:color/white" />
 		<jp.colopl.view.LoadingPanel android:id="@+id/slideProgressView"
 				android:gravity="center"
 				android:layout_gravity="center_horizontal"
