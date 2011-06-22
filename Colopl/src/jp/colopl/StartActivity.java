@@ -11,6 +11,7 @@ import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
 import jp.colopl.image.PhotoCropAsyncTask;
 import jp.colopl.image.PhotoCropAsyncTaskDelegate;
+import jp.colopl.image.PhotoUploadStatusCode;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
@@ -1000,7 +1001,7 @@ public class StartActivity extends ColoplActivity implements
 			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
 			bitmap.recycle();
 			if (!compressed) {
-				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+				showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error.RESIZE_ERROR);
 				return;
 			}
 		} catch (IOException e) {
@@ -1009,7 +1010,7 @@ public class StartActivity extends ColoplActivity implements
 			if (out != null) try { out.close(); } catch (IOException e) {}
 		}
 		if (out == null) {
-			showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
+			showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error.READ_ERROR);
 			return;
 		}
 		
@@ -1020,8 +1021,8 @@ public class StartActivity extends ColoplActivity implements
 		uploadProfileImage(ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath());
 	}
 	
-	public void photoCropFailure(AsyncCropReturnValue error) {
-		
+	public void photoCropFailure(PhotoUploadStatusCode.Error error) {
+		showPhotoUploadErrorDialog(error);
 	}
 
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
@@ -1066,7 +1067,7 @@ public class StartActivity extends ColoplActivity implements
 				json = new JSONObject(res);
 				int code = json.getJSONObject("status").getInt("code");
 				if (code != 100) {
-					showPhotoUploadErrorDialog(PhotoUploadError.UPLOAD_ERROR);
+					showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error.UPLOAD_ERROR);
 					return;
 				}
 			} catch (JSONException e) {
@@ -1075,7 +1076,7 @@ public class StartActivity extends ColoplActivity implements
 			dogProgressView.setVisibility(View.GONE);
 			webView.reload();					
 		} else {
-			showPhotoUploadErrorDialog(PhotoUploadError.UPLOAD_ERROR);
+			showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error.UPLOAD_ERROR);
 		}
 	}
 		
@@ -1263,11 +1264,7 @@ public class StartActivity extends ColoplActivity implements
 						}).show();
 	}
 	
-	public enum PhotoUploadError {
-		NONE, READ_ERROR, RESIZE_ERROR, UPLOAD_ERROR
-	}
-	
-	private void showPhotoUploadErrorDialog(PhotoUploadError error) {
+	private void showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error error) {
 		
 		int title = 0;
 		int message = 0;
