@@ -361,12 +361,6 @@ public class StartActivity extends ColoplActivity implements
 		public ColoplWebViewClient() {
 			super();
 		}
-
-		@Override
-		public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
-			super.doUpdateVisitedHistory(view, url, isReload);
-			stopDogProgress();//ページをレンダリングし始めたら宇宙犬のプログレスをストップ
-		}
 		
 		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
@@ -422,6 +416,12 @@ public class StartActivity extends ColoplActivity implements
 				return true;
 			}
 		}		
+		
+		@Override
+		public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+			super.doUpdateVisitedHistory(view, url, isReload);
+			stopDogProgress();//ページをレンダリングし始めたら宇宙犬のプログレスをストップ
+		}
 		
 		@Override
 		public void onPageFinished(WebView view, String url) {
@@ -865,7 +865,7 @@ public class StartActivity extends ColoplActivity implements
 	private synchronized void sendLocations(boolean isAutoRegistered) {
 		// 位置情報のアップデート中止
 		stopLocationMeasurement();
-		showProgressDialog(isAutoRegistered ? getString(R.string.sending_location_auto) : getString(R.string.sending_loaction));
+		showEmptyDialog(isAutoRegistered ? getString(R.string.sending_location_auto) : getString(R.string.sending_loaction));
 	    dogProgressView.setVisibility(View.VISIBLE);
 		ArrayList<Location> loc = new ArrayList<Location>();
 		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
@@ -1141,7 +1141,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 		String res = HTTP.postMultipart(getConfig().getUrlOfPhotoUpload(), postData, cookies, croppedImagePath);
 		if (res != null) {
-			showProgressDialog(getString(R.string.upload_profile_image));
+			showEmptyDialog(getString(R.string.upload_profile_image));
 			JSONObject json = null;
 			try {
 				json = new JSONObject(res);
@@ -1486,13 +1486,12 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	//中身なしのdialogを表示させ、読込中のメッセージを変更する
-	@Override
-   	protected void showProgressDialog(String message) {
-	    dialog = new Dialog(this, R.style.Dialog);		
+   	protected void showEmptyDialog(String message) {
+	    dialog = new Dialog(this, R.style.Dialog);
+	    dialog.show();
         //読込中用の犬の背景を表示、犬とメッセージを非表示に
 	    startDogProgress();
-		dogProgressMessage.setText(message);		
-	    dialog.show();
+		dogProgressMessage.setText(message);
 	    isProgressDialog = true;
 	}
 
