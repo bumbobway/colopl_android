@@ -3,24 +3,15 @@
 	xmlns:colopl="http://schemas.android.com/apk/res/jp.colopl"
     android:id="@+id/rootProgressDialog" 
     android:layout_width="fill_parent"
-    android:layout_height="44dip"
+    android:layout_height="wrap_content"
     android:padding="8dip"
     android:layout_gravity="center">
- <!-- 
 <ProgressBar android:id="@+id/progressSpinner" 
     android:layout_height="wrap_content"
     android:layout_width="wrap_content"
-    android:maxWidth="30dip"
-    android:maxHeight="30dip"
-    android:minWidth="30dip"
-    android:minHeight="30dip"
-    style="?android:attr/progressBarStyle"
-    android:indeterminateDrawable="@anim/progress_dialog_anim"/>-->
-<ImageView android:id="@+id/progressDialogImage"
-    android:layout_width="30dip"
-    android:layout_height="30dip"/>
+    android:indeterminateDrawable="@anim/progress_dialog_anim"
+    style="?android:attr/progressBarStyle"/>
 <TextView android:id="@+id/progressDialogMessage" 
-	android:text="位置情報送信中..."
     android:layout_marginLeft="5dip"
     android:layout_gravity="center"
     android:layout_width="wrap_content" 

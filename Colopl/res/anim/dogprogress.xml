@@ -6,11 +6,4 @@
 	<item android:drawable="@drawable/waiting3" android:duration="200" />
 	<item android:drawable="@drawable/waiting4" android:duration="200" />
 	<item android:drawable="@drawable/waiting5" android:duration="200" />
-	<!-- 
-	<item android:drawable="@drawable/waiting6" android:duration="200" />
-	<item android:drawable="@drawable/waiting7" android:duration="200" />
-	<item android:drawable="@drawable/waiting8" android:duration="200" />
-	<item android:drawable="@drawable/waiting9" android:duration="200" />
-	<item android:drawable="@drawable/waiting10" android:duration="200" />
-	 -->
 </animation-list>

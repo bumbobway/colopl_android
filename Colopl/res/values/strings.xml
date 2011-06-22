@@ -103,5 +103,5 @@
 
 	<string name="notification_loading">お知らせ一覧を取得中です</string>
 	
-	<string name="upload_profile_image">投稿中...</string>
+	<string name="upload_profile_image">写真を投稿中...</string>
 </resources>
