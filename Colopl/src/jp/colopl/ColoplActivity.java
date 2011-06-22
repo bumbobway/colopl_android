@@ -88,8 +88,18 @@ abstract class ColoplActivity extends Activity {
 	 * @param メッセージ
 	 */
 	protected void showProgressDialog(String message) {
+		this.showProgressDialog(message, true);
+	}
+	
+	/**
+	 * Progress dialogの表示
+	 * 
+	 * @param メッセージ
+	 * @param cancelable on / off
+	 */
+	protected void showProgressDialog(String message, boolean cancelable) {
 	    dialog = new Dialog(this, R.style.Dialog);
-	    dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+	    dialog.setCancelable(cancelable);
 	    dialog.setContentView(R.layout.custom_progress_dialog);
         //message変更
 	    dialogMessage = (TextView) dialog.findViewById(R.id.progressDialogMessage);

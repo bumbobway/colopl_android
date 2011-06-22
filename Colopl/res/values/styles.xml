@@ -31,10 +31,6 @@
 		<item name="android:activityCloseExitAnimation">@anim/notificationactivity_close_exit</item>
 	</style>
 	
-	<style name="progressDialogRoot">
-  		<!--  <item name="android:background">@drawable/rect</item>-->
-  	</style>
-  	
   	<style name="progressMessage">
 		<item name="android:textColor">#ffffff</item>
 		<item name="android:textStyle">bold</item>
@@ -44,8 +40,14 @@
  		<item name="android:shadowColor">#000000</item>					
 	</style>
 	
-	<style name="Dialog" parent="@android:style/Theme.Dialog">  
+	<style name="Dialog" parent="@android:style/Theme.Dialog">
     	<item name="android:textColor">#ffffff</item>
     	<item name="android:windowBackground">@android:color/transparent</item>
+    	<item name="android:windowNoTitle">true</item>
+	</style>
+	
+	<style name="Widget.ProgressBar" parent="@android:style/Theme.Light">
+        <item name="android:maxWidth">30dip</item>
+        <item name="android:maxHeight">30dip</item>
 	</style>
 </resources>
