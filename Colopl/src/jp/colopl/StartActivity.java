@@ -53,7 +53,6 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
 import android.view.animation.Animation;
@@ -67,7 +66,6 @@ import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -449,10 +447,11 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	private void startDogProgress() {
-		if(!isProgressDialog) dogProgressMessage.setText(R.string.loading); //progressDialog表示中はメッセージを変更しない
+		if (isProgressDialog) return;
+		dogProgressMessage.setText(getString(R.string.loading));
 		dogProgressView.setVisibility(View.VISIBLE);
-		dogProgressImageView.setVisibility(View.VISIBLE); //progressDialogを出したときはGONEになっているため
-		dogProgressMessage.setVisibility(View.VISIBLE);//progressDialogを出したときはGONEになっているため
+		dogProgressImageView.setVisibility(View.VISIBLE); 
+		dogProgressMessage.setVisibility(View.VISIBLE);
 		dogProgressView.setAnimation(fadeinAnimation);//set animation
 		dogProgressAnimation.start();
 	}
@@ -568,7 +567,7 @@ public class StartActivity extends ColoplActivity implements
 		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
 		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
 		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
-				
+		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
@@ -866,7 +865,6 @@ public class StartActivity extends ColoplActivity implements
 		// 位置情報のアップデート中止
 		stopLocationMeasurement();
 		showEmptyDialog(isAutoRegistered ? getString(R.string.sending_location_auto) : getString(R.string.sending_loaction));
-	    dogProgressView.setVisibility(View.VISIBLE);
 		ArrayList<Location> loc = new ArrayList<Location>();
 		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
 		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
@@ -1141,7 +1139,6 @@ public class StartActivity extends ColoplActivity implements
 		}
 		String res = HTTP.postMultipart(getConfig().getUrlOfPhotoUpload(), postData, cookies, croppedImagePath);
 		if (res != null) {
-			showEmptyDialog(getString(R.string.upload_profile_image));
 			JSONObject json = null;
 			try {
 				json = new JSONObject(res);
@@ -1152,7 +1149,6 @@ public class StartActivity extends ColoplActivity implements
 				}
 			} catch (JSONException e) {
 			}
-			dismissProgressDialog();
 			webView.reload();					
 		} else {
 			showPhotoUploadErrorDialog(PhotoUploadError.UPLOAD_ERROR);
@@ -1485,14 +1481,15 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
-	//中身なしのdialogを表示させ、読込中のメッセージを変更する
+	//中身なしのdialogを表示させ、読込中のメッセージを変更する。（位置情報送信中は、ユーザーにボタン操作させたくないため）
    	protected void showEmptyDialog(String message) {
 	    dialog = new Dialog(this, R.style.Dialog);
-	    dialog.show();
-        //読込中用の犬の背景を表示、犬とメッセージを非表示に
-	    startDogProgress();
-		dogProgressMessage.setText(message);
+	    dogProgressMessage.setText(message);
 	    isProgressDialog = true;
+		dogProgressView.setVisibility(View.VISIBLE);
+		dogProgressView.setAnimation(fadeinAnimation);//set animation
+		dogProgressAnimation.start();
+		dialog.show();
 	}
 
 	private class RunnableToShowSPModeDialog implements Runnable, DialogInterface.OnClickListener{
