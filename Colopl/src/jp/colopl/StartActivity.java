@@ -993,7 +993,7 @@ public class StartActivity extends ColoplActivity implements
 		if (resultCode != RESULT_OK) 
 			return;
 		
-		showProgressDialog(getString(R.string.upload_profile_image), false);
+		showEmptyDialog(getString(R.string.upload_profile_image));
 		
 		File croppedImage = ImageUtil.getTempFile(this.getApplicationContext());
 		
@@ -1038,7 +1038,7 @@ public class StartActivity extends ColoplActivity implements
 
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			showProgressDialog(getString(R.string.upload_profile_image), false);
+			showEmptyDialog(getString(R.string.upload_profile_image));
 			startPhotoCropSyncTask();
 		}
 	}
