@@ -1,8 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ImageView
-   xmlns:android="http://schemas.android.com/apk/res/android"
-   android:id="@+id/splash_image"
-   android:layout_width="fill_parent"
-   android:layout_height="fill_parent"
-   android:background="#009FE8"
-   />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="fill_parent"
+	android:layout_height="fill_parent"
+	android:background="#009FE8" >
+	<ImageView android:id="@+id/splash_image"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content" />
+	<LinearLayout android:orientation="horizontal"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_gravity="bottom|center_horizontal"
+		android:paddingBottom="30dip" >
+		<ProgressBar android:id="@+id/splash_progressbar" 
+    		android:layout_height="wrap_content"
+    		android:layout_width="wrap_content" 
+			android:indeterminate="true"
+			style="?android:attr/progressBarStyle" />
+		<TextView android:id="@+id/splash_message"
+			android:text="@string/loading"
+			android:textColor="#ffffff"
+			android:textSize="20sp"
+    		android:layout_height="wrap_content"
+    		android:layout_width="wrap_content" 
+    		android:layout_gravity="center"
+    		android:paddingLeft="20dip" />
+	</LinearLayout>
+</FrameLayout>

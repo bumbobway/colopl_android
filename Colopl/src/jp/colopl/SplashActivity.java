@@ -40,7 +40,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
 		splashImageView.setBackgroundResource(R.anim.splash_anim);
 		splashAnimation = (AnimationDrawable) splashImageView.getBackground();
-		
+//		splashAnimation.start();
 		if (isAUDevice()) {
 			ImageView img = (ImageView) findViewById(R.id.splash_image);
 			img.setImageResource(R.drawable.start_au);
