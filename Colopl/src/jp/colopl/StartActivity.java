@@ -11,6 +11,7 @@ import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.util.Crypto;
+import jp.colopl.util.DialogUtil;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
@@ -995,10 +996,10 @@ public class StartActivity extends ColoplActivity implements
 		try {
 			out = new FileOutputStream(croppedImagePath);
 			Bitmap bitmap = (Bitmap) data.getExtras().get("data");
-			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
+			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OUTPUT_QUALITY, out);
 			bitmap.recycle();
 			if (!compressed) {
-				showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+				DialogUtil.showImageResizeErrorDialog(this);
 				return;
 			}
 		} catch (IOException e) {
@@ -1007,7 +1008,7 @@ public class StartActivity extends ColoplActivity implements
 			if (out != null) try { out.close(); } catch (IOException e) {}
 		}
 		if (out == null) {
-			showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
+			DialogUtil.showImageReadErrorDialog(this);
 			return;
 		}
 		
@@ -1024,7 +1025,7 @@ public class StartActivity extends ColoplActivity implements
 				Bitmap input = null;				
 				input = BitmapFactory.decodeFile(photo.getAbsolutePath());
 				if (input == null) {
-					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
+					DialogUtil.showImageReadErrorDialog(this);
 					return;
 				}
 				
@@ -1032,13 +1033,13 @@ public class StartActivity extends ColoplActivity implements
 				int originalHeight = input.getHeight();
 				
 				boolean resize = true;
-				if (originalWidth <= ImageUtil.ThumbnailMaxEdge || originalHeight <= ImageUtil.ThumbnailMaxEdge) {
+				if (Math.max(originalWidth, originalHeight) <= ImageUtil.THUMBNAIL_MAX_SIZE) {
 					resize = false;
 				}
 				
 				Bitmap resizedImage = null;
 				if (resize) { 
-					resizedImage = ImageUtil.resizeBitmapByEdge(input, ImageUtil.ScaleDownSize);
+					resizedImage = ImageUtil.resizeBitmapByEdge(input, ImageUtil.SCALE_DOWN_SIZE);
 					input.recycle();
 				}
 				else {
@@ -1046,14 +1047,14 @@ public class StartActivity extends ColoplActivity implements
 				}
 
 				if (resizedImage == null) {
-					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+					DialogUtil.showImageResizeErrorDialog(this);
 					return;
 				}
 					
 				
 				int newWidth = resizedImage.getWidth();
 				int newHeight = resizedImage.getHeight();
-				int cropAmount = ImageUtil.ScaleDownSize - ImageUtil.ThumbnailMaxEdge;
+				int cropAmount = ImageUtil.SCALE_DOWN_SIZE - ImageUtil.THUMBNAIL_MAX_SIZE;
 				int startX, startY;
 				if (newWidth > newHeight) {
 					startX = cropAmount / 2;
@@ -1065,18 +1066,18 @@ public class StartActivity extends ColoplActivity implements
 				}
 				
 				// 端を確認するため
-				int squareEdge = Math.min(Math.min(newWidth, newHeight), ImageUtil.ThumbnailMaxEdge);
+				int squareEdge = Math.min(Math.min(newWidth, newHeight), ImageUtil.THUMBNAIL_MAX_SIZE);
 				if (startX + squareEdge > resizedImage.getWidth()) {
-					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+					DialogUtil.showImageResizeErrorDialog(this);
 					return;
 				} else if (startY + squareEdge > resizedImage.getHeight()) {
-					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+					DialogUtil.showImageResizeErrorDialog(this);
 					return;
 				}				
 				Bitmap squareImage = Bitmap.createBitmap(resizedImage, startX, startY, squareEdge, squareEdge);
 				resizedImage.recycle();
 				if (squareImage == null) {
-					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+					DialogUtil.showImageResizeErrorDialog(this);
 					return;
 				}
 				
@@ -1095,17 +1096,17 @@ public class StartActivity extends ColoplActivity implements
 		        }
 		        
 				if (rotatedImage == null) {
-					showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
+					DialogUtil.showImageReadErrorDialog(this);
 					return;
 				}		        	
 				
 				File tempFile = ImageUtil.getTempFile(this.getApplicationContext());	
 				out = new FileOutputStream(tempFile);
 				
-				boolean saved = rotatedImage.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
+				boolean saved = rotatedImage.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OUTPUT_QUALITY, out);
 				rotatedImage.recycle();
 				if (!saved) {
-					showPhotoUploadErrorDialog(PhotoUploadError.RESIZE_ERROR);
+					DialogUtil.showImageResizeErrorDialog(this);
 					return;
 				}
 			} catch (IOException e) {
@@ -1114,7 +1115,7 @@ public class StartActivity extends ColoplActivity implements
 				if (out != null) try { out.close(); } catch (IOException e) {}
 			}
 			if (out == null) {
-				showPhotoUploadErrorDialog(PhotoUploadError.READ_ERROR);
+				DialogUtil.showImageReadErrorDialog(this);
 				return;
 			}
 			
@@ -1144,14 +1145,14 @@ public class StartActivity extends ColoplActivity implements
 				json = new JSONObject(res);
 				int code = json.getJSONObject("status").getInt("code");
 				if (code != 100) {
-					showPhotoUploadErrorDialog(PhotoUploadError.UPLOAD_ERROR);
+					DialogUtil.showImageUploadErrorDialog(this);
 					return;
 				}
 			} catch (JSONException e) {
 			}
 			webView.reload();					
 		} else {
-			showPhotoUploadErrorDialog(PhotoUploadError.UPLOAD_ERROR);
+			DialogUtil.showImageUploadErrorDialog(this);
 		}
 	}
 		
@@ -1337,49 +1338,6 @@ public class StartActivity extends ColoplActivity implements
 								webView.reload();
 							}
 						}).show();
-	}
-	
-	public enum PhotoUploadError {
-		NONE, READ_ERROR, RESIZE_ERROR, UPLOAD_ERROR
-	}
-	
-	private void showPhotoUploadErrorDialog(PhotoUploadError error) {
-		
-		int title = 0;
-		int message = 0;
-		switch (error) {
-			case READ_ERROR:
-				title = R.string.image_read_error_title;
-				message = R.string.image_read_error_message;
-				break;
-			case RESIZE_ERROR:
-				title = R.string.image_resize_error_title;
-				message = R.string.image_resize_error_message;
-				break;
-			case UPLOAD_ERROR:
-				// falls through
-			default:
-				title = R.string.image_upload_error_title;
-				message = R.string.image_upload_error_message;
-				break;
-		}
-			
-		new AlertDialog.Builder(this)
-		.setTitle(title)
-		.setIcon(R.drawable.spacedog)
-		.setMessage(message)
-		.setCancelable(false)
-		.setPositiveButton(R.string.ok,
-				new DialogInterface.OnClickListener() {
-					@Override
-					public void onClick(DialogInterface dialog,
-							int whichButton) {
-						setAuthenticationCookies();
-						dialog.dismiss();
-						webView.reload();
-					}
-				}).show();
-		
 	}
 
 	private void switchState(AppState state) {

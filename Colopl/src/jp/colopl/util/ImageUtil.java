@@ -25,11 +25,11 @@ import android.text.format.DateFormat;
 
 public class ImageUtil {
 	
-	private static final String TemporaryImageFilename = "image.jpeg";
-	public static final int ScaleDownSize = 640;
-	public static final int ThumbnailMaxEdge = 480;
-	public static final int CropMaxEdge = 320;
-	public static final int OutputQuality = 90;
+	private static final String TEMPORARY_IMAGE_FILENAME = "image.jpeg";
+	public static final int SCALE_DOWN_SIZE = 640;
+	public static final int THUMBNAIL_MAX_SIZE = 480;
+	public static final int CROP_MAX_SIZE = 320;
+	public static final int OUTPUT_QUALITY = 90;
 	
 	public static void saveDataToExternalContent(Context context, byte[] data, String name)
 			throws Exception {
@@ -42,7 +42,7 @@ public class ImageUtil {
 		try {
 			OutputStream stream = context.getContentResolver()
 					.openOutputStream(uri);
-			bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, stream);
+			bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OUTPUT_QUALITY, stream);
 		} catch (Exception e) {
 			throw e;
 		}
@@ -127,7 +127,7 @@ public class ImageUtil {
 		if (!path.exists()){
 			path.mkdir();
 		}
-		return new File(path, ImageUtil.TemporaryImageFilename);
+		return new File(path, ImageUtil.TEMPORARY_IMAGE_FILENAME);
 	}
 	
 	public static Uri getTempFileUri(Context context) {

@@ -19,8 +19,8 @@ public class ImagePickerDialogBuilder extends AbstractImagePickerDialogBuilder {
 		Intent intent = new Intent(Intent.ACTION_GET_CONTENT); // アクションとしてピックを指定する
 		intent.setType("image/*"); // タイプとしてimageを指定、要するに画像をピックするインテントを作成
 		intent.putExtra("crop", "true");
-		intent.putExtra("outputX", ImageUtil.CropMaxEdge); // CropMaxEdge x CropMaxEdge pixels
-		intent.putExtra("outputY", ImageUtil.CropMaxEdge);
+		intent.putExtra("outputX", ImageUtil.CROP_MAX_SIZE); // CropMaxEdge x CropMaxEdge pixels
+		intent.putExtra("outputY", ImageUtil.CROP_MAX_SIZE);
 		intent.putExtra("aspectX", 1); // 1:1 aspect ratio
         intent.putExtra("aspectY", 1);
 		intent.putExtra("scale", true); // scale down to 160x160
