@@ -509,11 +509,15 @@ public class StartActivity extends ColoplActivity implements
 				}
 				if( ! hasAdParam ){
 					// TODO: felica チップから ID を読み取る 
-					 newNvpList.add(new BasicNameValuePair("c", getConfig().getFelicaAllianceCode() ));
-					 newNvpList.add(new BasicNameValuePair("a", getApplicationContext().getEncryptedFelicaKazasuID()));
-					String newQueryString = URLEncodedUtils.format(newNvpList, "UTF-8");
-					String newUrl = plTopUrl + "?" + newQueryString;
-					return newUrl;
+					String encryptedFelicaKazasuID = getApplicationContext().getEncryptedFelicaKazasuID();
+					if( encryptedFelicaKazasuID != null ){ // encryptedFelicaKazasuID が正しく値が取れたときのみパラメータを付与する。
+						// encryptedFelicaKazasuID が null の時は felica 非対応、felica read エラー、かざすフォルダのエリア情報がない場合、など。
+						newNvpList.add(new BasicNameValuePair("c", getConfig().getFelicaAllianceCode() ));
+						newNvpList.add(new BasicNameValuePair("a", encryptedFelicaKazasuID));
+						String newQueryString = URLEncodedUtils.format(newNvpList, "UTF-8");
+						String newUrl = plTopUrl + "?" + newQueryString;
+						return newUrl;
+					}
 				}
 			}
 			return null;
@@ -928,30 +932,31 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	public void successOpenFelica(final FelicaLib felicaLib, final MobileFelicaClient mfc) {
 		if( felicaLib == felicaKazasu){
+			String encrypted = null;
 			Log.i(TAG, "successOpenFelica (felicaKazasu)");
-			String kazasuID = felicaLib.readKZSId();
 			String IDm = felicaLib.getIDm();
+			String kazasuID = null;
+			if( IDm != null ){
+				kazasuID = felicaLib.readKZSId();
+			}
 			felicaLib.closeFelicaAndDisconnectService();
 			if( kazasuID != null && IDm != null){
-				Log.i(TAG, "IDm = " + IDm);
+//				Log.d(TAG, "IDm = " + IDm);
+//				Log.d(TAG, "kazasuID = " + kazasuID);
 				// IDm と かざすフォルダID を取得できれば日付をカンマ区切りで連結する
-				String date = Util.getDateTimeFormat(new Date(), "yyyyMMddHHmmss");
-				String raw = new StringBuffer(kazasuID).append(",")
-									.append(IDm).append(",")
-									.append(date).toString();
-				String encrypted = "";
+				String kazasuInfo = FelicaLib.genKazasuInfoString(IDm, kazasuID);
+//				Log.d(TAG, "raw = " + kazasuInfo);
 				try {
-					encrypted = Crypto.encrypt(kazasuID);
+					encrypted = Crypto.encrypt(kazasuInfo);
+//					Log.i(TAG, "encrypted = " + encrypted);
 				} catch (Exception e) {
 					Log.e(TAG, "failed to encrypt");
-					return;
 				}
-				getApplicationContext().setFelicaKazasuID(encrypted);
 			}
 			else{
-				Log.e(TAG, "failed to readKZSId");
+				Log.i(TAG, "failed to readKZSId");
 			}
-
+			getApplicationContext().setFelicaKazasuID(encrypted);
 		}
 		else{ // felicaLib == this.felicaLib
 			Log.e(TAG, "successOpenFelica (felicaLib)");

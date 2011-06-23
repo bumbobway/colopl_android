@@ -97,7 +97,7 @@ public class MobileFelicaClient implements FelicaEventListener {
      * @return	読み込み結果を１６進表意文字列で返却
      * @throws Exception
      */
-    public String[] readRandom(String serviceCode,int blockFrom,int blockTo) throws Exception {
+    public String[] readRandom(int serviceCode,int blockFrom,int blockTo) throws Exception {
     	int i;
     	String[] result;
     	Data[] data;
@@ -105,7 +105,7 @@ public class MobileFelicaClient implements FelicaEventListener {
     	BlockList blockList = new BlockList();
 
     	for (i = blockFrom ; i <= blockTo ; i++) {
-    		blockList.add(new Block(Util.hexStr2int(serviceCode),i));
+    		blockList.add(new Block(serviceCode,i));
     	}
     	data  = felica.read(blockList);
 

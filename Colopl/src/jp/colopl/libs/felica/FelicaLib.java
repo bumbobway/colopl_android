@@ -1,5 +1,7 @@
 package jp.colopl.libs.felica;
 
+import java.util.Date;
+
 import com.felicanetworks.mfc.AppInfo;
 import com.felicanetworks.mfc.Felica;
 import com.felicanetworks.mfc.FelicaEventListener;
@@ -22,10 +24,21 @@ public class FelicaLib implements FelicaServiceConnectionCallback, MobileFelicaC
 	private static final int ERROR_TYPE_ACTIVATE_ERROR2 = 2;  // activateFelica で errorOccured がコールバックされた
 	private static final int ERROR_TYPE_OPEN_ERROR = 3;       // mfc の open エラー
 	
+	private static final int SERVICE_CODE = 0x74cb;
+	
 	private Activity activity;
 	private Handler handler;
 	private FelicaCallback callback;
 	private boolean showDialogOnError = false;
+	
+	// IDm と かざすフォルダID を取得できれば日付をカンマ区切りで連結する
+	public static String genKazasuInfoString(String IDm, String kazasuID){
+		String date = Util.getDateTimeFormat(new Date(), "yyyyMMddHHmmss");
+		String raw = new StringBuffer(kazasuID).append(",")
+							.append(IDm).append(",")
+							.append(date).toString();
+		return raw;
+	}
 	
 	public FelicaLib(Activity activity, Handler handler){
 		this.activity = activity;
@@ -216,9 +229,28 @@ public class FelicaLib implements FelicaServiceConnectionCallback, MobileFelicaC
 	}
 	
 	public String readKZSId() {
-		// TODO: read kazasu id;
-		byte[] result = new byte[]{0x01, 0x02, 0x03, 0x04, 0x05};
-		return result == null ? null : Util.asHex(result);
+//		Log.d(TAG, "readKZSId: start");
+		MobileFelicaClient mfc = MobileFelicaClient.getInstance();
+		String[] value = null;
+		try {
+			value = mfc.readRandom(SERVICE_CODE, 0, 1);
+//			Log.d(TAG, "readKZSId: value[0] = " + value[0]+ ", value[1] = " + value[1] );
+		} catch (FelicaException e) {
+			if( e.getType() == FelicaException.TYPE_SERVICE_NOT_FOUND ){
+				Log.d(TAG, "Area Not Found. skip");
+			}
+			else{
+//				Log.e(TAG, "readKZSId: FelicaException, id = " + e.getID() + ", type = " + e.getType() );
+			}
+		} catch (Exception e) {
+			Log.e(TAG, "readKZSId: exception =" + e.toString() );
+		}
+		String result = null;
+		if( value != null ){
+			result = value[0] + value[1];
+		}
+//		Log.d(TAG, "readKZSId: result =" + result);
+		return result;
 	}
 
 	public boolean pushToSendIntent(Intent intent){
