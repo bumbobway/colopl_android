@@ -100,7 +100,7 @@
 			android:layout_height="fill_parent"/>
 		<GridView android:id="@+id/grid_menu_view"  
     		android:layout_width="fill_parent"   
-    		android:layout_height="wrap_content"  
+    		android:layout_height="fill_parent"  
 			android:numColumns="3"  
 			android:columnWidth="85dip"  
 			android:verticalSpacing="8dip"  
