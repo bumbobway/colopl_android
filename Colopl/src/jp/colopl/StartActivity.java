@@ -995,8 +995,9 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void onActivityResultChoiceImage(int requestCode, int resultCode, Intent data) {
-		if (resultCode != RESULT_OK) 
+		if (resultCode != RESULT_OK) { 
 			return;
+		}
 		
 		showEmptyDialog(getString(R.string.upload_profile_image), false);
 		
