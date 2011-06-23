@@ -128,8 +128,8 @@ public class StartActivity extends ColoplActivity implements
 	
 	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
-	private FelicaLib felicaLib;    // push で友達招待用の felicaLib
-	private FelicaLib felicaKazasu; // かざすフォルダ情報を読む時の felicaLib
+	private FelicaLib felicaLibPush;    // push で友達招待用の felicaLib
+	private FelicaLib felicaLibKazasu; // かざすフォルダ情報を読む時の felicaLib
 
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
@@ -694,8 +694,8 @@ public class StartActivity extends ColoplActivity implements
 		});
 		
 		// Felica かざすフォルダID 読み込み
-		felicaKazasu = new FelicaLib(this, handler);
-		felicaKazasu.openFelicaClient(this);
+		felicaLibKazasu = new FelicaLib(this, handler);
+		felicaLibKazasu.openFelicaClient(this);
 		//startService(new Intent(this, NotificationService.class));
 		//IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		//registerReceiver(receiver, filter);
@@ -925,13 +925,13 @@ public class StartActivity extends ColoplActivity implements
 		        
 		// 実際の push 処理は Felica からコールバックされる successOpenFelica に実装している
 		this.pushUrl = pushUrl;
-		felicaLib = new FelicaLib(this, handler);
-		felicaLib.openFelicaClient(this);
+		felicaLibPush = new FelicaLib(this, handler);
+		felicaLibPush.openFelicaClient(this);
 	}
 
 	@Override
 	public void successOpenFelica(final FelicaLib felicaLib, final MobileFelicaClient mfc) {
-		if( felicaLib == felicaKazasu){
+		if( felicaLib == felicaLibKazasu){
 			String encrypted = null;
 			Log.i(TAG, "successOpenFelica (felicaKazasu)");
 			String IDm = felicaLib.getIDm();
@@ -958,7 +958,7 @@ public class StartActivity extends ColoplActivity implements
 			}
 			getApplicationContext().setFelicaKazasuID(encrypted);
 		}
-		else{ // felicaLib == this.felicaLib
+		else{ // felicaLib == this.felicaLibPush
 			Log.e(TAG, "successOpenFelica (felicaLib)");
 			Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(pushUrl));
 			mfc.pushToSendIntent(intent);
@@ -969,10 +969,10 @@ public class StartActivity extends ColoplActivity implements
 
 	@Override
 	public void failedOpenFelica(final FelicaLib felicaLib, final int errorType, Exception e){
-		if( felicaLib == felicaKazasu){
+		if( felicaLib == felicaLibKazasu){
 			Log.e(TAG, "successOpenFelica (felicaLib)");
 		}
-		else{ // felicaLib == this.felicaLib
+		else{ // felicaLib == this.felicaLibPush
 			showFelicaOpenErrorDialog();
 		}
 	}
