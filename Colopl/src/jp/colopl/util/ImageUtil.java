@@ -8,7 +8,6 @@ import java.io.OutputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
-import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -176,13 +175,20 @@ public class ImageUtil {
 		return Bitmap.createBitmap(bm, 0, 0, width, height, matrix, false);
 	}
 	
-	public static File convertImageUriToFile(Uri imageUri, Activity activity) {
+	public static String convertToFilePath(Context context, Uri uri) {
+		String[] columns = { MediaStore.Images.Media.DATA };  
+        Cursor c = context.getContentResolver().query(uri, columns, null, null, null);  
+        c.moveToFirst();
+        return c.getString(0);
+	}
+	
+	public static File convertImageUriToFile(Context context, Uri imageUri) {
 		Cursor cursor = null;
 		try {
 			String[] proj = { MediaStore.Images.Media.DATA,
 					MediaStore.Images.Media._ID,
 					MediaStore.Images.ImageColumns.ORIENTATION };
-			cursor = activity.managedQuery(
+			cursor = context.getContentResolver().query(
 					imageUri, 
 					proj, // Which columns to return
 					null, // WHERE clause; which rows to return (all rows)
@@ -233,5 +239,4 @@ public class ImageUtil {
 
 		return degrees;
 	}
-
 }

@@ -958,6 +958,12 @@ public class StartActivity extends ColoplActivity implements
 			onActivityResultChoiceImage(requestCode, resultCode, data);
 		} else if ( requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE) {
 			onActivityResultCameraCapture(requestCode, resultCode, data);
+		} else if (requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE_FOR_SUBMIT
+				|| requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT) {
+			Intent i = new Intent(this, PhotoSubmitActivity.class);
+			i.setData(data.getData());
+			i.putExtra(PhotoSubmitActivity.EXTRA_MAIL_ADDRESS, "ph_t_MUJL2Q6ZZK_rs_1@colopl.co.jp");
+			startActivity(i);
 		}
 	}
 

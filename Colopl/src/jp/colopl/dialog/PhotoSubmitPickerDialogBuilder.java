@@ -16,16 +16,15 @@ public class PhotoSubmitPickerDialogBuilder extends AbstractImagePickerDialogBui
 
 	@Override
 	protected void startImageGallery(){
-		Intent intent = new Intent(Intent.ACTION_GET_CONTENT); // アクションとしてピックを指定する
+		Intent intent = new Intent(Intent.ACTION_PICK); // アクションとしてピックを指定する
 		intent.setType("image/*"); // タイプとしてimageを指定、要するに画像をピックするインテントを作成
-		intent.putExtra("return-data", true); // return data as Bitmap (only do for small images)
-		startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE); // アクティビティのスタート　
+		startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE_FOR_SUBMIT); // アクティビティのスタート　
 	}
 	
 	@Override
 	protected void startCamera(){
 		Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-		intent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(ImageUtil.getTempFile(getApplicationContext())));
-		startActivityForResult(intent, ColoplApplication.REQUEST_CAMERA_CAPTURE);
+		//intent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(ImageUtil.getTempFile(getApplicationContext())));
+		startActivityForResult(intent, ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT);
 	}
 }
