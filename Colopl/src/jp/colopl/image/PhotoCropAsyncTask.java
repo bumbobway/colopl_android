@@ -1,7 +1,6 @@
 package jp.colopl.image;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
@@ -113,7 +112,10 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 
 	@Override
 	protected void after(Context context, PhotoUploadStatusCode.Error result) {
-		delegate.photoCropSuccess();
+		if (result == PhotoUploadStatusCode.Error.NONE)
+			delegate.photoCropSuccess();
+		else
+			delegate.photoCropFailure(result);
 	}	
 
 }

@@ -11,7 +11,10 @@ import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
 import jp.colopl.image.PhotoCropAsyncTask;
 import jp.colopl.image.PhotoCropAsyncTaskDelegate;
+import jp.colopl.image.PhotoUploadAsyncTask;
+import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.PhotoUploadStatusCode;
+import jp.colopl.image.PhotoUploadStatusCode.Error;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
@@ -79,7 +82,7 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class StartActivity extends ColoplActivity implements
-		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate {	
+		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate {	
 	private static final String TAG = "StartActivity";
 	private WebView webView;
 	private String checkinUrl;
@@ -122,6 +125,7 @@ public class StartActivity extends ColoplActivity implements
 	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
 	private PhotoCropAsyncTask photoCropAsyncTask;
+	private PhotoUploadAsyncTask photoUploadAsyncTask;
 
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
@@ -530,6 +534,7 @@ public class StartActivity extends ColoplActivity implements
 		cancelLoadApplicationsTask();
 		cancelPageFinishedTask();
 		cancelPhotoCropAsyncTask();
+		cancelPhotoUploadAsyncTask();
 	}
 
 	// 画面作成時に実行
@@ -1025,10 +1030,21 @@ public class StartActivity extends ColoplActivity implements
 		webView.reload();
 	}
 	
-	public void photoCropSuccess() {
-		uploadProfileImage(ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath());
+	@Override
+	public void photoUploadSuccess() {
 		dismissProgressDialog();
 		webView.reload();
+	}
+
+	@Override
+	public void photoUploadFailure(Error error) {
+		dismissProgressDialog();
+		showPhotoUploadErrorDialog(error);
+	}
+
+	
+	public void photoCropSuccess() {
+		uploadProfileImage(ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath());
 	}
 	
 	public void photoCropFailure(PhotoUploadStatusCode.Error error) {
@@ -1039,11 +1055,11 @@ public class StartActivity extends ColoplActivity implements
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
 			showEmptyDialog(getString(R.string.upload_profile_image), false);
-			startPhotoCropSyncTask();
+			startPhotoCropAsyncTask();
 		}
 	}
 
-	private void startPhotoCropSyncTask() {
+	private void startPhotoCropAsyncTask() {
 		photoCropAsyncTask = new PhotoCropAsyncTask(this);
 		photoCropAsyncTask.setDelegate(this);
 		photoCropAsyncTask.execute((Void[])null);
@@ -1052,6 +1068,18 @@ public class StartActivity extends ColoplActivity implements
 	private void cancelPhotoCropAsyncTask() {
 		if (photoCropAsyncTask != null) {
 			photoCropAsyncTask.cancel(true);
+		}
+	}
+	
+	private void startPhotoUploadAsyncTask(String postUrl, String croppedImagePath, List<NameValuePair> postData, List<String> cookies) {
+		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImagePath, postData, cookies);
+		photoUploadAsyncTask.setDelegate(this);
+		photoUploadAsyncTask.execute((Void[])null);
+	}
+	
+	private void cancelPhotoUploadAsyncTask() {
+		if (photoUploadAsyncTask != null) {
+			photoUploadAsyncTask.cancel(true);
 		}
 	}
 	
@@ -1070,21 +1098,8 @@ public class StartActivity extends ColoplActivity implements
 			}
 			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
 		}
-		String res = HTTP.postMultipart(getConfig().getUrlOfPhotoUpload(), postData, cookies, croppedImagePath);
-		if (res != null) {
-			JSONObject json = null;
-			try {
-				json = new JSONObject(res);
-				int code = json.getJSONObject("status").getInt("code");
-				if (code != 100) {
-					showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error.UPLOAD_ERROR);
-					return;
-				}
-			} catch (JSONException e) {
-			}
-		} else {
-			showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error.UPLOAD_ERROR);
-		}
+		
+		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoUpload(), croppedImagePath, postData, cookies);
 	}
 		
 	@Override
@@ -1454,5 +1469,4 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 	}
-
 }
