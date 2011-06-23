@@ -1037,6 +1037,7 @@ public class StartActivity extends ColoplActivity implements
 
 	@Override
 	public void photoUploadFailure(PhotoUploadStatusCode error) {
+		dogProgressMessage.setText(getString(R.string.loading));
 		dismissProgressDialog();
 		showPhotoUploadErrorDialog(error);
 	}
@@ -1048,6 +1049,7 @@ public class StartActivity extends ColoplActivity implements
 	
 	@Override
 	public void photoCropFailure(PhotoUploadStatusCode error) {
+		dogProgressMessage.setText(getString(R.string.loading));
 		dismissProgressDialog();
 		showPhotoUploadErrorDialog(error);
 	}
