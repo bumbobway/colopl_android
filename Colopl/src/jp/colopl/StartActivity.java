@@ -14,7 +14,6 @@ import jp.colopl.image.PhotoCropAsyncTaskDelegate;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.PhotoUploadStatusCode;
-import jp.colopl.image.PhotoUploadStatusCode.Error;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
@@ -1012,7 +1011,7 @@ public class StartActivity extends ColoplActivity implements
 			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
 			bitmap.recycle();
 			if (!compressed) {
-				showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error.RESIZE_ERROR);
+				showPhotoUploadErrorDialog(PhotoUploadStatusCode.RESIZE_ERROR);
 				dismissProgressDialog();
 				return;
 			}
@@ -1022,7 +1021,7 @@ public class StartActivity extends ColoplActivity implements
 			if (out != null) try { out.close(); } catch (IOException e) {}
 		}
 		if (out == null) {
-			showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error.READ_ERROR);
+			showPhotoUploadErrorDialog(PhotoUploadStatusCode.READ_ERROR);
 			dismissProgressDialog();
 			return;
 		}
@@ -1037,7 +1036,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	@Override
-	public void photoUploadFailure(Error error) {
+	public void photoUploadFailure(PhotoUploadStatusCode error) {
 		dismissProgressDialog();
 		showPhotoUploadErrorDialog(error);
 	}
@@ -1048,7 +1047,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	@Override
-	public void photoCropFailure(PhotoUploadStatusCode.Error error) {
+	public void photoCropFailure(PhotoUploadStatusCode error) {
 		dismissProgressDialog();
 		showPhotoUploadErrorDialog(error);
 	}
@@ -1287,7 +1286,7 @@ public class StartActivity extends ColoplActivity implements
 						}).show();
 	}
 	
-	private void showPhotoUploadErrorDialog(PhotoUploadStatusCode.Error error) {
+	private void showPhotoUploadErrorDialog(PhotoUploadStatusCode error) {
 		
 		int title = 0;
 		int message = 0;

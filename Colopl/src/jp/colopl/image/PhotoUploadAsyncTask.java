@@ -2,7 +2,7 @@ package jp.colopl.image;
 
 import java.util.List;
 
-import jp.colopl.image.PhotoUploadStatusCode.Error;
+import jp.colopl.image.PhotoUploadStatusCode;
 import jp.colopl.util.HTTP;
 
 import org.apache.http.NameValuePair;
@@ -13,7 +13,7 @@ import android.content.Context;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
 
-public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadStatusCode.Error>{
+public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadStatusCode>{
 	
 	private String postUrl;
 	private String croppedImagePath;
@@ -30,7 +30,7 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploa
 	}
 
 	@Override
-	protected Error doCheckedInBackground(Context context, Void... params)
+	protected PhotoUploadStatusCode doCheckedInBackground(Context context, Void... params)
 			throws Exception {
 		String res = HTTP.postMultipart(postUrl, postData, cookies, croppedImagePath);
 		if (res != null) {
@@ -39,25 +39,25 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploa
 				json = new JSONObject(res);
 				int code = json.getJSONObject("status").getInt("code");
 				if (code != 100) {
-					return PhotoUploadStatusCode.Error.UPLOAD_ERROR;
+					return PhotoUploadStatusCode.UPLOAD_ERROR;
 				}
 			} catch (JSONException e) {
 			}
 		} else {
-			return PhotoUploadStatusCode.Error.UPLOAD_ERROR;
+			return PhotoUploadStatusCode.UPLOAD_ERROR;
 		}
 		
-		return PhotoUploadStatusCode.Error.NONE;
+		return PhotoUploadStatusCode.NONE;
 	}
 
 	@Override
 	protected void handleError(Context context, Exception error) {
-		delegate.photoUploadFailure(PhotoUploadStatusCode.Error.UPLOAD_ERROR);
+		delegate.photoUploadFailure(PhotoUploadStatusCode.UPLOAD_ERROR);
 	}
 
 	@Override
-	protected void after(Context context, Error result) {
-		if (result == PhotoUploadStatusCode.Error.NONE)
+	protected void after(Context context, PhotoUploadStatusCode result) {
+		if (result == PhotoUploadStatusCode.NONE)
 			delegate.photoUploadSuccess();
 		else
 			delegate.photoUploadFailure(result);
