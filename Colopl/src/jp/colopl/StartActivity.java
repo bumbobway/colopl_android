@@ -363,6 +363,7 @@ public class StartActivity extends ColoplActivity implements
 		@Override
 		public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
 			super.doUpdateVisitedHistory(view, url, isReload);
+			if(webViewMask.getVisibility() == View.VISIBLE) webViewMask.setVisibility(View.GONE);
 			stopDogProgress();//ページをレンダリングし始めたら宇宙犬のプログレスをストップ
 		}
 		
@@ -426,10 +427,7 @@ public class StartActivity extends ColoplActivity implements
 			super.onPageFinished(view, url);
 			cancelPageFinishedTask();
 			startPageFinishedTask(StartActivity.this);
-			
-			webView.loadUrl("javascript:mainmenu.closeMenu()");
-			if(webViewMask.getVisibility() == View.VISIBLE) webViewMask.setVisibility(View.GONE);
-			
+						
 			if (Config.debuggable) {
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
@@ -770,12 +768,18 @@ public class StartActivity extends ColoplActivity implements
 			if (isAppPickerVisible()) {
 				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			}
-			webView.loadUrl("javascript:mainmenu.closeMenu()");
 			FooterButton b = (FooterButton) v;
 			String targetUrl = b.getTargetUrl();
+			webView.loadUrl("javascript:mainmenu.closeMenu()");
 			if( targetUrl != null ){
 				//itabashi
-				
+//				showFooter(false);
+//				showAppPicker(false);
+				LinearLayout toolbar = (LinearLayout) findViewById(R.id.toolbar);
+				LinearLayout appPicer = (LinearLayout) findViewById(R.id.app_picker_root);
+				toolbar.setVisibility(View.GONE);
+				appPicer.setVisibility(View.GONE);
+				Log.e("hoge","hhhhhhh");
 				webView.loadUrl(targetUrl);
 				webViewMask.setVisibility(View.VISIBLE);
 				rightinAnimation = AnimationUtils.loadAnimation(this, R.anim.right_in);
@@ -1246,7 +1250,6 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void showAppPicker(boolean show) {
-
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
