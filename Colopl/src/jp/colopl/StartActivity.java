@@ -1305,22 +1305,13 @@ public class StartActivity extends ColoplActivity implements
 				break;
 		}
 			
+		stopDogProgress();
 		new AlertDialog.Builder(this)
-		.setTitle(title)
-		.setIcon(R.drawable.spacedog)
-		.setMessage(message)
-		.setCancelable(false)
-		.setPositiveButton(R.string.ok,
-				new DialogInterface.OnClickListener() {
-					@Override
-					public void onClick(DialogInterface dialog,
-							int whichButton) {
-						setAuthenticationCookies();
-						dialog.dismiss();
-						webView.reload();
-					}
-				}).show();
-		
+			.setTitle(title)
+			.setIcon(R.drawable.spacedog)
+			.setMessage(message)
+			.setCancelable(false)
+			.setPositiveButton(R.string.ok, null).show();
 	}
 
 	private void switchState(AppState state) {
