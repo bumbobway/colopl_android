@@ -868,7 +868,7 @@ public class StartActivity extends ColoplActivity implements
 	private synchronized void sendLocations(boolean isAutoRegistered) {
 		// 位置情報のアップデート中止
 		stopLocationMeasurement();
-		showEmptyDialog(isAutoRegistered ? getString(R.string.sending_location_auto) : getString(R.string.sending_loaction));
+		showEmptyDialog(isAutoRegistered ? getString(R.string.sending_location_auto) : getString(R.string.sending_loaction), true);
 		ArrayList<Location> loc = new ArrayList<Location>();
 		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
 		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
@@ -993,7 +993,7 @@ public class StartActivity extends ColoplActivity implements
 		if (resultCode != RESULT_OK) 
 			return;
 		
-		showEmptyDialog(getString(R.string.upload_profile_image));
+		showEmptyDialog(getString(R.string.upload_profile_image), false);
 		
 		File croppedImage = ImageUtil.getTempFile(this.getApplicationContext());
 		
@@ -1038,7 +1038,7 @@ public class StartActivity extends ColoplActivity implements
 
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			showEmptyDialog(getString(R.string.upload_profile_image));
+			showEmptyDialog(getString(R.string.upload_profile_image), false);
 			startPhotoCropSyncTask();
 		}
 	}
@@ -1410,8 +1410,9 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	//中身なしのdialogを表示させ、読込中のメッセージを変更する。（位置情報送信中は、ユーザーにボタン操作させたくないため）
-   	protected void showEmptyDialog(String message) {
+   	protected void showEmptyDialog(String message, boolean cancelable) {
 	    dialog = new Dialog(this, R.style.Dialog);
+	    dialog.setCancelable(cancelable);
 	    dogProgressMessage.setText(message);
 	    isProgressDialog = true;
 		dogProgressView.setVisibility(View.VISIBLE);
