@@ -86,7 +86,9 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 		} catch (IOException e) {
 			// なにもしなくてもいい、outはnull
 		} finally {
-			if (out != null) try { out.close(); } catch (IOException e) {}
+			if (out != null) { 
+				out.close();
+			}
 		}
 		
 		rotatedImage.recycle();
@@ -112,10 +114,11 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 
 	@Override
 	protected void after(Context context, PhotoUploadStatusCode.Error result) {
-		if (result == PhotoUploadStatusCode.Error.NONE)
-			delegate.photoCropSuccess();
-		else
-			delegate.photoCropFailure(result);
+		if (delegate != null) {
+			if (result == PhotoUploadStatusCode.Error.NONE)
+				delegate.photoCropSuccess();
+			else
+				delegate.photoCropFailure(result);
+		}
 	}	
-
 }

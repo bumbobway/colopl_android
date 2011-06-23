@@ -6,7 +6,6 @@ import jp.colopl.image.PhotoUploadStatusCode.Error;
 import jp.colopl.util.HTTP;
 
 import org.apache.http.NameValuePair;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.content.Context;
@@ -34,14 +33,10 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploa
 			throws Exception {
 		String res = HTTP.postMultipart(postUrl, postData, cookies, croppedImagePath);
 		if (res != null) {
-			JSONObject json = null;
-			try {
-				json = new JSONObject(res);
-				int code = json.getJSONObject("status").getInt("code");
-				if (code != 100) {
-					return PhotoUploadStatusCode.Error.UPLOAD_ERROR;
-				}
-			} catch (JSONException e) {
+			JSONObject json = new JSONObject(res);
+			int code = json.getJSONObject("status").getInt("code");
+			if (code != 100) {
+				return PhotoUploadStatusCode.Error.UPLOAD_ERROR;
 			}
 		} else {
 			return PhotoUploadStatusCode.Error.UPLOAD_ERROR;
@@ -57,10 +52,12 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploa
 
 	@Override
 	protected void after(Context context, Error result) {
-		if (result == PhotoUploadStatusCode.Error.NONE)
-			delegate.photoUploadSuccess();
-		else
-			delegate.photoUploadFailure(result);
+		if (delegate != null) {
+			if (result == PhotoUploadStatusCode.Error.NONE)
+				delegate.photoUploadSuccess();
+			else
+				delegate.photoUploadFailure(result);
+		}
 	}
 	
 	public void setDelegate(PhotoUploadAsyncTaskDelegate delegate){
