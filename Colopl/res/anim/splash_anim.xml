@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <animation-list xmlns:android="http://schemas.android.com/apk/res/android"
 	android:oneshot="false">
-	<item android:drawable="@drawable/splash1" android:duration="400" />
-	<item android:drawable="@drawable/splash2" android:duration="400" />
-	<item android:drawable="@drawable/splash3" android:duration="400" />
-	<item android:drawable="@drawable/splash4" android:duration="400" />
-	<item android:drawable="@drawable/splash5" android:duration="400" />
+	<item android:drawable="@drawable/sp01" android:duration="350" />
+	<item android:drawable="@drawable/sp02" android:duration="350" />
+	<item android:drawable="@drawable/sp03" android:duration="350" />
+	<item android:drawable="@drawable/sp04" android:duration="350" />
+	<item android:drawable="@drawable/sp05" android:duration="350" />
 </animation-list>

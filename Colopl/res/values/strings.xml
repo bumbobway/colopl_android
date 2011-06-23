@@ -102,4 +102,5 @@
 	<string name="image_upload_error_message">画像の更新処理が失敗しました。お手数ですがもう一度お願いします。</string>
 
 	<string name="notification_loading">お知らせ一覧を取得中です</string>
+	<string name="launching">アプリを起動中...</string>
 </resources>
