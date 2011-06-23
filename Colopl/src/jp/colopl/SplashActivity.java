@@ -11,6 +11,7 @@ import org.json.JSONObject;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.graphics.drawable.AnimationDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -26,16 +27,22 @@ import android.widget.ImageView;
 public class SplashActivity extends ColoplActivity implements Runnable {
 
 	private boolean isFirstLaunch = true;
+	private AnimationDrawable splashAnimation;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
-		setContentView(R.layout.start);
+		setContentView(R.layout.splash);
 		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog("");
-
+		
+		//set splash loading animation
+		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
+		splashImageView.setBackgroundResource(R.anim.splash_anim);
+		splashAnimation = (AnimationDrawable) splashImageView.getBackground();
+		
 		if (isAUDevice()) {
-			ImageView img = (ImageView) findViewById(R.id.start_image);
+			ImageView img = (ImageView) findViewById(R.id.splash_image);
 			img.setImageResource(R.drawable.start_au);
 		}
 		if (Config.debuggable) {
@@ -67,6 +74,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 
 	@Override
 	public void run() {
+		splashAnimation.start();
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、5秒待つ）
 		int times = 5;
 		for (int i = 0; i < times; i++) {
@@ -134,7 +142,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		
 		checkDoCoMoAPIIsAvailable();
 		setResult(RESULT_OK);
-		finish();
+//		finish();
 
 	}
 
