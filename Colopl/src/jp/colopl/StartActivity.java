@@ -804,7 +804,12 @@ public class StartActivity extends ColoplActivity implements
 				webView.goForward();
 			break;
 		case R.id.button_menu:
-			webView.loadUrl("javascript:mainmenu.switchMenu()");
+			//webView.loadUrl("javascript:mainmenu.switchMenu()");
+			if (gridMenuView.getVisibility() == View.GONE) {
+				gridMenuView.setVisibility(View.VISIBLE);
+			} else {
+				gridMenuView.setVisibility(View.GONE);
+			}
 			if (state == AppState.LOADED) {
 				switchState(AppState.MENU_VISIBLE);
 				setBottomBarStateRunnable(BottomBarState.APPS_VISIBLE);
@@ -1465,6 +1470,7 @@ public class StartActivity extends ColoplActivity implements
 		stopButton.setEnabled(true);
 		switch (state) {
 		case LOADING:
+			gridMenuView.setVisibility(View.GONE);//itabashi
 			footerButtonSize = 0;
 			webView.addJavascriptInterface(javascriptInterface, "android");
 			webView.setVisibility(View.VISIBLE);
