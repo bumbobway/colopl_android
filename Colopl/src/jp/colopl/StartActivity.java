@@ -61,9 +61,11 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
+import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -96,6 +98,7 @@ public class StartActivity extends ColoplActivity implements
 	private ImageView dogProgressImageView;
 	private AnimationDrawable dogProgressAnimation;
 	
+	private GridView gridMenuView;
 	private View webViewMask;
 	private FrameLayout webViewRoot;
 	
@@ -563,10 +566,12 @@ public class StartActivity extends ColoplActivity implements
 		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
 		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
 		
-		//
+		//menu用
 		webViewMask = (View) findViewById(R.id.webview_mask);
 		webViewRoot = (FrameLayout) findViewById(R.id.webviewRoot);
-		
+		gridMenuView = (GridView) findViewById(R.id.grid_menu_view);
+		gridMenuView.setAdapter(new GridAdapter(this, R.layout.item, mDatas));  
+	
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
@@ -621,6 +626,65 @@ public class StartActivity extends ColoplActivity implements
 		//registerReceiver(receiver, filter);
 	}
 
+    public class GridMenuIconData {
+    	
+    	private int iconId;  //イメージのid
+    	private String title;
+
+    	GridMenuIconData(int id, String s) {  
+            this.iconId = id;  
+            this.title = s;  
+        } 
+    }
+    
+	private GridMenuIconData[] mDatas = {  
+		        new GridMenuIconData(R.drawable.grid01, "トップ"),  
+		        new GridMenuIconData(R.drawable.grid02, "メイン"),  
+		        new GridMenuIconData(R.drawable.grid03, "位置登録"),  
+		        new GridMenuIconData(R.drawable.grid04, "アイテム"),  
+		        new GridMenuIconData(R.drawable.grid05, "ご近所"),  
+		        new GridMenuIconData(R.drawable.grid06, "掲示板"),
+		        new GridMenuIconData(R.drawable.grid07, "お友達"),  
+		        new GridMenuIconData(R.drawable.grid08, "各種設定"),  
+		        new GridMenuIconData(R.drawable.grid09, "ヘルプ")  
+	        };  
+	
+	public class GridAdapter extends ArrayAdapter<GridMenuIconData> {  
+	    private LayoutInflater inflater;  
+	    private int layoutId;  
+	        
+	    public class ViewHolder {  
+	        TextView textView;  
+	        ImageView imageView;  
+	    }   
+	    
+	    public GridAdapter(Context context, int layoutId, GridMenuIconData[] objects) {  
+	        super(context, 0, objects);
+	        this.inflater = (LayoutInflater) context  
+	            .getSystemService(Context.LAYOUT_INFLATER_SERVICE);  
+	        this.layoutId = layoutId;  
+	    }  
+
+	    @Override  
+	    public View getView(int position, View convertView, ViewGroup parent) {  
+	        ViewHolder holder;  
+
+	        if (convertView == null) {  
+	            convertView = inflater.inflate(layoutId, parent, false);  
+	            holder = new ViewHolder();  
+	            holder.textView = (TextView) convertView.findViewById(R.id.textview);  
+	            holder.imageView = (ImageView) convertView.findViewById(R.id.imageview);  
+	            convertView.setTag(holder);  
+	        } else {  
+	            holder = (ViewHolder) convertView.getTag();  
+	        }  
+	        GridMenuIconData data= getItem(position);  
+	        holder.textView.setText(data.title);  
+	        holder.imageView.setImageResource(data.iconId);  
+	        return convertView;  
+	    }  
+	}
+	
 	@Override
 	protected void onResume() {
 		super.onResume();

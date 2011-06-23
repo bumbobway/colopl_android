@@ -98,6 +98,16 @@
 		<WebView android:id="@+id/webview" 
 			android:layout_width="fill_parent"
 			android:layout_height="fill_parent"/>
+		<GridView android:id="@+id/grid_menu_view"  
+    		android:layout_width="fill_parent"   
+    		android:layout_height="wrap_content"  
+			android:numColumns="3"  
+			android:columnWidth="85dip"  
+			android:verticalSpacing="8dip"  
+			android:stretchMode="columnWidth"  
+			android:gravity="center"
+			android:visibility="gone"
+			android:background="#fff" /> 
  		<View android:id="@+id/webview_mask"
     		android:layout_width="fill_parent"
     		android:layout_height="fill_parent"
