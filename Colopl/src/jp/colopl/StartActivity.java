@@ -1027,8 +1027,6 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 		uploadProfileImage(croppedImagePath);
-		dismissProgressDialog();
-		webView.reload();
 	}
 	
 	@Override
