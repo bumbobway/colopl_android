@@ -12,23 +12,23 @@ import android.graphics.Matrix;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
 
-public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadStatusCode.Error>{
+public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadStatusCode>{
 	
-	PhotoCropAsyncTaskDelegate delegate;
+	private PhotoCropAsyncTaskDelegate mDelegate;
 
 	public PhotoCropAsyncTask(Context context) {
 		super(context);
 	}
 
 	@Override
-	protected PhotoUploadStatusCode.Error doCheckedInBackground(Context context, Void... params)
+	protected PhotoUploadStatusCode doCheckedInBackground(Context context, Void... params)
 			throws Exception {
 		File photo = ImageUtil.getTempFile(context);								
 		
 		Bitmap input = null;				
 		input = BitmapFactory.decodeFile(photo.getAbsolutePath());
 		if (input == null) {
-			return PhotoUploadStatusCode.Error.READ_ERROR;
+			return PhotoUploadStatusCode.READ_ERROR;
 		}
 		
 		int originalWidth = input.getWidth();
@@ -57,9 +57,9 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 		// 端を確認するため
 		int squareEdge = Math.min(Math.min(newWidth, newHeight), ImageUtil.ThumbnailMaxEdge);
 		if (startX + squareEdge > resizedImage.getWidth()) {
-			return PhotoUploadStatusCode.Error.RESIZE_ERROR;
+			return PhotoUploadStatusCode.RESIZE_ERROR;
 		} else if (startY + squareEdge > resizedImage.getHeight()) {
-			return PhotoUploadStatusCode.Error.RESIZE_ERROR;
+			return PhotoUploadStatusCode.RESIZE_ERROR;
 		}				
 		Bitmap squareImage = Bitmap.createBitmap(resizedImage, startX, startY, squareEdge, squareEdge);
 		resizedImage.recycle();
@@ -93,32 +93,33 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 		
 		rotatedImage.recycle();
 		if (!saved) {
-			return PhotoUploadStatusCode.Error.RESIZE_ERROR;
+			return PhotoUploadStatusCode.RESIZE_ERROR;
 		}
 
-		return PhotoUploadStatusCode.Error.NONE;
+		return PhotoUploadStatusCode.NONE;
 	}
 
 	@Override
 	protected void handleError(Context arg0, Exception arg1) {
-		delegate.photoCropFailure(PhotoUploadStatusCode.Error.READ_ERROR);
+		mDelegate.photoCropFailure(PhotoUploadStatusCode.READ_ERROR);
 	}
 
 	public void setDelegate(PhotoCropAsyncTaskDelegate delegate){
-		this.delegate = delegate;
+		this.mDelegate = delegate;
 	}
 	
 	public PhotoCropAsyncTaskDelegate getDelegate(){
-		return delegate;
+		return mDelegate;
 	}
 
 	@Override
-	protected void after(Context context, PhotoUploadStatusCode.Error result) {
-		if (delegate != null) {
-			if (result == PhotoUploadStatusCode.Error.NONE)
-				delegate.photoCropSuccess();
-			else
-				delegate.photoCropFailure(result);
+	protected void after(Context context, PhotoUploadStatusCode result) {
+		if (mDelegate != null) {
+			if (result == PhotoUploadStatusCode.NONE) {
+				mDelegate.photoCropSuccess();
+			} else {
+				mDelegate.photoCropFailure(result);
+			}
 		}
 	}	
 }
