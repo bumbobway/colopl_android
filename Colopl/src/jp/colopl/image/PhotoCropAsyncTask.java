@@ -14,7 +14,7 @@ import com.github.droidfu.concurrent.BetterAsyncTask;
 
 public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadStatusCode>{
 	
-	PhotoCropAsyncTaskDelegate delegate;
+	private PhotoCropAsyncTaskDelegate mDelegate;
 
 	public PhotoCropAsyncTask(Context context) {
 		super(context);
@@ -86,7 +86,9 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 		} catch (IOException e) {
 			// なにもしなくてもいい、outはnull
 		} finally {
-			if (out != null) try { out.close(); } catch (IOException e) {}
+			if (out != null) { 
+				out.close();
+			}
 		}
 		
 		rotatedImage.recycle();
@@ -99,23 +101,25 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 
 	@Override
 	protected void handleError(Context arg0, Exception arg1) {
-		delegate.photoCropFailure(PhotoUploadStatusCode.READ_ERROR);
+		mDelegate.photoCropFailure(PhotoUploadStatusCode.READ_ERROR);
 	}
 
 	public void setDelegate(PhotoCropAsyncTaskDelegate delegate){
-		this.delegate = delegate;
+		this.mDelegate = delegate;
 	}
 	
 	public PhotoCropAsyncTaskDelegate getDelegate(){
-		return delegate;
+		return mDelegate;
 	}
 
 	@Override
 	protected void after(Context context, PhotoUploadStatusCode result) {
-		if (result == PhotoUploadStatusCode.NONE)
-			delegate.photoCropSuccess();
-		else
-			delegate.photoCropFailure(result);
+		if (mDelegate != null) {
+			if (result == PhotoUploadStatusCode.NONE) {
+				mDelegate.photoCropSuccess();
+			} else {
+				mDelegate.photoCropFailure(result);
+			}
+		}
 	}	
-
 }

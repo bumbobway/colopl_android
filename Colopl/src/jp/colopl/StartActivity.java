@@ -41,9 +41,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
-import android.graphics.Matrix;
 import android.graphics.Picture;
 import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
@@ -140,6 +138,7 @@ public class StartActivity extends ColoplActivity implements
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
 
+	@SuppressWarnings("unused")
 	private BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {	
@@ -1309,22 +1308,13 @@ public class StartActivity extends ColoplActivity implements
 				break;
 		}
 			
+		stopDogProgress();
 		new AlertDialog.Builder(this)
-		.setTitle(title)
-		.setIcon(R.drawable.spacedog)
-		.setMessage(message)
-		.setCancelable(false)
-		.setPositiveButton(R.string.ok,
-				new DialogInterface.OnClickListener() {
-					@Override
-					public void onClick(DialogInterface dialog,
-							int whichButton) {
-						setAuthenticationCookies();
-						dialog.dismiss();
-						webView.reload();
-					}
-				}).show();
-		
+			.setTitle(title)
+			.setIcon(R.drawable.spacedog)
+			.setMessage(message)
+			.setCancelable(false)
+			.setPositiveButton(R.string.ok, null).show();
 	}
 
 	private void switchState(AppState state) {

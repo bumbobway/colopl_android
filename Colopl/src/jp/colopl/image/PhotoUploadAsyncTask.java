@@ -6,7 +6,6 @@ import jp.colopl.image.PhotoUploadStatusCode;
 import jp.colopl.util.HTTP;
 
 import org.apache.http.NameValuePair;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.content.Context;
@@ -15,33 +14,29 @@ import com.github.droidfu.concurrent.BetterAsyncTask;
 
 public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadStatusCode>{
 	
-	private String postUrl;
-	private String croppedImagePath;
-	private List<NameValuePair> postData;
-	private List<String> cookies;
-	private PhotoUploadAsyncTaskDelegate delegate;
+	private String mPostUrl;
+	private String mCroppedImagePath;
+	private List<NameValuePair> mPostData;
+	private List<String> mCookies;
+	private PhotoUploadAsyncTaskDelegate mDelegate;
 	
 	public PhotoUploadAsyncTask(Context appContext, String postUrl, String croppedImagePath, List<NameValuePair> postData, List<String> cookies) {
 		super(appContext);
-		this.postUrl = postUrl;
-		this.croppedImagePath = croppedImagePath;
-		this.postData = postData;
-		this.cookies = cookies;		
+		this.mPostUrl = postUrl;
+		this.mCroppedImagePath = croppedImagePath;
+		this.mPostData = postData;
+		this.mCookies = cookies;		
 	}
 
 	@Override
 	protected PhotoUploadStatusCode doCheckedInBackground(Context context, Void... params)
 			throws Exception {
-		String res = HTTP.postMultipart(postUrl, postData, cookies, croppedImagePath);
+		String res = HTTP.postMultipart(mPostUrl, mPostData, mCookies, mCroppedImagePath);
 		if (res != null) {
-			JSONObject json = null;
-			try {
-				json = new JSONObject(res);
-				int code = json.getJSONObject("status").getInt("code");
-				if (code != 100) {
-					return PhotoUploadStatusCode.UPLOAD_ERROR;
-				}
-			} catch (JSONException e) {
+			JSONObject json = new JSONObject(res);
+			int code = json.getJSONObject("status").getInt("code");
+			if (code != 100) {
+				return PhotoUploadStatusCode.UPLOAD_ERROR;
 			}
 		} else {
 			return PhotoUploadStatusCode.UPLOAD_ERROR;
@@ -52,23 +47,26 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploa
 
 	@Override
 	protected void handleError(Context context, Exception error) {
-		delegate.photoUploadFailure(PhotoUploadStatusCode.UPLOAD_ERROR);
+		mDelegate.photoUploadFailure(PhotoUploadStatusCode.UPLOAD_ERROR);
 	}
 
 	@Override
 	protected void after(Context context, PhotoUploadStatusCode result) {
-		if (result == PhotoUploadStatusCode.NONE)
-			delegate.photoUploadSuccess();
-		else
-			delegate.photoUploadFailure(result);
+		if (mDelegate != null) {
+			if (result == PhotoUploadStatusCode.NONE) {
+				mDelegate.photoUploadSuccess();
+			} else {
+				mDelegate.photoUploadFailure(result);
+			}
+		}
 	}
 	
 	public void setDelegate(PhotoUploadAsyncTaskDelegate delegate){
-		this.delegate = delegate;
+		this.mDelegate = delegate;
 	}
 	
 	public PhotoUploadAsyncTaskDelegate getDelegate(){
-		return delegate;
+		return mDelegate;
 	}
 
 }
