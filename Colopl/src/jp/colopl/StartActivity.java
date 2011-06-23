@@ -23,6 +23,7 @@ import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
+import jp.colopl.view.LoadingPanel;
 import jp.colopl.view.ObservableHorizontalScrollView;
 
 import org.apache.http.NameValuePair;
@@ -96,7 +97,7 @@ public class StartActivity extends ColoplActivity implements
 	
 	//読込中のプログレスビュー用
 	private Animation fadeoutAnimation, fadeinAnimation;
-	private LinearLayout dogProgressView;
+	private LoadingPanel loadingPanel;
 	private ImageView dogProgressImageView;
 	private TextView dogProgressMessage;
 	private AnimationDrawable dogProgressAnimation;
@@ -455,17 +456,17 @@ public class StartActivity extends ColoplActivity implements
 	private void startDogProgress() {
 		if (isProgressDialog) return;
 		dogProgressMessage.setText(getString(R.string.loading));
-		dogProgressView.setVisibility(View.VISIBLE);
+		loadingPanel.setVisibility(View.VISIBLE);
 		dogProgressImageView.setVisibility(View.VISIBLE); 
 		dogProgressMessage.setVisibility(View.VISIBLE);
-		dogProgressView.setAnimation(fadeinAnimation);//set animation
+		loadingPanel.setAnimation(fadeinAnimation);//set animation
 		dogProgressAnimation.start();
 	}
 	
 	private void stopDogProgress() {
-		dogProgressView.setAnimation(fadeoutAnimation);//set animation
+		loadingPanel.setAnimation(fadeoutAnimation);//set animation
 		dogProgressAnimation.stop();
-		dogProgressView.setVisibility(View.GONE);
+		loadingPanel.setVisibility(View.GONE);
 		if(isProgressDialog) isProgressDialog = false;
 	}
 	
@@ -568,7 +569,7 @@ public class StartActivity extends ColoplActivity implements
 		menuButton.setOnClickListener(this);
 
 		//spacedog progress
-		dogProgressView = (LinearLayout) findViewById(R.id.progressView);
+		loadingPanel = (LoadingPanel) findViewById(R.id.progressView);
 		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
 		dogProgressMessage = (TextView) findViewById(R.id.progressMessage);
 		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
@@ -872,7 +873,7 @@ public class StartActivity extends ColoplActivity implements
 	private synchronized void sendLocations(boolean isAutoRegistered) {
 		// 位置情報のアップデート中止
 		stopLocationMeasurement();
-		showEmptyDialog(isAutoRegistered ? getString(R.string.sending_location_auto) : getString(R.string.sending_loaction), true);
+		showEmptyDialog(getString(isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction), true);
 		ArrayList<Location> loc = new ArrayList<Location>();
 		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
 		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
@@ -1040,11 +1041,12 @@ public class StartActivity extends ColoplActivity implements
 		showPhotoUploadErrorDialog(error);
 	}
 
-	
+	@Override
 	public void photoCropSuccess() {
 		uploadProfileImage(ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath());
 	}
 	
+	@Override
 	public void photoCropFailure(PhotoUploadStatusCode.Error error) {
 		dismissProgressDialog();
 		showPhotoUploadErrorDialog(error);
@@ -1419,8 +1421,8 @@ public class StartActivity extends ColoplActivity implements
 	    dialog.setCancelable(cancelable);
 	    dogProgressMessage.setText(message);
 	    isProgressDialog = true;
-		dogProgressView.setVisibility(View.VISIBLE);
-		dogProgressView.setAnimation(fadeinAnimation);//set animation
+	    loadingPanel.setVisibility(View.VISIBLE);
+	    loadingPanel.setAnimation(fadeinAnimation);//set animation
 		dogProgressAnimation.start();
 		dialog.show();
 	}
