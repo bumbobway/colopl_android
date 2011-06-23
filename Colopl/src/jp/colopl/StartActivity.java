@@ -1042,11 +1042,12 @@ public class StartActivity extends ColoplActivity implements
 		showPhotoUploadErrorDialog(error);
 	}
 
-	
+	@Override
 	public void photoCropSuccess() {
 		uploadProfileImage(ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath());
 	}
 	
+	@Override
 	public void photoCropFailure(PhotoUploadStatusCode.Error error) {
 		dismissProgressDialog();
 		showPhotoUploadErrorDialog(error);
