@@ -104,4 +104,8 @@
 	<string name="notification_loading">お知らせ一覧を取得中です</string>
 	
 	<string name="photo_submit_setting">公開設定</string>
+	
+	<string name="photo_title">タイトル</string>
+	<string name="photo_comment">コメント</string>
+	<string name="photo_permission">公開設定</string>
 </resources>

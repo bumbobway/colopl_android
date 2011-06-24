@@ -120,6 +120,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		} finally {
 			if (out != null) try { out.close(); } catch (IOException e) {}
 		}
+		
 		if (out == null) {
 			DialogUtil.showImageReadErrorDialog(this);
 			return;

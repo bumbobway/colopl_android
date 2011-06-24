@@ -9,6 +9,7 @@ import java.util.List;
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
+import jp.colopl.dialog.PhotoSubmitPickerDialogBuilder;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
@@ -821,7 +822,8 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	private void showImagePickerDialog(){
-		(new ImagePickerDialogBuilder(this, webView)).create(this).show();
+		//(new ImagePickerDialogBuilder(this, webView)).create(this).show();
+		(new PhotoSubmitPickerDialogBuilder(this, webView)).create(this).show();
 	}
 
 	// キー押下時
