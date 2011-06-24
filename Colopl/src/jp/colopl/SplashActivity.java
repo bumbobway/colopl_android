@@ -1,5 +1,8 @@
 package jp.colopl;
 
+import java.util.Timer;
+import java.util.TimerTask;
+
 import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.ResultInfo;
@@ -40,7 +43,12 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
 		splashImageView.setBackgroundResource(R.anim.splash_anim);
 		splashAnimation = (AnimationDrawable) splashImageView.getBackground();
-//		splashAnimation.start();
+		Timer t = new Timer(false);
+		t.schedule(new TimerTask() {
+            public void run() {
+                splashAnimation.start();
+            }}, 50);
+		
 		if (isAUDevice()) {
 			ImageView img = (ImageView) findViewById(R.id.splash_image);
 			img.setImageResource(R.drawable.start_au);
@@ -71,10 +79,9 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			new Thread(this).start();
 		}
 	}
-
+    
 	@Override
 	public void run() {
-		splashAnimation.start();
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、5秒待つ）
 		int times = 5;
 		for (int i = 0; i < times; i++) {
@@ -142,7 +149,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		
 		checkDoCoMoAPIIsAvailable();
 		setResult(RESULT_OK);
-//		finish();
+		finish();
 
 	}
 
