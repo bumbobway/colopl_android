@@ -1309,8 +1309,17 @@ public class StartActivity extends ColoplActivity implements
 		if( appUrlStr == null || nowUrlStr == null ){
 			return false;
 		}
+		
 		Uri appUrl = Uri.parse(appUrlStr);
-		Uri nowUrl = Uri.parse(nowUrlStr);
+		if (appUrl.getHost() == null) {
+			return false;
+		}
+		
+		Uri nowUrl = Uri.parse(nowUrlStr);		
+		if (nowUrl.getHost() == null) {
+			return false;
+		}
+		
 		return appUrl.getHost().equals(nowUrl.getHost());
 	}
 
