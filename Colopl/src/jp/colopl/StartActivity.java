@@ -16,6 +16,8 @@ import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
+import jp.colopl.view.GridAdapter;
+import jp.colopl.view.GridMenuIcon;
 import jp.colopl.view.ImageButton;
 import jp.colopl.view.MenuGridView;
 import jp.colopl.view.ObservableHorizontalScrollView;
@@ -62,15 +64,10 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.AbsListView;
-import android.widget.AbsListView.OnScrollListener;
 import android.widget.AdapterView;
-import android.widget.AdapterView.OnItemClickListener;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
-import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -83,7 +80,7 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class StartActivity extends ColoplActivity implements
-		View.OnClickListener, ImagePickerDialogCallback, OnScrollListener, OnItemClickListener {
+		View.OnClickListener, ImagePickerDialogCallback, MenuGridView.OnItemClickListener {
 	
 	private static final String TAG = "StartActivity";
 	private WebView webView;
@@ -574,8 +571,9 @@ public class StartActivity extends ColoplActivity implements
 		webViewMask = (View) findViewById(R.id.webview_mask);
 		webViewRoot = (FrameLayout) findViewById(R.id.webviewRoot);
 		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view);
-		menuGridView.setAdapter(new GridAdapter(this, R.layout.item, mDatas));  
-
+		menuGridView.setAdapter(new GridAdapter(this, R.layout.item, gridMenuIconData));  
+		menuGridView.setOnItemClickListener(this);
+		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
@@ -629,76 +627,42 @@ public class StartActivity extends ColoplActivity implements
 		//IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		//registerReceiver(receiver, filter);
 	}
-
-    public class GridMenuIconData {
-    	
-    	private int iconId;  //イメージのid
-    	private String title;
-    	private String targetUrl;
-    	
-    	GridMenuIconData(int id, String title, String targetUrl) {  
-            this.iconId = id;  
-            this.title = title; 
-            this.targetUrl = targetUrl;
-        } 
-    }
-    
-    private String hoge = "http://pc.colopl.jp/pages/ld/app/android/html/11.html";
-    
-	private GridMenuIconData[] mDatas = {  
-		        new GridMenuIconData(R.drawable.grid01, "トップ", hoge),  
-		        new GridMenuIconData(R.drawable.grid02, "メイン", hoge),  
-		        new GridMenuIconData(R.drawable.grid03, "位置登録", hoge),  
-		        new GridMenuIconData(R.drawable.grid04, "アイテム", hoge),  
-		        new GridMenuIconData(R.drawable.grid05, "ご近所", hoge),  
-		        new GridMenuIconData(R.drawable.grid06, "掲示板", hoge),
-		        new GridMenuIconData(R.drawable.grid07, "お友達", hoge),  
-		        new GridMenuIconData(R.drawable.grid08, "各種設定", hoge),  
-		        new GridMenuIconData(R.drawable.grid09, "ヘルプ", hoge)  
-	        };  
 	
-	public class GridAdapter extends ArrayAdapter<GridMenuIconData> {  
-	    private LayoutInflater inflater;  
-	    private int layoutId;  
-	        
-	    public class ViewHolder {  
-	        TextView textView;  
-	        ImageView imageView;
-	    }   
-	    
-	    public GridAdapter(Context context, int layoutId, GridMenuIconData[] objects) {  
-	        super(context, 0, objects);
-	        this.inflater = (LayoutInflater) context  
-	            .getSystemService(Context.LAYOUT_INFLATER_SERVICE);  
-	        this.layoutId = layoutId;  
-	    }  
-
-	    @Override  
-	    public View getView(int position, View convertView, ViewGroup parent) {  
-	        ViewHolder holder;  
-
-	        if (convertView == null) {  
-	            convertView = inflater.inflate(layoutId, parent, false);  
-	            holder = new ViewHolder();  
-	            holder.textView = (TextView) convertView.findViewById(R.id.textview);  
-	            holder.imageView = (ImageView) convertView.findViewById(R.id.imageview);
-	            convertView.setTag(holder);  
-	        } else {  
-	            holder = (ViewHolder) convertView.getTag();  
-	        }  
-	        GridMenuIconData data= getItem(position);  
-	        holder.textView.setText(data.title);  
-	        holder.imageView.setImageResource(data.iconId);
-	        return convertView;  
-	    }  
-	}
-	
+	/*
+	 * Menuアイコンが押されたときのクリックリスナー
+	 */
 	@Override
-	public void onItemClick(AdapterView<?> parent, View view, int position,
-			long id) {
-		// TODO Auto-generated method stub
-		
+	public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+		loadWithSlideAnimation(gridMenuIconData[position].getTargetUrl());
+		Log.e("-------------------", gridMenuIconData[position].getTargetUrl());
 	}
+	/*
+	 * webViewで読み込むとき、横スライドのアニメーションをつける
+	 */
+	public void loadWithSlideAnimation(String url) {
+		webViewMask.setVisibility(View.VISIBLE);
+		Animation rightinAnimation = AnimationUtils.loadAnimation(this, R.anim.rightin);
+		webViewRoot.setAnimation(rightinAnimation);
+		webView.loadUrl(url);
+		switchState(AppState.LOADING);
+		startDogProgress();//ここで呼ばないとなぜかLoadingPanelがVISIBLEにならないので
+	}
+	
+	//とりあえずのメニューアイコンのURL
+    private String hoge = "http://pl.colopl.jp/c/c/platformUsers/setting";
+    
+    //メニューアイコンが入っている配列
+	private GridMenuIcon[] gridMenuIconData = {  
+		        new GridMenuIcon(R.drawable.grid01, "トップ", hoge),  
+		        new GridMenuIcon(R.drawable.grid02, "メイン", hoge),  
+		        new GridMenuIcon(R.drawable.grid03, "位置登録", hoge),  
+		        new GridMenuIcon(R.drawable.grid04, "アイテム", hoge),  
+		        new GridMenuIcon(R.drawable.grid05, "ご近所", hoge),  
+		        new GridMenuIcon(R.drawable.grid06, "掲示板", hoge),
+		        new GridMenuIcon(R.drawable.grid07, "お友達", hoge),  
+		        new GridMenuIcon(R.drawable.grid08, "各種設定", hoge),  
+		        new GridMenuIcon(R.drawable.grid09, "ヘルプ", hoge)  
+	        };  
 	
 	@Override
 	protected void onResume() {
@@ -862,7 +826,6 @@ public class StartActivity extends ColoplActivity implements
 			FooterButton b = (FooterButton) v;
 			String targetUrl = b.getTargetUrl();
 			if( targetUrl != null ){
-				//itabashi
 				setBottomBarState(BottomBarState.GONE);
 				webView.loadUrl(targetUrl);
 				webViewMask.setVisibility(View.VISIBLE);
@@ -1486,8 +1449,9 @@ public class StartActivity extends ColoplActivity implements
 		stopButton.setEnabled(true);
 		switch (state) {
 		case LOADING:
-			menuGridView.setVisibility(View.GONE);//itabashi
 			footerButtonSize = 0;
+			menuGridView.setVisibility(View.GONE);//itabashi
+			setBottomBarStateRunnable(BottomBarState.GONE);//itabashi
 			webView.addJavascriptInterface(javascriptInterface, "android");
 			webView.setVisibility(View.VISIBLE);
 			errorView.setVisibility(View.GONE);
@@ -1517,6 +1481,7 @@ public class StartActivity extends ColoplActivity implements
 				//titleView.setEnabled(getConfig().getSession().getSid() != null);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
+			webViewMask.setVisibility(View.GONE);//itabashi
 			break;
 		case MENU_VISIBLE:
 			backButton.setEnabled(false);
@@ -1612,19 +1577,6 @@ public class StartActivity extends ColoplActivity implements
 				startActivity(intent);
 			}
 		}
-		
-	}
-
-	@Override
-	public void onScrollStateChanged(AbsListView view, int scrollState) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void onScroll(AbsListView view, int firstVisibleItem,
-			int visibleItemCount, int totalItemCount) {
-		// TODO Auto-generated method stub
 		
 	}
 }

@@ -2,20 +2,23 @@ package jp.colopl.view;
 
 import android.content.Context;
 import android.util.AttributeSet;
-import android.util.Log;
-import android.view.View;
-import android.widget.AdapterView;
+import android.widget.AbsListView;
 import android.widget.GridView;
-import android.widget.AdapterView.OnItemClickListener;
 
-public class MenuGridView extends GridView {
+public class MenuGridView extends GridView implements GridView.OnScrollListener{
 
     public MenuGridView(Context context, AttributeSet attrs) {
         super(context, attrs);
-		setOnItemClickListener(new OnItemClickListener() {
-	        public void onItemClick(AdapterView<?> parent, View v, int position, long id) {
-	        	Log.e("やったーーーーー", Long.toString(id) + "+" + Integer.toString(position));
-	        }
-	    });
+        
+        int scrollPosition = getLastVisiblePosition();
     }
+    
+	@Override
+	public void onScrollStateChanged(AbsListView view, int scrollState) {
+		// TODO Auto-generated method stub
+	}
+
+	@Override
+	public void onScroll(AbsListView view, int firstItem, int visibleItem, int toatlItemCount) {
+	}    
 }
