@@ -17,6 +17,7 @@ import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
+import jp.colopl.view.MenuGridView;
 import jp.colopl.view.ObservableHorizontalScrollView;
 
 import org.apache.http.NameValuePair;
@@ -102,7 +103,7 @@ public class StartActivity extends ColoplActivity implements
 	private ImageView dogProgressImageView;
 	private AnimationDrawable dogProgressAnimation;
 	
-	private GridView gridMenuView;
+	private MenuGridView menuGridView;
 	private View webViewMask;
 	private FrameLayout webViewRoot;
 	
@@ -572,13 +573,9 @@ public class StartActivity extends ColoplActivity implements
 		//menu用
 		webViewMask = (View) findViewById(R.id.webview_mask);
 		webViewRoot = (FrameLayout) findViewById(R.id.webviewRoot);
-		gridMenuView = (GridView) findViewById(R.id.grid_menu_view);
-		gridMenuView.setAdapter(new GridAdapter(this, R.layout.item, mDatas));  
-		gridMenuView.setOnItemClickListener(new OnItemClickListener() {
-	        public void onItemClick(AdapterView<?> parent, View v, int position, long id) {
-	        	Toast.makeText(StartActivity.this, "やったーーー"+position, Toast.LENGTH_SHORT).show();
-	        }
-	    });
+		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view);
+		menuGridView.setAdapter(new GridAdapter(this, R.layout.item, mDatas));  
+
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
@@ -823,16 +820,16 @@ public class StartActivity extends ColoplActivity implements
 			break;
 		case R.id.button_menu:
 //			webView.loadUrl("javascript:mainmenu.switchMenu()");
-			if (gridMenuView.getVisibility() == View.GONE) {
-				gridMenuView.setVisibility(View.VISIBLE);
+			if (menuGridView.getVisibility() == View.GONE) {
+				menuGridView.setVisibility(View.VISIBLE);
 				rightinAnimation = AnimationUtils.loadAnimation(this, R.anim.rightin);
 				Animation scaleupAnimation = AnimationUtils.loadAnimation(this, R.anim.scaleup);
-				gridMenuView.setAnimation(scaleupAnimation);
+				menuGridView.setAnimation(scaleupAnimation);
 			} else {
-				gridMenuView.setVisibility(View.GONE);
+				menuGridView.setVisibility(View.GONE);
 				fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
 				Animation scaledownAnimation = AnimationUtils.loadAnimation(this, R.anim.scaledown);
-				gridMenuView.setAnimation(scaledownAnimation);
+				menuGridView.setAnimation(scaledownAnimation);
 			}
 			
 			if (state == AppState.LOADED) {
@@ -1489,7 +1486,7 @@ public class StartActivity extends ColoplActivity implements
 		stopButton.setEnabled(true);
 		switch (state) {
 		case LOADING:
-			gridMenuView.setVisibility(View.GONE);//itabashi
+			menuGridView.setVisibility(View.GONE);//itabashi
 			footerButtonSize = 0;
 			webView.addJavascriptInterface(javascriptInterface, "android");
 			webView.setVisibility(View.VISIBLE);
