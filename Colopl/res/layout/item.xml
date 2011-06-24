@@ -2,10 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	android:id="@+id/gridMenuIconContainer"
     android:orientation="vertical"  
-    android:layout_width="wrap_content"  
+    android:layout_width="90dip"  
     android:layout_height="wrap_content"  
     android:gravity="center"
-    android:background="#fff" >  
+    android:background="@drawable/menu_icon_background" >  
     <ImageView  
         android:id="@+id/imageview"  
         android:layout_width="wrap_content"  

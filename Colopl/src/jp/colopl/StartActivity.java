@@ -16,9 +16,9 @@ import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
-import jp.colopl.view.GridAdapter;
 import jp.colopl.view.GridMenuIcon;
 import jp.colopl.view.ImageButton;
+import jp.colopl.view.MenuGridAdapter;
 import jp.colopl.view.MenuGridView;
 import jp.colopl.view.ObservableHorizontalScrollView;
 
@@ -571,7 +571,7 @@ public class StartActivity extends ColoplActivity implements
 		webViewMask = (View) findViewById(R.id.webview_mask);
 		webViewRoot = (FrameLayout) findViewById(R.id.webviewRoot);
 		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view);
-		menuGridView.setAdapter(new GridAdapter(this, R.layout.item, gridMenuIconData));  
+		menuGridView.setAdapter(new MenuGridAdapter(this, R.layout.item, gridMenuIconData));  
 		menuGridView.setOnItemClickListener(this);
 		
 		// Location Register
@@ -772,7 +772,9 @@ public class StartActivity extends ColoplActivity implements
 			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			webView.loadUrl("javascript:mainmenu.closeMenu()");
 			webView.stopLoading();
-			if(webViewMask.getVisibility() == View.VISIBLE) webViewMask.setVisibility(View.GONE);
+			if(webViewMask.getVisibility() == View.VISIBLE) {
+				webViewMask.setVisibility(View.GONE);
+			}
 			break;
 		case R.id.button_back:
 			if (webView.canGoBack())
