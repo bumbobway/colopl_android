@@ -43,6 +43,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
 		splashImageView.setBackgroundResource(R.anim.splash_anim);
 		splashAnimation = (AnimationDrawable) splashImageView.getBackground();
+		//タイマー内で処理しないとアニメーションがスタートしない端末があるため
 		Timer t = new Timer(false);
 		t.schedule(new TimerTask() {
             public void run() {
