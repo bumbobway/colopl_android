@@ -17,10 +17,10 @@ import android.preference.PreferenceManager;
 // 設定保持クラス
 public class Config {
 	
-	public static boolean debuggable = false;
+	public static boolean debuggable = true;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://stg.pl.colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
@@ -96,6 +96,11 @@ public class Config {
 	public String getAndroidTokenCookieName() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("smartphoneTokenCookieName", null);
+	}
+	
+	public String getMailToPhotoSubmit() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("mailToPhotoSubmit", null);
 	}
 	
 	// 自動位置登録設定
@@ -224,7 +229,8 @@ public class Config {
 			prefs.edit().putString("smartphoneTokenCookieName", settings.getString("smartphoneTokenCookieName")).commit();
 			prefs.edit().putString("sessionName", settings.getString("authenticationCookieName")).commit();
 			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();
-			
+			prefs.edit().putString("mailToPhotoSubmit", settings.getString("mailToPhotoSubmit")).commit();
+
 			// Location Checkin specific settings
 			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timeout"))).commit();
 			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("wait"))).commit();

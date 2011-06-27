@@ -24,7 +24,8 @@ public class PhotoSubmitPickerDialogBuilder extends AbstractImagePickerDialogBui
 	@Override
 	protected void startCamera(){
 		Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-		//intent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(ImageUtil.getTempFile(getApplicationContext())));
+		intent.putExtra("return-data", true);
+		intent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(ImageUtil.getTempFile(getApplicationContext())));
 		startActivityForResult(intent, ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT);
 	}
 }

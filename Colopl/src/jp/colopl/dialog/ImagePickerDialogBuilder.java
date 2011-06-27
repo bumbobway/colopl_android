@@ -33,7 +33,6 @@ public class ImagePickerDialogBuilder extends AbstractImagePickerDialogBuilder {
 	protected void startCamera(){
 		Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
 		intent.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(ImageUtil.getTempFile(getApplicationContext())));
-		intent.putExtra("return-data", true);
 		startActivityForResult(intent, ColoplApplication.REQUEST_CAMERA_CAPTURE);
 	}
 }

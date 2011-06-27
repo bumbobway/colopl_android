@@ -22,7 +22,6 @@ public class HttpMultipartRequest {
 	private String url;
 	private List<NameValuePair> postData;
 	private List<String> cookies;
-	private String imagePath;
 	private File file;
 	private int connectionTimeout = 15 * 60 * 1000; 
 	private int readingTimeout = 15 * 60 * 1000;
@@ -111,7 +110,11 @@ public class HttpMultipartRequest {
 			try { bo.close(); } catch (IOException e) {}
 			if (fis != null) try { fis.close(); } catch (IOException e) {}
 		}
-		return bo.toByteArray();
+		byte[] value = bo.toByteArray();
+		if (value.length >= 716800) {
+			// 画像サイズチェック
+		}
+		return value;
 	}
 	
 	/**

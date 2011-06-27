@@ -42,7 +42,11 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.photo_submit);
-		imageFilePath = ImageUtil.convertToFilePath(this, getIntent().getData());
+		if (getIntent().getData() != null) {
+			imageFilePath = ImageUtil.convertToFilePath(this, getIntent().getData());
+		} else {
+			imageFilePath = ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath();
+		}
 		mailAddress = getIntent().getExtras().getString(EXTRA_MAIL_ADDRESS);
 		imageView = (ImageView)findViewById(R.id.picture);
 		bitmap = getScaleImage();
