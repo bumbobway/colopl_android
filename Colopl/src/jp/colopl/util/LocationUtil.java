@@ -2,6 +2,9 @@ package jp.colopl.util;
 
 import java.util.List;
 
+import jp.colopl.libs.CdmaCellLocationRef;
+import jp.colopl.overlay.PinItemizedOverlay;
+
 import android.location.Location;
 
 public class LocationUtil {
@@ -66,5 +69,21 @@ public class LocationUtil {
 			e.printStackTrace();
 		}
 		return encrypted;
+	}
+
+	public static int getAccuracyForPin(Location location) {
+		int accuracy = 0;
+		if( location != null && location.hasAccuracy() ){
+			String provider = location.getProvider();
+			accuracy = Math.round(
+					provider != null && provider.equals(CdmaCellLocationRef.PSEUDO_NAME_AS_LOCATION_PROVIDER)
+						? CdmaCellLocationRef.PSEUDO_ACCURACY_FOR_PIN
+						: location.getAccuracy()
+					);
+			if( accuracy < PinItemizedOverlay.ACCURACY_THRESHOLD ){
+				accuracy = PinItemizedOverlay.ACCURACY_THRESHOLD;
+			}
+		}
+		return accuracy;
 	}
 }

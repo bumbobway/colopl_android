@@ -805,8 +805,7 @@ public class StartActivity extends ColoplActivity implements
 			startActivity(new Intent(this, ColoplPreferenceActivity.class));
 			return true;
 		case MENU_ID_MAP:
-			startActivityForResult(
-					new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")), 0);
+			startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")));
 			return true;
 		case MENU_ID_INQUIRY:
 			startActivity(new Intent(this, InquiryActivity.class));
@@ -1325,8 +1324,17 @@ public class StartActivity extends ColoplActivity implements
 		if( appUrlStr == null || nowUrlStr == null ){
 			return false;
 		}
+		
 		Uri appUrl = Uri.parse(appUrlStr);
-		Uri nowUrl = Uri.parse(nowUrlStr);
+		if (appUrl.getHost() == null) {
+			return false;
+		}
+		
+		Uri nowUrl = Uri.parse(nowUrlStr);		
+		if (nowUrl.getHost() == null) {
+			return false;
+		}
+		
 		return appUrl.getHost().equals(nowUrl.getHost());
 	}
 
