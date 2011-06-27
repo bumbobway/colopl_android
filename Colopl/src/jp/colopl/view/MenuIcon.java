@@ -1,12 +1,12 @@
 package jp.colopl.view;
 
-public class GridMenuIcon {
+public class MenuIcon {
 
 	private int iconId;  //icon画像のid
 	private String title;
 	private String targetUrl;
 	
-	public GridMenuIcon(int id, String title, String targetUrl) {  
+	public MenuIcon(int id, String title, String targetUrl) {  
         this.iconId = id;  
         this.title = title; 
         this.targetUrl = targetUrl;

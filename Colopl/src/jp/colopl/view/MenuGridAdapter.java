@@ -9,7 +9,7 @@ import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-public class MenuGridAdapter extends ArrayAdapter<GridMenuIcon> {
+public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 
     private LayoutInflater inflater;  
     private int layoutId;  
@@ -19,7 +19,7 @@ public class MenuGridAdapter extends ArrayAdapter<GridMenuIcon> {
         ImageView imageView;
     }   
     
-    public MenuGridAdapter(Context context, int layoutId, GridMenuIcon[] objects) {  
+    public MenuGridAdapter(Context context, int layoutId, MenuIcon[] objects) {  
         super(context, 0, objects);
         this.inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);  
         this.layoutId = layoutId;  
@@ -38,7 +38,7 @@ public class MenuGridAdapter extends ArrayAdapter<GridMenuIcon> {
         } else {  
             holder = (ViewHolder) convertView.getTag();  
         }  
-        GridMenuIcon gridMenuIcon= getItem(position);  
+        MenuIcon gridMenuIcon= getItem(position);  
         holder.textView.setText(gridMenuIcon.getTitle());  
         holder.imageView.setImageResource(gridMenuIcon.getIconId());
         return convertView;  

@@ -16,7 +16,7 @@ import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
-import jp.colopl.view.GridMenuIcon;
+import jp.colopl.view.MenuIcon;
 import jp.colopl.view.ImageButton;
 import jp.colopl.view.MenuGridAdapter;
 import jp.colopl.view.MenuGridView;
@@ -95,7 +95,6 @@ public class StartActivity extends ColoplActivity implements
 	private TextView titleView;
 	private View errorView;
 	
-	private Animation fadeoutAnimation, fadeinAnimation, rightinAnimation;
 	private LinearLayout slideProgressView;
 	private ImageView dogProgressImageView;
 	private AnimationDrawable dogProgressAnimation;
@@ -453,14 +452,26 @@ public class StartActivity extends ColoplActivity implements
 	
 	private void startDogProgress() {
 		slideProgressView.setVisibility(View.VISIBLE);
-		slideProgressView.setAnimation(fadeinAnimation);//set animation
+		slideProgressView.setAnimation(AnimationUtils.loadAnimation(this, R.anim.fadein));//set animation
 		dogProgressAnimation.start();
 	}
 	
 	private void stopDogProgress() {
-		slideProgressView.setAnimation(fadeoutAnimation);//set animation
+		slideProgressView.setAnimation(AnimationUtils.loadAnimation(this, R.anim.fadeout));//set animation
 		dogProgressAnimation.stop();
 		slideProgressView.setVisibility(View.GONE);
+	}
+	
+
+	/*
+	 * webViewでページを読み込むときに、横スライドのアニメーションをつける
+	 */
+	public void loadWithSlideAnimation(String url) {
+		webViewMask.setVisibility(View.VISIBLE);
+		setBottomBarStateRunnable(BottomBarState.GONE);
+		webViewRoot.setAnimation(AnimationUtils.loadAnimation(this, R.anim.webview_rightin));
+		webView.loadUrl(url);
+		startDogProgress();//ここで呼ばないとなぜかLoadingPanelがVISIBLEにならないので
 	}
 	
 	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
@@ -564,8 +575,6 @@ public class StartActivity extends ColoplActivity implements
 		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
 		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
 		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
-		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
-		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
 		
 		//menu用
 		webViewMask = (View) findViewById(R.id.webview_mask);
@@ -636,32 +645,21 @@ public class StartActivity extends ColoplActivity implements
 		loadWithSlideAnimation(gridMenuIconData[position].getTargetUrl());
 		Log.e("-------------------", gridMenuIconData[position].getTargetUrl());
 	}
-	/*
-	 * webViewで読み込むとき、横スライドのアニメーションをつける
-	 */
-	public void loadWithSlideAnimation(String url) {
-		webViewMask.setVisibility(View.VISIBLE);
-		Animation rightinAnimation = AnimationUtils.loadAnimation(this, R.anim.rightin);
-		webViewRoot.setAnimation(rightinAnimation);
-		webView.loadUrl(url);
-		switchState(AppState.LOADING);
-		startDogProgress();//ここで呼ばないとなぜかLoadingPanelがVISIBLEにならないので
-	}
 	
 	//とりあえずのメニューアイコンのURL
-    private String hoge = "http://pl.colopl.jp/c/c/platformUsers/setting";
+    private String url = "http://pl.colopl.jp/c/c/platformUsers/setting";
     
-    //メニューアイコンが入っている配列
-	private GridMenuIcon[] gridMenuIconData = {  
-		        new GridMenuIcon(R.drawable.grid01, "トップ", hoge),  
-		        new GridMenuIcon(R.drawable.grid02, "メイン", hoge),  
-		        new GridMenuIcon(R.drawable.grid03, "位置登録", hoge),  
-		        new GridMenuIcon(R.drawable.grid04, "アイテム", hoge),  
-		        new GridMenuIcon(R.drawable.grid05, "ご近所", hoge),  
-		        new GridMenuIcon(R.drawable.grid06, "掲示板", hoge),
-		        new GridMenuIcon(R.drawable.grid07, "お友達", hoge),  
-		        new GridMenuIcon(R.drawable.grid08, "各種設定", hoge),  
-		        new GridMenuIcon(R.drawable.grid09, "ヘルプ", hoge)  
+    //メニューアイコンが入っている配列、jsonで取ってくる予定
+	private MenuIcon[] gridMenuIconData = {  
+		        new MenuIcon(R.drawable.grid01, "トップ", url),  
+		        new MenuIcon(R.drawable.grid02, "メイン", url),  
+		        new MenuIcon(R.drawable.grid03, "位置登録", url),  
+		        new MenuIcon(R.drawable.grid04, "アイテム", url),  
+		        new MenuIcon(R.drawable.grid05, "ご近所", url),  
+		        new MenuIcon(R.drawable.grid06, "掲示板", url),
+		        new MenuIcon(R.drawable.grid07, "お友達", url),  
+		        new MenuIcon(R.drawable.grid08, "各種設定", url),  
+		        new MenuIcon(R.drawable.grid09, "ヘルプ", url)  
 	        };  
 	
 	@Override
@@ -770,7 +768,6 @@ public class StartActivity extends ColoplActivity implements
 			break;
 		case R.id.button_stop:
 			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
-			webView.loadUrl("javascript:mainmenu.closeMenu()");
 			webView.stopLoading();
 			if(webViewMask.getVisibility() == View.VISIBLE) {
 				webViewMask.setVisibility(View.GONE);
@@ -785,26 +782,15 @@ public class StartActivity extends ColoplActivity implements
 				webView.goForward();
 			break;
 		case R.id.button_menu:
-//			webView.loadUrl("javascript:mainmenu.switchMenu()");
-			if (menuGridView.getVisibility() == View.GONE) {
-				menuGridView.setVisibility(View.VISIBLE);
-				rightinAnimation = AnimationUtils.loadAnimation(this, R.anim.rightin);
-				Animation scaleupAnimation = AnimationUtils.loadAnimation(this, R.anim.scaleup);
-				menuGridView.setAnimation(scaleupAnimation);
-			} else {
-				menuGridView.setVisibility(View.GONE);
-				fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
-				Animation scaledownAnimation = AnimationUtils.loadAnimation(this, R.anim.scaledown);
-				menuGridView.setAnimation(scaledownAnimation);
-			}
-			
 			if (state == AppState.LOADED) {
+				menuGridView.show();
 				switchState(AppState.MENU_VISIBLE);
 				setBottomBarStateRunnable(BottomBarState.APPS_VISIBLE);
 				populateApps();
 			} else {
 				switchState(AppState.LOADED);
 				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
+				menuGridView.hide();
 			}
 			break;
 		case R.id.button_checkin:
@@ -822,17 +808,17 @@ public class StartActivity extends ColoplActivity implements
 			clearTitleView();
 			break;
 		default:
-			if (isAppPickerVisible()) {
-				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
-			}
+//			if (isAppPickerVisible()) {
+//				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
+//			}
 			FooterButton b = (FooterButton) v;
 			String targetUrl = b.getTargetUrl();
 			if( targetUrl != null ){
-				setBottomBarState(BottomBarState.GONE);
-				webView.loadUrl(targetUrl);
-				webViewMask.setVisibility(View.VISIBLE);
-				rightinAnimation = AnimationUtils.loadAnimation(this, R.anim.rightin);
-				webViewRoot.setAnimation(rightinAnimation);
+				if (isAppPickerVisible()) {
+					loadWithSlideAnimation(targetUrl);
+				} else {
+					webView.loadUrl(targetUrl);
+				}
 			}
 			break;
 		}
@@ -1301,8 +1287,15 @@ public class StartActivity extends ColoplActivity implements
 	private void showAppPicker(boolean show) {
 		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
 		if (layout != null)
+			
+			//アニメーションをセット
+			if (layout.getVisibility() == View.VISIBLE && !show) {
+				layout.setAnimation(AnimationUtils.loadAnimation( this, R.anim.fadeout));//GONEのときに、fadeoutすると一瞬表示されてしまうため
+			} else if (layout.getVisibility() == View.GONE && show) {
+				layout.setAnimation(AnimationUtils.loadAnimation( this, R.anim.app_picker_rightin));
+			}
+
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
-			layout.setAnimation(show ? AnimationUtils.loadAnimation(this, R.anim.rightin) : AnimationUtils.loadAnimation(this, R.anim.fadeout));
 	}
 	
 	private void populateApps() {
@@ -1452,8 +1445,9 @@ public class StartActivity extends ColoplActivity implements
 		switch (state) {
 		case LOADING:
 			footerButtonSize = 0;
-			menuGridView.setVisibility(View.GONE);//itabashi
-			setBottomBarStateRunnable(BottomBarState.GONE);//itabashi
+			if (menuGridView.getIsShow()) {
+				menuGridView.hide();
+			}
 			webView.addJavascriptInterface(javascriptInterface, "android");
 			webView.setVisibility(View.VISIBLE);
 			errorView.setVisibility(View.GONE);
@@ -1472,6 +1466,10 @@ public class StartActivity extends ColoplActivity implements
 			showFooter(false);
 			// fall throw
 		case LOADED:
+			if ( webViewMask.getVisibility() == View.VISIBLE) {
+				webViewMask.setAnimation(AnimationUtils.loadAnimation(this, R.anim.fadeout));
+				webViewMask.setVisibility(View.GONE);
+			}
 			webView.setVerticalScrollBarEnabled(true);
 			webView.setHorizontalScrollBarEnabled(true);
 			reloadButton.setVisibility(View.VISIBLE);
@@ -1483,7 +1481,6 @@ public class StartActivity extends ColoplActivity implements
 				//titleView.setEnabled(getConfig().getSession().getSid() != null);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
-			webViewMask.setVisibility(View.GONE);//itabashi
 			break;
 		case MENU_VISIBLE:
 			backButton.setEnabled(false);
