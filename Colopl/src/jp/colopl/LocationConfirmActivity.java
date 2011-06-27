@@ -61,6 +61,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private static final double LAT_WHEN_NO_LOCATION = 40.177751;
 	private static final double LON_WHEN_NO_LOCATION = 137.702637;
 	private static final int ZOOM_WHEN_NO_LOCATION = 6;
+	private static final int THRESHOLD_DOCOMOAPI = 20000;  // 20 秒 
+	private static final int THRESHOLD_DEFAULT = 20000;    // 20 秒(本当はもっと短くしたいけど、携帯の時刻が自動調整でも117の時報と比べて15秒ぐらいずれてる時がある)
 
 	protected Handler handler = new Handler();
 	
@@ -108,7 +110,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			Location location = intent.getParcelableExtra("location");
 			Log.d("LocationConfirmActivity", "onReceive");
 			boolean isDoCoMOAPILocation = location.getProvider().equals(DoCoMoAPI.PSEUDO_NAME_AS_LOCATION_PROVIDER);
-			long threshold = isDoCoMOAPILocation ? 15000 : 5000; // ドコモAPI の位置情報の時は API の通信にかかる時間を見越して少し余裕を持たせる
+			long threshold = isDoCoMOAPILocation ? THRESHOLD_DOCOMOAPI : THRESHOLD_DEFAULT; // ドコモAPI の位置情報の時は API の通信にかかる時間を見越して少し余裕を持たせる
 			if ((System.currentTimeMillis() - location.getTime()) > threshold) {
 				Log.d("LocationConfirmActivity", "onReceive: time is old");
 				return;
