@@ -136,4 +136,6 @@
 	<string name="felica_in_sending">送信中です…</string>
 	<string name="felica_dialog_open_error1">URL 送信エラー</string>
 	<string name="felica_dialog_open_error2">FeliCaでURLを送信するのに失敗しました。お使いの端末がおサイフケータイ対応端末であることをご確認の上、もう一度おねがいします。</string>
+	
+	<string name="upload_profile_image">写真を投稿中...</string>
 </resources>

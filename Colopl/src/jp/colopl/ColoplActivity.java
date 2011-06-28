@@ -3,22 +3,30 @@ package jp.colopl;
 import jp.colopl.config.AppConfig;
 import jp.colopl.config.Config;
 import android.app.Activity;
+import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
+import android.widget.TextView;
 
 /**
  * アプリ共通の抽象化Activityクラス (全てのActivityで継承)
  */
 abstract class ColoplActivity extends Activity {
 	protected Handler handler = new Handler();
-	protected ProgressDialog progressDialog;
 	private Config config;
 	private AppConfig appConfig;
 
+	protected Dialog dialog;
+	protected TextView dialogMessage;
+	
 	protected Config getConfig() {
 		return config;
 	}
@@ -80,10 +88,23 @@ abstract class ColoplActivity extends Activity {
 	 * @param メッセージ
 	 */
 	protected void showProgressDialog(String message) {
-		progressDialog = new ProgressDialog(this);
-		progressDialog.setIndeterminate(true);
-		progressDialog.setMessage(message);
-		progressDialog.show();
+		this.showProgressDialog(message, true);
+	}
+	
+	/**
+	 * Progress dialogの表示
+	 * 
+	 * @param メッセージ
+	 * @param cancelable on / off
+	 */
+	protected void showProgressDialog(String message, boolean cancelable) {
+	    dialog = new Dialog(this, R.style.Dialog);
+	    dialog.setCancelable(cancelable);
+	    dialog.setContentView(R.layout.custom_progress_dialog);
+        //message変更
+	    dialogMessage = (TextView) dialog.findViewById(R.id.progressDialogMessage);
+	    dialogMessage.setText(message);
+	    dialog.show();
 	}
 
 	/**
@@ -93,8 +114,8 @@ abstract class ColoplActivity extends Activity {
 		handler.post(new Runnable() {
 			@Override
 			public void run() {
-				if (progressDialog != null && progressDialog.isShowing()) {
-					progressDialog.dismiss();
+				if (dialog != null && dialog.isShowing()) {
+					dialog.dismiss();
 				}
 			}
 		});

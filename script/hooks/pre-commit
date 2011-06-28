@@ -1,0 +1,28 @@
+#!/bin/sh
+#
+# An example hook script to verify what is about to be committed.
+# Called by "git commit" with no arguments.  The hook should
+# exit with non-zero status after issuing an appropriate message if
+# it wants to stop the commit.
+#
+# To enable this hook, rename this file to "pre-commit".
+
+GREP=`which grep`
+REQUIRED="Google Inc.:Google APIs:4"
+PRJROOT=./Colopl
+
+TARGET="^target=${REQUIRED}"
+
+RESULT=`${GREP} -c "${TARGET}" ${PRJROOT}/default.properties`
+
+if [ $RESULT -ne 1 ]; then
+	echo "########################################################"
+	echo "Defined target in Colopl/default.properties is wrong!! "
+	echo "Required target is '${REQUIRED}' "
+	echo "########################################################"
+	STATUS=1
+else
+	STATUS=0
+fi
+
+exit ${STATUS}
