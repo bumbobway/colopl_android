@@ -35,6 +35,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.graphics.Bitmap;
@@ -47,6 +48,7 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
+import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -362,7 +364,7 @@ public class StartActivity extends ColoplActivity implements
 		public ColoplWebViewClient() {
 			super();
 		}
-
+		
 		@Override
 		public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
 			super.doUpdateVisitedHistory(view, url, isReload);
@@ -378,7 +380,6 @@ public class StartActivity extends ColoplActivity implements
 				startLocationMeasurement();
 			}
 			switchState(AppState.LOADING);
-			
 			startDogProgress();
 		}
 
@@ -449,16 +450,26 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
+	//LoadingPanelが表示されているかどうかのフラグ
+	private Boolean isLoadingPanel =false;
+	
 	private void startDogProgress() {
+		if(isLoadingPanel) return;
+		isLoadingPanel = true;
 		slideProgressView.setVisibility(View.VISIBLE);
 		slideProgressView.setAnimation(AnimationUtils.loadAnimation(this, R.anim.fadein));//set animation
 		dogProgressAnimation.start();
+		if (menuGridView.getAnimation() == null ) {
+			Log.e("アニメーション", "してないよー");
+		}
 	}
 	
 	private void stopDogProgress() {
+		if (!isLoadingPanel) return;
 		slideProgressView.setAnimation(AnimationUtils.loadAnimation(this, R.anim.fadeout));//set animation
 		dogProgressAnimation.stop();
 		slideProgressView.setVisibility(View.GONE);
+		isLoadingPanel = false;
 	}
 	
 
@@ -470,6 +481,7 @@ public class StartActivity extends ColoplActivity implements
 		setBottomBarStateRunnable(BottomBarState.GONE);
 		webViewRoot.setAnimation(AnimationUtils.loadAnimation(this, R.anim.webview_rightin));
 		webView.loadUrl(url);
+		switchState(AppState.LOADING);//webviewと同じページを選択した場合、メニューが消えないため
 		startDogProgress();//ここで呼ばないとなぜかLoadingPanelがVISIBLEにならないので
 	}
 	
@@ -581,6 +593,7 @@ public class StartActivity extends ColoplActivity implements
 		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view);
 		menuGridView.setAdapter(new MenuGridAdapter(this, R.layout.item, gridMenuIconData));  
 		menuGridView.setOnItemClickListener(this);
+		getMenuIconData();
 		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
@@ -630,10 +643,34 @@ public class StartActivity extends ColoplActivity implements
 				return false;
 			}
 		});
-		
+				
 		//startService(new Intent(this, NotificationService.class));
 		//IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		//registerReceiver(receiver, filter);
+	}
+	
+	private MenuIcon[] menuIconData;
+	/*
+	 * 
+	 */
+	public void getMenuIconData() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+		//menuIconListをjsonから取得
+		String data = prefs.getString("menuIconList", null);
+		try {
+			JSONObject jsonObject = new JSONObject(data);
+			Log.e("json解析ーーーーーー", jsonObject.toString());
+			try {
+				JSONArray jsonArray = jsonObject.getJSONArray("menuIconList");
+				Log.e("jsonArray解析ーーーーーー", jsonArray.toString());
+			} catch (JSONException e) { 
+	        	e.printStackTrace();
+	        	Log.e("エラーーー", "1");
+			}
+		} catch (JSONException e) { 
+        	e.printStackTrace();
+        	Log.e("エラーーー", "2");
+		}
 	}
 	
 	/*
@@ -650,15 +687,15 @@ public class StartActivity extends ColoplActivity implements
     
     //メニューアイコンが入っている配列、jsonで取ってくる予定
 	private MenuIcon[] gridMenuIconData = {  
-		        new MenuIcon(R.drawable.grid01, "トップ", url),  
-		        new MenuIcon(R.drawable.grid02, "メイン", url),  
-		        new MenuIcon(R.drawable.grid03, "位置登録", url),  
-		        new MenuIcon(R.drawable.grid04, "アイテム", url),  
-		        new MenuIcon(R.drawable.grid05, "ご近所", url),  
-		        new MenuIcon(R.drawable.grid06, "掲示板", url),
-		        new MenuIcon(R.drawable.grid07, "お友達", url),  
-		        new MenuIcon(R.drawable.grid08, "各種設定", url),  
-		        new MenuIcon(R.drawable.grid09, "ヘルプ", url)  
+		        new MenuIcon(R.drawable.icon, "トップ", url),  
+		        new MenuIcon(R.drawable.icon, "メイン", url),  
+		        new MenuIcon(R.drawable.icon, "位置登録", url),  
+		        new MenuIcon(R.drawable.icon, "アイテム", url),  
+		        new MenuIcon(R.drawable.icon, "ご近所", url),  
+		        new MenuIcon(R.drawable.icon, "掲示板", url),
+		        new MenuIcon(R.drawable.icon, "お友達", url),  
+		        new MenuIcon(R.drawable.icon, "各種設定", url),  
+		        new MenuIcon(R.drawable.icon, "ヘルプ", url)  
 	        };  
 	
 	@Override
@@ -1288,12 +1325,14 @@ public class StartActivity extends ColoplActivity implements
 		if (layout != null)
 			
 			//アニメーションをセット
-			if (layout.getVisibility() == View.VISIBLE && !show) {
-				layout.setAnimation(AnimationUtils.loadAnimation( this, R.anim.fadeout));//GONEのときに、fadeoutすると一瞬表示されてしまうため
-			} else if (layout.getVisibility() == View.GONE && show) {
-				layout.setAnimation(AnimationUtils.loadAnimation( this, R.anim.app_picker_rightin));
+//			if (layout.getVisibility() == View.VISIBLE && !show) {
+//				layout.setAnimation(AnimationUtils.loadAnimation( this, R.anim.fadeout));//GONEのときに、fadeoutすると一瞬表示されてしまうため
+//			} else 
+				
+			if (layout.getVisibility() == View.GONE && show) {
+				layout.setAnimation(AnimationUtils.loadAnimation( this, R.anim.menu_rightin));
 			}
-
+			
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
 	

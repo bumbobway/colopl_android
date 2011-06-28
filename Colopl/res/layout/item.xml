@@ -3,7 +3,7 @@
 	android:id="@+id/gridMenuIconContainer"
     android:orientation="vertical"  
     android:layout_width="90dip"  
-    android:layout_height="wrap_content"  
+    android:layout_height="90dip"  
     android:gravity="center"
     android:background="@drawable/menu_icon_background" >  
     <ImageView  
@@ -14,5 +14,6 @@
         android:id="@+id/textview"  
         android:layout_width="wrap_content"  
         android:layout_height="wrap_content" 
-        android:textColor="@android:color/black" />  
+        android:textColor="@android:color/black"
+        android:textSize="12sp" />  
 </LinearLayout>  

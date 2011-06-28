@@ -13,14 +13,15 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.preference.PreferenceManager;
+import android.util.Log;
 
 // 設定保持クラス
 public class Config {
 	
-	public static boolean debuggable = false;
+	public static boolean debuggable = true;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://itabashi.colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
@@ -245,6 +246,12 @@ public class Config {
 			prefs.edit().putString("notificationClearUrl", settings.getJSONObject("urlSetting").getString("notificationClearUrl")).commit();
 			prefs.edit().putString("nativeHookUrl", settings.getJSONObject("urlSetting").getString("nativeHookUrl")).commit();
 			prefs.edit().putString("photoUploadUrl", settings.getJSONObject("urlSetting").getString("photoUploadUrl")).commit();
+			
+			//debug
+			prefs.edit().putString("menuIconImageUrl", settings.getJSONObject("urlSetting").getString("menuIconImageUrl")).commit();
+			prefs.edit().putString("menuIconTitleList", settings.getJSONArray("menuIconTitleList").toString()).commit();
+			prefs.edit().putString("menuIconList", settings.getJSONArray("menuIconList").toString()).commit();
+			Log.e("Settigsジェイソン！！！！", settings.getJSONArray("menuIconList").toString());
 			
 		} catch (Exception e) {
 			return false;

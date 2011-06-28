@@ -1,7 +1,7 @@
 package jp.colopl.view;
 
 public class MenuIcon {
-
+		
 	private int iconId;  //icon画像のid
 	private String title;
 	private String targetUrl;

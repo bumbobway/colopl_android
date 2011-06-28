@@ -8,11 +8,11 @@ import android.view.animation.AnimationUtils;
 import android.widget.AbsListView;
 import android.widget.GridView;
 
-public class MenuGridView extends GridView implements GridView.OnScrollListener{
+public class MenuGridView extends GridView implements AbsListView.OnScrollListener{
 
     public MenuGridView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        
+        setOnScrollListener(this);
 //        int scrollPosition = getLastVisiblePosition();
     }
     
@@ -26,20 +26,20 @@ public class MenuGridView extends GridView implements GridView.OnScrollListener{
     
     public void show() {
     	setVisibility(View.VISIBLE);
-    	setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.scaleup));
+    	setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.menu_rightin));
     }
     
     public void hide() {
     	setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.fadeout));
     	setVisibility(View.GONE);
     }
-    
+
 	@Override
 	public void onScrollStateChanged(AbsListView view, int scrollState) {
 	}
 
 	@Override
-	public void onScroll(AbsListView view, int firstItem, int visibleItem, int toatlItemCount) {
-		scrollTo(0, 0);
-	}    
+	public void onScroll(AbsListView view, int firstVisibleItem,
+			int visibleItemCount, int totalItemCount) {
+	}  
 }
