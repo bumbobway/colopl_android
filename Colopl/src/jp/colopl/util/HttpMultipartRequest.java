@@ -110,11 +110,7 @@ public class HttpMultipartRequest {
 			try { bo.close(); } catch (IOException e) {}
 			if (fis != null) try { fis.close(); } catch (IOException e) {}
 		}
-		byte[] value = bo.toByteArray();
-		if (value.length >= 716800) {
-			// 画像サイズチェック
-		}
-		return value;
+		return bo.toByteArray();
 	}
 	
 	/**

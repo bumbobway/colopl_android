@@ -21,10 +21,10 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowManager.LayoutParams;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.Spinner;
 
 public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickListener{
 
@@ -34,13 +34,14 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	private ImageView imageView;
 	private Bitmap bitmap;
 	private String imageFilePath;
-	private Spinner spinner;
+	//private Spinner spinner;
 	private String mailAddress;
 	private String[] permissions = {"EVERYONE", "FRIENDS_ONLY", "NO_ONE"};
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		getWindow().setSoftInputMode(LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
 		setContentView(R.layout.photo_submit);
 		if (getIntent().getData() != null) {
 			imageFilePath = ImageUtil.convertToFilePath(this, getIntent().getData());
@@ -53,7 +54,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		imageView.setImageBitmap(bitmap);
 		caption = (EditText)findViewById(R.id.edit_text_caption);
 		comment = (EditText)findViewById(R.id.edit_text_comment);
-		spinner = (Spinner)findViewById(R.id.photo_submit_setting);
+		//spinner = (Spinner)findViewById(R.id.photo_submit_setting);
 		Button uploadButton = (Button)findViewById(R.id.button_submit);
 		uploadButton.setOnClickListener(this);
 		Button cancelButton = (Button)findViewById(R.id.button_cancel);
@@ -91,10 +92,10 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	
 	private void uploadImage() {
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
-		//getConfig().getSession().getSid()
-		postData.add(new BasicNameValuePair("mainToken", "eR8T9NmxQjKsVoU-KknmGaVcILqVen1NG8zJCiM15jTOAwnfQc8NODXadiYISU0Iqaa8LOR9xjqxFcRK4mHEZm5ZF7LiRbV45KN9Cdr-llO0l-XqZTueCljz9wR5NoZ-"));
+		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
 		postData.add(new BasicNameValuePair("mailAddress", mailAddress));
-		postData.add(new BasicNameValuePair("permission", permissions[spinner.getSelectedItemPosition()]));
+		//postData.add(new BasicNameValuePair("permission", permissions[spinner.getSelectedItemPosition()]));
+		postData.add(new BasicNameValuePair("permission", permissions[0]));
 		postData.add(new BasicNameValuePair("caption", caption.getText().toString()));
 		postData.add(new BasicNameValuePair("comment", comment.getText().toString()));
 		List<String> cookies = new ArrayList<String>();
@@ -131,7 +132,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		}
 		
 		// アップロード
-		String res = HTTP.postMultipart("http://fujita.colopl.jp/c/c/photo/post", postData, cookies, file);
+		String res = HTTP.postMultipart(getConfig().getUrlOfPhotoPost(), postData, cookies, file);
 		if (res != null) {
 			JSONObject json = null;
 			try {
@@ -141,6 +142,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 					DialogUtil.showImageUploadErrorDialog(this);
 					return;
 				}
+				finish();
 			} catch (JSONException e) {
 			}				
 		} else {

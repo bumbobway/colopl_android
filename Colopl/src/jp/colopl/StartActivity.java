@@ -119,6 +119,8 @@ public class StartActivity extends ColoplActivity implements
 	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
 
+	private String mailToPhotoSubmit;
+	
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
@@ -413,6 +415,7 @@ public class StartActivity extends ColoplActivity implements
 				startActivity(intent);
 				return true;
 			} else if (url.startsWith("mailto:") && url.matches(getConfig().getMailToPhotoSubmit())) {
+				mailToPhotoSubmit = url.replace("mailto:", "");
 				(new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this).show();
 				return true;
 			} else {
@@ -969,7 +972,7 @@ public class StartActivity extends ColoplActivity implements
 				if (data != null) {
 					i.setData(data.getData());
 				}
-				i.putExtra(PhotoSubmitActivity.EXTRA_MAIL_ADDRESS, "ph_t_MUJL2Q6ZZK_rs_1@colopl.co.jp");
+				i.putExtra(PhotoSubmitActivity.EXTRA_MAIL_ADDRESS, mailToPhotoSubmit);
 				startActivity(i);
 			}
 		}

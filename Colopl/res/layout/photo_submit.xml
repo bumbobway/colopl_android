@@ -10,51 +10,36 @@
 		android:background="@color/background">
 		<ImageView android:id="@+id/picture"
 			android:layout_width="wrap_content"
-			android:layout_height="300dip" />
-		<LinearLayout
+			android:layout_height="250dip" />
+		<TextView
 			android:layout_width="fill_parent"
-			android:layout_height="wrap_content">
-			<TextView 
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/photo_title" />
-			<EditText android:id="@+id/edit_text_caption"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:inputType="text"
-				android:layout_weight="1"
-				android:maxLength="20" />
-		</LinearLayout>
-		<LinearLayout
+			android:layout_height="wrap_content"
+			android:text="タイトル/コメントを入力" />
+		<EditText android:id="@+id/edit_text_caption"
 			android:layout_width="fill_parent"
-			android:layout_height="wrap_content">
-			<TextView 
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/photo_comment" />
-			<EditText android:id="@+id/edit_text_comment"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:layout_weight="1"
-				android:maxLength="200" />
-		</LinearLayout>
-		<LinearLayout
+			android:layout_height="wrap_content"
+			android:hint="@string/photo_title"
+			android:inputType="text"
+			android:layout_weight="1"
+			android:maxLength="20" />
+		<EditText android:id="@+id/edit_text_comment"
+			android:layout_width="fill_parent"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:hint="@string/photo_comment"
+			android:maxLength="200" />
+		<!-- 
+		<Spinner android:id="@+id/photo_submit_setting"
 			android:layout_width="wrap_content"
-			android:layout_height="wrap_content">
-			<TextView 
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/photo_permission" />
-			<Spinner android:id="@+id/photo_submit_setting"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:prompt="@string/photo_submit_setting"
-				android:entries="@array/photo_submit_setting" />
-		</LinearLayout>
+			android:layout_height="wrap_content"
+			android:prompt="@string/photo_submit_setting"
+			android:entries="@array/photo_submit_setting" />
+		 -->	
 		<LinearLayout
 			android:orientation="horizontal"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content">
+			android:layout_width="fill_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center">
 			<Button android:id="@+id/button_cancel"
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
