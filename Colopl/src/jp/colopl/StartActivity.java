@@ -972,7 +972,7 @@ public class StartActivity extends ColoplActivity implements
 			else{
 				Log.i(TAG, "failed to readKZSId");
 			}
-			getApplicationContext().setFelicaKazasuID(encrypted);
+			getApplicationContext().setEncryptedFelicaKazasuID(encrypted);
 		}
 		else{ // felicaLib == this.felicaLibPush
 			Log.e(TAG, "successOpenFelica (felicaLib)");

@@ -236,25 +236,12 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return urlOfShowSPModeDialog;
 	}
 	
-	public void setFelicaKazasuID(String id){
+	public void setEncryptedFelicaKazasuID(String id){
 		felicaKazasuID = id;
 	}
 	
-	public String getFelicaKazasuID(){
-		return felicaKazasuID;
-	}
-	
 	public String getEncryptedFelicaKazasuID(){
-		String rawKazasuID = getFelicaKazasuID();
-		String encrypted = null;
-		if( rawKazasuID != null ){
-			try {
-				encrypted = Crypto.encrypt(rawKazasuID);
-			} catch (Exception e) {
-				Log.e(TAG, "failed to encrypt at getEncryptedFelicaKazasuID");
-			}
-		}
-		return encrypted;
+		return felicaKazasuID;
 	}
 
 	public Uri imageUri;
