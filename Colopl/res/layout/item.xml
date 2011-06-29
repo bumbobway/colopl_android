@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	android:id="@+id/gridMenuIconContainer"
     android:orientation="vertical"  
-    android:layout_width="90dip"  
+    android:layout_width="wrap_content"  
     android:layout_height="90dip"  
     android:gravity="center"
     android:background="@drawable/menu_icon_background" >  
