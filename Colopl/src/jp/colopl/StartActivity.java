@@ -904,7 +904,7 @@ public class StartActivity extends ColoplActivity implements
 				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 				postData.add(new BasicNameValuePair("location", locations));
 				final String response = HTTP.post(checkinUrl, postData, cookies);
-				dismissProgressDialog();
+				dismissLoadingPanel();
 				// ネットワークトラブル等
 				if (response == null) {
 					// UIスレッドで実行
@@ -929,7 +929,6 @@ public class StartActivity extends ColoplActivity implements
 														DialogInterface dialog,
 														int whichButton) {
 													sendLocations(false);
-													dismissProgressDialog();
 												}
 											})
 									.setNeutralButton(
@@ -950,7 +949,6 @@ public class StartActivity extends ColoplActivity implements
 				} else {
 					webView.loadDataWithBaseURL(getConfig().getBaseUrl(), response, "text/html", "UTF-8", null);
 				}
-				dismissLoadingPanel();
 			}
 		}).start();
 	}
@@ -1424,8 +1422,15 @@ public class StartActivity extends ColoplActivity implements
 	}
 
    	private void dismissLoadingPanel() {
-   		loadingPanel.setVisibility(View.GONE);
-   		dismissProgressDialog();
+   		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				loadingPanel.setVisibility(View.GONE);
+				if (dialog != null && dialog.isShowing()) {
+					dialog.dismiss();
+				}
+			}
+		});
    	}
    	
 	private class RunnableToShowSPModeDialog implements Runnable, DialogInterface.OnClickListener{
