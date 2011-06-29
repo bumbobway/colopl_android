@@ -16,10 +16,10 @@ import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
-import jp.colopl.view.MenuIcon;
 import jp.colopl.view.ImageButton;
 import jp.colopl.view.MenuGridAdapter;
 import jp.colopl.view.MenuGridView;
+import jp.colopl.view.MenuIcon;
 import jp.colopl.view.ObservableHorizontalScrollView;
 
 import org.apache.http.NameValuePair;
@@ -591,9 +591,8 @@ public class StartActivity extends ColoplActivity implements
 		webViewMask = (View) findViewById(R.id.webview_mask);
 		webViewRoot = (FrameLayout) findViewById(R.id.webviewRoot);
 		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view);
-		menuGridView.setAdapter(new MenuGridAdapter(this, R.layout.item, gridMenuIconData));  
+		menuGridView.setAdapter(new MenuGridAdapter(this, R.layout.item, getMenuIconDataFromJson()));  
 		menuGridView.setOnItemClickListener(this);
-		getMenuIconData();
 		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
@@ -649,28 +648,43 @@ public class StartActivity extends ColoplActivity implements
 		//registerReceiver(receiver, filter);
 	}
 	
-	private MenuIcon[] menuIconData;
+	private static String JSON_MENUICON_TITLE = "title";
+	private static String JSON_MENUICON_TARGETURL = "targetUrl";
+	
+	private List<MenuIcon> menuIconArray;
 	/*
 	 * 
 	 */
-	public void getMenuIconData() {
+	public List<MenuIcon> getMenuIconDataFromJson() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
 		//menuIconListをjsonから取得
-		String data = prefs.getString("menuIconList", null);
-		try {
-			JSONObject jsonObject = new JSONObject(data);
-			Log.e("json解析ーーーーーー", jsonObject.toString());
-			try {
-				JSONArray jsonArray = jsonObject.getJSONArray("menuIconList");
-				Log.e("jsonArray解析ーーーーーー", jsonArray.toString());
-			} catch (JSONException e) { 
-	        	e.printStackTrace();
-	        	Log.e("エラーーー", "1");
-			}
-		} catch (JSONException e) { 
-        	e.printStackTrace();
-        	Log.e("エラーーー", "2");
+//		String data = prefs.getString("menuIconList", null);
+		menuIconArray = null;
+		menuIconArray = new ArrayList<MenuIcon>();
+		for (int i = 0; i < 9; i++) {
+			menuIconArray.add(new MenuIcon("マイパスポート"+i, "http://colopl.jp/"));
 		}
+//		try {
+//			JSONArray jsonArray = new JSONArray(data);
+//			try {
+//				menuIconArray = new ArrayList<MenuIcon>();
+//				for (int i = 0; i < jsonArray.length(); i++) {
+//					JSONObject jsonObject = jsonArray.getJSONObject(i);
+//					String title = jsonObject.getString(JSON_MENUICON_TITLE);
+//					String targetUrl = jsonObject.getString(JSON_MENUICON_TARGETURL);
+//					menuIconArray.add(new MenuIcon(title, targetUrl));
+//					Log.e(i+"jsonArray解析ーーーーーー", title + "  " + targetUrl);
+//				}
+//			} catch (JSONException e) { 
+//	        	e.printStackTrace();
+//	        	Log.e("StartActivityエラーーー", "1");
+//			}
+//		} catch (JSONException e) { 
+//        	e.printStackTrace();
+//        	Log.e("StartActivityエラーーー", "2");
+//		}
+		
+		return menuIconArray;
 	}
 	
 	/*
@@ -678,25 +692,11 @@ public class StartActivity extends ColoplActivity implements
 	 */
 	@Override
 	public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-		loadWithSlideAnimation(gridMenuIconData[position].getTargetUrl());
-		Log.e("-------------------", gridMenuIconData[position].getTargetUrl());
+		if (menuIconArray == null) return; //jsonの解析に失敗した場合
+		loadWithSlideAnimation(menuIconArray.get(position).getTargetUrl());
+		Log.e("-------------------", menuIconArray.get(position).getTargetUrl());
+		Log.e("----------------------", Integer.toString(position));
 	}
-	
-	//とりあえずのメニューアイコンのURL
-    private String url = "http://pl.colopl.jp/c/c/platformUsers/setting";
-    
-    //メニューアイコンが入っている配列、jsonで取ってくる予定
-	private MenuIcon[] gridMenuIconData = {  
-		        new MenuIcon(R.drawable.icon, "トップ", url),  
-		        new MenuIcon(R.drawable.icon, "メイン", url),  
-		        new MenuIcon(R.drawable.icon, "位置登録", url),  
-		        new MenuIcon(R.drawable.icon, "アイテム", url),  
-		        new MenuIcon(R.drawable.icon, "ご近所", url),  
-		        new MenuIcon(R.drawable.icon, "掲示板", url),
-		        new MenuIcon(R.drawable.icon, "お友達", url),  
-		        new MenuIcon(R.drawable.icon, "各種設定", url),  
-		        new MenuIcon(R.drawable.icon, "ヘルプ", url)  
-	        };  
 	
 	@Override
 	protected void onResume() {
