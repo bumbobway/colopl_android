@@ -46,7 +46,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private float maxAccuracy = Float.MAX_VALUE;
 	private Config config;
 	private String urlOfShowSPModeDialog = null;
-	private String felicaKazasuID = null;
+	private String encryptedFelicaKazasuID = null;
 	public Picture screenShot;
 	
 	public List<Location> getLocations() {
@@ -237,11 +237,11 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	}
 	
 	public void setEncryptedFelicaKazasuID(String id){
-		felicaKazasuID = id;
+		encryptedFelicaKazasuID = id;
 	}
 	
 	public String getEncryptedFelicaKazasuID(){
-		return felicaKazasuID;
+		return encryptedFelicaKazasuID;
 	}
 
 	public Uri imageUri;
