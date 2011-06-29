@@ -210,13 +210,13 @@ public class ImageUtil {
 		}
 	}
 	
-	public static int getExifRotationDegrees(String filename) {
+	public static int getExifRotationDegrees(String filePath) {
 		
 		int degrees = 0;
 		try {
 			Class<?> clazz = (Class<?>) Class.forName("android.media.ExifInterface");
 			Constructor<?> exifIFConstructor = clazz.getConstructor(new Class[]{ String.class } );
-			Object exifIFInstance = exifIFConstructor.newInstance(filename);
+			Object exifIFInstance = exifIFConstructor.newInstance(filePath);
 			Method getAttributeIntMethod = clazz.getMethod("getAttributeInt", new Class[]{ String.class, int.class});
 			
 			final String TAG_ORIENTATION = (String) clazz.getDeclaredField("TAG_ORIENTATION").get(String.class);

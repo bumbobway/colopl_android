@@ -7,19 +7,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
-import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager.LayoutParams;
@@ -38,6 +37,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	//private Spinner spinner;
 	private String mailAddress;
 	private String[] permissions = {"EVERYONE", "FRIENDS_ONLY", "NO_ONE"};
+	private PhotoUploadAsyncTask photoUploadAsyncTask;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -74,8 +74,27 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 			finish();
 			return;
 		}
-		//showProgressDialog("画像送信中です...");
-		uploadImage();
+		// フィルのコピー
+		File file = ImageUtil.getTempFile(this);
+		FileOutputStream out = null;
+		try {
+			out = new FileOutputStream(file.getAbsolutePath());
+			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+			if (!compressed) {
+				DialogUtil.showImageResizeErrorDialog(this);
+				return;
+			}
+		} catch (IOException e) {
+		} finally {
+			if (out != null) try { out.close(); } catch (IOException e) {}
+		}
+		
+		if (out == null) {
+			DialogUtil.showImageReadErrorDialog(this);
+			return;
+		}
+		showProgressDialog("画像送信中です...");
+		uploadImage(file);
 	}
 	
 	private Bitmap getScaleImage() {
@@ -89,10 +108,29 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		// ファイルを読み込む
 		opts.inJustDecodeBounds = false;
 		opts.inSampleSize = scale;
-		return BitmapFactory.decodeFile(imageFilePath, opts);
+		Bitmap scaledBitmap = BitmapFactory.decodeFile(imageFilePath, opts);
+		// 画像回転
+		final int degrees = ImageUtil.getExifRotationDegrees(imageFilePath);
+		Matrix mat = new Matrix();
+        mat.postRotate(degrees);
+        Bitmap rotatedImage = null;
+        if (degrees > 0) {
+        	rotatedImage = Bitmap.createBitmap(scaledBitmap, 0, 0, scaledBitmap.getWidth(), scaledBitmap.getHeight(), mat, true);
+        	scaledBitmap.recycle();
+        } else {
+        	rotatedImage = scaledBitmap;
+        }
+		
+		return rotatedImage;
 	}
 	
-	private void uploadImage() {
+	private void startPhotoUploadAsyncTask(String postUrl, List<NameValuePair> postData,  List<String> cookies, File croppedImage) {
+		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImage, postData, cookies);
+		photoUploadAsyncTask.setDelegate(this);
+		photoUploadAsyncTask.execute((Void[])null);
+	}
+	
+	private void uploadImage(File file) {
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
 		postData.add(new BasicNameValuePair("mailAddress", mailAddress));
@@ -113,42 +151,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
 		}
 		
-		// フィルのコピー
-		File file = ImageUtil.getTempFile(this);
-		FileOutputStream out = null;
-		try {
-			out = new FileOutputStream(file.getAbsolutePath());
-			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
-			if (!compressed) {
-				DialogUtil.showImageResizeErrorDialog(this);
-				return;
-			}
-		} catch (IOException e) {
-		} finally {
-			if (out != null) try { out.close(); } catch (IOException e) {}
-		}
-		
-		if (out == null) {
-			DialogUtil.showImageReadErrorDialog(this);
-			return;
-		}
-		
-		// アップロード
-		String res = HTTP.postMultipart(getConfig().getUrlOfPhotoPost(), postData, cookies, file);
-		if (res != null) {
-			JSONObject json = null;
-			try {
-				json = new JSONObject(res);
-				int code = json.getJSONObject("status").getInt("code");
-				if (code != 100) {
-					DialogUtil.showImageUploadErrorDialog(this);
-					return;
-				}
-			} catch (JSONException e) {
-			}				
-		} else {
-			DialogUtil.showImageUploadErrorDialog(this);
-		}
+		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoPost(), postData, cookies, file);
 	}
 
 	@Override
@@ -160,5 +163,6 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	@Override
 	public void photoUploadFailure() {
 		dismissProgressDialog();
+		DialogUtil.showImageUploadErrorDialog(this);
 	}
 }
