@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
 import jp.colopl.util.HTTP;
@@ -26,7 +27,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 
-public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickListener{
+public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickListener, PhotoUploadAsyncTaskDelegate {
 
 	static final String EXTRA_MAIL_ADDRESS = "mailAddress";
 	private EditText caption;
@@ -73,6 +74,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 			finish();
 			return;
 		}
+		//showProgressDialog("画像送信中です...");
 		uploadImage();
 	}
 	
@@ -142,11 +144,21 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 					DialogUtil.showImageUploadErrorDialog(this);
 					return;
 				}
-				finish();
 			} catch (JSONException e) {
 			}				
 		} else {
 			DialogUtil.showImageUploadErrorDialog(this);
 		}
+	}
+
+	@Override
+	public void photoUploadSuccess() {
+		dismissProgressDialog();
+		finish();
+	}
+
+	@Override
+	public void photoUploadFailure() {
+		dismissProgressDialog();
 	}
 }
