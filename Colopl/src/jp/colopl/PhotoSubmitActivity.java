@@ -63,6 +63,12 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	}
 
 	@Override
+	protected void onStop() {
+		super.onStop();
+		if (photoUploadAsyncTask != null) photoUploadAsyncTask.cancel(true);
+	}
+
+	@Override
 	protected void onDestroy() {
 		super.onDestroy();
 		bitmap.recycle();
