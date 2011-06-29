@@ -190,7 +190,7 @@ public class Config {
 	}
 	
 	public String getUrlOfPlTop() {
-		String url = getUrl("platformTop");
+		String url = getUrl("platformTopUrl");
 		return url.equals("") ? "http://pl.colopl.jp/c/c/" : url;
 	}
 	
@@ -266,6 +266,7 @@ public class Config {
 			prefs.edit().putString("notificationClearUrl", settings.getJSONObject("urlSetting").getString("notificationClearUrl")).commit();
 			prefs.edit().putString("nativeHookUrl", settings.getJSONObject("urlSetting").getString("nativeHookUrl")).commit();
 			prefs.edit().putString("photoUploadUrl", settings.getJSONObject("urlSetting").getString("photoUploadUrl")).commit();
+			prefs.edit().putString("platformTopUrl", settings.getJSONObject("urlSetting").getString("platformTopUrl")).commit();
 			
 		} catch (Exception e) {
 			return false;
