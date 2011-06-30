@@ -43,12 +43,13 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
 		splashImageView.setBackgroundResource(R.anim.splash_anim);
 		splashAnimation = (AnimationDrawable) splashImageView.getBackground();
-		//タイマー内で処理しないとアニメーションがスタートしない端末があるため
-		Timer t = new Timer(false);
-		t.schedule(new TimerTask() {
-            public void run() {
-                splashAnimation.start();
-            }}, 50);
+		//onCreate内でアニメーションをスタートさせる場合、handler postしないとアニメーションが動かない機種があるため
+		splashImageView.post(new Runnable() {
+			@Override
+			public void run() {
+				splashAnimation.start();
+			}
+		});
 		
 		if (isAUDevice()) {
 			ImageView img = (ImageView) findViewById(R.id.splash_image);
@@ -80,7 +81,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			new Thread(this).start();
 		}
 	}
-    
+	
 	@Override
 	public void run() {
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、5秒待つ）
