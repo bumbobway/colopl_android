@@ -7,6 +7,10 @@
 	<item>^colopl\\.jp$</item>
 </string-array>
 
+<string-array name="photo_submit_setting">
+  <item>公開</item>
+  <item>友達のみ</item>
+  <item>非公開</item>  
+</string-array>
 
-    
 </resources>

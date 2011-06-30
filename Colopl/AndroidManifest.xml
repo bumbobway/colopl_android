@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
       package="jp.colopl"
-      android:versionCode="42"
-      android:versionName="2.1.10">
+      android:versionCode="44"
+      android:versionName="2.1.12">
     <uses-sdk android:minSdkVersion="4" />
     <application android:icon="@drawable/icon" android:label="@string/app_name" android:name="ColoplApplication">
         <activity android:name=".SplashActivity" android:screenOrientation="portrait" android:theme="@style/ThemeNoAnimation" />
@@ -47,6 +47,7 @@
                 <data android:scheme="colopl" android:host="colopl.jp" android:pathPrefix="/notification" />
             </intent-filter>
         </activity>
+        <activity android:name=".PhotoSubmitActivity" android:screenOrientation="portrait" />
         <activity android:name="jp.colopl.notification.NotificationListActivity" android:screenOrientation="portrait" android:theme="@style/ThemeTranslateDown" />
         <service android:name="jp.colopl.notification.NotificationService" />
         <uses-library android:name="com.google.android.maps" /> 

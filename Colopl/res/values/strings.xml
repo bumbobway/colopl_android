@@ -53,6 +53,7 @@
 	<string name="inquiry_mailto">mailto:help@colopl.jp</string>
 	<string name="confirm">確認</string>
 	<string name="confirm_to_main">位置登録を行わずに前の画面に戻りますか?</string>
+	<string name="confirm_to_main_for_upload">画像投稿を行わずに前の画面に戻りますか?</string>
 	<string name="button_to_goback_to_main">戻る</string>
 	<string name="button_to_stay">戻らない</string>
 	<string name="back_to_previous">前の画面に戻る</string>
@@ -102,5 +103,13 @@
 	<string name="image_upload_error_message">画像の更新処理が失敗しました。お手数ですがもう一度お願いします。</string>
 
 	<string name="notification_loading">お知らせ一覧を取得中です</string>
+
 	<string name="launching">アプリを起動中...</string>
+	
+	<string name="photo_submit_setting">公開設定</string>
+	
+	<string name="photo_title">タイトル</string>
+	<string name="photo_comment">コメント</string>
+	<string name="upload_profile_image">写真を投稿中...</string>
+
 </resources>

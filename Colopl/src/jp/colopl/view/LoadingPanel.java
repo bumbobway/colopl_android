@@ -9,7 +9,7 @@ import android.widget.LinearLayout;
 
 public class LoadingPanel extends LinearLayout {
 
-	private static final float ratio = 0.4f; // カーブが始まる高さの比率
+	private static final float ratio = 0.5f; // カーブが始まる高さの比率
 
 	private Paint paint;
 	

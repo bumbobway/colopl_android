@@ -22,24 +22,55 @@ public class HttpMultipartRequest {
 	private String url;
 	private List<NameValuePair> postData;
 	private List<String> cookies;
-	private String imagePath;
+	private File file;
+	private int connectionTimeout = 15 * 60 * 1000; 
+	private int readingTimeout = 15 * 60 * 1000;
 	
+	/**
+	 * コンストラクタ
+	 * @param url null不可
+	 * @param postData null可
+	 * @param cookies null可
+	 * @param imagePath null不可
+	 * @throws IllegalArgumentException 引数が間違っているとき
+	 */
 	public HttpMultipartRequest(String url, List<NameValuePair> postData,
 			List<String> cookies, String imagePath) {
+		this(url, postData, cookies, new File(imagePath));
+	}
+
+	/**
+	 * コンストラクタ
+	 * @param url null不可
+	 * @param postData null可
+	 * @param cookies null可
+	 * @param file null不可
+	 * @throws IllegalArgumentException 引数が間違っているとき
+	 */
+	public HttpMultipartRequest(String url, List<NameValuePair> postData,
+			List<String> cookies, File file) {
 		super();
+		if (url == null || file == null) {
+			throw new IllegalArgumentException();
+		}
 		this.url = url;
 		this.postData = postData;
 		this.cookies = cookies;
-		this.imagePath = imagePath;
+		this.file = file;
 	}
-
-	private int connectionTimeout = 0; 
-	private int readingTimeout = 0;
- 
+	
+	/**
+	 * 接続タイムアウトを設定する(デフォルト15分)
+	 * @param connectionTimeout
+	 */
 	public void setConnectionTimeout(int connectionTimeout) {
 		this.connectionTimeout = connectionTimeout;
 	}
 
+	/**
+	 * コンテンツ読み込みタイムアウトを設定する(デフォルト15分)
+	 * @param readingTimeout
+	 */
 	public void setReadingTimeout(int readingTimeout) {
 		this.readingTimeout = readingTimeout;
 	}
@@ -47,10 +78,12 @@ public class HttpMultipartRequest {
 	private String getBoundaryMessage(List<NameValuePair> postData, String fileName) {
 		StringBuffer res = new StringBuffer("--").append(BOUNDARY).append("\r\n");
  
-		for (NameValuePair nv : postData) {
-			res.append("Content-Disposition: form-data; name=\"").append(nv.getName()).append("\"\r\n")    
-				.append("\r\n").append(nv.getValue()).append("\r\n")
-				.append("--").append(BOUNDARY).append("\r\n");
+		if (postData != null) {
+			for (NameValuePair nv : postData) {
+				res.append("Content-Disposition: form-data; name=\"").append(nv.getName()).append("\"\r\n")    
+					.append("\r\n").append(nv.getValue()).append("\r\n")
+					.append("--").append(BOUNDARY).append("\r\n");
+			}
 		}
 		String[] fileChunks = fileName.split("\\.");
 		String fileType = "image/" + fileChunks[fileChunks.length - 1];
@@ -80,6 +113,10 @@ public class HttpMultipartRequest {
 		return bo.toByteArray();
 	}
 	
+	/**
+	 * マルチパートデータを送る
+	 * @return レスポンス
+	 */
 	public String send() {
 		
 		URLConnection conn = null;
@@ -112,7 +149,6 @@ public class HttpMultipartRequest {
 			conn.connect();
 			
 			// send data
-			File file =new File(imagePath);
 			OutputStream os = conn.getOutputStream();
 			os.write(getBoundaryMessage(postData, file.getName()).getBytes());
 			os.write(getImageBytes(file));
@@ -120,11 +156,13 @@ public class HttpMultipartRequest {
 			os.write(endBoundary.getBytes());
 			os.close();
 			
-			// get response
-			InputStream is = new DoneHandlerInputStream(conn.getInputStream());
-			res = StringUtil.convertToString(is);
-			
-		} catch(Exception e) {
+			int respCode = ((HttpURLConnection)conn).getResponseCode();
+			if (respCode == 200) {
+				// get response
+				InputStream is = new DoneHandlerInputStream(conn.getInputStream());
+				res = StringUtil.convertToString(is);
+			} 
+		} catch(IOException e) {
 			Log.d("", e.getMessage());
 		} finally {
 			if (conn != null ) 
