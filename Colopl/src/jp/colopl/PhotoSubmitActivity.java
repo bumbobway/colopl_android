@@ -16,10 +16,13 @@ import jp.colopl.util.ImageUtil;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager.LayoutParams;
 import android.widget.Button;
@@ -75,9 +78,18 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	}
 
 	@Override
+	public boolean onKeyDown(int keyCode, KeyEvent event) {
+		if (keyCode == KeyEvent.KEYCODE_BACK) { // 戻るボタンはキャンセル扱い
+			showConfirmDialogToBack();
+			return true;
+		}
+		return super.onKeyDown(keyCode, event);
+	}
+	
+	@Override
 	public void onClick(View v) {
 		if (v.getId() == R.id.button_cancel) {
-			finish();
+			showConfirmDialogToBack();
 			return;
 		}
 		// フィルのコピー
@@ -160,6 +172,30 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoPost(), postData, cookies, file);
 	}
 
+	private void showConfirmDialogToBack() {
+		new AlertDialog.Builder(this)
+			.setTitle(R.string.dialog_title_location_retry)
+			.setIcon(R.drawable.spacedog)
+			.setMessage(R.string.dialog_message_location_retry)
+			.setCancelable(false)
+			.setNegativeButton(R.string.button_to_stay,
+				new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog,
+							int whichButton) {
+						dialog.dismiss();
+					}
+				})
+			.setPositiveButton(R.string.button_to_goback_to_main,
+				new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog,
+							int whichButton) {
+						finish();
+					}
+				}).show();
+	}
+	
 	@Override
 	public void photoUploadSuccess() {
 		dismissProgressDialog();
