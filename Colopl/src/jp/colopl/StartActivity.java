@@ -459,9 +459,6 @@ public class StartActivity extends ColoplActivity implements
 		slideProgressView.setVisibility(View.VISIBLE);
 		slideProgressView.setAnimation(AnimationUtils.loadAnimation(this, R.anim.fadein));//set animation
 		dogProgressAnimation.start();
-		if (menuGridView.getAnimation() == null ) {
-			Log.e("アニメーション", "してないよー");
-		}
 	}
 	
 	private void stopDogProgress() {

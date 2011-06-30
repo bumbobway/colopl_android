@@ -1,6 +1,8 @@
 package jp.colopl.util;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -22,7 +24,9 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.MediaStore.Audio.Media;
 import android.provider.MediaStore.Images;
+import android.text.GetChars;
 import android.text.format.DateFormat;
+import android.util.Log;
 
 public class ImageUtil {
 	
@@ -234,4 +238,113 @@ public class ImageUtil {
 		return degrees;
 	}
 
+    /*
+     * BitmapをPNGに変換し、SDカードに保存する
+     */
+    public static void saveImageToExternelStoragy(Bitmap bmp, File dir, File file) {
+    	
+    	//ディレクトリがない場合は作成する。
+    	if (!dir.exists()) {
+    		dir.mkdirs();
+    	}
+    	
+		try {
+			OutputStream outStream = new FileOutputStream(file.getPath());
+			bmp.compress(Bitmap.CompressFormat.PNG, 100, outStream);
+			outStream.flush();
+			outStream.close();
+		} catch (Exception e) {
+			e.printStackTrace();
+			Log.e("SDカードに画像保存中にエラーーー", e.getMessage());
+		}
+    }
+    
+	/*
+	 * SDカードからPNGを呼び出し、Bitmapを返す
+	 */
+    public static Bitmap getBitmapFromExternalStorage(File file) {
+    	Bitmap bmp = null;
+    	
+    	//ファイルが存在しない場合はnullを返す
+       	if (!file.exists()) {
+       		Log.e("指定したファイルがSDカードに存在しません！！", file.getPath());
+    		return bmp;
+    	}
+       	
+    	try {
+        	FileInputStream ips = new FileInputStream(file);
+        	bmp = BitmapFactory.decodeStream(ips);
+        } catch (Exception e) {
+        	Log.e("SDカードからビットマップ作成エラー！！！！", e.getMessage());
+        }
+        
+        return bmp;
+    }
+    
+	/*
+	 * Internalメモリーから画像のbyte配列をBitmapに変換し返す
+	 */
+	public static Bitmap getBitmapFromInternalStorage(Context context, File file) {
+		Bitmap bmp = null;
+		
+    	//ファイルが存在しない場合はnullを返す
+//       	if (!file.exists()) {
+//       		Log.e("指定したファイルがInternal内に存在しません！！", file.getPath());
+//    		return bmp;
+//    	}
+//      
+    	try {
+    		FileInputStream ips = context.openFileInput(file.getName());
+    		 byte[] w = new byte[102400];
+             int size=ips.read(w);
+             ips.close();
+             byte[] result=new byte[size];
+             System.arraycopy(w,0,result,0,size);
+//             Log.e("Internal内からビットマップ読み取り成功ー！！！！", file.getPath());
+             return getBitmapFromByte(result);
+        } catch (Exception e) {
+        	e.printStackTrace();
+        	Log.e("Internal内からビットマップ作成エラー！！！！", e.getMessage());
+        }
+        
+        return bmp;
+	}
+	
+    /*
+     * Internal内に画像を保存する
+     */
+    public static void saveImageToInternalStoragy(Context context, Bitmap bmp, File InternalDir, File file) {
+    	
+    	//ディレクトリが存在しない場合は作成する
+       	if (!InternalDir.exists()) {
+       		InternalDir.mkdir();
+    	}
+
+		try {
+			FileOutputStream fos = context.openFileOutput(file.getName(), Context.MODE_PRIVATE);//コロプラアプリのみ編集可能に
+			bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+			fos.write(getByteFromBitmap(bmp));
+			fos.flush();
+			fos.close();
+			Log.e("Internal画像保存成功！！！！！", file.getPath());
+		} catch (Exception e) {
+			Log.e("Internal画像保存失敗！！！！！", e.getMessage());
+		}
+    }
+    
+    /*
+     * Bitmapからbyte配列へ変換する
+     */
+    public static byte[] getByteFromBitmap(Bitmap bmp) {
+    	ByteArrayOutputStream bos = new ByteArrayOutputStream();
+    	bmp.compress(CompressFormat.PNG, 100, bos);
+    	return bos.toByteArray();
+    }
+    
+    /*
+     * byte配列からBitmapへ変換する
+     */
+    public static Bitmap getBitmapFromByte(byte[] data) {
+        return BitmapFactory.decodeByteArray(data,0,data.length);
+    }
 }

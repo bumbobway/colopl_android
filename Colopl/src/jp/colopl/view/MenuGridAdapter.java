@@ -1,16 +1,20 @@
 package jp.colopl.view;
 
-import java.io.FileOutputStream;
+import java.io.File;
 import java.io.IOException;
-import java.net.MalformedURLException;
+
+import java.util.Date;
 import java.util.List;
 
 import jp.colopl.R;
 import jp.colopl.util.HTTP;
+import jp.colopl.util.ImageUtil;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.os.Environment;
 import android.preference.PreferenceManager;
+import android.text.format.DateFormat;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,10 +24,10 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
-
+		
     private LayoutInflater inflater;  
     private int layoutId;
-    private Bitmap gridMenuImage;
+    private Bitmap gridMenuImageBitmap;
     
     //MenuIconの縦横の長さ
 	private final int MENU_ICON_WIDTH = 100;
@@ -31,6 +35,8 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 	
 	//各小アプリのメニューアイコンタイトルが入った配列
 //	private List<String> menuIconTitleList;
+	
+	private Boolean isCache = false;
 	
     public class ViewHolder {  
         TextView textView;  
@@ -57,16 +63,61 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 //        	e.printStackTrace();
 //		}
 		
-		//menuIconImage読み込み
-		String url = prefs.getString("menuIconImageUrl", null);
-        try {
-            gridMenuImage = HTTP.image(url);
-        } catch(MalformedURLException e) {
-        	
-        } catch (IOException e) {
-        	
+		        
+		String imageFileName = getTimeStamp(System.currentTimeMillis());
+		
+		File externalDir = new File(getExternalStoragePathFromApplicationid(1));
+        File internalDir = new File(getInternalStoragePathFromApplicationid(1));
+                
+        if(externalDir.exists()) {
+        	String[] fileName = externalDir.list();
+        	isCache = false;
+        	for(int i = 0; i < fileName.length; i++) {
+        		Log.e("SDカード内のファイル名ーーーー", fileName[i] + "   " + "20110630");
+        		if( checkCacheFileImageExists(fileName, i))  {
+        			isCache = true;
+        			imageFileName = fileName[i];
+        			Log.e("ファイルがあったぜー！", Boolean.toString(isCache) + "  " + fileName[i]);
+        		}
+        	}
         }
-    }  
+        
+        File externalFile = new File(externalDir.getPath(), imageFileName);
+        File internalFile = new File(internalDir.getPath(), imageFileName);
+        
+        //SDカードにキャッシュがある場合キャッシュを使用し、ない場合はサーバーから取ってくる
+        if (isCache) {
+        	gridMenuImageBitmap = ImageUtil.getBitmapFromExternalStorage(externalFile);
+        	Log.e("Cache使ってるぜ||||||", Boolean.toString(isCache));
+        } else {
+        	String url = prefs.getString("menuIconImageUrl", null);
+        	try {
+        		gridMenuImageBitmap = HTTP.image(url);//サーバーからイメージを取得し、Bitmapを返す
+            	ImageUtil.saveImageToExternelStoragy(gridMenuImageBitmap, externalDir, externalFile);//SDカードに保存
+        	 } catch (IOException e) {
+                e.getMessage();
+        	 }
+        }
+//        		gridMenuImageBitmap = ImageUtil.getBitmapFromExternalStorage(externalFile);
+//        		Log.e("大きな画像をSDカード内から","取得中！！！！！");
+//        		gridMenuImageBitmap = ImageUtil.getBitmapFromInternalStorage(getContext(), internalFile);
+//        		Log.e("大きな画像をInternal内から","取得中！！！！！");
+//        	} else {
+//        		gridMenuImageBitmap = HTTP.image(url);//サーバーからイメージを取得し、Bitmapを返す
+//        		Log.e("大きな画像をサーバーから取得","Storageに保存！！！");
+//        		ImageUtil.saveImageToExternelStoragy(gridMenuImageBitmap, externalDir, externalFile);//SDカードに保存
+//        		ImageUtil.saveImageToInternalStoragy(getContext(), gridMenuImageBitmap, internalDir, internalFile);
+//        	}
+        
+    }
+
+	private boolean checkCacheFileImageExists(String[] fileName, int i) {
+		
+//		Date  date = DateFormat.getDateInstance().parse(fileName[i]);
+//		Date currentDate = DateFormat.getDateInstance().parse(getTimeStamp(System.currentTimeMillis()));
+//		if (fileName[i])
+		return fileName[i].equals("2011-06-30_18.21.10");
+	}  
 
     @Override  
     public View getView(int position, View convertView, ViewGroup parent) {  
@@ -81,29 +132,34 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
         } else {  
             holder = (ViewHolder) convertView.getTag();  
         }
-//        MenuIcon menuIcon = getItem(position);
-//        holder.textView.setText(menuIcon.getTitle());
-        holder.imageView.setImageBitmap(getMenuIconBitmap(position));
+        holder.textView.setText(getItem(position).getTitle());
+        holder.imageView.setImageBitmap(createMenuIconBitmap(position));
         return convertView;
     }
-
-	private Bitmap getMenuIconBitmap(int menuIconNum) {
-		int y = (menuIconNum)*MENU_ICON_HEIGHT + (menuIconNum)*50;
-		Log.e("menuIcon!", Integer.toString(menuIconNum));
-		Bitmap gridMenuIcon = Bitmap.createBitmap(MENU_ICON_WIDTH, MENU_ICON_HEIGHT, Bitmap.Config.ARGB_8888);
-        gridMenuIcon = Bitmap.createBitmap(gridMenuImage, 0, y, MENU_ICON_WIDTH, MENU_ICON_HEIGHT);
-        createCacheImageFile(gridMenuIcon, Integer.toString(menuIconNum));
-		return gridMenuIcon;
+	
+    //timestampでファイル名作成
+    public static String getTimeStamp(long dateTaken) {  
+        return DateFormat.format("yyyy-MM-dd_kk.mm.ss", dateTaken).toString();  
+    }
+    
+    //SDカードへのパスを取得
+	private String getExternalStoragePathFromApplicationid(int applicationId) {
+		return Environment.getExternalStorageDirectory().toString() + "/" + getContext().getPackageName() + "/files/menu/" + applicationId + "/";
 	}
 	
-	public void createCacheImageFile(Bitmap bmp, String fileName) {
-		try {
-			FileOutputStream out = getContext().openFileOutput(fileName, Context.MODE_PRIVATE);//コロプラアプリのみ編集可能に
-			bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
-			out.close();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-
+	//Internalメモリへのパスを取得
+	private String getInternalStoragePathFromApplicationid(int applicationId) {
+		return getContext().getFilesDir().getAbsolutePath() +  "/menu/" + applicationId + "/";
+	}
+	
+	/*
+	 * 各小アプリのメニュー画像（大きな1枚絵）から各アイコンを切り出し、Bitmapで返す
+	 */
+	private Bitmap createMenuIconBitmap(int menuIconNum) {
+		Bitmap menuIconBitmap = null;
+		int y = (menuIconNum)*MENU_ICON_HEIGHT + (menuIconNum)*50;
+		menuIconBitmap = Bitmap.createBitmap(MENU_ICON_WIDTH, MENU_ICON_HEIGHT, Bitmap.Config.ARGB_8888);
+		menuIconBitmap = Bitmap.createBitmap(gridMenuImageBitmap, 0, y, MENU_ICON_WIDTH, MENU_ICON_HEIGHT);
+		return menuIconBitmap;
 	}
 }
