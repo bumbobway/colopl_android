@@ -57,14 +57,16 @@
 			android:layout_width="fill_parent"
 			android:layout_height="wrap_content"
 			android:gravity="center">
-			<Button android:id="@+id/button_cancel"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="やめる" />
 			<Button android:id="@+id/button_submit"
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
+				android:layout_weight="1"
 				android:text="投稿する" />
+			<Button android:id="@+id/button_cancel"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:text="やめる" />
 		</LinearLayout>
 	 </LinearLayout>
  </ScrollView>
