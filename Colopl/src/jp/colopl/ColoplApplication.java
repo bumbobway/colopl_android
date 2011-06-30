@@ -180,7 +180,16 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return versionCode;
 	}
 
-
+	public String getVersionName(){
+		String versionName = "";
+		String packegeName = getPackageName();
+		try {
+			versionName = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionName;
+		} catch (NameNotFoundException e) {
+		}
+		return versionName;
+	}
+	
 	/**
 	 * デバイスがエミュレーターかどうかを判定
 	 * 
