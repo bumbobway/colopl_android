@@ -39,7 +39,7 @@ public class FelicaDialog extends Dialog implements View.OnClickListener {
 			final FelicaDialog felicaAlertDialog = new FelicaDialog(activity);
 			felicaAlertDialog.setText1(R.string.felica_dialog_exists_felica_mark);
 			felicaAlertDialog.setImage1Resource(R.drawable.icon_felica);
-			felicaAlertDialog.setImage2Resource(R.drawable.arrow);
+			felicaAlertDialog.setImage2Resource(R.drawable.felica_arrow);
 			felicaAlertDialog.setPositiveButton(R.string.yes, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
@@ -63,7 +63,7 @@ public class FelicaDialog extends Dialog implements View.OnClickListener {
 			final FelicaDialog felicaAlertDialog = new FelicaDialog(activity);
 			felicaAlertDialog.setText1(R.string.felica_dialog_app_installed);
 			felicaAlertDialog.setImage1Resource(R.drawable.icon_inu);
-			felicaAlertDialog.setImage2Resource(R.drawable.arrow);
+			felicaAlertDialog.setImage2Resource(R.drawable.felica_arrow);
 			felicaAlertDialog.setPositiveButton(R.string.yes, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
