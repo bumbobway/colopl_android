@@ -911,11 +911,6 @@ public class StartActivity extends ColoplActivity implements
 			startActivity(new Intent(this, InquiryActivity.class));
 			return true;
 		case MENU_ID_APP_END:
-			/*
-			felicaDialogBuilder = new FelicaDialog.Builder(this, "http://colopl.jp/");
-			FelicaDialog dialog = felicaDialogBuilder.createConfirmFelicaMarkDialog();
-			dialog.show();
-			*/
 			finish();
 			return true;
 		}
@@ -961,10 +956,8 @@ public class StartActivity extends ColoplActivity implements
 //				Log.d(TAG, "kazasuID = " + kazasuID);
 				// IDm と かざすフォルダID を取得できれば日付をカンマ区切りで連結する
 				String kazasuInfo = FelicaLib.genKazasuInfoString(IDm, kazasuID);
-//				Log.d(TAG, "raw = " + kazasuInfo);
 				try {
 					encrypted = Crypto.encrypt(kazasuInfo);
-//					Log.i(TAG, "encrypted = " + encrypted);
 				} catch (Exception e) {
 					Log.e(TAG, "failed to encrypt");
 				}
