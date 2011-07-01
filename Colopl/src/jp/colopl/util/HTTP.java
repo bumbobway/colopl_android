@@ -1,6 +1,7 @@
 package jp.colopl.util;
 
 
+import java.io.File;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -60,6 +61,10 @@ public class HTTP {
 	private static int CONNECT_TIMEOUT = 10000; 
 	// 読み込み
 	private static int READ_TIMEOUT = 10000;
+	// 接続
+	private static int CONNECT_TIMEOUT_FOR_UPLOAD = 5 * 60 * 1000; 
+	// 読み込み
+	private static int READ_TIMEOUT_FOR_UPLOAD = 5 * 60 * 1000;
 	
 	/**
 	 * URLからHTTP経由でコンテンツを取得
@@ -143,17 +148,32 @@ public class HTTP {
 	 * @param url
 	 * @param postData
 	 * @param cookie
-	 * @param fileName
-	 * @param fileBytes
+	 * @param imagePath
 	 * @return レスポンス文字列、失敗したらnull
 	 */
 	public static String postMultipart(String url, List<NameValuePair> postData, List<String> cookies, String imagePath) {
 		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, imagePath);
-		request.setConnectionTimeout(CONNECT_TIMEOUT);
-		request.setReadingTimeout(READ_TIMEOUT);
+		request.setConnectionTimeout(CONNECT_TIMEOUT_FOR_UPLOAD);
+		request.setReadingTimeout(READ_TIMEOUT_FOR_UPLOAD);
 		return request.send();
 	}
 
+	/**
+	 * 引数のURLにHTTP POSTを行い、取得コンテンツを返す(Multipart)
+	 * 
+	 * @param url
+	 * @param postData
+	 * @param cookie
+	 * @param file
+	 * @return レスポンス文字列、失敗したらnull
+	 */
+	public static String postMultipart(String url, List<NameValuePair> postData, List<String> cookies, File file) {
+		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, file);
+		request.setConnectionTimeout(CONNECT_TIMEOUT_FOR_UPLOAD);
+		request.setReadingTimeout(READ_TIMEOUT_FOR_UPLOAD);
+		return request.send();
+	}
+	
 	public static InputStream postXML(String url, String xmlData) {
 		return postXML(url, xmlData, null);
 	}

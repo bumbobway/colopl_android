@@ -104,6 +104,21 @@ public class Config {
 		return prefs.getString("smartphoneTokenCookieName", null);
 	}
 	
+	public String getMailToPhotoSubmit() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("mailToPhotoSubmit", null);
+	}
+	
+	public String getPhotoPermissionString() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("photoPermission", "公開");
+	}
+	
+	public int getMaxImageSize() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("maxImageSize", 700);
+	}
+	
 	// 自動位置登録設定
 	public boolean getAutoRegisterSetting() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
@@ -213,6 +228,10 @@ public class Config {
 		return getUrl("photoUploadUrl");
 	}
 	
+	public String getUrlOfPhotoPost() {
+		return getUrl("photoPostUrl");
+	}
+	
 	private String getUrl(String url) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return urlOf(prefs.getString(url, ""));
@@ -245,7 +264,9 @@ public class Config {
 			prefs.edit().putString("smartphoneTokenCookieName", settings.getString("smartphoneTokenCookieName")).commit();
 			prefs.edit().putString("sessionName", settings.getString("authenticationCookieName")).commit();
 			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();
-			
+			prefs.edit().putInt("maxImageSize", settings.getInt("maxImageSize")).commit();
+			prefs.edit().putString("mailToPhotoSubmit", settings.getString("mailToPhotoSubmit")).commit();
+
 			// Location Checkin specific settings
 			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timeout"))).commit();
 			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("wait"))).commit();
@@ -266,6 +287,7 @@ public class Config {
 			prefs.edit().putString("notificationClearUrl", settings.getJSONObject("urlSetting").getString("notificationClearUrl")).commit();
 			prefs.edit().putString("nativeHookUrl", settings.getJSONObject("urlSetting").getString("nativeHookUrl")).commit();
 			prefs.edit().putString("photoUploadUrl", settings.getJSONObject("urlSetting").getString("photoUploadUrl")).commit();
+			prefs.edit().putString("photoPostUrl", settings.getJSONObject("urlSetting").getString("photoPostUrl")).commit();
 			prefs.edit().putString("platformTopUrl", settings.getJSONObject("urlSetting").getString("platformTopUrl")).commit();
 			
 		} catch (Exception e) {

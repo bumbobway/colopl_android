@@ -39,6 +39,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final int REQUEST_CAMERA_CAPTURE = 3;
 	public static final int REQUEST_SCREEN_CAPTURE = 4;
 	public static final int REQUEST_SHOW_NOTIFICATION = 5;
+	public static final int REQUEST_CHOICE_IMAGE_FOR_SUBMIT = 6;
+	public static final int REQUEST_CAMERA_CAPTURE_FOR_SUBMIT = 7;
 	
 	private LocationManager locationManager;
 	private WakeLock wakelock;
@@ -182,7 +184,16 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return versionCode;
 	}
 
-
+	public String getVersionName(){
+		String versionName = "";
+		String packegeName = getPackageName();
+		try {
+			versionName = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionName;
+		} catch (NameNotFoundException e) {
+		}
+		return versionName;
+	}
+	
 	/**
 	 * デバイスがエミュレーターかどうかを判定
 	 * 

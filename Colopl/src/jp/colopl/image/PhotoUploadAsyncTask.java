@@ -1,8 +1,8 @@
 package jp.colopl.image;
 
+import java.io.File;
 import java.util.List;
 
-import jp.colopl.image.PhotoUploadStatusCode;
 import jp.colopl.util.HTTP;
 
 import org.apache.http.NameValuePair;
@@ -12,52 +12,47 @@ import android.content.Context;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
 
-public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadStatusCode>{
+public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void>{
 	
 	private String mPostUrl;
-	private String mCroppedImagePath;
+	private File mImageFile;
 	private List<NameValuePair> mPostData;
 	private List<String> mCookies;
 	private PhotoUploadAsyncTaskDelegate mDelegate;
 	
-	public PhotoUploadAsyncTask(Context appContext, String postUrl, String croppedImagePath, List<NameValuePair> postData, List<String> cookies) {
+	public PhotoUploadAsyncTask(Context appContext, String postUrl, File file, List<NameValuePair> postData, List<String> cookies) {
 		super(appContext);
 		this.mPostUrl = postUrl;
-		this.mCroppedImagePath = croppedImagePath;
+		this.mImageFile = file;
 		this.mPostData = postData;
 		this.mCookies = cookies;		
 	}
 
 	@Override
-	protected PhotoUploadStatusCode doCheckedInBackground(Context context, Void... params)
+	protected Void doCheckedInBackground(Context context, Void... params)
 			throws Exception {
-		String res = HTTP.postMultipart(mPostUrl, mPostData, mCookies, mCroppedImagePath);
+		String res = HTTP.postMultipart(mPostUrl, mPostData, mCookies, mImageFile);
 		if (res != null) {
 			JSONObject json = new JSONObject(res);
 			int code = json.getJSONObject("status").getInt("code");
 			if (code != 100) {
-				return PhotoUploadStatusCode.UPLOAD_ERROR;
+				throw new Exception();
 			}
 		} else {
-			return PhotoUploadStatusCode.UPLOAD_ERROR;
+			throw new Exception();
 		}
-		
-		return PhotoUploadStatusCode.NONE;
+		return null;
 	}
 
 	@Override
 	protected void handleError(Context context, Exception error) {
-		mDelegate.photoUploadFailure(PhotoUploadStatusCode.UPLOAD_ERROR);
+		mDelegate.photoUploadFailure();
 	}
 
 	@Override
-	protected void after(Context context, PhotoUploadStatusCode result) {
+	protected void after(Context context, Void result) {
 		if (mDelegate != null) {
-			if (result == PhotoUploadStatusCode.NONE) {
-				mDelegate.photoUploadSuccess();
-			} else {
-				mDelegate.photoUploadFailure(result);
-			}
+			mDelegate.photoUploadSuccess();
 		}
 	}
 	

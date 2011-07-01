@@ -16,13 +16,15 @@ import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
+import jp.colopl.dialog.PhotoSubmitPickerDialogBuilder;
 import jp.colopl.image.PhotoCropAsyncTask;
 import jp.colopl.image.PhotoCropAsyncTaskDelegate;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
-import jp.colopl.image.PhotoUploadStatusCode;
+import jp.colopl.image.exception.ImageReadException;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.util.Crypto;
+import jp.colopl.util.DialogUtil;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
@@ -139,6 +141,8 @@ public class StartActivity extends ColoplActivity implements
 	private PhotoCropAsyncTask photoCropAsyncTask;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 
+	private String mailToPhotoSubmit;
+	
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
@@ -447,6 +451,10 @@ public class StartActivity extends ColoplActivity implements
 				Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse(url));
 				startActivity(intent);
 				return true;
+			} else if (url.startsWith("mailto:") && url.matches(getConfig().getMailToPhotoSubmit())) {
+				mailToPhotoSubmit = url.replace("mailto:", "");
+				(new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this).show();
+				return true;
 			} else {
 				// mail:とかmarket:その他インテント
 				Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
@@ -540,7 +548,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 		
 	private void startDogProgress() {
-		if (isProgressDialog) return;
+		//if (isProgressDialog) return;
 		dogProgressMessage.setText(getString(R.string.loading));
 		loadingPanel.setVisibility(View.VISIBLE);
 		dogProgressImageView.setVisibility(View.VISIBLE); 
@@ -1051,7 +1059,7 @@ public class StartActivity extends ColoplActivity implements
 	private synchronized void sendLocations(boolean isAutoRegistered) {
 		// 位置情報のアップデート中止
 		stopLocationMeasurement();
-		showEmptyDialog(getString(isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction), true);
+		showLoadingPanel(isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction, true);
 		ArrayList<Location> loc = new ArrayList<Location>();
 		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
 		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
@@ -1076,7 +1084,7 @@ public class StartActivity extends ColoplActivity implements
 				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 				postData.add(new BasicNameValuePair("location", locations));
 				final String response = HTTP.post(checkinUrl, postData, cookies);
-				dismissProgressDialog();
+				dismissLoadingPanel();
 				// ネットワークトラブル等
 				if (response == null) {
 					// UIスレッドで実行
@@ -1101,7 +1109,6 @@ public class StartActivity extends ColoplActivity implements
 														DialogInterface dialog,
 														int whichButton) {
 													sendLocations(false);
-													dismissProgressDialog();
 												}
 											})
 									.setNeutralButton(
@@ -1122,7 +1129,6 @@ public class StartActivity extends ColoplActivity implements
 				} else {
 					webView.loadDataWithBaseURL(getConfig().getBaseUrl(), response, "text/html", "UTF-8", null);
 				}
-				dismissProgressDialog();
 			}
 		}).start();
 	}
@@ -1151,6 +1157,16 @@ public class StartActivity extends ColoplActivity implements
 			onActivityResultChoiceImage(requestCode, resultCode, data);
 		} else if ( requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE) {
 			onActivityResultCameraCapture(requestCode, resultCode, data);
+		} else if (requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE_FOR_SUBMIT
+				|| requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT) {
+			if (resultCode == RESULT_OK) {
+				Intent i = new Intent(this, PhotoSubmitActivity.class);
+				if (data != null) {
+					i.setData(data.getData());
+				}
+				i.putExtra(PhotoSubmitActivity.EXTRA_MAIL_ADDRESS, mailToPhotoSubmit);
+				startActivity(i);
+			}
 		}
 	}
 
@@ -1177,7 +1193,7 @@ public class StartActivity extends ColoplActivity implements
 			return;
 		}
 		
-		showEmptyDialog(getString(R.string.upload_profile_image), false);
+		showLoadingPanel(R.string.upload_profile_image, false);
 		
 		File croppedImage = ImageUtil.getTempFile(this.getApplicationContext());
 		
@@ -1186,11 +1202,10 @@ public class StartActivity extends ColoplActivity implements
 		try {
 			out = new FileOutputStream(croppedImagePath);
 			Bitmap bitmap = (Bitmap) data.getExtras().get("data");
-			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
+			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OUTPUT_QUALITY, out);
 			bitmap.recycle();
 			if (!compressed) {
-				showPhotoUploadErrorDialog(PhotoUploadStatusCode.RESIZE_ERROR);
-				dismissProgressDialog();
+				DialogUtil.showImageResizeErrorDialog(this);
 				return;
 			}
 		} catch (IOException e) {
@@ -1199,12 +1214,12 @@ public class StartActivity extends ColoplActivity implements
 			if (out != null) try { out.close(); } catch (IOException e) {}
 		}
 		if (out == null) {
-			showPhotoUploadErrorDialog(PhotoUploadStatusCode.READ_ERROR);
-			dismissProgressDialog();
+			dismissLoadingPanel();
+			DialogUtil.showImageReadErrorDialog(this);
 			return;
 		}
 		
-		uploadProfileImage(croppedImagePath);
+		uploadProfileImage(croppedImage);
 	}
 	
 	@Override
@@ -1214,27 +1229,29 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	@Override
-	public void photoUploadFailure(PhotoUploadStatusCode error) {
-		dogProgressMessage.setText(getString(R.string.loading));
-		dismissProgressDialog();
-		showPhotoUploadErrorDialog(error);
+	public void photoUploadFailure() {
+		dismissLoadingPanel();
+		DialogUtil.showImageUploadErrorDialog(this);
 	}
 
 	@Override
 	public void photoCropSuccess() {
-		uploadProfileImage(ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath());
+		uploadProfileImage(ImageUtil.getTempFile(this.getApplicationContext()));
 	}
 	
 	@Override
-	public void photoCropFailure(PhotoUploadStatusCode error) {
-		dogProgressMessage.setText(getString(R.string.loading));
-		dismissProgressDialog();
-		showPhotoUploadErrorDialog(error);
+	public void photoCropFailure(Exception e) {
+		dismissLoadingPanel();
+		if (e instanceof ImageReadException) {
+			DialogUtil.showImageReadErrorDialog(this);
+		} else {
+			DialogUtil.showImageResizeErrorDialog(this);
+		}
 	}
 
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			showEmptyDialog(getString(R.string.upload_profile_image), false);
+			showLoadingPanel(R.string.upload_profile_image, false);
 			startPhotoCropAsyncTask();
 		}
 	}
@@ -1251,8 +1268,8 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
-	private void startPhotoUploadAsyncTask(String postUrl, String croppedImagePath, List<NameValuePair> postData, List<String> cookies) {
-		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImagePath, postData, cookies);
+	private void startPhotoUploadAsyncTask(String postUrl, File croppedImage, List<NameValuePair> postData, List<String> cookies) {
+		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImage, postData, cookies);
 		photoUploadAsyncTask.setDelegate(this);
 		photoUploadAsyncTask.execute((Void[])null);
 	}
@@ -1263,7 +1280,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
-	private void uploadProfileImage(String croppedImagePath) {
+	private void uploadProfileImage(File croppedImage) {
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
 		List<String> cookies = new ArrayList<String>();
@@ -1278,8 +1295,7 @@ public class StartActivity extends ColoplActivity implements
 			}
 			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
 		}
-		
-		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoUpload(), croppedImagePath, postData, cookies);
+		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoUpload(), croppedImage, postData, cookies);
 	}
 		
 	@Override
@@ -1474,36 +1490,6 @@ public class StartActivity extends ColoplActivity implements
 							}
 						}).show();
 	}
-	
-	private void showPhotoUploadErrorDialog(PhotoUploadStatusCode error) {
-		
-		int title = 0;
-		int message = 0;
-		switch (error) {
-			case READ_ERROR:
-				title = R.string.image_read_error_title;
-				message = R.string.image_read_error_message;
-				break;
-			case RESIZE_ERROR:
-				title = R.string.image_resize_error_title;
-				message = R.string.image_resize_error_message;
-				break;
-			case UPLOAD_ERROR:
-				// falls through
-			default:
-				title = R.string.image_upload_error_title;
-				message = R.string.image_upload_error_message;
-				break;
-		}
-			
-		stopDogProgress();
-		new AlertDialog.Builder(this)
-			.setTitle(title)
-			.setIcon(R.drawable.spacedog)
-			.setMessage(message)
-			.setCancelable(false)
-			.setPositiveButton(R.string.ok, null).show();
-	}
 
 	private void switchState(AppState state) {
 		reloadButton.setEnabled(true);
@@ -1604,10 +1590,10 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	//中身なしのdialogを表示させ、読込中のメッセージを変更する。（位置情報送信中は、ユーザーにボタン操作させたくないため）
-   	protected void showEmptyDialog(String message, boolean cancelable) {
+   	private void showLoadingPanel(int  messageId, boolean cancelable) {
 	    dialog = new Dialog(this, R.style.Dialog);
 	    dialog.setCancelable(cancelable);
-	    dogProgressMessage.setText(message);
+	    dogProgressMessage.setText(getString(messageId));
 	    isProgressDialog = true;
 	    loadingPanel.setVisibility(View.VISIBLE);
 	    loadingPanel.setAnimation(fadeinAnimation);//set animation
@@ -1615,6 +1601,18 @@ public class StartActivity extends ColoplActivity implements
 		dialog.show();
 	}
 
+   	private void dismissLoadingPanel() {
+   		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				loadingPanel.setVisibility(View.GONE);
+				if (dialog != null && dialog.isShowing()) {
+					dialog.dismiss();
+				}
+			}
+		});
+   	}
+   	
 	private class RunnableToShowSPModeDialog implements Runnable, DialogInterface.OnClickListener{
 		private String authorizeUrl;
 		private CheckBox notShowAgain;

@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
+import jp.colopl.image.exception.ImageReadException;
+import jp.colopl.image.exception.ImageResizeException;
 import jp.colopl.util.ImageUtil;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -12,7 +14,7 @@ import android.graphics.Matrix;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
 
-public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadStatusCode>{
+public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, Void>{
 	
 	private PhotoCropAsyncTaskDelegate mDelegate;
 
@@ -21,22 +23,22 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 	}
 
 	@Override
-	protected PhotoUploadStatusCode doCheckedInBackground(Context context, Void... params)
+	protected Void doCheckedInBackground(Context context, Void... params)
 			throws Exception {
 		File photo = ImageUtil.getTempFile(context);								
 		
 		Bitmap input = null;				
 		input = BitmapFactory.decodeFile(photo.getAbsolutePath());
 		if (input == null) {
-			return PhotoUploadStatusCode.READ_ERROR;
+			throw new ImageReadException();
 		}
 		
 		int originalWidth = input.getWidth();
 		int originalHeight = input.getHeight();
 						
 		Bitmap resizedImage = null;
-		if (originalWidth > ImageUtil.ThumbnailMaxEdge && originalHeight > ImageUtil.ThumbnailMaxEdge) { 
-			resizedImage = ImageUtil.resizeBitmapByEdge(input, ImageUtil.ScaleDownSize);
+		if (originalWidth > ImageUtil.THUMBNAIL_MAX_SIZE && originalHeight > ImageUtil.THUMBNAIL_MAX_SIZE) { 
+			resizedImage = ImageUtil.resizeBitmapByEdge(input, ImageUtil.SCALE_DOWN_SIZE);
 			input.recycle();
 		} else {
 			resizedImage = input;
@@ -44,7 +46,7 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 		
 		int newWidth = resizedImage.getWidth();
 		int newHeight = resizedImage.getHeight();
-		int cropAmount = ImageUtil.ScaleDownSize - ImageUtil.ThumbnailMaxEdge;
+		int cropAmount = ImageUtil.SCALE_DOWN_SIZE - ImageUtil.THUMBNAIL_MAX_SIZE;
 		int startX, startY;
 		if (newWidth > newHeight) {
 			startX = cropAmount / 2;
@@ -55,11 +57,11 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 		}
 		
 		// 端を確認するため
-		int squareEdge = Math.min(Math.min(newWidth, newHeight), ImageUtil.ThumbnailMaxEdge);
+		int squareEdge = Math.min(Math.min(newWidth, newHeight), ImageUtil.THUMBNAIL_MAX_SIZE);
 		if (startX + squareEdge > resizedImage.getWidth()) {
-			return PhotoUploadStatusCode.RESIZE_ERROR;
+			throw new ImageResizeException();
 		} else if (startY + squareEdge > resizedImage.getHeight()) {
-			return PhotoUploadStatusCode.RESIZE_ERROR;
+			throw new ImageResizeException();
 		}				
 		Bitmap squareImage = Bitmap.createBitmap(resizedImage, startX, startY, squareEdge, squareEdge);
 		resizedImage.recycle();
@@ -82,7 +84,7 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 		try {
 			File tempFile = ImageUtil.getTempFile(context);	
 			out = new FileOutputStream(tempFile);
-			saved = rotatedImage.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OutputQuality, out);
+			saved = rotatedImage.compress(Bitmap.CompressFormat.JPEG, ImageUtil.OUTPUT_QUALITY, out);
 		} catch (IOException e) {
 			// なにもしなくてもいい、outはnull
 		} finally {
@@ -93,15 +95,15 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 		
 		rotatedImage.recycle();
 		if (!saved) {
-			return PhotoUploadStatusCode.RESIZE_ERROR;
+			throw new ImageResizeException();
 		}
 
-		return PhotoUploadStatusCode.NONE;
+		return null;
 	}
 
 	@Override
-	protected void handleError(Context arg0, Exception arg1) {
-		mDelegate.photoCropFailure(PhotoUploadStatusCode.READ_ERROR);
+	protected void handleError(Context arg0, Exception e) {
+		mDelegate.photoCropFailure(e);
 	}
 
 	public void setDelegate(PhotoCropAsyncTaskDelegate delegate){
@@ -113,13 +115,9 @@ public class PhotoCropAsyncTask extends BetterAsyncTask<Void, Void, PhotoUploadS
 	}
 
 	@Override
-	protected void after(Context context, PhotoUploadStatusCode result) {
+	protected void after(Context context, Void result) {
 		if (mDelegate != null) {
-			if (result == PhotoUploadStatusCode.NONE) {
-				mDelegate.photoCropSuccess();
-			} else {
-				mDelegate.photoCropFailure(result);
-			}
+			mDelegate.photoCropSuccess();
 		}
 	}	
 }
