@@ -846,15 +846,7 @@ public class StartActivity extends ColoplActivity implements
 				webView.goForward();
 			break;
 		case R.id.button_menu:
-			webView.loadUrl("javascript:mainmenu.switchMenu()");
-			if (state == AppState.LOADED) {
-				switchState(AppState.MENU_VISIBLE);
-				setBottomBarStateRunnable(BottomBarState.APPS_VISIBLE);
-				populateApps();
-			} else {
-				switchState(AppState.LOADED);
-				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
-			}
+			onClickSoftMenuButton();
 			break;
 		case R.id.button_checkin:
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
@@ -883,6 +875,18 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 
+	private void onClickSoftMenuButton(){
+		webView.loadUrl("javascript:mainmenu.switchMenu()");
+		if (state == AppState.LOADED) {
+			switchState(AppState.MENU_VISIBLE);
+			setBottomBarStateRunnable(BottomBarState.APPS_VISIBLE);
+			populateApps();
+		} else {
+			switchState(AppState.LOADED);
+			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
+		}
+	}
+	
 	@Override
 	protected void onRestoreInstanceState(Bundle savedInstanceState) {
 		super.onRestoreInstanceState(savedInstanceState);
@@ -1032,7 +1036,10 @@ public class StartActivity extends ColoplActivity implements
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
 		if (keyCode == KeyEvent.KEYCODE_BACK) {
 			// 戻るボタン押下時
-			if (webView.canGoBack()) {
+			if ( state == AppState.MENU_VISIBLE ) {
+				onClickSoftMenuButton();
+			}
+			else if (webView.canGoBack()) {
 				webView.goBack();
 			} else {
 				this.finish();
