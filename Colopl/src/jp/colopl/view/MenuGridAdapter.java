@@ -2,7 +2,8 @@ package jp.colopl.view;
 
 import java.io.File;
 import java.io.IOException;
-
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -68,57 +69,92 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 		
 		File externalDir = new File(getExternalStoragePathFromApplicationid(1));
         File internalDir = new File(getInternalStoragePathFromApplicationid(1));
-                
-        if(externalDir.exists()) {
-        	String[] fileName = externalDir.list();
-        	isCache = false;
-        	for(int i = 0; i < fileName.length; i++) {
-        		Log.e("SDカード内のファイル名ーーーー", fileName[i] + "   " + "20110630");
-        		if( checkCacheFileImageExists(fileName, i))  {
-        			isCache = true;
-        			imageFileName = fileName[i];
-        			Log.e("ファイルがあったぜー！", Boolean.toString(isCache) + "  " + fileName[i]);
-        		}
-        	}
-        }
         
         File externalFile = new File(externalDir.getPath(), imageFileName);
         File internalFile = new File(internalDir.getPath(), imageFileName);
         
-        //SDカードにキャッシュがある場合キャッシュを使用し、ない場合はサーバーから取ってくる
-        if (isCache) {
-        	gridMenuImageBitmap = ImageUtil.getBitmapFromExternalStorage(externalFile);
-        	Log.e("Cache使ってるぜ||||||", Boolean.toString(isCache));
-        } else {
-        	String url = prefs.getString("menuIconImageUrl", null);
-        	try {
-        		gridMenuImageBitmap = HTTP.image(url);//サーバーからイメージを取得し、Bitmapを返す
-            	ImageUtil.saveImageToExternelStoragy(gridMenuImageBitmap, externalDir, externalFile);//SDカードに保存
-        	 } catch (IOException e) {
-                e.getMessage();
-        	 }
+        if(externalDir.exists()) {
+        	String[] fileName = externalDir.list();
+        	isCache = false;
+        	Log.e("SDカード内にディレクトリはあったぜ", externalDir.getPath());
+        	for(int i = 0; i < fileName.length; i++) {
+        		Log.e("SDカード内のファイル名", fileName[i]);
+        		//サーバーからイメージを取得し、キャッシュしておく
+        		if (fileName[i] == null) {
+        			getImageServerAndCachingImaage(prefs, externalDir, externalFile);
+        			return;
+        		} else {
+        			//キャッシュファイルを作り直すかどうかチェック
+        			if (checkWhetherToCreateCacheFile(fileName[i])) {
+        	        	gridMenuImageBitmap = ImageUtil.getBitmapFromExternalStorage(externalDir, fileName[i]);
+        	        	Log.e("Cache使ってるぜ||||||", "SDカードから取得");
+        			} else {
+        				//SDカード内のファイルを削除する処理を追加！！
+        				//
+        				File deleteFile = new File(externalDir, fileName[i]);
+        				deleteFile.delete();
+        				Log.e("古いCacheファイルを削除するぜ！！||||||", "削除");
+        				//サーバーから画像を取得し再度キャッシュ！！
+        				getImageServerAndCachingImaage(prefs, externalDir, externalFile);
+        				Log.e("Cacheしなおすぜ！！||||||", "サーバーから再取得");
+        			}
+        		}
+        	}
         }
-//        		gridMenuImageBitmap = ImageUtil.getBitmapFromExternalStorage(externalFile);
-//        		Log.e("大きな画像をSDカード内から","取得中！！！！！");
-//        		gridMenuImageBitmap = ImageUtil.getBitmapFromInternalStorage(getContext(), internalFile);
-//        		Log.e("大きな画像をInternal内から","取得中！！！！！");
-//        	} else {
-//        		gridMenuImageBitmap = HTTP.image(url);//サーバーからイメージを取得し、Bitmapを返す
-//        		Log.e("大きな画像をサーバーから取得","Storageに保存！！！");
-//        		ImageUtil.saveImageToExternelStoragy(gridMenuImageBitmap, externalDir, externalFile);//SDカードに保存
-//        		ImageUtil.saveImageToInternalStoragy(getContext(), gridMenuImageBitmap, internalDir, internalFile);
-//        	}
-        
     }
 
-	private boolean checkCacheFileImageExists(String[] fileName, int i) {
+	private void getImageServerAndCachingImaage(SharedPreferences prefs,
+			File externalDir, File externalFile) {
+		String url = prefs.getString("menuIconImageUrl", null);
+		gridMenuImageBitmap = getImageFromServer(url);
+		ImageUtil.saveImageToExternelStoragy(gridMenuImageBitmap, externalDir, externalFile);//SDカードに保存
+	}
+    
+    public Bitmap getImageFromServer(String url) {
+    	Bitmap bmp = null;
+       	try {
+    		bmp = HTTP.image(url);//サーバーからイメージを取得し、Bitmapを返す
+    		Log.e("サーバーからイメージ取得したぜ！！！！", "getImgeFromServer(Sring url)メソッド");        	
+    	 } catch (IOException e) {
+            e.getMessage();
+    	 }
+    	 
+    	return bmp;
+    }
+    
+    /*
+     * 7日以上経過している場合作成しなおす
+     */
+	private boolean checkWhetherToCreateCacheFile(String fileName) {
+        //String文字列型をDate日付型へ変換  
+        Date date = getDateFromString(fileName);//ファイル名からDateを取得        
+        Date currentDate = new Date();
+        
+        final long DAY = 24 * 60 * 60 * 1000;
+        final long diff = currentDate.getTime() - date.getTime();
+        
+        Boolean b = diff/DAY > 7;
+        Log.e("比較した結果ーーーー", Boolean.toString(b));
+		return b;
+	}
 		
-//		Date  date = DateFormat.getDateInstance().parse(fileName[i]);
-//		Date currentDate = DateFormat.getDateInstance().parse(getTimeStamp(System.currentTimeMillis()));
-//		if (fileName[i])
-		return fileName[i].equals("2011-06-30_18.21.10");
-	}  
-
+	private static final String DATE_PATTERN = "yyyy-MM-dd_kk.mm.ss"; 
+	
+    //timestampでファイル名作成
+    public static String getTimeStamp(long dateTaken) {  
+        return DateFormat.format(DATE_PATTERN, dateTaken).toString();  
+    }
+       
+    //String文字列型をDate日付型へ変換  
+    private static Date getDateFromString(String value) {  
+        SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);  
+        try {  
+            return sdf.parse(value);  
+        } catch (ParseException e) {  
+            return null;  
+        }  
+    }  
+    
     @Override  
     public View getView(int position, View convertView, ViewGroup parent) {  
         ViewHolder holder;  
@@ -136,12 +172,7 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
         holder.imageView.setImageBitmap(createMenuIconBitmap(position));
         return convertView;
     }
-	
-    //timestampでファイル名作成
-    public static String getTimeStamp(long dateTaken) {  
-        return DateFormat.format("yyyy-MM-dd_kk.mm.ss", dateTaken).toString();  
-    }
-    
+	    
     //SDカードへのパスを取得
 	private String getExternalStoragePathFromApplicationid(int applicationId) {
 		return Environment.getExternalStorageDirectory().toString() + "/" + getContext().getPackageName() + "/files/menu/" + applicationId + "/";

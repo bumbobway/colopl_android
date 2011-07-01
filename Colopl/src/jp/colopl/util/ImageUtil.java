@@ -262,8 +262,11 @@ public class ImageUtil {
 	/*
 	 * SDカードからPNGを呼び出し、Bitmapを返す
 	 */
-    public static Bitmap getBitmapFromExternalStorage(File file) {
+    public static Bitmap getBitmapFromExternalStorage(File dir, String fileName) {
     	Bitmap bmp = null;
+    	
+    	File file = new File(dir, fileName);
+    	Log.e("getBitmapFromExternalStorage", file.getPath());
     	
     	//ファイルが存在しない場合はnullを返す
        	if (!file.exists()) {
