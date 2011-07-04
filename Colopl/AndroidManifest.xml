@@ -10,10 +10,10 @@
 		<activity android:name=".InquiryActivity" android:screenOrientation="portrait" />
 		<activity android:name=".ColoplPreferenceActivity" android:screenOrientation="portrait" />
 		<activity android:name=".ScreenshotActivity" android:screenOrientation="portrait" />
-        <activity android:name=".StartActivity" android:clearTaskOnLaunch="true" 
+        <activity android:name=".StartActivity" 
         		  android:configChanges="keyboardHidden|orientation"
         		  android:screenOrientation="portrait"
-        		  android:launchMode="singleTop"
+        		  android:launchMode="singleTask"
         		  android:theme="@style/ThemeNoAnimation">
         	<intent-filter>
                 <action android:name="android.intent.action.MAIN" />
