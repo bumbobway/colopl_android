@@ -151,16 +151,32 @@
     	android:orientation="horizontal" 
     	android:background="@drawable/header_back"
 		android:visibility="gone">
+			<ImageView
+				android:id="@+id/app_back"
+				android:layout_width="10dip"
+				android:layout_height="fill_parent"
+				android:scaleType="center"
+				android:src="@drawable/back_app"
+				/>
 			<jp.colopl.view.ObservableHorizontalScrollView 
 				android:id="@+id/app_picker_hscroll"
-				android:layout_width="fill_parent"
+				android:layout_width="0px"
 				android:layout_height="fill_parent" 
-				android:fillViewport="true" android:paddingLeft="10dip" android:paddingRight="10dip" android:fadingEdge="none">
+				android:layout_weight="1"
+				android:fillViewport="true" android:fadingEdge="none">
 				<LinearLayout android:id="@+id/app_picker"
 					android:layout_height="fill_parent"
 					android:layout_width="fill_parent" 
 					android:orientation="horizontal"/>
 			</jp.colopl.view.ObservableHorizontalScrollView>
+			<ImageView
+				android:id="@+id/app_fwd"
+				android:layout_width="10dip"
+				android:layout_height="fill_parent" 
+				android:scaleType="center"
+				android:src="@drawable/forward_app"
+				/>
+
 	</LinearLayout>
 	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="48dip"
