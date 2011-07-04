@@ -127,11 +127,11 @@
 	<string name="felica_dialog_push_invite">お友達に\n招待URLを送信します</string>
 	<string name="felica_dialog_push_market">お友達にアプリの\nダウンロードURLを\n送信します</string>
 	<string name="felica_dialog_push_confirm_send">お友達に届きましたか？</string>
-	<string name="felica_dialog_push_send">友達招待URLを送る</string>
+	<string name="felica_dialog_push_send">招待URLを送る</string>
 	<string name="felica_dialog_push_send_complete">送信できた</string>
 	<string name="felica_dialog_install_done_text1">ダウンロードは完了した?</string>
 	<string name="felica_dialog_install_done_text2">お友達のケータイでマーケットからアプリのダウンロードをお願いします。\nダウンロードが終わったら下のボタンを押して友達招待URLを送りましょう。</string>
-	<string name="felica_dialog_install_done_button">友達招待URLを送る</string>
+	<string name="felica_dialog_install_done_button">招待URLを送る</string>
 	<string name="felica_dialog_please_access_text1">アプリを起動してもらおう</string>
 	<string name="felica_dialog_please_access_text2">受け取った招待URLをコロプラ＋のアプリで開くようにお友達に伝えてください</string>
 	<string name="felica_in_sending">送信中です…</string>
