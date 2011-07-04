@@ -655,8 +655,8 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onNewIntent(Intent intent) {
 		super.onNewIntent(intent);
+		setIntent(intent);
 		if (intent.getData() != null && intent.getData().getScheme().equals("http")) {
-			setIntent(intent);
 			loadUrlInLaunch();
 		} else {
 			NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
