@@ -1224,34 +1224,25 @@ public class StartActivity extends ColoplActivity implements
 				String appIconUrl = app.getIconUrl();
 				String appTargetUrl = app.getUrl();
 
-				FooterButtonContainer button = (FooterButtonContainer) layout
-						.getChildAt(i);
+				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
 				if (button == null) {
-
-					button = new FooterButtonContainer(
-							StartActivity.this, appName, appIconUrl,
-							appTargetUrl);
-					FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-							width, LayoutParams.FILL_PARENT);
+					button = new FooterButtonContainer(StartActivity.this, appName, appIconUrl, appTargetUrl);
+					FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width, LayoutParams.FILL_PARENT);
 					button.setLayoutParams(lp);
 					button.setVisibility(View.VISIBLE);
 					button.setOnClickListener(StartActivity.this);
 					layout.addView(button);
 				}else {
-					button = (FooterButtonContainer) layout
-							.getChildAt(i);
-					button.updateButton(appName, appIconUrl,
-							appTargetUrl);
-					ViewGroup.LayoutParams params = button
-							.getLayoutParams();
+					button = (FooterButtonContainer) layout.getChildAt(i);
+					button.updateButton(appName, appIconUrl, appTargetUrl);
+					ViewGroup.LayoutParams params = button.getLayoutParams();
 					params.height = LayoutParams.FILL_PARENT;
 					params.width = width;
 					button.setLayoutParams(params);
 					button.setVisibility(View.VISIBLE);
 				}
 
-				if (button != null
-						&& isSameHost(appTargetUrl, nowUrl)) {
+				if (button != null && isSameHost(appTargetUrl, nowUrl)) {
 					button.setActiveAppIndicatorEnabled(true);
 				} else {
 					button.setActiveAppIndicatorEnabled(false);
@@ -1260,11 +1251,9 @@ public class StartActivity extends ColoplActivity implements
 
 			// Hide remaining app buttons
 			for (int i = apps.size(); i < layout.getChildCount(); ++i) {
-				FooterButtonContainer button = (FooterButtonContainer) layout
-						.getChildAt(i);
+				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
 				if (button != null) {
-					ViewGroup.LayoutParams params = button
-							.getLayoutParams();
+					ViewGroup.LayoutParams params = button.getLayoutParams();
 					params.height = 0;
 					params.width = 0;
 					button.setLayoutParams(params);
