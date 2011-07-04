@@ -70,7 +70,7 @@ public class ObservableHorizontalScrollView extends HorizontalScrollView {
 	private void setArrowView(int x) {
 		ImageView backArrowView = getBackArrowView();
         if( backArrowView != null ){
-        	backArrowView.setVisibility( isLeftEnd() ? View.VISIBLE : View.INVISIBLE );
+        	backArrowView.setVisibility( isLeftEnd() ? View.INVISIBLE : View.VISIBLE );
         }
         ImageView forwardArrowView = getForwardArrowView();
         if( forwardArrowView != null ){
@@ -79,7 +79,7 @@ public class ObservableHorizontalScrollView extends HorizontalScrollView {
         	Log.d("----", "getPaddingRight = " + getPaddingRight());
         	Log.d("----", "x - getPaddingRight = " + (x - getPaddingRight()) );
  */
-        	forwardArrowView.setVisibility( isRightEnd(x - getPaddingRight()) ? View.VISIBLE : View.INVISIBLE );
+        	forwardArrowView.setVisibility( isRightEnd(x - getPaddingRight()) ? View.INVISIBLE : View.VISIBLE );
         }
 	}
 
