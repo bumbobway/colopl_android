@@ -1217,6 +1217,8 @@ public class StartActivity extends ColoplActivity implements
 			final int MAX_SHOW = 4;
 			int width = displayWidth / MAX_SHOW;
 			String nowUrl = webView.getUrl();
+			
+			int nowAppCount = 0;
 			for (int i = 0; i < apps.size(); i++) {
 				ColoplApp app = apps.get(i);
 
@@ -1244,6 +1246,7 @@ public class StartActivity extends ColoplActivity implements
 
 				if (button != null && isSameHost(appTargetUrl, nowUrl)) {
 					button.setActiveAppIndicatorEnabled(true);
+					nowAppCount = i;
 				} else {
 					button.setActiveAppIndicatorEnabled(false);
 				}
@@ -1259,6 +1262,13 @@ public class StartActivity extends ColoplActivity implements
 					button.setLayoutParams(params);
 					button.setVisibility(View.GONE);
 				}
+			}
+			
+			// Scroll To the icon of game playing now
+			if( nowAppCount != 0 ){
+				ObservableHorizontalScrollView hScroll = (ObservableHorizontalScrollView) findViewById(R.id.app_picker_hscroll);
+				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(nowAppCount);
+				hScroll.scrollTo( button != null ? button.getLeft() : 0 , 0 );
 			}
 		}
 	
