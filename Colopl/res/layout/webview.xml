@@ -145,24 +145,16 @@
     		android:text="@string/reload"/>
    	</LinearLayout>
 	
-	<LinearLayout android:id="@+id/app_picker_root" 
+	<FrameLayout android:id="@+id/app_picker_root" 
     	android:layout_height="72dip" 
     	android:layout_width="fill_parent" 
     	android:orientation="horizontal" 
     	android:background="@drawable/header_back"
 		android:visibility="gone">
-			<ImageView
-				android:id="@+id/app_back"
-				android:layout_width="10dip"
-				android:layout_height="fill_parent"
-				android:scaleType="center"
-				android:src="@drawable/back_app"
-				/>
 			<jp.colopl.view.ObservableHorizontalScrollView 
 				android:id="@+id/app_picker_hscroll"
-				android:layout_width="0px"
+				android:layout_width="fill_parent"
 				android:layout_height="fill_parent" 
-				android:layout_weight="1"
 				android:fillViewport="true" android:fadingEdge="none">
 				<LinearLayout android:id="@+id/app_picker"
 					android:layout_height="fill_parent"
@@ -170,14 +162,24 @@
 					android:orientation="horizontal"/>
 			</jp.colopl.view.ObservableHorizontalScrollView>
 			<ImageView
+				android:id="@+id/app_back"
+				android:layout_width="10dip"
+				android:layout_height="fill_parent"
+				android:layout_gravity="left"
+				android:scaleType="center"
+				android:src="@drawable/back_app"
+				/>
+			<ImageView
 				android:id="@+id/app_fwd"
 				android:layout_width="10dip"
 				android:layout_height="fill_parent" 
+				android:layout_gravity="right"
 				android:scaleType="center"
 				android:src="@drawable/forward_app"
 				/>
 
-	</LinearLayout>
+
+	</FrameLayout>
 	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="48dip"
 		android:layout_width="fill_parent" 

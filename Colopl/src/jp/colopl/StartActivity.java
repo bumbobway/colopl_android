@@ -1130,7 +1130,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
-		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
+		ViewGroup layout = (ViewGroup) findViewById(R.id.app_picker_root);
 		if (layout != null)
 			visible = layout.getVisibility() != View.GONE;
 		return visible;
@@ -1199,7 +1199,7 @@ public class StartActivity extends ColoplActivity implements
 
 	private void showAppPicker(boolean show) {
 
-		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
+		ViewGroup layout = (ViewGroup) findViewById(R.id.app_picker_root);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
