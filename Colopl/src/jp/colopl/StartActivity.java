@@ -403,7 +403,6 @@ public class StartActivity extends ColoplActivity implements
 				setBottomBarState(BottomBarState.GONE);
 			}
 			setAuthenticationCookies();
-/*
 			if (url.startsWith(getConfig().getUrlOfPlTop())) { // "http://pl.colopl.jp/c/c/" で *始まる* url の場合
 				// url が "http://pl.colopl.jp/c/c/" かつ a, c, p パラメータがない場合は felica かざすフォルダの パラメータ付きの url へ移動する
 				String urlWithFelicaParam = getFelicaNewComerUrl(url); 
@@ -412,7 +411,6 @@ public class StartActivity extends ColoplActivity implements
 					return true;
 				}
 			}
-*/
 			if (url.startsWith(getConfig().getUrlOfFelicaInviteButton())) {
 				String urlOfFelicaInvite = getFelicaInviteUrl(url);
 				if( urlOfFelicaInvite != null ){
