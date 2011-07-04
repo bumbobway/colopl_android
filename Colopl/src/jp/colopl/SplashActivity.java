@@ -263,7 +263,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	
 	private boolean isAUDevice() {
 		String carrier = Build.BRAND;
-		return carrier.equals("KDDI");
+		return carrier.equalsIgnoreCase("KDDI");
 	}
 	
 
