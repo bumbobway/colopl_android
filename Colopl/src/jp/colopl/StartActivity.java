@@ -1,8 +1,11 @@
 package jp.colopl;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,6 +45,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Picture;
@@ -462,18 +466,30 @@ public class StartActivity extends ColoplActivity implements
 			if (errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
 				view.setTag(failingUrl);
-	
-				view.loadDataWithBaseURL(null, 
-                        "<html>" 
-                        + "<head>" 
-                        + "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\">" 
-                        + "</head>" 
-                        + "<body>" 
-                        + "<h1>ページの読み込みに失敗しました。</h1><button onclick=\"javascript:android.reloadErrorPage();\">再読み込み</button>" 
-                        + "</body>" 
-                        + "</html>" 
-                        , "text/html", "utf-8", failingUrl);
+				view.loadDataWithBaseURL(null, getErrorPageHtml(), "text/html", "utf-8", failingUrl);
 			}
+		}
+		
+		private String getErrorPageHtml() {
+			AssetManager as = getResources().getAssets();
+			BufferedReader br = null;  
+	        StringBuilder sb = new StringBuilder(); 
+			try {
+				InputStream is = as.open("error.html");
+				br = new BufferedReader(new InputStreamReader(is));
+                String str;     
+                while((str = br.readLine()) != null){     
+                    sb.append(str);    
+                }   
+			} catch (IOException e) {
+				e.printStackTrace();
+			} finally {
+				if (br != null) {
+					try { br.close(); } catch (IOException e) {}
+				}
+				as.close();
+			}
+			return sb.toString();
 		}
 	}
 	
