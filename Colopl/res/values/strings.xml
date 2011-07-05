@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+	<string name="yes">はい</string>
+	<string name="no">いいえ</string>
     <string name="ok">OK</string>
     <string name="check_in">位置登録</string>
     <string name="cancel">キャンセル</string>
@@ -103,6 +105,38 @@
 	<string name="image_upload_error_message">画像の更新処理が失敗しました。お手数ですがもう一度お願いします。</string>
 
 	<string name="notification_loading">お知らせ一覧を取得中です</string>
+
+	<string name="felica_dialog_title_connect_error">Felica 接続エラー</string>
+	<string name="felica_dialog_message_connect_error">Felica 機能への接続に失敗しました。しばらくした後にもう一度お試しください。</string>
+	<string name="felica_dialog_title_activate_error">Felica 開始エラー</string>
+	<string name="felica_dialog_msg_activate_callback_error_otherapp">他のアプリがおサイフケータイ機能を使用中です。おサイフケータイアプリを開くと使用中のアプリを調べられます。使用中のアプリを終了後、もう一度操作をお願いします。</string>
+	<string name="felica_dialog_msg_activate_callback_error_http">通信エラーが発生しました。しばらくした後でもう一度お試しください。</string>
+	<string name="felica_dialog_msg_activate_callback_error">Felica 機能の開始処理が失敗しました。しばらくした後でもう一度お試しください。</string>
+	<string name="felica_dialog_msg_activate_error">Felica 機能の開始処理が失敗しました。お使いの端末がおサイフケータイに対応していることを確認の上、もう一度お試しください。</string>
+	<string name="felica_dialog_title_open_error">Felica エラー</string>
+	<string name="felica_dialog_msg_open_error_not_formatting">おサイフケータイの初期設定が終わっていないため、機能を利用できませんでした。おサイフケータイアプリを開いて初期設定を終えてから、もう一度操作をお願いします。</string>
+	<string name="felica_dialog_msg_open_error">Felica 機能を利用できませんでした。しばらくした後でもう一度お試しください。</string>
+	<string name="felica_dialog_title_push">かざしてお友達招待</string>
+	<string name="felica_dialog_msg_push">Felica 対応の Android端末を持っているお友達をタッチでコロプラに招待できます。\n自分とお友達の端末のFelicaマーク同士を併せた状態で下のボタンを押して招待状を送ろう</string>
+	<string name="felica_dialog_posbutton_push">招待通知を送る</string>
+	<string name="felica_dialog_exists_felica_mark">あなたとお友達の端末にFeliCaマークはありますか?</string>
+	<string name="felica_dialog_sorry_only_felica">申しわけありません</string>
+	<string name="felica_dialog_sorry_only_felica2">おサイフケータイを使った友達招待機能は、おふたりともにおサイフケータイ対応のAndroid端末が必要です。\n\nメールなど他の方法でご招待をお願いします。</string>
+	<string name="felica_dialog_app_installed">お友達のケータイに\nアプリは入っていますか?</string>
+	<string name="felica_dialog_put_and_push">FeliCaマークを重ねあわせて下のボタンを押してください。</string>
+	<string name="felica_dialog_push_invite">お友達に\n招待URLを送信します</string>
+	<string name="felica_dialog_push_market">お友達にアプリの\nダウンロードURLを\n送信します</string>
+	<string name="felica_dialog_push_confirm_send">お友達に届きましたか？</string>
+	<string name="felica_dialog_push_send">招待URLを送る</string>
+	<string name="felica_dialog_push_send_complete">送信できた</string>
+	<string name="felica_dialog_install_done_text1">ダウンロードは完了した?</string>
+	<string name="felica_dialog_install_done_text2">お友達のケータイでマーケットからアプリのダウンロードをお願いします。\nダウンロードが終わったら下のボタンを押して友達招待URLを送りましょう。</string>
+	<string name="felica_dialog_install_done_button">招待URLを送る</string>
+	<string name="felica_dialog_please_access_text1">アプリを起動してもらおう</string>
+	<string name="felica_dialog_please_access_text2">受け取った招待URLをコロプラ＋のアプリで開くようにお友達に伝えてください</string>
+	<string name="felica_in_sending">送信中です…</string>
+	<string name="felica_dialog_open_error1">URL 送信エラー</string>
+	<string name="felica_dialog_open_error2">FeliCaでURLを送信するのに失敗しました。お使いの端末がおサイフケータイ対応端末であることをご確認の上、もう一度おねがいします。</string>
 	
 	<string name="photo_submit_setting">公開設定</string>
 	
