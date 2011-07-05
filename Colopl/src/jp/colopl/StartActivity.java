@@ -42,6 +42,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Picture;
@@ -216,6 +217,13 @@ public class StartActivity extends ColoplActivity implements
 	private int footerButtonSize = 0;
 
 	private class JavascriptInterface {
+		
+		@SuppressWarnings("unused")
+		public void reloadErrorPage() {
+			String url = (String)webView.getTag();
+			webView.loadUrl(url);
+		}
+		
 		@SuppressWarnings("unused")
 		public void setTitle(final String title) {
             handler.post(new Runnable() {
@@ -373,7 +381,6 @@ public class StartActivity extends ColoplActivity implements
 		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
-
 			stopLocationMeasurement();
 			if (StartActivity.this.isPrefetchLocationUrl(urlString)) {
 				startLocationMeasurement();
@@ -456,6 +463,18 @@ public class StartActivity extends ColoplActivity implements
 			super.onReceivedError(view, errorCode, description, failingUrl);
 			if (errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
+				view.setTag(failingUrl);
+	
+				view.loadDataWithBaseURL(null, 
+                        "<html>" 
+                        + "<head>" 
+                        + "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\">" 
+                        + "</head>" 
+                        + "<body>" 
+                        + "<h1>ページの読み込みに失敗しました。</h1><button onclick=\"javascript:android.reloadErrorPage();\">再読み込み</button>" 
+                        + "</body>" 
+                        + "</html>" 
+                        , "text/html", "utf-8", failingUrl);
 			}
 		}
 	}
