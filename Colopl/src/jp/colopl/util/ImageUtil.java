@@ -24,7 +24,6 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.MediaStore.Audio.Media;
 import android.provider.MediaStore.Images;
-import android.text.GetChars;
 import android.text.format.DateFormat;
 import android.util.Log;
 
@@ -70,6 +69,13 @@ public class ImageUtil {
 		return false;
 	}
 	
+	public static boolean isSdCardReadable() {
+		String status = Environment.getExternalStorageState();
+		if (status.equals(Environment.MEDIA_MOUNTED_READ_ONLY)) {
+			return true;
+		}
+		return false;
+	}
 	public static String createName(long dateTaken) {  
         return DateFormat.format("yyyy-MM-dd_kk.mm.ss", dateTaken).toString();  
     } 
@@ -241,8 +247,9 @@ public class ImageUtil {
     /*
      * BitmapをPNGに変換し、SDカードに保存する
      */
-    public static void saveImageToExternelStoragy(Bitmap bmp, File dir, File file) {
+    public static void saveImageToExternelStoragy(Bitmap bmp, File dir, String fileName) {
     	
+    	File file = new File(dir, fileName);
     	//ディレクトリがない場合は作成する。
     	if (!dir.exists()) {
     		dir.mkdirs();
@@ -263,6 +270,7 @@ public class ImageUtil {
 	 * SDカードからPNGを呼び出し、Bitmapを返す
 	 */
     public static Bitmap getBitmapFromExternalStorage(File dir, String fileName) {
+    	
     	Bitmap bmp = null;
     	
     	File file = new File(dir, fileName);
@@ -287,24 +295,18 @@ public class ImageUtil {
 	/*
 	 * Internalメモリーから画像のbyte配列をBitmapに変換し返す
 	 */
-	public static Bitmap getBitmapFromInternalStorage(Context context, File file) {
+	public static Bitmap getBitmapFromInternalStorage(Context context, String fileName) {
 		Bitmap bmp = null;
 		
-    	//ファイルが存在しない場合はnullを返す
-//       	if (!file.exists()) {
-//       		Log.e("指定したファイルがInternal内に存在しません！！", file.getPath());
-//    		return bmp;
-//    	}
-//      
     	try {
-    		FileInputStream ips = context.openFileInput(file.getName());
-    		 byte[] w = new byte[102400];
-             int size=ips.read(w);
-             ips.close();
-             byte[] result=new byte[size];
-             System.arraycopy(w,0,result,0,size);
+    		FileInputStream ips = context.openFileInput(fileName);
+    		byte[] w = new byte[102400];
+            int size=ips.read(w);
+            ips.close();
+            byte[] result = new byte[size];
+            System.arraycopy(w,0,result,0,size);
 //             Log.e("Internal内からビットマップ読み取り成功ー！！！！", file.getPath());
-             return getBitmapFromByte(result);
+            return BitmapFactory.decodeByteArray(result,0,result.length);
         } catch (Exception e) {
         	e.printStackTrace();
         	Log.e("Internal内からビットマップ作成エラー！！！！", e.getMessage());
@@ -316,20 +318,14 @@ public class ImageUtil {
     /*
      * Internal内に画像を保存する
      */
-    public static void saveImageToInternalStoragy(Context context, Bitmap bmp, File InternalDir, File file) {
+    public static void saveImageToInternalStoragy(Context context, Bitmap bmp, String fileName) {
     	
-    	//ディレクトリが存在しない場合は作成する
-       	if (!InternalDir.exists()) {
-       		InternalDir.mkdir();
-    	}
-
 		try {
-			FileOutputStream fos = context.openFileOutput(file.getName(), Context.MODE_PRIVATE);//コロプラアプリのみ編集可能に
-			bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+			FileOutputStream fos = context.openFileOutput(fileName, Context.MODE_PRIVATE);//コロプラアプリのみ編集可能に
 			fos.write(getByteFromBitmap(bmp));
 			fos.flush();
 			fos.close();
-			Log.e("Internal画像保存成功！！！！！", file.getPath());
+			Log.e("Internal画像保存成功！！！！！", fileName);
 		} catch (Exception e) {
 			Log.e("Internal画像保存失敗！！！！！", e.getMessage());
 		}
@@ -344,10 +340,4 @@ public class ImageUtil {
     	return bos.toByteArray();
     }
     
-    /*
-     * byte配列からBitmapへ変換する
-     */
-    public static Bitmap getBitmapFromByte(byte[] data) {
-        return BitmapFactory.decodeByteArray(data,0,data.length);
-    }
 }
