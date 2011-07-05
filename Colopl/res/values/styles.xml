@@ -30,7 +30,23 @@
 		<item name="android:activityCloseEnterAnimation">@anim/notificationactivity_close_enter</item>
 		<item name="android:activityCloseExitAnimation">@anim/notificationactivity_close_exit</item>
 	</style>
-	
+
+    <!-- カスタムダイアログのテーマ -->
+    <style name="Theme_FelicaDialog" parent="android:style/Theme.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:textColor">#fff</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    
+    <style name="felica_dialog_button">
+    	<item name="android:layout_width">1px</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:textSize">18dp</item>
+		<item name="android:shadowDy">-1.0</item>
+		<item name="android:shadowRadius">1.0</item>
+    </style>
+    
   	<style name="progressMessage">
 		<item name="android:textColor">#ffffff</item>
 		<item name="android:textStyle">bold</item>
@@ -50,4 +66,5 @@
         <item name="android:maxWidth">30dip</item>
         <item name="android:maxHeight">30dip</item>
 	</style>
+
 </resources>

@@ -1,12 +1,19 @@
 package jp.colopl;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.dialog.FelicaDialog;
+import jp.colopl.libs.felica.FelicaLib;
+import jp.colopl.libs.felica.FelicaCallback;
+import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
 import jp.colopl.dialog.PhotoSubmitPickerDialogBuilder;
@@ -21,6 +28,8 @@ import jp.colopl.util.DialogUtil;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
+import jp.colopl.util.StringUtil;
+import jp.colopl.util.Util;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
@@ -28,6 +37,7 @@ import jp.colopl.view.LoadingPanel;
 import jp.colopl.view.ObservableHorizontalScrollView;
 
 import org.apache.http.NameValuePair;
+import org.apache.http.client.utils.URLEncodedUtils;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -36,6 +46,7 @@ import org.json.JSONObject;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.NotificationManager;
+import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -82,8 +93,9 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class StartActivity extends ColoplActivity implements
-		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate {	
+		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate, FelicaCallback {	
 	private static final String TAG = "StartActivity";
+
 	private WebView webView;
 	private String checkinUrl;
 
@@ -123,6 +135,8 @@ public class StartActivity extends ColoplActivity implements
 	
 	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
+	private FelicaLib felicaLibPush;    // push で友達招待用の felicaLib
+	private FelicaLib felicaLibKazasu; // かざすフォルダ情報を読む時の felicaLib
 	private PhotoCropAsyncTask photoCropAsyncTask;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 
@@ -394,6 +408,24 @@ public class StartActivity extends ColoplActivity implements
 				setBottomBarState(BottomBarState.GONE);
 			}
 			setAuthenticationCookies();
+			if (url.startsWith(getConfig().getUrlOfPlTop())) { // "http://pl.colopl.jp/c/c/" で *始まる* url の場合
+				// url が "http://pl.colopl.jp/c/c/" かつ a, c, p パラメータがない場合は felica かざすフォルダの パラメータ付きの url へ移動する
+				String urlWithFelicaParam = getFelicaNewComerUrl(url); 
+				if( urlWithFelicaParam != null ){
+					wv.loadUrl(urlWithFelicaParam);
+					return true;
+				}
+			}
+			if (url.startsWith(getConfig().getUrlOfFelicaInviteButton())) {
+				String urlOfFelicaInvite = getFelicaInviteUrl(url);
+				if( urlOfFelicaInvite != null ){
+					felicaDialogBuilder = new FelicaDialog.Builder(StartActivity.this, urlOfFelicaInvite);
+					FelicaDialog dialog = felicaDialogBuilder.createConfirmFelicaMarkDialog();
+					dialog.show();
+					return true;
+				}
+				return false;
+			}
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
 				checkinUrl = getConfig().getUrlOfSingleCheckInPost()
@@ -477,6 +509,59 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
+		
+		// url が pl のトップ(ドーム一覧) の場合、かざすフォルダIDのパラメータを付与した URL を返す。
+		// かざすフォルダのID がない場合は null を返す
+		private String getFelicaNewComerUrl(String url){
+			String path = null;
+			List<NameValuePair> params = null;
+			String plTopUrl = getConfig().getUrlOfPlTop();
+			String plTopPath = getConfig().getPathOfPlTop();
+			try {
+				URI uri = new URI(url);
+				path = uri.getPath();
+				params = null;
+				params = URLEncodedUtils.parse( uri, "UTF-8");
+			} catch (URISyntaxException e) {
+				// TODO Auto-generated catch block
+				Log.e("MainActivity", "failed to new URI object. url = " + url + ", Exception = " + e.toString());
+				return null;
+			}
+			if( path != null && plTopPath != null && path.equals(plTopPath) ){
+				boolean hasAdParam = false;
+				ArrayList<BasicNameValuePair> newNvpList = new ArrayList<BasicNameValuePair>();
+				if( params != null ){
+					for( NameValuePair nvp : params ){
+						String name = nvp.getName();
+						String value = nvp.getValue();
+						newNvpList.add(new BasicNameValuePair(name, value));
+						if( name.equals("c") || name.equals("a") || name.equals("p") ){
+							// すでにアライアンスコードが付いている時は Felica 入会用の URL を返さない
+							hasAdParam = true;
+						}
+					}
+				}
+				if( ! hasAdParam ){
+					// TODO: felica チップから ID を読み取る 
+					String encryptedFelicaKazasuID = getApplicationContext().getEncryptedFelicaKazasuID();
+					if( encryptedFelicaKazasuID != null ){ // encryptedFelicaKazasuID が正しく値が取れたときのみパラメータを付与する。
+						// encryptedFelicaKazasuID が null の時は felica 非対応、felica read エラー、かざすフォルダのエリア情報がない場合、など。
+						newNvpList.add(new BasicNameValuePair("c", getConfig().getFelicaAllianceCode() ));
+						newNvpList.add(new BasicNameValuePair("a", encryptedFelicaKazasuID));
+						String newQueryString = URLEncodedUtils.format(newNvpList, "UTF-8");
+						String newUrl = plTopUrl + "?" + newQueryString;
+						return newUrl;
+					}
+				}
+			}
+			return null;
+		}
+		
+	private String getFelicaInviteUrl(String url){
+		String inviteUrl = StringUtil.getQueryParamter(url, "url");
+		return inviteUrl;		
+	}
+		
 	private void startDogProgress() {
 		//if (isProgressDialog) return;
 		dogProgressMessage.setText(getString(R.string.loading));
@@ -644,6 +729,9 @@ public class StartActivity extends ColoplActivity implements
 			}
 		});
 		
+		// Felica かざすフォルダID 読み込み
+		felicaLibKazasu = new FelicaLib(this, handler);
+		felicaLibKazasu.openFelicaClient(this);
 		//startService(new Intent(this, NotificationService.class));
 		//IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		//registerReceiver(receiver, filter);
@@ -688,7 +776,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 		isResultOKBackFromLocationConfirmActivity = false;
 		
-		ColoplApplication application = ((ColoplApplication) getApplicationContext());
+		ColoplApplication application = getApplicationContext();
 		String docomoSPUrl = application.getUrlOfShowSPModeDialog();
 		if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){
 			handler.post(new RunnableToShowSPModeDialog(docomoSPUrl) );
@@ -768,15 +856,7 @@ public class StartActivity extends ColoplActivity implements
 				webView.goForward();
 			break;
 		case R.id.button_menu:
-			webView.loadUrl("javascript:mainmenu.switchMenu()");
-			if (state == AppState.LOADED) {
-				switchState(AppState.MENU_VISIBLE);
-				setBottomBarStateRunnable(BottomBarState.APPS_VISIBLE);
-				populateApps();
-			} else {
-				switchState(AppState.LOADED);
-				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
-			}
+			onClickSoftMenuButton();
 			break;
 		case R.id.button_checkin:
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
@@ -805,6 +885,18 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 
+	private void onClickSoftMenuButton(){
+		webView.loadUrl("javascript:mainmenu.switchMenu()");
+		if (state == AppState.LOADED) {
+			switchState(AppState.MENU_VISIBLE);
+			setBottomBarStateRunnable(BottomBarState.APPS_VISIBLE);
+			populateApps();
+		} else {
+			switchState(AppState.LOADED);
+			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
+		}
+	}
+	
 	@Override
 	protected void onRestoreInstanceState(Bundle savedInstanceState) {
 		super.onRestoreInstanceState(savedInstanceState);
@@ -850,6 +942,96 @@ public class StartActivity extends ColoplActivity implements
 		return super.onOptionsItemSelected(item);
 	}
 	
+	private FelicaDialog.Builder felicaDialogBuilder;
+	private String pushUrl;
+	private ProgressDialog dogProgress;
+	
+	public void pushFelica(String pushUrl) {
+
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				dogProgress = new ProgressDialog(StartActivity.this);
+				dogProgress.setMessage(getString(R.string.felica_in_sending));
+				dogProgress.show();
+			}
+			
+		});
+		        
+		// 実際の push 処理は Felica からコールバックされる successOpenFelica に実装している
+		this.pushUrl = pushUrl;
+		felicaLibPush = new FelicaLib(this, handler);
+		felicaLibPush.openFelicaClient(this);
+	}
+
+	@Override
+	public void successOpenFelica(final FelicaLib felicaLib, final MobileFelicaClient mfc) {
+		if( felicaLib == felicaLibKazasu){
+			String encrypted = null;
+			Log.i(TAG, "successOpenFelica (felicaKazasu)");
+			String IDm = felicaLib.getIDm();
+			String kazasuID = null;
+			if( IDm != null ){
+				kazasuID = felicaLib.readKZSId();
+			}
+			felicaLib.closeFelicaAndDisconnectService();
+			if( kazasuID != null && IDm != null){
+//				Log.d(TAG, "IDm = " + IDm);
+//				Log.d(TAG, "kazasuID = " + kazasuID);
+				// IDm と かざすフォルダID を取得できれば日付をカンマ区切りで連結する
+				String kazasuInfo = FelicaLib.genKazasuInfoString(IDm, kazasuID);
+				try {
+					encrypted = Crypto.encrypt(kazasuInfo);
+				} catch (Exception e) {
+					Log.e(TAG, "failed to encrypt");
+				}
+			}
+			else{
+				Log.i(TAG, "failed to readKZSId");
+			}
+			getApplicationContext().setEncryptedFelicaKazasuID(encrypted);
+		}
+		else{ // felicaLib == this.felicaLibPush
+			Log.e(TAG, "successOpenFelica (felicaLib)");
+			Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(pushUrl));
+			mfc.pushToSendIntent(intent);
+			felicaLib.closeFelicaAndDisconnectService();
+			showFelicaConfirmSentDialog();
+		}
+	}
+
+	@Override
+	public void failedOpenFelica(final FelicaLib felicaLib, final int errorType, Exception e){
+		if( felicaLib == felicaLibKazasu){
+			Log.e(TAG, "successOpenFelica (felicaLib)");
+		}
+		else{ // felicaLib == this.felicaLibPush
+			showFelicaOpenErrorDialog();
+		}
+	}
+
+	private void showFelicaConfirmSentDialog(){
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				dogProgress.dismiss();
+				FelicaDialog dialog = felicaDialogBuilder.createConfirmSentDialog();
+				dialog.show();
+			}
+		});
+	}
+
+	private void showFelicaOpenErrorDialog(){
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				dogProgress.dismiss();
+				FelicaDialog dialog = felicaDialogBuilder.createOpenErrorDialog();
+				dialog.show();
+			}
+		});
+	}
+	
 	// Location listeningを中止
 	private void stopLocationMeasurement() {
 		((ColoplApplication) getApplication()).stopLocationMeasurement(true);
@@ -864,7 +1046,10 @@ public class StartActivity extends ColoplActivity implements
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
 		if (keyCode == KeyEvent.KEYCODE_BACK) {
 			// 戻るボタン押下時
-			if (webView.canGoBack()) {
+			if ( state == AppState.MENU_VISIBLE ) {
+				onClickSoftMenuButton();
+			}
+			else if (webView.canGoBack()) {
 				webView.goBack();
 			} else {
 				this.finish();
@@ -974,7 +1159,7 @@ public class StartActivity extends ColoplActivity implements
 
 	@Override
 	protected void onActivityResult (int requestCode, int resultCode, Intent data){
-		Log.d("MainActivity", "onActivityResult");
+		Log.d(TAG, "onActivityResult");
 
 		if (requestCode == ColoplApplication.REQUEST_SHOW_LOADING_SCREEN) {
 			onActivityResultShowLoadingScreen(requestCode, resultCode, data);

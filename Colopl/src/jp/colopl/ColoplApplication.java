@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.util.Crypto;
+
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -29,6 +31,7 @@ import com.github.droidfu.DroidFuApplication;
 public class ColoplApplication extends DroidFuApplication implements LocationListener {
 
 	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
+	private static final String TAG = "ColoplApplication";
 	
 	public static final int REQUEST_SHOW_LOADING_SCREEN = 0;
 	public static final int REQUEST_SHOW_LOCATION_CONFIRM = 1;
@@ -45,6 +48,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private float maxAccuracy = Float.MAX_VALUE;
 	private Config config;
 	private String urlOfShowSPModeDialog = null;
+	private String encryptedFelicaKazasuID = null;
 	public Picture screenShot;
 	
 	public List<Location> getLocations() {
@@ -180,7 +184,16 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return versionCode;
 	}
 
-
+	public String getVersionName(){
+		String versionName = "";
+		String packegeName = getPackageName();
+		try {
+			versionName = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionName;
+		} catch (NameNotFoundException e) {
+		}
+		return versionName;
+	}
+	
 	/**
 	 * デバイスがエミュレーターかどうかを判定
 	 * 
@@ -234,6 +247,14 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return urlOfShowSPModeDialog;
 	}
 	
+	public void setEncryptedFelicaKazasuID(String id){
+		encryptedFelicaKazasuID = id;
+	}
+	
+	public String getEncryptedFelicaKazasuID(){
+		return encryptedFelicaKazasuID;
+	}
+
 	public Uri imageUri;
 	public void setImageUri(Uri image) {
 		imageUri = image;
