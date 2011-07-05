@@ -1423,15 +1423,22 @@ public class StartActivity extends ColoplActivity implements
 				String appIconUrl = app.getIconUrl();
 				String appTargetUrl = app.getUrl();
 
+				// special case: if image times out, then remove the button and start again
 				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
+				Bitmap bmp = ImageLoader.getImageCache().getBitmap(appIconUrl);
+				if (button != null && bmp == null) {
+					layout.removeView(button);
+					button = null;
+				}
+					
 				if (button == null) {
 					button = new FooterButtonContainer(StartActivity.this, appName, appIconUrl, appTargetUrl);
 					FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width, LayoutParams.FILL_PARENT);
 					button.setLayoutParams(lp);
 					button.setVisibility(View.VISIBLE);
 					button.setOnClickListener(StartActivity.this);
-					layout.addView(button);
-				}else {
+					layout.addView(button, i);
+				}else {					
 					button = (FooterButtonContainer) layout.getChildAt(i);
 					button.updateButton(appName, appIconUrl, appTargetUrl);
 					ViewGroup.LayoutParams params = button.getLayoutParams();
