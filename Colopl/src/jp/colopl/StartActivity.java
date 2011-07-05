@@ -101,6 +101,7 @@ public class StartActivity extends ColoplActivity implements
 	private AnimationDrawable dogProgressAnimation;
 	
 	private MenuGridView menuGridView;
+	private MenuGridAdapter menuGridAdapter;
 	private View webViewMask;
 	private FrameLayout webViewRoot;
 	
@@ -209,7 +210,7 @@ public class StartActivity extends ColoplActivity implements
 	private PageFinishedTask pageFinishedAsync;
 	
 	private int footerButtonSize = 0;
-
+	
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
 		public void setTitle(final String title) {
@@ -219,6 +220,20 @@ public class StartActivity extends ColoplActivity implements
                     titleView.setText(title);
                 }
             });
+		}
+		
+		@SuppressWarnings("unused")
+		public void setApplicationIdOfLastPage(String applicationIdString) {
+			int applicationIdOfCurrentPage = Integer.valueOf(applicationIdString);
+			
+			//小アプリ→別の子アプリに遷移したときの処理
+			if (Config.getApplicationIdOfLastPage() != applicationIdOfCurrentPage) {
+				Config.setApplicationIdOfLastPage(Integer.valueOf(applicationIdString));
+				//アプリケーションIDが変化した場合、メニューイメージを先にキャッシュしておく
+				menuGridAdapter.getMenuImage(applicationIdOfCurrentPage);
+				menuGridAdapter.changeMenuImageBitmap(applicationIdOfCurrentPage);
+				Log.e("menuGridAdapter", Integer.toString(applicationIdOfCurrentPage));
+			}
 		}
 		
 		@SuppressWarnings("unused")
@@ -435,11 +450,12 @@ public class StartActivity extends ColoplActivity implements
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
 			view.loadUrl("javascript:android.setTitle(document.title)");
+			view.loadUrl("javascript:android.setApplicationIdOfLastPage(getApplicationId())");
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			stopDogProgress();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
 		}
-
+		
 		@Override
 		public void onReceivedError(WebView view, int errorCode,
 				String description, String failingUrl) {
@@ -588,7 +604,8 @@ public class StartActivity extends ColoplActivity implements
 		webViewMask = (View) findViewById(R.id.webview_mask);
 		webViewRoot = (FrameLayout) findViewById(R.id.webviewRoot);
 		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view);
-		menuGridView.setAdapter(new MenuGridAdapter(this, R.layout.item, getMenuIconDataFromJson()));  
+		menuGridAdapter = new MenuGridAdapter(this, R.layout.item, getMenuIconDataFromJson());
+		menuGridView.setAdapter(menuGridAdapter);  
 		menuGridView.setOnItemClickListener(this);
 		
 		// Location Register
@@ -655,31 +672,32 @@ public class StartActivity extends ColoplActivity implements
 	public List<MenuIcon> getMenuIconDataFromJson() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
 		//menuIconListをjsonから取得
-//		String data = prefs.getString("menuIconList", null);
+		String data = prefs.getString("menuIconList", null);
 		menuIconArray = null;
 		menuIconArray = new ArrayList<MenuIcon>();
-		for (int i = 0; i < 9; i++) {
-			menuIconArray.add(new MenuIcon("マイパスポート"+i, "http://colopl.jp/"));
+		if (data == null) {
+			for (int i = 0; i < 9; i++) {
+				menuIconArray.add(new MenuIcon("マイパスポート"+i, "http://colopl.jp/"));
+			}
+			return menuIconArray;
 		}
-//		try {
-//			JSONArray jsonArray = new JSONArray(data);
-//			try {
-//				menuIconArray = new ArrayList<MenuIcon>();
-//				for (int i = 0; i < jsonArray.length(); i++) {
-//					JSONObject jsonObject = jsonArray.getJSONObject(i);
-//					String title = jsonObject.getString(JSON_MENUICON_TITLE);
-//					String targetUrl = jsonObject.getString(JSON_MENUICON_TARGETURL);
-//					menuIconArray.add(new MenuIcon(title, targetUrl));
+
+		try {
+			JSONArray jsonArray = new JSONArray(data);
+			try {
+				for (int i = 0; i < jsonArray.length(); i++) {
+					JSONObject jsonObject = jsonArray.getJSONObject(i);
+					String title = jsonObject.getString(JSON_MENUICON_TITLE);
+					String targetUrl = jsonObject.getString(JSON_MENUICON_TARGETURL);
+					menuIconArray.add(new MenuIcon(title, targetUrl));
 //					Log.e(i+"jsonArray解析ーーーーーー", title + "  " + targetUrl);
-//				}
-//			} catch (JSONException e) { 
-//	        	e.printStackTrace();
-//	        	Log.e("StartActivityエラーーー", "1");
-//			}
-//		} catch (JSONException e) { 
-//        	e.printStackTrace();
-//        	Log.e("StartActivityエラーーー", "2");
-//		}
+				}
+			} catch (JSONException e) { 
+	        	e.printStackTrace();
+			}
+		} catch (JSONException e) { 
+        	e.printStackTrace();
+		}
 		
 		return menuIconArray;
 	}
