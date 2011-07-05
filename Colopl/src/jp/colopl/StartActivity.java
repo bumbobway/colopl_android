@@ -42,7 +42,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
-import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Picture;
@@ -95,7 +94,6 @@ public class StartActivity extends ColoplActivity implements
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
 	private TextView titleView;
-	private View errorView;
 	
 	//読込中のプログレスビュー用
 	private Animation fadeoutAnimation, fadeinAnimation;
@@ -582,10 +580,6 @@ public class StartActivity extends ColoplActivity implements
 		forwardButton = (ImageButton) findViewById(R.id.button_forward);
 		forwardButton.setOnClickListener(this);
 
-		// Reload Button for Error page
-		Button b = (Button) findViewById(R.id.button_reload_error);
-		b.setOnClickListener(this);
-
 		// Stop Button
 		stopButton = (ImageButton) findViewById(R.id.button_stop);
 		stopButton.setOnClickListener(this);
@@ -609,8 +603,6 @@ public class StartActivity extends ColoplActivity implements
 
 		titleView = (TextView) findViewById(R.id.text_title);
 		titleView.setOnClickListener(this);
-		
-		errorView = findViewById(R.id.panel_error);
 		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
@@ -758,10 +750,6 @@ public class StartActivity extends ColoplActivity implements
 		// 10分以上放置すると対応してませんページに飛ばされるので。
 		setAuthenticationCookies();
 		switch (v.getId()) {
-		case R.id.button_reload_error:
-			switchState(AppState.LOADING);
-			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
-			// fall through
 		case R.id.button_reload:
 			webView.stopLoading();
 			webView.reload();
@@ -1343,7 +1331,6 @@ public class StartActivity extends ColoplActivity implements
 			footerButtonSize = 0;
 			webView.addJavascriptInterface(javascriptInterface, "android");
 			webView.setVisibility(View.VISIBLE);
-			errorView.setVisibility(View.GONE);
 			reloadButton.setVisibility(View.GONE);
 			stopButton.setVisibility(View.VISIBLE);
 			backButton.setEnabled(false);
@@ -1353,8 +1340,6 @@ public class StartActivity extends ColoplActivity implements
 			break;
 		case ERROR:
 			titleView.setText(R.string.loading_error);
-			errorView.setVisibility(View.VISIBLE);
-			webView.setVisibility(View.GONE);
 			setBottomBarStateRunnable(BottomBarState.GONE);
 			showFooter(false);
 			// fall throw
