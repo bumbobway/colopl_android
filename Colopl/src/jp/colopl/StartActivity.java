@@ -1142,7 +1142,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
-		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
+		ViewGroup layout = (ViewGroup) findViewById(R.id.app_picker_root);
 		if (layout != null)
 			visible = layout.getVisibility() != View.GONE;
 		return visible;
@@ -1211,7 +1211,7 @@ public class StartActivity extends ColoplActivity implements
 
 	private void showAppPicker(boolean show) {
 
-		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
+		ViewGroup layout = (ViewGroup) findViewById(R.id.app_picker_root);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
@@ -1229,6 +1229,8 @@ public class StartActivity extends ColoplActivity implements
 			final int MAX_SHOW = 4;
 			int width = displayWidth / MAX_SHOW;
 			String nowUrl = webView.getUrl();
+			
+			int nowAppCount = 0;
 			for (int i = 0; i < apps.size(); i++) {
 				ColoplApp app = apps.get(i);
 
@@ -1236,35 +1238,27 @@ public class StartActivity extends ColoplActivity implements
 				String appIconUrl = app.getIconUrl();
 				String appTargetUrl = app.getUrl();
 
-				FooterButtonContainer button = (FooterButtonContainer) layout
-						.getChildAt(i);
+				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
 				if (button == null) {
-
-					button = new FooterButtonContainer(
-							StartActivity.this, appName, appIconUrl,
-							appTargetUrl);
-					FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-							width, LayoutParams.FILL_PARENT);
+					button = new FooterButtonContainer(StartActivity.this, appName, appIconUrl, appTargetUrl);
+					FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width, LayoutParams.FILL_PARENT);
 					button.setLayoutParams(lp);
 					button.setVisibility(View.VISIBLE);
 					button.setOnClickListener(StartActivity.this);
 					layout.addView(button);
 				}else {
-					button = (FooterButtonContainer) layout
-							.getChildAt(i);
-					button.updateButton(appName, appIconUrl,
-							appTargetUrl);
-					ViewGroup.LayoutParams params = button
-							.getLayoutParams();
+					button = (FooterButtonContainer) layout.getChildAt(i);
+					button.updateButton(appName, appIconUrl, appTargetUrl);
+					ViewGroup.LayoutParams params = button.getLayoutParams();
 					params.height = LayoutParams.FILL_PARENT;
 					params.width = width;
 					button.setLayoutParams(params);
 					button.setVisibility(View.VISIBLE);
 				}
 
-				if (button != null
-						&& isSameHost(appTargetUrl, nowUrl)) {
+				if (button != null && isSameHost(appTargetUrl, nowUrl)) {
 					button.setActiveAppIndicatorEnabled(true);
+					nowAppCount = i;
 				} else {
 					button.setActiveAppIndicatorEnabled(false);
 				}
@@ -1272,16 +1266,21 @@ public class StartActivity extends ColoplActivity implements
 
 			// Hide remaining app buttons
 			for (int i = apps.size(); i < layout.getChildCount(); ++i) {
-				FooterButtonContainer button = (FooterButtonContainer) layout
-						.getChildAt(i);
+				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
 				if (button != null) {
-					ViewGroup.LayoutParams params = button
-							.getLayoutParams();
+					ViewGroup.LayoutParams params = button.getLayoutParams();
 					params.height = 0;
 					params.width = 0;
 					button.setLayoutParams(params);
 					button.setVisibility(View.GONE);
 				}
+			}
+			
+			// Scroll To the icon of game playing now
+			if( nowAppCount != 0 ){
+				ObservableHorizontalScrollView hScroll = (ObservableHorizontalScrollView) findViewById(R.id.app_picker_hscroll);
+				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(nowAppCount);
+				hScroll.scrollTo( button != null ? button.getLeft() : 0 , 0 );
 			}
 		}
 	

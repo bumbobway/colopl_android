@@ -116,8 +116,8 @@
  								android:text="@string/loading"
  								style="@style/progressMessage"/>
 		</jp.colopl.view.LoadingPanel>
-	</FrameLayout>
-	<LinearLayout android:id="@+id/app_picker_root" 
+	</FrameLayout>	
+	<FrameLayout android:id="@+id/app_picker_root" 
     	android:layout_height="72dip" 
     	android:layout_width="fill_parent" 
     	android:orientation="horizontal" 
@@ -127,13 +127,29 @@
 				android:id="@+id/app_picker_hscroll"
 				android:layout_width="fill_parent"
 				android:layout_height="fill_parent" 
-				android:fillViewport="true" android:paddingLeft="10dip" android:paddingRight="10dip" android:fadingEdge="none">
+				android:fillViewport="true" android:fadingEdge="none">
 				<LinearLayout android:id="@+id/app_picker"
 					android:layout_height="fill_parent"
 					android:layout_width="fill_parent" 
 					android:orientation="horizontal"/>
 			</jp.colopl.view.ObservableHorizontalScrollView>
-	</LinearLayout>
+			<ImageView
+				android:id="@+id/app_back"
+				android:layout_width="10dip"
+				android:layout_height="fill_parent"
+				android:layout_gravity="left"
+				android:scaleType="center"
+				android:src="@drawable/back_app"
+				/>
+			<ImageView
+				android:id="@+id/app_fwd"
+				android:layout_width="10dip"
+				android:layout_height="fill_parent" 
+				android:layout_gravity="right"
+				android:scaleType="center"
+				android:src="@drawable/forward_app"
+				/>
+	</FrameLayout>
 	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="48dip"
 		android:layout_width="fill_parent" 
