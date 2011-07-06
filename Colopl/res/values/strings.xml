@@ -43,6 +43,7 @@
 	<string name="menu_quit_app">アプリを終了</string>
 	<string name="menu_inquiry">お問い合わせ</string>
 	<string name="menu_select_copy_text">テキストを選択してコピー</string>
+	<string name="menu_show_html_source">ソースコードを表示</string>
 	<string name="quit_app">アプリを終了</string>
 	<string name="location_confirm" formatted="false">緯度:%s\n経度:%s\n時間:%s</string>
 	<string name="show_left_time" formatted="false">あと&lt;big&gt;&lt;b&gt;%d秒間&lt;/b&gt;&lt;/big&gt;、より高精度な位置情報の取得を試みます。</string>

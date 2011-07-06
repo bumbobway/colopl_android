@@ -121,6 +121,7 @@ public class StartActivity extends ColoplActivity implements
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 5);
+	private static final int MENU_ID_SHOW_HTML_SOURCE = (Menu.FIRST + 6);
 
 	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
@@ -930,6 +931,10 @@ public class StartActivity extends ColoplActivity implements
 		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app)
 			.setIcon(R.drawable.main);
 
+		if (Config.debuggable) {
+			menu.add(Menu.NONE, MENU_ID_SHOW_HTML_SOURCE, Menu.NONE, R.string.menu_show_html_source);
+		}
+		
 		return super.onCreateOptionsMenu(menu);
 	}
 
@@ -950,6 +955,11 @@ public class StartActivity extends ColoplActivity implements
 			return true;
 		case MENU_ID_APP_END:
 			finish();
+			return true;
+		case MENU_ID_SHOW_HTML_SOURCE:
+			Intent intent = new Intent(this, HtmlSourceActivity.class);
+			intent.putExtra("url", webView.getUrl());
+			startActivity(intent);
 			return true;
 		}
 
