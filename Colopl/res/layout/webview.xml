@@ -112,28 +112,24 @@
     		android:layout_height="fill_parent"
     		android:visibility="gone"
     		android:background="@android:color/white" />
-		<jp.colopl.view.LoadingPanel android:id="@+id/slideProgressView"
+		<!-- progressDialogの背景用に使用するため、heightには、wrap_contentではなく数値を入れる -->
+		<jp.colopl.view.LoadingPanel android:id="@+id/progressView"
 				android:gravity="center"
-				android:layout_gravity="center_horizontal"
-				android:layout_height="wrap_content"
-				android:layout_width="fill_parent"
 				android:visibility="gone"
+				android:layout_gravity="center_horizontal"
+				android:layout_height="44dip"
+				android:layout_width="fill_parent"
 				android:paddingTop="5dip"
 				android:paddingBottom="5dip">
     					<ImageView android:id="@+id/dogProgressImage"
-    					android:layout_width="30dip"
-    					android:layout_height="30dip"/>
- 						<TextView android:id="@+id/slideProgressMessage"
+    						android:layout_width="30dip"
+    						android:layout_height="30dip"/>
+ 						<TextView android:id="@+id/progressMessage"
  								android:layout_width="wrap_content"
  								android:layout_height="wrap_content"
  								android:paddingLeft="10dip"
  								android:text="@string/loading"
- 								android:textStyle="bold"
- 								android:textColor="#ffffff"
- 								android:shadowColor="#000000"
- 								android:shadowDx="3.0"
-    							android:shadowDy="5.0"
-    							android:shadowRadius="2.0"/>
+ 								style="@style/progressMessage"/>
 		</jp.colopl.view.LoadingPanel>
 	</FrameLayout>
 	<LinearLayout android:id="@+id/panel_error"

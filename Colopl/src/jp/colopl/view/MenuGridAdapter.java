@@ -10,7 +10,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import jp.colopl.ColoplApp;
 import jp.colopl.R;
+import jp.colopl.StartActivity;
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
@@ -90,8 +92,8 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 		}
 		
 		if (fileNameArray.length == 1) {
-			//キャッシュファイルがSDカード内にあるかどうかチェック
 			File deleteFile = new File(externalDir, fileNameArray[0]);
+			//キャッシュファイルがSDカード内にあるかどうかチェック
 			if (checkWhetherToUseCacheFile(fileNameArray[0])) {
 				//SDカードから読み込み可能な状態の場合、
         		if(ImageUtil.isSdCardWriteable()) {
@@ -101,6 +103,7 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
         				getImageServerAndCachingImaage(applicationId, externalDir, imageFileName);
         				return;
         			}
+        			//SDカードからイメージを取得し、HashMapに保存
         			cache.put(applicationId, ImageUtil.getBitmapFromExternalStorage(externalDir, fileNameArray[0]));
 				} else {
 					//SDカード内の古いファイルを削除
@@ -223,7 +226,7 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 	 * 各小アプリのメニュー画像（大きな1枚絵）から各アイコンを切り出し、Bitmapで返す
 	 */
 	private Bitmap createMenuIconBitmap(int menuIconNum) {
-				
+		
 		int applicationId = Config.getApplicationIdOfLastPage();
 		
 		//現在表示しているページのメニューイメージがキャッシュされていない場合
