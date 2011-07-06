@@ -1,13 +1,9 @@
 package jp.colopl.view;
 
 import jp.colopl.R;
-import jp.colopl.StartActivity;
+import android.app.Activity;
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
 import android.util.AttributeSet;
-import android.util.Log;
 import android.view.View;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
@@ -15,8 +11,6 @@ import android.widget.ImageView;
 public class ObservableHorizontalScrollView extends HorizontalScrollView {
 
     private HorizontalScrollViewListener scrollViewListener = null;
-    private Bitmap mBackApp = BitmapFactory.decodeResource(getResources(), R.drawable.back_app);
-    private Bitmap mForwardApp = BitmapFactory.decodeResource(getResources(), R.drawable.forward_app);
     private ImageView mBackAppView;
     private ImageView mFowardAppView;
     
@@ -34,16 +28,16 @@ public class ObservableHorizontalScrollView extends HorizontalScrollView {
     
     private ImageView getBackArrowView(){
     	Context context = getContext();
-    	if( mBackAppView == null && context instanceof StartActivity ){
-        	mBackAppView = (ImageView) ((StartActivity) context).findViewById(R.id.app_back);
+    	if( mBackAppView == null && context instanceof Activity ){
+        	mBackAppView = (ImageView) ((Activity) context).findViewById(R.id.app_back);
     	}
     	return mBackAppView;
     }
 
     private ImageView getForwardArrowView(){
     	Context context = getContext();
-    	if( mFowardAppView == null && context instanceof StartActivity ){
-    		mFowardAppView = (ImageView) ((StartActivity)context).findViewById(R.id.app_fwd);
+    	if( mFowardAppView == null && context instanceof Activity ){
+    		mFowardAppView = (ImageView) ((Activity)context).findViewById(R.id.app_fwd);
     	}
     	return mFowardAppView;
     }
