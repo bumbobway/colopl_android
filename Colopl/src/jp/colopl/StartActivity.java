@@ -1,12 +1,18 @@
 package jp.colopl;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.dialog.FelicaDialog;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
 import jp.colopl.dialog.PhotoSubmitPickerDialogBuilder;
@@ -15,12 +21,17 @@ import jp.colopl.image.PhotoCropAsyncTaskDelegate;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.exception.ImageReadException;
+import jp.colopl.libs.felica.FelicaCallback;
+import jp.colopl.libs.felica.FelicaLib;
+import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
+import jp.colopl.util.StringUtil;
+import jp.colopl.view.AppPicker;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
@@ -28,6 +39,7 @@ import jp.colopl.view.LoadingPanel;
 import jp.colopl.view.ObservableHorizontalScrollView;
 
 import org.apache.http.NameValuePair;
+import org.apache.http.client.utils.URLEncodedUtils;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -36,12 +48,14 @@ import org.json.JSONObject;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.NotificationManager;
+import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Picture;
@@ -67,7 +81,6 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -82,8 +95,9 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class StartActivity extends ColoplActivity implements
-		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate {	
+		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate, FelicaCallback {	
 	private static final String TAG = "StartActivity";
+
 	private WebView webView;
 	private String checkinUrl;
 
@@ -94,7 +108,6 @@ public class StartActivity extends ColoplActivity implements
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
 	private TextView titleView;
-	private View errorView;
 	
 	//読込中のプログレスビュー用
 	private Animation fadeoutAnimation, fadeinAnimation;
@@ -108,6 +121,7 @@ public class StartActivity extends ColoplActivity implements
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 5);
+	private static final int MENU_ID_SHOW_HTML_SOURCE = (Menu.FIRST + 6);
 
 	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
@@ -124,6 +138,8 @@ public class StartActivity extends ColoplActivity implements
 	
 	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
+	private FelicaLib felicaLibPush;    // push で友達招待用の felicaLib
+	private FelicaLib felicaLibKazasu; // かざすフォルダ情報を読む時の felicaLib
 	private PhotoCropAsyncTask photoCropAsyncTask;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 
@@ -216,6 +232,13 @@ public class StartActivity extends ColoplActivity implements
 	private int footerButtonSize = 0;
 
 	private class JavascriptInterface {
+		
+		@SuppressWarnings("unused")
+		public void reloadErrorPage() {
+			String url = (String)webView.getTag();
+			webView.loadUrl(url);
+		}
+		
 		@SuppressWarnings("unused")
 		public void setTitle(final String title) {
             handler.post(new Runnable() {
@@ -373,7 +396,6 @@ public class StartActivity extends ColoplActivity implements
 		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
-
 			stopLocationMeasurement();
 			if (StartActivity.this.isPrefetchLocationUrl(urlString)) {
 				startLocationMeasurement();
@@ -385,10 +407,28 @@ public class StartActivity extends ColoplActivity implements
 
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
-			if (!isSameHost(wv.getUrl(), url)) {
+			if (!StringUtil.isSameHost(wv.getUrl(), url)) {
 				setBottomBarState(BottomBarState.GONE);
 			}
 			setAuthenticationCookies();
+			if (url.startsWith(getConfig().getUrlOfPlTop())) { // "http://pl.colopl.jp/c/c/" で *始まる* url の場合
+				// url が "http://pl.colopl.jp/c/c/" かつ a, c, p パラメータがない場合は felica かざすフォルダの パラメータ付きの url へ移動する
+				String urlWithFelicaParam = getFelicaNewComerUrl(url); 
+				if( urlWithFelicaParam != null ){
+					wv.loadUrl(urlWithFelicaParam);
+					return true;
+				}
+			}
+			if (url.startsWith(getConfig().getUrlOfFelicaInviteButton())) {
+				String urlOfFelicaInvite = getFelicaInviteUrl(url);
+				if( urlOfFelicaInvite != null ){
+					felicaDialogBuilder = new FelicaDialog.Builder(StartActivity.this, urlOfFelicaInvite);
+					FelicaDialog dialog = felicaDialogBuilder.createConfirmFelicaMarkDialog();
+					dialog.show();
+					return true;
+				}
+				return false;
+			}
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
 				// 位置登録のwebリンクを押下した場合
 				checkinUrl = getConfig().getUrlOfSingleCheckInPost()
@@ -456,10 +496,87 @@ public class StartActivity extends ColoplActivity implements
 			super.onReceivedError(view, errorCode, description, failingUrl);
 			if (errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
+				view.setTag(failingUrl);
+				view.loadDataWithBaseURL(null, getErrorPageHtml(), "text/html", "utf-8", failingUrl);
 			}
+		}
+		
+		private String getErrorPageHtml() {
+			AssetManager as = getResources().getAssets();
+			BufferedReader br = null;  
+	        StringBuilder sb = new StringBuilder(); 
+			try {
+				InputStream is = as.open("error.html");
+				br = new BufferedReader(new InputStreamReader(is));
+                String str;     
+                while((str = br.readLine()) != null){     
+                    sb.append(str);    
+                }   
+			} catch (IOException e) {
+				e.printStackTrace();
+			} finally {
+				if (br != null) {
+					try { br.close(); } catch (IOException e) {}
+				}
+				as.close();
+			}
+			return sb.toString();
 		}
 	}
 	
+		
+		// url が pl のトップ(ドーム一覧) の場合、かざすフォルダIDのパラメータを付与した URL を返す。
+		// かざすフォルダのID がない場合は null を返す
+		private String getFelicaNewComerUrl(String url){
+			String path = null;
+			List<NameValuePair> params = null;
+			String plTopUrl = getConfig().getUrlOfPlTop();
+			String plTopPath = getConfig().getPathOfPlTop();
+			try {
+				URI uri = new URI(url);
+				path = uri.getPath();
+				params = null;
+				params = URLEncodedUtils.parse( uri, "UTF-8");
+			} catch (URISyntaxException e) {
+				// TODO Auto-generated catch block
+				Log.e("MainActivity", "failed to new URI object. url = " + url + ", Exception = " + e.toString());
+				return null;
+			}
+			if( path != null && plTopPath != null && path.equals(plTopPath) ){
+				boolean hasAdParam = false;
+				ArrayList<BasicNameValuePair> newNvpList = new ArrayList<BasicNameValuePair>();
+				if( params != null ){
+					for( NameValuePair nvp : params ){
+						String name = nvp.getName();
+						String value = nvp.getValue();
+						newNvpList.add(new BasicNameValuePair(name, value));
+						if( name.equals("c") || name.equals("a") || name.equals("p") ){
+							// すでにアライアンスコードが付いている時は Felica 入会用の URL を返さない
+							hasAdParam = true;
+						}
+					}
+				}
+				if( ! hasAdParam ){
+					// TODO: felica チップから ID を読み取る 
+					String encryptedFelicaKazasuID = getApplicationContext().getEncryptedFelicaKazasuID();
+					if( encryptedFelicaKazasuID != null ){ // encryptedFelicaKazasuID が正しく値が取れたときのみパラメータを付与する。
+						// encryptedFelicaKazasuID が null の時は felica 非対応、felica read エラー、かざすフォルダのエリア情報がない場合、など。
+						newNvpList.add(new BasicNameValuePair("c", getConfig().getFelicaAllianceCode() ));
+						newNvpList.add(new BasicNameValuePair("a", encryptedFelicaKazasuID));
+						String newQueryString = URLEncodedUtils.format(newNvpList, "UTF-8");
+						String newUrl = plTopUrl + "?" + newQueryString;
+						return newUrl;
+					}
+				}
+			}
+			return null;
+		}
+		
+	private String getFelicaInviteUrl(String url){
+		String inviteUrl = StringUtil.getQueryParamter(url, "url");
+		return inviteUrl;		
+	}
+		
 	private void startDogProgress() {
 		//if (isProgressDialog) return;
 		dogProgressMessage.setText(getString(R.string.loading));
@@ -563,10 +680,6 @@ public class StartActivity extends ColoplActivity implements
 		forwardButton = (ImageButton) findViewById(R.id.button_forward);
 		forwardButton.setOnClickListener(this);
 
-		// Reload Button for Error page
-		Button b = (Button) findViewById(R.id.button_reload_error);
-		b.setOnClickListener(this);
-
 		// Stop Button
 		stopButton = (ImageButton) findViewById(R.id.button_stop);
 		stopButton.setOnClickListener(this);
@@ -590,8 +703,6 @@ public class StartActivity extends ColoplActivity implements
 
 		titleView = (TextView) findViewById(R.id.text_title);
 		titleView.setOnClickListener(this);
-		
-		errorView = findViewById(R.id.panel_error);
 		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
@@ -633,6 +744,9 @@ public class StartActivity extends ColoplActivity implements
 			}
 		});
 		
+		// Felica かざすフォルダID 読み込み
+		felicaLibKazasu = new FelicaLib(this, handler);
+		felicaLibKazasu.openFelicaClient(this);
 		//startService(new Intent(this, NotificationService.class));
 		//IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		//registerReceiver(receiver, filter);
@@ -655,8 +769,13 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onNewIntent(Intent intent) {
 		super.onNewIntent(intent);
-		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
-		manager.cancel(R.string.app_name);
+		setIntent(intent);
+		if (intent.getData() != null && intent.getData().getScheme().equals("http")) {
+			loadUrlInLaunch();
+		} else {
+			NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+			manager.cancel(R.string.app_name);
+		}		
 	}
 
 	@Override
@@ -672,7 +791,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 		isResultOKBackFromLocationConfirmActivity = false;
 		
-		ColoplApplication application = ((ColoplApplication) getApplicationContext());
+		ColoplApplication application = getApplicationContext();
 		String docomoSPUrl = application.getUrlOfShowSPModeDialog();
 		if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){
 			handler.post(new RunnableToShowSPModeDialog(docomoSPUrl) );
@@ -734,10 +853,6 @@ public class StartActivity extends ColoplActivity implements
 		// 10分以上放置すると対応してませんページに飛ばされるので。
 		setAuthenticationCookies();
 		switch (v.getId()) {
-		case R.id.button_reload_error:
-			switchState(AppState.LOADING);
-			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
-			// fall through
 		case R.id.button_reload:
 			webView.stopLoading();
 			webView.reload();
@@ -756,15 +871,7 @@ public class StartActivity extends ColoplActivity implements
 				webView.goForward();
 			break;
 		case R.id.button_menu:
-			webView.loadUrl("javascript:mainmenu.switchMenu()");
-			if (state == AppState.LOADED) {
-				switchState(AppState.MENU_VISIBLE);
-				setBottomBarStateRunnable(BottomBarState.APPS_VISIBLE);
-				populateApps();
-			} else {
-				switchState(AppState.LOADED);
-				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
-			}
+			onClickSoftMenuButton();
 			break;
 		case R.id.button_checkin:
 			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
@@ -793,6 +900,18 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 
+	private void onClickSoftMenuButton(){
+		webView.loadUrl("javascript:mainmenu.switchMenu()");
+		if (state == AppState.LOADED) {
+			switchState(AppState.MENU_VISIBLE);
+			setBottomBarStateRunnable(BottomBarState.APPS_VISIBLE);
+			populateApps();
+		} else {
+			switchState(AppState.LOADED);
+			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
+		}
+	}
+	
 	@Override
 	protected void onRestoreInstanceState(Bundle savedInstanceState) {
 		super.onRestoreInstanceState(savedInstanceState);
@@ -812,6 +931,10 @@ public class StartActivity extends ColoplActivity implements
 		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app)
 			.setIcon(R.drawable.main);
 
+		if (Config.debuggable) {
+			menu.add(Menu.NONE, MENU_ID_SHOW_HTML_SOURCE, Menu.NONE, R.string.menu_show_html_source);
+		}
+		
 		return super.onCreateOptionsMenu(menu);
 	}
 
@@ -833,9 +956,104 @@ public class StartActivity extends ColoplActivity implements
 		case MENU_ID_APP_END:
 			finish();
 			return true;
+		case MENU_ID_SHOW_HTML_SOURCE:
+			Intent intent = new Intent(this, HtmlSourceActivity.class);
+			intent.putExtra("url", webView.getUrl());
+			startActivity(intent);
+			return true;
 		}
 
 		return super.onOptionsItemSelected(item);
+	}
+	
+	private FelicaDialog.Builder felicaDialogBuilder;
+	private String pushUrl;
+	private ProgressDialog dogProgress;
+	
+	public void pushFelica(String pushUrl) {
+
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				dogProgress = new ProgressDialog(StartActivity.this);
+				dogProgress.setMessage(getString(R.string.felica_in_sending));
+				dogProgress.show();
+			}
+			
+		});
+		        
+		// 実際の push 処理は Felica からコールバックされる successOpenFelica に実装している
+		this.pushUrl = pushUrl;
+		felicaLibPush = new FelicaLib(this, handler);
+		felicaLibPush.openFelicaClient(this);
+	}
+
+	@Override
+	public void successOpenFelica(final FelicaLib felicaLib, final MobileFelicaClient mfc) {
+		if( felicaLib == felicaLibKazasu){
+			String encrypted = null;
+			Log.i(TAG, "successOpenFelica (felicaKazasu)");
+			String IDm = felicaLib.getIDm();
+			String kazasuID = null;
+			if( IDm != null ){
+				kazasuID = felicaLib.readKZSId();
+			}
+			felicaLib.closeFelicaAndDisconnectService();
+			if( kazasuID != null && IDm != null){
+//				Log.d(TAG, "IDm = " + IDm);
+//				Log.d(TAG, "kazasuID = " + kazasuID);
+				// IDm と かざすフォルダID を取得できれば日付をカンマ区切りで連結する
+				String kazasuInfo = FelicaLib.genKazasuInfoString(IDm, kazasuID);
+				try {
+					encrypted = Crypto.encrypt(kazasuInfo);
+				} catch (Exception e) {
+					Log.e(TAG, "failed to encrypt");
+				}
+			}
+			else{
+				Log.i(TAG, "failed to readKZSId");
+			}
+			getApplicationContext().setEncryptedFelicaKazasuID(encrypted);
+		}
+		else{ // felicaLib == this.felicaLibPush
+			Log.e(TAG, "successOpenFelica (felicaLib)");
+			Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(pushUrl));
+			mfc.pushToSendIntent(intent);
+			felicaLib.closeFelicaAndDisconnectService();
+			showFelicaConfirmSentDialog();
+		}
+	}
+
+	@Override
+	public void failedOpenFelica(final FelicaLib felicaLib, final int errorType, Exception e){
+		if( felicaLib == felicaLibKazasu){
+			Log.e(TAG, "successOpenFelica (felicaLib)");
+		}
+		else{ // felicaLib == this.felicaLibPush
+			showFelicaOpenErrorDialog();
+		}
+	}
+
+	private void showFelicaConfirmSentDialog(){
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				dogProgress.dismiss();
+				FelicaDialog dialog = felicaDialogBuilder.createConfirmSentDialog();
+				dialog.show();
+			}
+		});
+	}
+
+	private void showFelicaOpenErrorDialog(){
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				dogProgress.dismiss();
+				FelicaDialog dialog = felicaDialogBuilder.createOpenErrorDialog();
+				dialog.show();
+			}
+		});
 	}
 	
 	// Location listeningを中止
@@ -852,7 +1070,10 @@ public class StartActivity extends ColoplActivity implements
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
 		if (keyCode == KeyEvent.KEYCODE_BACK) {
 			// 戻るボタン押下時
-			if (webView.canGoBack()) {
+			if ( state == AppState.MENU_VISIBLE ) {
+				onClickSoftMenuButton();
+			}
+			else if (webView.canGoBack()) {
 				webView.goBack();
 			} else {
 				this.finish();
@@ -962,7 +1183,7 @@ public class StartActivity extends ColoplActivity implements
 
 	@Override
 	protected void onActivityResult (int requestCode, int resultCode, Intent data){
-		Log.d("MainActivity", "onActivityResult");
+		Log.d(TAG, "onActivityResult");
 
 		if (requestCode == ColoplApplication.REQUEST_SHOW_LOADING_SCREEN) {
 			onActivityResultShowLoadingScreen(requestCode, resultCode, data);
@@ -1130,7 +1351,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
-		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
+		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
 		if (layout != null)
 			visible = layout.getVisibility() != View.GONE;
 		return visible;
@@ -1198,8 +1419,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void showAppPicker(boolean show) {
-
-		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
+		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
@@ -1208,89 +1428,11 @@ public class StartActivity extends ColoplActivity implements
 		
 		List<ColoplApp> apps = getAppConfig().getApps();
 		if (apps != null) {
-			View scroll = findViewById(R.id.app_picker_hscroll);
+			AppPicker appPicker = (AppPicker) findViewById(R.id.app_picker);
 			LinearLayout root = (LinearLayout) findViewById(R.id.panel_root);
-			int displayWidth = root.getWidth()
-					- scroll.getPaddingLeft()
-					- scroll.getPaddingRight();
-			LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
-			final int MAX_SHOW = 4;
-			int width = displayWidth / MAX_SHOW;
-			String nowUrl = webView.getUrl();
-			for (int i = 0; i < apps.size(); i++) {
-				ColoplApp app = apps.get(i);
-
-				String appName = app.getName();
-				String appIconUrl = app.getIconUrl();
-				String appTargetUrl = app.getUrl();
-
-				FooterButtonContainer button = (FooterButtonContainer) layout
-						.getChildAt(i);
-				if (button == null) {
-
-					button = new FooterButtonContainer(
-							StartActivity.this, appName, appIconUrl,
-							appTargetUrl);
-					FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-							width, LayoutParams.FILL_PARENT);
-					button.setLayoutParams(lp);
-					button.setVisibility(View.VISIBLE);
-					button.setOnClickListener(StartActivity.this);
-					layout.addView(button);
-				}else {
-					button = (FooterButtonContainer) layout
-							.getChildAt(i);
-					button.updateButton(appName, appIconUrl,
-							appTargetUrl);
-					ViewGroup.LayoutParams params = button
-							.getLayoutParams();
-					params.height = LayoutParams.FILL_PARENT;
-					params.width = width;
-					button.setLayoutParams(params);
-					button.setVisibility(View.VISIBLE);
-				}
-
-				if (button != null
-						&& isSameHost(appTargetUrl, nowUrl)) {
-					button.setActiveAppIndicatorEnabled(true);
-				} else {
-					button.setActiveAppIndicatorEnabled(false);
-				}
-			}
-
-			// Hide remaining app buttons
-			for (int i = apps.size(); i < layout.getChildCount(); ++i) {
-				FooterButtonContainer button = (FooterButtonContainer) layout
-						.getChildAt(i);
-				if (button != null) {
-					ViewGroup.LayoutParams params = button
-							.getLayoutParams();
-					params.height = 0;
-					params.width = 0;
-					button.setLayoutParams(params);
-					button.setVisibility(View.GONE);
-				}
-			}
+			appPicker.populateApps(this, root, this, apps, webView.getUrl());
 		}
 	
-	}
-
-	private boolean isSameHost(String appUrlStr, String nowUrlStr) {
-		if( appUrlStr == null || nowUrlStr == null ){
-			return false;
-		}
-		
-		Uri appUrl = Uri.parse(appUrlStr);
-		if (appUrl.getHost() == null) {
-			return false;
-		}
-		
-		Uri nowUrl = Uri.parse(nowUrlStr);		
-		if (nowUrl.getHost() == null) {
-			return false;
-		}
-		
-		return appUrl.getHost().equals(nowUrl.getHost());
 	}
 
 	private void showLocationRetryDialog() {
@@ -1319,7 +1461,6 @@ public class StartActivity extends ColoplActivity implements
 			footerButtonSize = 0;
 			webView.addJavascriptInterface(javascriptInterface, "android");
 			webView.setVisibility(View.VISIBLE);
-			errorView.setVisibility(View.GONE);
 			reloadButton.setVisibility(View.GONE);
 			stopButton.setVisibility(View.VISIBLE);
 			backButton.setEnabled(false);
@@ -1329,8 +1470,6 @@ public class StartActivity extends ColoplActivity implements
 			break;
 		case ERROR:
 			titleView.setText(R.string.loading_error);
-			errorView.setVisibility(View.VISIBLE);
-			webView.setVisibility(View.GONE);
 			setBottomBarStateRunnable(BottomBarState.GONE);
 			showFooter(false);
 			// fall throw
