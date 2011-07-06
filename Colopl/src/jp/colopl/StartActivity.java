@@ -1,19 +1,18 @@
 package jp.colopl;
 
-import java.net.URI;
-import java.net.URISyntaxException;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import jp.colopl.config.Config;
 import jp.colopl.dialog.FelicaDialog;
-import jp.colopl.libs.felica.FelicaLib;
-import jp.colopl.libs.felica.FelicaCallback;
-import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
 import jp.colopl.dialog.PhotoSubmitPickerDialogBuilder;
@@ -22,6 +21,9 @@ import jp.colopl.image.PhotoCropAsyncTaskDelegate;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.exception.ImageReadException;
+import jp.colopl.libs.felica.FelicaCallback;
+import jp.colopl.libs.felica.FelicaLib;
+import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
@@ -29,7 +31,7 @@ import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.StringUtil;
-import jp.colopl.util.Util;
+import jp.colopl.view.AppPicker;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
@@ -53,6 +55,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Picture;
@@ -78,7 +81,6 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -494,18 +496,30 @@ public class StartActivity extends ColoplActivity implements
 			if (errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
 				view.setTag(failingUrl);
-	
-				view.loadDataWithBaseURL(null, 
-                        "<html>" 
-                        + "<head>" 
-                        + "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\">" 
-                        + "</head>" 
-                        + "<body>" 
-                        + "<h1>ページの読み込みに失敗しました。</h1><button onclick=\"javascript:android.reloadErrorPage();\">再読み込み</button>" 
-                        + "</body>" 
-                        + "</html>" 
-                        , "text/html", "utf-8", failingUrl);
+				view.loadDataWithBaseURL(null, getErrorPageHtml(), "text/html", "utf-8", failingUrl);
 			}
+		}
+		
+		private String getErrorPageHtml() {
+			AssetManager as = getResources().getAssets();
+			BufferedReader br = null;  
+	        StringBuilder sb = new StringBuilder(); 
+			try {
+				InputStream is = as.open("error.html");
+				br = new BufferedReader(new InputStreamReader(is));
+                String str;     
+                while((str = br.readLine()) != null){     
+                    sb.append(str);    
+                }   
+			} catch (IOException e) {
+				e.printStackTrace();
+			} finally {
+				if (br != null) {
+					try { br.close(); } catch (IOException e) {}
+				}
+				as.close();
+			}
+			return sb.toString();
 		}
 	}
 	
@@ -1327,7 +1341,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
-		ViewGroup layout = (ViewGroup) findViewById(R.id.app_picker_root);
+		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
 		if (layout != null)
 			visible = layout.getVisibility() != View.GONE;
 		return visible;
@@ -1395,8 +1409,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void showAppPicker(boolean show) {
-
-		ViewGroup layout = (ViewGroup) findViewById(R.id.app_picker_root);
+		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
@@ -1410,9 +1423,8 @@ public class StartActivity extends ColoplActivity implements
 			int displayWidth = root.getWidth()
 					- scroll.getPaddingLeft()
 					- scroll.getPaddingRight();
-			LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
-			final int MAX_SHOW = 4;
-			int width = displayWidth / MAX_SHOW;
+			LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_container);
+			int width = displayWidth / ObservableHorizontalScrollView.MAX_SHOW;
 			String nowUrl = webView.getUrl();
 			
 			int nowAppCount = 0;
@@ -1470,9 +1482,8 @@ public class StartActivity extends ColoplActivity implements
 			
 			// Scroll To the icon of game playing now
 			if( nowAppCount != 0 ){
-				ObservableHorizontalScrollView hScroll = (ObservableHorizontalScrollView) findViewById(R.id.app_picker_hscroll);
-				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(nowAppCount);
-				hScroll.scrollTo( button != null ? button.getLeft() : 0 , 0 );
+				AppPicker appPicker = (AppPicker) findViewById(R.id.app_picker);
+				appPicker.setScroll(nowAppCount, apps.size());
 			}
 		}
 	

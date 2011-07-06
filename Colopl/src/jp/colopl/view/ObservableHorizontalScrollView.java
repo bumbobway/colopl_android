@@ -1,25 +1,19 @@
 package jp.colopl.view;
 
 import jp.colopl.R;
-import jp.colopl.StartActivity;
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
 import android.util.AttributeSet;
-import android.util.Log;
-import android.view.View;
 import android.widget.HorizontalScrollView;
-import android.widget.ImageView;
+import android.widget.LinearLayout;
 
 public class ObservableHorizontalScrollView extends HorizontalScrollView {
 
+	private static final String TAG = "ObservableHorizontalScrollView";
+	
+	public static final int MAX_SHOW = 4;
     private HorizontalScrollViewListener scrollViewListener = null;
-    private Bitmap mBackApp = BitmapFactory.decodeResource(getResources(), R.drawable.back_app);
-    private Bitmap mForwardApp = BitmapFactory.decodeResource(getResources(), R.drawable.forward_app);
-    private ImageView mBackAppView;
-    private ImageView mFowardAppView;
-    
+    private LinearLayout appPickerContainer;
+
     public ObservableHorizontalScrollView(Context context) {
         super(context);
     }
@@ -32,22 +26,10 @@ public class ObservableHorizontalScrollView extends HorizontalScrollView {
         super(context, attrs);
     }
     
-    private ImageView getBackArrowView(){
-    	Context context = getContext();
-    	if( mBackAppView == null && context instanceof StartActivity ){
-        	mBackAppView = (ImageView) ((StartActivity) context).findViewById(R.id.app_back);
-    	}
-    	return mBackAppView;
-    }
-
-    private ImageView getForwardArrowView(){
-    	Context context = getContext();
-    	if( mFowardAppView == null && context instanceof StartActivity ){
-    		mFowardAppView = (ImageView) ((StartActivity)context).findViewById(R.id.app_fwd);
-    	}
-    	return mFowardAppView;
-    }
-    
+	protected void onFinishInflate(){
+		appPickerContainer = (LinearLayout) findViewById(R.id.app_picker_container);
+	}
+	
     public void setHorizontalScrollViewListener(HorizontalScrollViewListener scrollViewListener) {
         this.scrollViewListener = scrollViewListener;
     }
@@ -55,7 +37,9 @@ public class ObservableHorizontalScrollView extends HorizontalScrollView {
     @Override
     protected void onSizeChanged (int w, int h, int oldw, int oldh){
     	super.onSizeChanged(w, h, oldw, oldh);
-    	setArrowView(getScrollX());
+    	if( scrollViewListener != null ){
+    		scrollViewListener.onSizeChanged(this, w, h, oldw, oldh);
+    	}
     }
     
     @Override
@@ -64,37 +48,29 @@ public class ObservableHorizontalScrollView extends HorizontalScrollView {
         if(scrollViewListener != null) {
             scrollViewListener.onScrollChanged(this, x, y, oldx, oldy, isRightEnd(x) );
         }
-        setArrowView(x);
     }
-
-	private void setArrowView(int x) {
-		ImageView backArrowView = getBackArrowView();
-        if( backArrowView != null ){
-        	backArrowView.setVisibility( isLeftEnd() ? View.INVISIBLE : View.VISIBLE );
-        }
-        ImageView forwardArrowView = getForwardArrowView();
-        if( forwardArrowView != null ){
-/*
-        	Log.d("----", "x = " + x);
-        	Log.d("----", "getPaddingRight = " + getPaddingRight());
-        	Log.d("----", "x - getPaddingRight = " + (x - getPaddingRight()) );
- */
-        	forwardArrowView.setVisibility( isRightEnd(x - getPaddingRight()) ? View.INVISIBLE : View.VISIBLE );
-        }
-	}
 
     public boolean isLeftEnd(){
     	return computeHorizontalScrollOffset() == 0;
     }
 
     public boolean isRightEnd(int x){
-/*
-    	Log.d("----", "computeHorizontalScrollRange = " + computeHorizontalScrollRange());
-    	Log.d("----", "computeHorizontalScrollExtent = " + computeHorizontalScrollExtent());
-    	Log.d("----", "computeHorizontalScrollRange - computeHorizontalScrollExtent = " + (computeHorizontalScrollRange() - computeHorizontalScrollExtent()));
- */
     	int i = computeHorizontalScrollRange() - computeHorizontalScrollExtent();
 		return x == i;
     }
 
+	public void setScroll(int nowAppCount, int appSize) {
+		int newPage = nowAppCount / MAX_SHOW;
+		int indexAppLeft = newPage * MAX_SHOW;
+		FooterButtonContainer button = getFooterButtonContainer(indexAppLeft);
+		int newLeft = 0;
+		if( button != null ){
+			newLeft = button.getLeft();
+		}
+		scrollTo( newLeft , 0 );
+	}
+
+	private FooterButtonContainer getFooterButtonContainer(int index){
+		return (FooterButtonContainer) appPickerContainer.getChildAt(index);
+	}
 }
