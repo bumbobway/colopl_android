@@ -10,10 +10,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
-import jp.colopl.ColoplApp;
 import jp.colopl.R;
-import jp.colopl.StartActivity;
-import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 
@@ -25,8 +22,6 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.os.Environment;
 import android.preference.PreferenceManager;
-import android.text.format.DateFormat;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -38,7 +33,6 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 		
     private LayoutInflater inflater;  
     private int layoutId;
-//    private Bitmap gridMenuImageBitmap;
     
     private Map<Integer,Bitmap> cache = new HashMap<Integer,Bitmap>();
     private List<String> urlList = new LinkedList<String>();
@@ -53,19 +47,45 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
         ImageView imageView;
     }   
     
-    public MenuGridAdapter(Context context, int layoutId, List<MenuIcon> objects) {  
-        super(context, 0, objects);
-        this.inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);  
-        this.layoutId = layoutId;
-        
+    public MenuGridAdapter(Context context, int layoutId) {
+    	super(context, layoutId);
+    	this.inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+    	this.layoutId = layoutId;
     }
-
     
+    public void addMenuItem(String title, String targetUrl, View view) {
+    	view.post(new RunnableAddMenuIcon(title, targetUrl) );
+    }
+    
+	private class RunnableAddMenuIcon implements Runnable{
+		private String title;
+		private String targetUrl;
+		
+		public RunnableAddMenuIcon(String title, String targetUrl){
+			this.title = title;
+			this.targetUrl = targetUrl;
+		}
+
+		@Override
+		public void run() {
+			add(new MenuIcon(title, targetUrl));
+		}
+	}
+	
+    public void clearMenuItems(View view) {
+    	view.post(new Runnable(){
+			@Override
+			public void run() {
+				clear();
+			}
+    	});
+    }
+	
     /*
      * サーバー、または、SDカードからイメージを取得し、キャッシュする
      */
 	public void getMenuImage(int applicationId) {
-		String imageFileName = getTimeStamp(System.currentTimeMillis());
+		String imageFileName = ImageUtil.createName(System.currentTimeMillis());
 		File externalDir = new File(getExternalStoragePathFromApplicationid(applicationId));
 		
         //保存する先のディレクトリがない場合は作成する
@@ -75,6 +95,12 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
         
         //保存先ディレクトリ内のファイル名を格納する配列
 		String[] fileNameArray = externalDir.list();
+		
+		//SDカードがない場合、nullなのでサーバーからイメージを取得する
+		if (fileNameArray == null) {
+			getImageServerAndCachingImaage(applicationId, externalDir, imageFileName);
+			return;		
+		}
 		
 		//保存先のディレクトリの中身が空の場合、サーバーからイメージを取得
 		if (fileNameArray.length == 0) {
@@ -91,32 +117,34 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 			}
 		}
 		
+		//キャッシュファイルが古いか判断し、古い場合はサーバーから再取得＆キャッシュし直し
 		if (fileNameArray.length == 1) {
-			File deleteFile = new File(externalDir, fileNameArray[0]);
-			//キャッシュファイルがSDカード内にあるかどうかチェック
 			if (checkWhetherToUseCacheFile(fileNameArray[0])) {
-				//SDカードから読み込み可能な状態の場合、
-        		if(ImageUtil.isSdCardWriteable()) {
-        			if ( ImageUtil.getBitmapFromExternalStorage(externalDir, fileNameArray[0]) == null) {
-        				//SDカード内の古いファイルを削除
-    					deleteFile.delete();
-        				getImageServerAndCachingImaage(applicationId, externalDir, imageFileName);
-        				return;
-        			}
-        			//SDカードからイメージを取得し、HashMapに保存
-        			cache.put(applicationId, ImageUtil.getBitmapFromExternalStorage(externalDir, fileNameArray[0]));
-				} else {
-					//SDカード内の古いファイルを削除
-					deleteFile.delete();
-					getImageServerAndCachingImaage(applicationId, externalDir, imageFileName);
-				}
+				Bitmap cachedBitmap = ImageUtil.getBitmapFromExternalStorage(externalDir, fileNameArray[0]);
+				
+        		if ( cachedBitmap == null) {
+        			deleteCacheFileAndgetImageServer(applicationId, imageFileName, externalDir, fileNameArray);
+        			return;
+        		}
+        		
+        		//SDカードから取得したイメージをHashMapに保存
+        		if (cache.get(applicationId) == null) {
+            		cache.put(applicationId, cachedBitmap);
+        		}
         	} else {
-        		//SDカード内の古いファイルを削除
-        		deleteFile.delete();
-        		//サーバーから画像を取得し再度キャッシュ
-        		getImageServerAndCachingImaage(applicationId, externalDir, imageFileName);
+        		deleteCacheFileAndgetImageServer(applicationId, imageFileName, externalDir, fileNameArray);
         	}
 		}
+	}
+
+	/*
+	 * SDカード内の期限切れcacheファイルを削除し、サーバーから再度取得→SDカードに再キャッシュする
+	 */
+	private void deleteCacheFileAndgetImageServer(int applicationId,
+		String imageFileName, File externalDir, String[] fileNameArray) {
+		File deleteFile = new File(externalDir, fileNameArray[0]);
+		deleteFile.delete();
+		getImageServerAndCachingImaage(applicationId, externalDir, imageFileName);
 	}
 	
 	/*
@@ -131,7 +159,7 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 				urlList.add(i, jsonArray.get(i).toString());
 			}
 			//サーバーから現在表示しているapplicationIdを取得
-			cache.put(Config.getApplicationIdOfLastPage(), getImageFromServer(urlList.get(applicationId)));
+			cache.put(applicationId, getImageFromServer(urlList.get(applicationId)));
 			
 			if(!ImageUtil.isSdCardWriteable()) return;
 			ImageUtil.saveImageToExternelStoragy(cache.get(applicationId), dir, fileName);//SDカードに保存
@@ -184,19 +212,12 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 	
     //String文字列型をDate日付型へ変換  
     private static Date getDateFromString(String value) {  
-        SimpleDateFormat sdf = new SimpleDateFormat(DATE_PATTERN);  
+        SimpleDateFormat sdf = new SimpleDateFormat(ImageUtil.DATE_PATTERN);  
         try {  
             return sdf.parse(value);  
         } catch (ParseException e) {  
             return null;  
         }  
-    }
-    
-	private static final String DATE_PATTERN = "yyyy-MM-dd_kk.mm.ss"; 
-	
-    //timestampからファイル名作成
-    public static String getTimeStamp(long dateTaken) {  
-        return DateFormat.format(DATE_PATTERN, dateTaken).toString();  
     }
     
     //SDカードへのパスを取得
@@ -222,23 +243,20 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
         return convertView;
     }
 	
+    //各小アプリのメニュータイトルが格納されるMap
+//    private Map<Integer, String> cacheMenuTitleArray = new HashMap<Integer, String>();
+//    
+//    private String getMenuIconTitle() {
+//    	String title;
+//    	
+//    	return title;
+//    }
+    
 	/*
 	 * 各小アプリのメニュー画像（大きな1枚絵）から各アイコンを切り出し、Bitmapで返す
 	 */
 	private Bitmap createMenuIconBitmap(int menuIconNum) {
 		
-		int applicationId = Config.getApplicationIdOfLastPage();
-		
-		//現在表示しているページのメニューイメージがキャッシュされていない場合
-		if (cache.get(applicationId) == null) {
-			getMenuImage(applicationId);
-			changeMenuImageBitmap(applicationId);
-		}
-		
-		//初回時は、menuImageBitmap=nullのため
-		if (menuImageBitmap == null) {
-			changeMenuImageBitmap(applicationId);
-		}
 		int bitmapHeight = menuImageBitmap.getHeight();
 		int y = (menuIconNum)*MENU_ICON_HEIGHT + (menuIconNum)*50;
 		
@@ -251,6 +269,10 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 	}
 	
 	private Bitmap menuImageBitmap;
+	
+	public Bitmap getMenuImageBitmap() {
+		return this.menuImageBitmap;
+	}
 	
 	/*
 	 * applicationIdが変更されたときに、menuImageBitmapの中身を変更する

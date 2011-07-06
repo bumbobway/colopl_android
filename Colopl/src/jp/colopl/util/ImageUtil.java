@@ -75,8 +75,11 @@ public class ImageUtil {
 		}
 		return false;
 	}
+	
+	public static final String DATE_PATTERN = "yyyy-MM-dd_kk.mm.ss"; 
+	
 	public static String createName(long dateTaken) {  
-        return DateFormat.format("yyyy-MM-dd_kk.mm.ss", dateTaken).toString();  
+        return DateFormat.format(DATE_PATTERN, dateTaken).toString();  
     } 
 	
 	public static String createNameFromDate() {  
@@ -268,7 +271,6 @@ public class ImageUtil {
 			outStream.close();
 		} catch (Exception e) {
 			e.printStackTrace();
-			Log.e("SDカードに画像保存中にエラーーー", e.getMessage());
 		}
     }
     
@@ -279,12 +281,13 @@ public class ImageUtil {
     	
     	Bitmap bmp = null;
     	
+    	//SDカードで読み書き付加な場合nullを返す
+    	if (!isSdCardWriteable()) return bmp;
+    	
     	File file = new File(dir, fileName);
-    	Log.e("getBitmapFromExternalStorage", file.getPath());
     	
     	//ファイルが存在しない場合はnullを返す
        	if (!file.exists()) {
-       		Log.e("指定したファイルがSDカードに存在しません！！", file.getPath());
     		return bmp;
     	}
        	
@@ -292,7 +295,7 @@ public class ImageUtil {
         	FileInputStream ips = new FileInputStream(file);
         	bmp = BitmapFactory.decodeStream(ips);
         } catch (Exception e) {
-        	Log.e("SDカードからビットマップ作成エラー！！！！", e.getMessage());
+        	e.printStackTrace();
         }
         
         return bmp;
@@ -311,11 +314,9 @@ public class ImageUtil {
             ips.close();
             byte[] result = new byte[size];
             System.arraycopy(w,0,result,0,size);
-//             Log.e("Internal内からビットマップ読み取り成功ー！！！！", file.getPath());
             return BitmapFactory.decodeByteArray(result,0,result.length);
         } catch (Exception e) {
         	e.printStackTrace();
-        	Log.e("Internal内からビットマップ作成エラー！！！！", e.getMessage());
         }
         
         return bmp;
@@ -331,9 +332,8 @@ public class ImageUtil {
 			fos.write(getByteFromBitmap(bmp));
 			fos.flush();
 			fos.close();
-			Log.e("Internal画像保存成功！！！！！", fileName);
 		} catch (Exception e) {
-			Log.e("Internal画像保存失敗！！！！！", e.getMessage());
+			e.printStackTrace();
 		}
     }
     

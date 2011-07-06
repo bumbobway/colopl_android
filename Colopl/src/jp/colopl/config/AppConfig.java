@@ -3,15 +3,19 @@ package jp.colopl.config;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.colopl.ColoplApp;
+import jp.colopl.util.HTTP;
+import jp.colopl.view.MenuGridAdapter;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import jp.colopl.ColoplApp;
-import jp.colopl.util.HTTP;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
+import android.util.Log;
+import android.view.View;
 
 public class AppConfig {
 
@@ -72,5 +76,45 @@ public class AppConfig {
 		String url = json.getString(JSON_APP_URL);
 		String iconUrl = json.getString(JSON_APP_ICON_URL);
 		return new ColoplApp(id, name, url, iconUrl);
+	}
+	
+	//menu
+	private static String JSON_MENUICON_TITLE = "title";
+	private static String JSON_MENUICON_TARGETURL = "targetUrl";
+	
+	/*
+	 * 
+	 */
+	public void getMenuItemDataFromJson(MenuGridAdapter menuGridAdapter, View view, int applicationId) {
+		//Adapter内のリストアイテムをすべて削除
+		menuGridAdapter.clearMenuItems(view);
+		
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		Log.e("shohohoho", Integer.toString(applicationId));
+		//menuIconListをjsonから取得
+		String data = prefs.getString("menuIconList", null);
+		
+		if (data == null) {
+			for (int i = 0; i < 9; i++) {
+				menuGridAdapter.addMenuItem(applicationId+"マイパスポート"+i, "http://colopl.jp/", view);
+			}
+		}
+
+		try {
+			JSONArray jsonArray = new JSONArray(data);
+			try {
+				for (int i = 0; i < jsonArray.length(); i++) {
+					JSONObject jsonObject = jsonArray.getJSONObject(i);
+					String title = jsonObject.getString(JSON_MENUICON_TITLE);
+					String targetUrl = jsonObject.getString(JSON_MENUICON_TARGETURL);
+					menuGridAdapter.addMenuItem(applicationId+title, targetUrl, view);
+//					Log.e(i+"jsonArray解析ーーーーーー", title + "  " + targetUrl);
+				}
+			} catch (JSONException e) { 
+	        	e.printStackTrace();
+			}
+		} catch (JSONException e) { 
+        	e.printStackTrace();
+		}
 	}
 }

@@ -13,7 +13,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.preference.PreferenceManager;
-import android.util.Log;
 
 // 設定保持クラス
 public class Config {
@@ -49,9 +48,9 @@ public class Config {
 	});
 	
 	//最後に表示したページのapplicationId
-	private static int applicationIdOfLastPage;
+	private int applicationIdOfLastPage = -1;
 	
-	public static int getApplicationIdOfLastPage() {
+	public int getApplicationIdOfLastPage() {
 		return applicationIdOfLastPage;
 	}
 	
@@ -281,10 +280,8 @@ public class Config {
 			prefs.edit().putString("photoPostUrl", settings.getJSONObject("urlSetting").getString("photoPostUrl")).commit();
 			
 			//debug
-			prefs.edit().putString("menuIconImageUrl", settings.getJSONObject("urlSetting").getString("menuIconImageUrl")).commit();
-			prefs.edit().putString("menuIconTitleList", settings.getJSONArray("menuIconTitleList").toString()).commit();
+			prefs.edit().putString("menuImageUrlList", settings.getJSONArray("menuImageUrlList").toString()).commit();
 			prefs.edit().putString("menuIconList", settings.getJSONArray("menuIconList").toString()).commit();
-			Log.e("Settigsジェイソン！！！！", settings.getJSONArray("menuIconList").toString());
 			
 		} catch (Exception e) {
 			return false;

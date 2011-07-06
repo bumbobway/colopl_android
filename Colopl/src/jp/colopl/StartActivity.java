@@ -109,7 +109,6 @@ public class StartActivity extends ColoplActivity implements View.OnClickListene
 	private ImageView dogProgressImageView;
 	private TextView dogProgressMessage;
 	private AnimationDrawable dogProgressAnimation;
-	private Boolean isProgressDialog = false;
 	
 	private MenuGridView menuGridView;
 	private MenuGridAdapter menuGridAdapter;
@@ -242,10 +241,10 @@ public class StartActivity extends ColoplActivity implements View.OnClickListene
 		public void setApplicationIdOfLastPage(String applicationIdString) {
 			int applicationIdOfCurrentPage = Integer.valueOf(applicationIdString);
 			
-			//小アプリ→別の子アプリに遷移したときの処理
-			if (getConfig().getApplicationIdOfLastPage() != applicationIdOfCurrentPage) {
+			//小アプリ→別の子アプリに遷移したとき、もしくは、一回もメニューイメージを取得していないときは、メニューイメージを先にキャッシュしておく
+			if (getConfig().getApplicationIdOfLastPage() != applicationIdOfCurrentPage || menuGridAdapter.getMenuImageBitmap() == null) {
 				getConfig().setApplicationIdOfLastPage(Integer.valueOf(applicationIdString));
-				//アプリケーションIDが変化した場合、メニューイメージを先にキャッシュしておく
+				getAppConfig().getMenuItemDataFromJson(menuGridAdapter, menuGridView, applicationIdOfCurrentPage);
 				menuGridAdapter.getMenuImage(applicationIdOfCurrentPage);
 				menuGridAdapter.changeMenuImageBitmap(applicationIdOfCurrentPage);
 				Log.e("menuGridAdapter", Integer.toString(applicationIdOfCurrentPage));
@@ -622,7 +621,8 @@ public class StartActivity extends ColoplActivity implements View.OnClickListene
 		webViewMask = (View) findViewById(R.id.webview_mask);
 		webViewRoot = (FrameLayout) findViewById(R.id.webviewRoot);
 		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view);
-		menuGridAdapter = new MenuGridAdapter(this, R.layout.item, getMenuIconDataFromJson());
+//		menuGridAdapter = new MenuGridAdapter(this, R.layout.item, getMenuIconDataFromJson());
+		menuGridAdapter = new MenuGridAdapter(this, R.layout.item);
 		menuGridView.setAdapter(menuGridAdapter);  
 		menuGridView.setOnItemClickListener(this);
 		
@@ -680,55 +680,12 @@ public class StartActivity extends ColoplActivity implements View.OnClickListene
 		//registerReceiver(receiver, filter);
 	}
 	
-	private static String JSON_MENUICON_TITLE = "title";
-	private static String JSON_MENUICON_TARGETURL = "targetUrl";
-	
-	private List<MenuIcon> menuIconArray;
-	/*
-	 * 
-	 */
-	public List<MenuIcon> getMenuIconDataFromJson() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-		//menuIconListをjsonから取得
-		String data = prefs.getString("menuIconList", null);
-		menuIconArray = null;
-		menuIconArray = new ArrayList<MenuIcon>();
-		if (data == null) {
-			for (int i = 0; i < 9; i++) {
-				menuIconArray.add(new MenuIcon("マイパスポート"+i, "http://colopl.jp/"));
-			}
-			return menuIconArray;
-		}
-
-		try {
-			JSONArray jsonArray = new JSONArray(data);
-			try {
-				for (int i = 0; i < jsonArray.length(); i++) {
-					JSONObject jsonObject = jsonArray.getJSONObject(i);
-					String title = jsonObject.getString(JSON_MENUICON_TITLE);
-					String targetUrl = jsonObject.getString(JSON_MENUICON_TARGETURL);
-					menuIconArray.add(new MenuIcon(title, targetUrl));
-//					Log.e(i+"jsonArray解析ーーーーーー", title + "  " + targetUrl);
-				}
-			} catch (JSONException e) { 
-	        	e.printStackTrace();
-			}
-		} catch (JSONException e) { 
-        	e.printStackTrace();
-		}
-		
-		return menuIconArray;
-	}
-	
 	/*
 	 * Menuアイコンが押されたときのクリックリスナー
 	 */
 	@Override
 	public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-		if (menuIconArray == null) return; //jsonの解析に失敗した場合
-		loadWithSlideAnimation(menuIconArray.get(position).getTargetUrl());
-		Log.e("-------------------", menuIconArray.get(position).getTargetUrl());
-		Log.e("----------------------", Integer.toString(position));
+		loadWithSlideAnimation(menuGridAdapter.getItem(position).getTargetUrl());
 	}
 	
 	@Override
@@ -1530,7 +1487,6 @@ public class StartActivity extends ColoplActivity implements View.OnClickListene
 	    dialog = new Dialog(this, R.style.Dialog);
 	    dialog.setCancelable(cancelable);
 	    dogProgressMessage.setText(getString(messageId));
-	    isProgressDialog = true;
 	    loadingPanel.setVisibility(View.VISIBLE);
 	    loadingPanel.setAnimation(fadeinAnimation);//set animation
 		dogProgressAnimation.start();
