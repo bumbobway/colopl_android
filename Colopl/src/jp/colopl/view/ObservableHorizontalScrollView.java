@@ -70,7 +70,11 @@ public class ObservableHorizontalScrollView extends HorizontalScrollView {
 		scrollTo( newLeft , 0 );
 	}
 
-	private FooterButtonContainer getFooterButtonContainer(int index){
+	public FooterButtonContainer getFooterButtonContainer(int index){
 		return (FooterButtonContainer) appPickerContainer.getChildAt(index);
+	}
+	
+	public LinearLayout getAppPickerContainer(){
+		return appPickerContainer;
 	}
 }
