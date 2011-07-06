@@ -8,12 +8,4 @@
 		android:layout_width="fill_parent"
     	android:layout_height="fill_parent"
     	android:scaleType="fitXY" />
-    <TextView android:id="@+id/splash_message"
-		android:text="@string/launching"
-		android:textColor="#4a4a4a"
-		android:textSize="16sp"
-		android:layout_height="wrap_content"
-		android:layout_width="wrap_content"
-		android:layout_marginTop="13dip"
-		android:layout_gravity="center_horizontal" />
 </FrameLayout>
