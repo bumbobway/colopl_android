@@ -7,13 +7,18 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 
 public class ObservableHorizontalScrollView extends HorizontalScrollView {
 
+	private static final String TAG = "ObservableHorizontalScrollView";
+	
+	public static final int MAX_SHOW = 4;
     private HorizontalScrollViewListener scrollViewListener = null;
     private ImageView mBackAppView;
     private ImageView mFowardAppView;
-    
+    private LinearLayout appPicker;
+
     public ObservableHorizontalScrollView(Context context) {
         super(context);
     }
@@ -91,4 +96,22 @@ public class ObservableHorizontalScrollView extends HorizontalScrollView {
 		return x == i;
     }
 
+	public void setScroll(int nowAppCount, int appSize) {
+		int newPage = nowAppCount / MAX_SHOW;
+		int indexAppLeft = newPage * MAX_SHOW;
+		FooterButtonContainer button = (FooterButtonContainer) getAppPicker().getChildAt(indexAppLeft);
+		int newLeft = 0;
+		if( button != null ){
+			newLeft = button.getLeft();
+		}
+		scrollTo( newLeft , 0 );
+	}
+
+	private LinearLayout getAppPicker(){
+		if( appPicker == null ){
+			appPicker = (LinearLayout) findViewById(R.id.app_picker);		
+		}
+		return appPicker;
+	}
+	
 }

@@ -1424,8 +1424,7 @@ public class StartActivity extends ColoplActivity implements
 					- scroll.getPaddingLeft()
 					- scroll.getPaddingRight();
 			LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
-			final int MAX_SHOW = 4;
-			int width = displayWidth / MAX_SHOW;
+			int width = displayWidth / ObservableHorizontalScrollView.MAX_SHOW;
 			String nowUrl = webView.getUrl();
 			
 			int nowAppCount = 0;
@@ -1478,7 +1477,8 @@ public class StartActivity extends ColoplActivity implements
 			if( nowAppCount != 0 ){
 				ObservableHorizontalScrollView hScroll = (ObservableHorizontalScrollView) findViewById(R.id.app_picker_hscroll);
 				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(nowAppCount);
-				hScroll.scrollTo( button != null ? button.getLeft() : 0 , 0 );
+//				hScroll.scrollTo( button != null ? button.getLeft() : 0 , 0 );
+				hScroll.setScroll(nowAppCount, apps.size());
 			}
 		}
 	
