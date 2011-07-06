@@ -407,7 +407,7 @@ public class StartActivity extends ColoplActivity implements
 
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
-			if (!isSameHost(wv.getUrl(), url)) {
+			if (!StringUtil.isSameHost(wv.getUrl(), url)) {
 				setBottomBarState(BottomBarState.GONE);
 			}
 			setAuthenticationCookies();
@@ -1428,86 +1428,11 @@ public class StartActivity extends ColoplActivity implements
 		
 		List<ColoplApp> apps = getAppConfig().getApps();
 		if (apps != null) {
-			View scroll = findViewById(R.id.app_picker_hscroll);
+			AppPicker appPicker = (AppPicker) findViewById(R.id.app_picker);
 			LinearLayout root = (LinearLayout) findViewById(R.id.panel_root);
-			int displayWidth = root.getWidth()
-					- scroll.getPaddingLeft()
-					- scroll.getPaddingRight();
-			LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_container);
-			int width = displayWidth / ObservableHorizontalScrollView.MAX_SHOW;
-			String nowUrl = webView.getUrl();
-			
-			int nowAppCount = 0;
-			for (int i = 0; i < apps.size(); i++) {
-				ColoplApp app = apps.get(i);
-
-				String appName = app.getName();
-				String appIconUrl = app.getIconUrl();
-				String appTargetUrl = app.getUrl();
-
-				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
-				if (button == null) {
-					button = new FooterButtonContainer(StartActivity.this, appName, appIconUrl, appTargetUrl);
-					FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width, LayoutParams.FILL_PARENT);
-					button.setLayoutParams(lp);
-					button.setVisibility(View.VISIBLE);
-					button.setOnClickListener(StartActivity.this);
-					layout.addView(button);
-				}else {
-					button = (FooterButtonContainer) layout.getChildAt(i);
-					button.updateButton(appName, appIconUrl, appTargetUrl);
-					ViewGroup.LayoutParams params = button.getLayoutParams();
-					params.height = LayoutParams.FILL_PARENT;
-					params.width = width;
-					button.setLayoutParams(params);
-					button.setVisibility(View.VISIBLE);
-				}
-
-				if (button != null && isSameHost(appTargetUrl, nowUrl)) {
-					button.setActiveAppIndicatorEnabled(true);
-					nowAppCount = i;
-				} else {
-					button.setActiveAppIndicatorEnabled(false);
-				}
-			}
-
-			// Hide remaining app buttons
-			for (int i = apps.size(); i < layout.getChildCount(); ++i) {
-				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
-				if (button != null) {
-					ViewGroup.LayoutParams params = button.getLayoutParams();
-					params.height = 0;
-					params.width = 0;
-					button.setLayoutParams(params);
-					button.setVisibility(View.GONE);
-				}
-			}
-			
-			// Scroll To the icon of game playing now
-			if( nowAppCount != 0 ){
-				AppPicker appPicker = (AppPicker) findViewById(R.id.app_picker);
-				appPicker.setScroll(nowAppCount, apps.size());
-			}
+			appPicker.populateApps(this, root, this, apps, webView.getUrl());
 		}
 	
-	}
-
-	private boolean isSameHost(String appUrlStr, String nowUrlStr) {
-		if( appUrlStr == null || nowUrlStr == null ){
-			return false;
-		}
-		
-		Uri appUrl = Uri.parse(appUrlStr);
-		if (appUrl.getHost() == null) {
-			return false;
-		}
-		
-		Uri nowUrl = Uri.parse(nowUrlStr);		
-		if (nowUrl.getHost() == null) {
-			return false;
-		}
-		
-		return appUrl.getHost().equals(nowUrl.getHost());
 	}
 
 	private void showLocationRetryDialog() {
