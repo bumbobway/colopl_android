@@ -1,8 +1,5 @@
 package jp.colopl;
 
-import java.util.Timer;
-import java.util.TimerTask;
-
 import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.ResultInfo;
@@ -38,23 +35,25 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.splash);
 		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog("");
-		
+				
 		//set splash loading animation
 		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
-		splashImageView.setBackgroundResource(R.anim.splash_anim);
-		splashAnimation = (AnimationDrawable) splashImageView.getBackground();
-		//onCreate内でアニメーションをスタートさせる場合、handler postしないとアニメーションが動かない機種があるため
+
+		if (isAUDevice()) {
+			splashImageView.setBackgroundResource(R.anim.splash_anim_au);
+			splashAnimation = (AnimationDrawable) splashImageView.getBackground();
+		} else {
+			splashImageView.setBackgroundResource(R.anim.splash_anim);
+			splashAnimation = (AnimationDrawable) splashImageView.getBackground();
+		}
+		
 		splashImageView.post(new Runnable() {
 			@Override
 			public void run() {
 				splashAnimation.start();
 			}
 		});
-		
-		if (isAUDevice()) {
-			ImageView img = (ImageView) findViewById(R.id.splash_image);
-			img.setImageResource(R.drawable.start_au);
-		}
+				
 		if (Config.debuggable) {
 			getConfig().getSession().signOut();
 			LayoutInflater factory = LayoutInflater.from(this);
@@ -277,5 +276,4 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		return carrier.equals("KDDI");
 	}
 	
-
 }
