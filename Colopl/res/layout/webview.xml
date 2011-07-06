@@ -117,7 +117,7 @@
  								style="@style/progressMessage"/>
 		</jp.colopl.view.LoadingPanel>
 	</FrameLayout>	
-	<FrameLayout android:id="@+id/app_picker_root" 
+	<jp.colopl.view.AppPicker android:id="@+id/app_picker" 
     	android:layout_height="72dip" 
     	android:layout_width="fill_parent" 
     	android:orientation="horizontal" 
@@ -128,7 +128,7 @@
 				android:layout_width="fill_parent"
 				android:layout_height="fill_parent" 
 				android:fillViewport="true" android:fadingEdge="none">
-				<LinearLayout android:id="@+id/app_picker"
+				<LinearLayout android:id="@+id/app_picker_container"
 					android:layout_height="fill_parent"
 					android:layout_width="fill_parent" 
 					android:orientation="horizontal"/>
@@ -149,7 +149,7 @@
 				android:scaleType="center"
 				android:src="@drawable/forward_app"
 				/>
-	</FrameLayout>
+	</jp.colopl.view.AppPicker>
 	<LinearLayout android:id="@+id/toolbar"
 		android:layout_height="48dip"
 		android:layout_width="fill_parent" 

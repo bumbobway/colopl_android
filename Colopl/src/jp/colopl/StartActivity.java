@@ -31,6 +31,7 @@ import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.StringUtil;
+import jp.colopl.view.AppPicker;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
@@ -1340,7 +1341,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
-		ViewGroup layout = (ViewGroup) findViewById(R.id.app_picker_root);
+		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
 		if (layout != null)
 			visible = layout.getVisibility() != View.GONE;
 		return visible;
@@ -1408,8 +1409,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void showAppPicker(boolean show) {
-
-		ViewGroup layout = (ViewGroup) findViewById(R.id.app_picker_root);
+		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
 		if (layout != null)
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
@@ -1423,7 +1423,7 @@ public class StartActivity extends ColoplActivity implements
 			int displayWidth = root.getWidth()
 					- scroll.getPaddingLeft()
 					- scroll.getPaddingRight();
-			LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
+			LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_container);
 			int width = displayWidth / ObservableHorizontalScrollView.MAX_SHOW;
 			String nowUrl = webView.getUrl();
 			
@@ -1475,10 +1475,8 @@ public class StartActivity extends ColoplActivity implements
 			
 			// Scroll To the icon of game playing now
 			if( nowAppCount != 0 ){
-				ObservableHorizontalScrollView hScroll = (ObservableHorizontalScrollView) findViewById(R.id.app_picker_hscroll);
-				FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(nowAppCount);
-//				hScroll.scrollTo( button != null ? button.getLeft() : 0 , 0 );
-				hScroll.setScroll(nowAppCount, apps.size());
+				AppPicker appPicker = (AppPicker) findViewById(R.id.app_picker);
+				appPicker.setScroll(nowAppCount, apps.size());
 			}
 		}
 	
