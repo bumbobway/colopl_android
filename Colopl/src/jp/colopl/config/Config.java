@@ -51,6 +51,7 @@ public class Config {
 		}
 	});
 	
+	private static final String SETTING_KEY_HAS_SETTINGS = "hasSettings";
 	private static final int SETTING_TYPE_INT = 0;
 	private static final int SETTING_TYPE_STRING = 1;
 	// settings 直下の設定項目
@@ -290,6 +291,11 @@ public class Config {
 		return (Config.debuggable && url.startsWith("https")) ? "http"+url.substring(5) : url;
 	}
 	
+	public boolean hasSettings() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getBoolean(SETTING_KEY_HAS_SETTINGS, false);
+	}
+	
 	/**
 	 * 引数の設定情報をフィールドにセット
 	 * 
@@ -304,7 +310,10 @@ public class Config {
 			setSettings(prefs, settings, appSettingList);
 			setSettings(prefs, settings.getJSONObject("checkinSetting"), checkinSettingList);
 			setSettings(prefs, settings.getJSONObject("urlSetting"), urlSettingList);
-
+			
+			// json settings を SharedPreference に格納する処理はここよりも上に書くこと
+			prefs.edit().putBoolean(SETTING_KEY_HAS_SETTINGS, true).commit(); // 設定がすべて格納されたことを示すフラグ
+			
 		} catch (Exception e) {
 			return false;
 		}
@@ -320,12 +329,12 @@ public class Config {
 				String keyInJson = (String) entry.getValue()[1];
 				if( type == SETTING_TYPE_INT ){
 					int valueInt = Integer.valueOf(settings.getString(keyInJson));
-					Log.d(TAG, keyInPref + ": " + valueInt);
+//					Log.d(TAG, keyInPref + ": " + valueInt);
 					prefs.edit().putInt(keyInPref, valueInt).commit();
 				}
 				else if( type == SETTING_TYPE_STRING ){
 					String valueStr = settings.getString(keyInJson);
-					Log.d(TAG, keyInPref + ": " + valueStr);
+//					Log.d(TAG, keyInPref + ": " + valueStr);
 					prefs.edit().putString(keyInPref, valueStr).commit();
 				}
 			}
