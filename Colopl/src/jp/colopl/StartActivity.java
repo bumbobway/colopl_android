@@ -73,7 +73,6 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
@@ -115,7 +114,6 @@ public class StartActivity extends ColoplActivity implements
 	private ImageView dogProgressImageView;
 	private TextView dogProgressMessage;
 	private AnimationDrawable dogProgressAnimation;
-	private Boolean isProgressDialog = false;
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
@@ -402,7 +400,7 @@ public class StartActivity extends ColoplActivity implements
 			}
 			switchState(AppState.LOADING);
 			
-			startDogProgress();
+			loadingPanel.showLoadingPanel(R.string.loading);
 		}
 
 		@Override
@@ -472,7 +470,7 @@ public class StartActivity extends ColoplActivity implements
 		@Override
 		public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
 			super.doUpdateVisitedHistory(view, url, isReload);
-			stopDogProgress();//ページをレンダリングし始めたら宇宙犬のプログレスをストップ
+			loadingPanel.dismissLoadingPanel();//ページをレンダリングし始めたら宇宙犬のプログレスをストップ
 		}
 		
 		@Override
@@ -487,7 +485,7 @@ public class StartActivity extends ColoplActivity implements
 			view.loadUrl("javascript:android.setTitle(document.title)");
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
-			stopDogProgress();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
+			loadingPanel.dismissLoadingPanel();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
 		}
 
 		@Override
@@ -577,23 +575,6 @@ public class StartActivity extends ColoplActivity implements
 	private String getFelicaInviteUrl(String url){
 		String inviteUrl = StringUtil.getQueryParamter(url, "url");
 		return inviteUrl;		
-	}
-		
-	private void startDogProgress() {
-		//if (isProgressDialog) return;
-		dogProgressMessage.setText(getString(R.string.loading));
-		loadingPanel.setVisibility(View.VISIBLE);
-		dogProgressImageView.setVisibility(View.VISIBLE); 
-		dogProgressMessage.setVisibility(View.VISIBLE);
-		loadingPanel.setAnimation(fadeinAnimation);//set animation
-		dogProgressAnimation.start();
-	}
-	
-	private void stopDogProgress() {
-		loadingPanel.setAnimation(fadeoutAnimation);//set animation
-		dogProgressAnimation.stop();
-		loadingPanel.setVisibility(View.GONE);
-		if(isProgressDialog) isProgressDialog = false;
 	}
 	
 	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
@@ -690,14 +671,8 @@ public class StartActivity extends ColoplActivity implements
 		menuButton = (ImageButton) findViewById(R.id.button_menu);
 		menuButton.setOnClickListener(this);
 
-		//spacedog progress
+		//宇宙犬の読込中パネル
 		loadingPanel = (LoadingPanel) findViewById(R.id.loadingPanel);
-		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
-		dogProgressMessage = (TextView) findViewById(R.id.progressMessage);
-		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
-		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
-		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
-		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
 		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
@@ -753,7 +728,7 @@ public class StartActivity extends ColoplActivity implements
 		//IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		//registerReceiver(receiver, filter);
 	}
-
+	
 	@Override
 	protected void onResume() {
 		super.onResume();
@@ -1102,7 +1077,7 @@ public class StartActivity extends ColoplActivity implements
 	private synchronized void sendLocations(boolean isAutoRegistered) {
 		// 位置情報のアップデート中止
 		stopLocationMeasurement();
-		showLoadingPanel(isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction, true);
+		showBlockingLoadingPanel(isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction, true);
 		ArrayList<Location> loc = new ArrayList<Location>();
 		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
 		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
@@ -1127,7 +1102,7 @@ public class StartActivity extends ColoplActivity implements
 				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 				postData.add(new BasicNameValuePair("location", locations));
 				final String response = HTTP.post(checkinUrl, postData, cookies);
-				dismissLoadingPanel();
+				dismissBlockingLoadingPanel();
 				// ネットワークトラブル等
 				if (response == null) {
 					// UIスレッドで実行
@@ -1236,7 +1211,7 @@ public class StartActivity extends ColoplActivity implements
 			return;
 		}
 		
-		showLoadingPanel(R.string.upload_profile_image, false);
+		showBlockingLoadingPanel(R.string.upload_profile_image, false);
 		
 		File croppedImage = ImageUtil.getTempFile(this.getApplicationContext());
 		
@@ -1257,7 +1232,7 @@ public class StartActivity extends ColoplActivity implements
 			if (out != null) try { out.close(); } catch (IOException e) {}
 		}
 		if (out == null) {
-			dismissLoadingPanel();
+			dismissBlockingLoadingPanel();
 			DialogUtil.showImageReadErrorDialog(this);
 			return;
 		}
@@ -1273,7 +1248,7 @@ public class StartActivity extends ColoplActivity implements
 
 	@Override
 	public void photoUploadFailure() {
-		dismissLoadingPanel();
+		dismissBlockingLoadingPanel();
 		DialogUtil.showImageUploadErrorDialog(this);
 	}
 
@@ -1284,7 +1259,7 @@ public class StartActivity extends ColoplActivity implements
 	
 	@Override
 	public void photoCropFailure(Exception e) {
-		dismissLoadingPanel();
+		dismissBlockingLoadingPanel();
 		if (e instanceof ImageReadException) {
 			DialogUtil.showImageReadErrorDialog(this);
 		} else {
@@ -1294,7 +1269,7 @@ public class StartActivity extends ColoplActivity implements
 
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			showLoadingPanel(R.string.upload_profile_image, false);
+			showBlockingLoadingPanel(R.string.upload_profile_image, false);
 			startPhotoCropAsyncTask();
 		}
 	}
@@ -1550,23 +1525,22 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
-	//中身なしのdialogを表示させ、読込中のメッセージを変更する。（位置情報送信中は、ユーザーにボタン操作させたくないため）
-   	private void showLoadingPanel(int  messageId, boolean cancelable) {
+	/*
+	 * ユーザーに操作させないように、中身なしのdialogを表示させ、読込中のメッセージを変更する。
+	 * （例:位置情報送信中は、ユーザーにボタン操作させたくないため）
+	 */
+   	private void showBlockingLoadingPanel(int  messageId, boolean cancelable) {
 	    dialog = new Dialog(this, R.style.Dialog);
 	    dialog.setCancelable(cancelable);
-	    dogProgressMessage.setText(getString(messageId));
-	    isProgressDialog = true;
-	    loadingPanel.setVisibility(View.VISIBLE);
-	    loadingPanel.setAnimation(fadeinAnimation);//set animation
-		dogProgressAnimation.start();
+	    loadingPanel.showLoadingPanel(messageId);
 		dialog.show();
 	}
 
-   	private void dismissLoadingPanel() {
+   	private void dismissBlockingLoadingPanel() {
    		handler.post(new Runnable() {
 			@Override
 			public void run() {
-				loadingPanel.setVisibility(View.GONE);
+				loadingPanel.dismissLoadingPanel();//リロードしないときもあるため、LoadingPanelも消す
 				if (dialog != null && dialog.isShowing()) {
 					dialog.dismiss();
 				}
