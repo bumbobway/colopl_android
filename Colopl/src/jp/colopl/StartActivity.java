@@ -691,7 +691,7 @@ public class StartActivity extends ColoplActivity implements
 		menuButton.setOnClickListener(this);
 
 		//spacedog progress
-		loadingPanel = (LoadingPanel) findViewById(R.id.progressView);
+		loadingPanel = (LoadingPanel) findViewById(R.id.loadingPanel);
 		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
 		dogProgressMessage = (TextView) findViewById(R.id.progressMessage);
 		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
