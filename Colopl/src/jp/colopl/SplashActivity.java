@@ -9,7 +9,10 @@ import jp.colopl.util.HTTP;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.github.droidfu.concurrent.BetterAsyncTask;
+
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.os.Build;
 import android.os.Bundle;
@@ -38,6 +41,9 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			ImageView img = (ImageView) findViewById(R.id.start_image);
 			img.setImageResource(R.drawable.start_au);
 		}
+
+		isFirstLaunch = getApplicationContext().isFirstLaunch();
+
 		if (Config.debuggable) {
 			getConfig().getSession().signOut();
 			LayoutInflater factory = LayoutInflater.from(this);
@@ -61,6 +67,29 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 								}
 							}).show();
 		} else {
+			if( !isFirstLaunch ){
+				new Thread(new Runnable(){
+
+					@Override
+					public void run() {
+						JSONObject settings = null;
+						int times = 3;
+						for (int i = 0; i < times; i++) {
+							settings = getSettings();
+							if (settings != null && getConfig().set(settings)) {
+								Log.d("-----", "getSettings finish!!");
+								break;
+							} else if (i == times - 1) {
+							}
+							try {
+								Thread.sleep(500);
+							} catch (Exception e) {
+							}
+						}
+					}
+					
+				}).start();
+			}
 			new Thread(this).start();
 		}
 	}
@@ -89,27 +118,27 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			}
 		}
 
-		isFirstLaunch = getApplicationContext().isFirstLaunch();
-
-		// サーバーから設定情報の取得
-		JSONObject settings = null;
-		times = 3;
-		for (int i = 0; i < times; i++) {
-			settings = getSettings();
-			if (settings != null && getConfig().set(settings)) {
-				break;
-			} else if (i == times - 1) {
-				dismissProgressDialog();
-				finishAfterAlert(getString(R.string.server_connection_error),
-						getString(R.string.server_connection_error_occurred));
-				return;
-			}
-			try {
-				Thread.sleep(500);
-			} catch (Exception e) {
+		if( isFirstLaunch ){
+			// サーバーから設定情報の取得
+			JSONObject settings = null;
+			times = 3;
+			for (int i = 0; i < times; i++) {
+				settings = getSettings();
+				if (settings != null && getConfig().set(settings)) {
+					break;
+				} else if (i == times - 1) {
+					dismissProgressDialog();
+					finishAfterAlert(getString(R.string.server_connection_error),
+							getString(R.string.server_connection_error_occurred));
+					return;
+				}
+				try {
+					Thread.sleep(500);
+				} catch (Exception e) {
+				}
 			}
 		}
-
+		
 		// 古いクッキーを削除
 		setCookie(getConfig().getCookieDomain(), "androidRequestToken", "");
 
@@ -140,6 +169,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		
 		checkDoCoMoAPIIsAvailable();
 		setResult(RESULT_OK);
+		Log.d("-----", "Activity finish!!");
 		finish();
 
 	}
@@ -265,6 +295,5 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		String carrier = Build.BRAND;
 		return carrier.equalsIgnoreCase("KDDI");
 	}
-	
 
 }
