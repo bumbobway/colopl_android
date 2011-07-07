@@ -11,6 +11,7 @@ import org.json.JSONObject;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.graphics.drawable.AnimationDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -26,18 +27,27 @@ import android.widget.ImageView;
 public class SplashActivity extends ColoplActivity implements Runnable {
 
 	private boolean isFirstLaunch = true;
+	private AnimationDrawable splashAnimation;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
-		setContentView(R.layout.start);
+		setContentView(R.layout.splash);
 		getApplicationContext().setUrlOfShowSPModeDialog("");
-
-		if (isAUDevice()) {
-			ImageView img = (ImageView) findViewById(R.id.start_image);
-			img.setImageResource(R.drawable.start_au);
-		}
+				
+		//set splash loading animation
+		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
+		splashAnimation = (AnimationDrawable) getResources().getDrawable( isAUDevice() ? R.anim.splash_anim_au : R.anim.splash_anim );
+		splashImageView.setBackgroundDrawable(splashAnimation);
+		//onCreateではhandler postしないとアニメーションがスタートしないため
+		splashImageView.post(new Runnable() {
+			@Override
+			public void run() {
+				splashAnimation.start();
+			}
+		});
+				
 		if (Config.debuggable) {
 			getConfig().getSession().signOut();
 			LayoutInflater factory = LayoutInflater.from(this);
@@ -64,7 +74,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			new Thread(this).start();
 		}
 	}
-
+	
 	@Override
 	protected void onStart(){
 		super.onStart();
@@ -266,5 +276,4 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		return carrier.equalsIgnoreCase("KDDI");
 	}
 	
-
 }

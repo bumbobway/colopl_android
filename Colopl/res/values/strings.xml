@@ -144,4 +144,5 @@
 	<string name="photo_title">タイトル</string>
 	<string name="photo_comment">コメント</string>
 	<string name="upload_profile_image">写真を投稿中...</string>
+
 </resources>
