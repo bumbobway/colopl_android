@@ -38,8 +38,8 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 				
 		//set splash loading animation
 		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
-		splashImageView.setBackgroundResource( isAUDevice() ? R.anim.splash_anim_au : R.anim.splash_anim );
-		splashAnimation = (AnimationDrawable) splashImageView.getBackground();
+		splashAnimation = (AnimationDrawable) getResources().getDrawable( isAUDevice() ? R.anim.splash_anim_au : R.anim.splash_anim );
+		splashImageView.setBackgroundDrawable(splashAnimation);
 		//onCreateではhandler postしないとアニメーションがスタートしないため
 		splashImageView.post(new Runnable() {
 			@Override
