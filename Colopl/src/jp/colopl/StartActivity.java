@@ -235,8 +235,10 @@ public class StartActivity extends ColoplActivity implements
 		
 		@SuppressWarnings("unused")
 		public void reloadErrorPage() {
-			String url = (String)webView.getTag();
-			webView.loadUrl(url);
+			if (((ColoplApplication)getApplication()).networkIsConnected()) {
+				String url = (String)webView.getTag();
+				webView.loadUrl(url);
+			}
 		}
 		
 		@SuppressWarnings("unused")
@@ -520,7 +522,6 @@ public class StartActivity extends ColoplActivity implements
 				if (br != null) {
 					try { br.close(); } catch (IOException e) {}
 				}
-				as.close();
 			}
 			return sb.toString();
 		}
