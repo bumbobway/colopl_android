@@ -23,6 +23,7 @@ public class AppPicker extends FrameLayout implements HorizontalScrollViewListen
 	private ImageView backArrow;
 	private ImageView forwardArrow;
 	private ObservableHorizontalScrollView scrollView;
+	private int appCount = 0;
 	
 	public AppPicker(Context context, AttributeSet attrs) {
 		super(context, attrs);
@@ -40,7 +41,10 @@ public class AppPicker extends FrameLayout implements HorizontalScrollViewListen
         	backArrow.setVisibility( scrollView.isLeftEnd() ? View.INVISIBLE : View.VISIBLE );
         }
         if( forwardArrow != null ){
-        	forwardArrow.setVisibility( scrollView.isRightEnd(x - getPaddingRight()) ? View.INVISIBLE : View.VISIBLE );
+        	forwardArrow.setVisibility( (scrollView.isRightEnd(x - getPaddingRight())
+        									|| appCount <= ObservableHorizontalScrollView.MAX_SHOW)
+        										? View.INVISIBLE
+        										: View.VISIBLE );
         }
 	}
 
@@ -117,6 +121,10 @@ public class AppPicker extends FrameLayout implements HorizontalScrollViewListen
 		if( nowAppCount != 0 ){
 			scrollView.setScroll(nowAppCount, apps.size());
 		}
+		
+		appCount = apps.size();
+		setArrowView(scrollView.getScrollX());
+
 	}
 
 }
