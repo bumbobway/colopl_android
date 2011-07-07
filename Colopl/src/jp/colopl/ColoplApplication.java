@@ -220,7 +220,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	}
 	
 	public boolean isFirstLaunch() {
-		return getConfig().getBaseUrl().equals("");
+		return ! getConfig().hasSettings();
 	}
 
 	// 使用中のキャリアが DoCoMo かどうか
