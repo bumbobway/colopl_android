@@ -494,10 +494,12 @@ public class StartActivity extends ColoplActivity implements
 		public void onReceivedError(WebView view, int errorCode,
 				String description, String failingUrl) {
 			super.onReceivedError(view, errorCode, description, failingUrl);
-			if (errorCode == -6 || errorCode == -8) {
+			if (errorCode == -2 || errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
 				view.setTag(failingUrl);
 				view.loadDataWithBaseURL(null, getErrorPageHtml(), "text/html", "utf-8", failingUrl);
+			} else {
+				Log.e(TAG, "ErrorCode:" + errorCode + " Description:" + description + " URL:" + failingUrl);
 			}
 		}
 		
