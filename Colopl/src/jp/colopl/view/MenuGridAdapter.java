@@ -35,14 +35,14 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
     private LayoutInflater inflater;  
     private int layoutId;
     
-    private Map<Integer,Bitmap> cache = new HashMap<Integer,Bitmap>();
     private List<String> urlList = new LinkedList<String>();
     
     //MenuItemのImaegViewの縦横の長さ
 	private final int MENU_ICON_WIDTH = 100;
 	private final int MENU_ICON_HEIGHT = 80;
 	
-    //各小アプリのメニュータイトルの文字列Listが格納されるMap
+    //各小アプリのメニューイメージ、メニュータイトル、文字列Listが格納されるMap
+	private Map<Integer,Bitmap> cache = new HashMap<Integer,Bitmap>();
     private Map<Integer, List<String>> cacheMenuItemTitleMap = new HashMap<Integer, List<String>>();
     private Map<Integer, List<String>> cacheMenuItemTargetUrlMap = new HashMap<Integer, List<String>>();
     
@@ -277,7 +277,7 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
 	private Bitmap createMenuIconBitmap(int menuIconNum) {
 		
 		int bitmapHeight = menuImageBitmap.getHeight();
-		int y = (menuIconNum)*MENU_ICON_HEIGHT + (menuIconNum)*50;
+		int y = (menuIconNum)*MENU_ICON_HEIGHT;
 		
 		Bitmap menuIconBitmap = null;
 		//小アプリによって、メニューアイコンの数が異なるため
