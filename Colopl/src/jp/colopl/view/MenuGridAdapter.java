@@ -25,11 +25,12 @@ import android.preference.PreferenceManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.AnimationUtils;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
+public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
 		
     private LayoutInflater inflater;  
     private int layoutId;
@@ -37,15 +38,29 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
     private Map<Integer,Bitmap> cache = new HashMap<Integer,Bitmap>();
     private List<String> urlList = new LinkedList<String>();
     
-    //MenuIconの縦横の長さ
+    //MenuItemのImaegViewの縦横の長さ
 	private final int MENU_ICON_WIDTH = 100;
 	private final int MENU_ICON_HEIGHT = 80;
 	
-	//各小アプリのメニューアイコンタイトルが入った配列		
-    public class ViewHolder {  
-        TextView textView;  
-        ImageView imageView;
-    }   
+    //各小アプリのメニュータイトルの文字列Listが格納されるMap
+    private Map<Integer, List<String>> cacheMenuItemTitleMap = new HashMap<Integer, List<String>>();
+    private Map<Integer, List<String>> cacheMenuItemTargetUrlMap = new HashMap<Integer, List<String>>();
+    
+    public void putMenuItemTitleToMap(int key, List<String> value) {
+    	cacheMenuItemTitleMap.put(key, value);
+    }
+    
+    public Map<Integer, List<String>> getCacheMenuItemTitleMap() {
+    	return this.cacheMenuItemTitleMap;
+    }
+    
+    public void putMenuItemTargetUrlToMap(int key, List<String> value) {
+    	cacheMenuItemTargetUrlMap.put(key, value);
+    }
+    
+    public Map<Integer, List<String>> getCacheMenuItemTargetUrlMap() {
+    	return this.cacheMenuItemTargetUrlMap;
+    }
     
     public MenuGridAdapter(Context context, int layoutId) {
     	super(context, layoutId);
@@ -53,6 +68,9 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
     	this.layoutId = layoutId;
     }
     
+    /*
+     * メニューアイコンをリストに追加する（handler postしないと落ちる）
+     */
     public void addMenuItem(String title, String targetUrl, View view) {
     	view.post(new RunnableAddMenuIcon(title, targetUrl) );
     }
@@ -68,10 +86,13 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 
 		@Override
 		public void run() {
-			add(new MenuIcon(title, targetUrl));
+			add(new MenuItem(title, targetUrl));
 		}
 	}
 	
+	/*
+	 * 小アプリが変更されたときにメニューアイコンをすべて削除する。
+	 */
     public void clearMenuItems(View view) {
     	view.post(new Runnable(){
 			@Override
@@ -224,33 +245,31 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 	private String getExternalStoragePathFromApplicationid(int applicationId) {
 		return Environment.getExternalStorageDirectory().toString() + "/" + getContext().getPackageName() + "/files/menu/" + applicationId + "/";
 	}
-		
+	    
     @Override  
     public View getView(int position, View convertView, ViewGroup parent) {  
-        ViewHolder holder;  
-
+        MenuItemContainer menuIconContainer;
         if (convertView == null) {  
             convertView = inflater.inflate(layoutId, parent, false);  
-            holder = new ViewHolder();  
-            holder.textView = (TextView) convertView.findViewById(R.id.textview);  
-            holder.imageView = (ImageView) convertView.findViewById(R.id.imageview);
-            convertView.setTag(holder);  
+            menuIconContainer = new MenuItemContainer();  
+            menuIconContainer.setImageView((ImageView) convertView.findViewById(R.id.imageview));
+            menuIconContainer.setTextView((TextView) convertView.findViewById(R.id.textview));
+            convertView.setTag(menuIconContainer);  
         } else {  
-            holder = (ViewHolder) convertView.getTag();  
+        	menuIconContainer = (MenuItemContainer) convertView.getTag();  
         }
-        holder.textView.setText(getItem(position).getTitle());
-        holder.imageView.setImageBitmap(createMenuIconBitmap(position));
+        menuIconContainer.getTextView().setText(getItem(position).getTitle());
+        menuIconContainer.getImageView().setImageBitmap(createMenuIconBitmap(position));
         return convertView;
     }
 	
-    //各小アプリのメニュータイトルが格納されるMap
-//    private Map<Integer, String> cacheMenuTitleArray = new HashMap<Integer, String>();
-//    
-//    private String getMenuIconTitle() {
-//    	String title;
-//    	
-//    	return title;
-//    }
+	/*
+	 * MenuIconがタッチされたとき、拡大する
+	 */
+	public void scaleupTouchedIcon(int position, View view) {
+		MenuItemContainer mi = (MenuItemContainer) view.getTag();
+		mi.getImageView().startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.menuicon_scaleup_anim));
+	}
     
 	/*
 	 * 各小アプリのメニュー画像（大きな1枚絵）から各アイコンを切り出し、Bitmapで返す
@@ -284,4 +303,5 @@ public class MenuGridAdapter extends ArrayAdapter<MenuIcon> {
 		}
 		menuImageBitmap = cache.get(applicationid);
 	}
+	
 }

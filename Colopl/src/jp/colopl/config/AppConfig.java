@@ -2,6 +2,7 @@ package jp.colopl.config;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import jp.colopl.ColoplApp;
 import jp.colopl.util.HTTP;
@@ -14,7 +15,6 @@ import org.json.JSONObject;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
-import android.util.Log;
 import android.view.View;
 
 public class AppConfig {
@@ -88,28 +88,42 @@ public class AppConfig {
 	public void getMenuItemDataFromJson(MenuGridAdapter menuGridAdapter, View view, int applicationId) {
 		//Adapter内のリストアイテムをすべて削除
 		menuGridAdapter.clearMenuItems(view);
+				
+		Map<Integer, List<String>> titleMap = menuGridAdapter.getCacheMenuItemTitleMap();
+		Map<Integer, List<String>> urlMap = menuGridAdapter.getCacheMenuItemTargetUrlMap();
 		
+		//MapにメニューアイテムのタイトルとUrlが保存されている場合はそれを返す
+		if (titleMap.get(applicationId) != null && urlMap.get(applicationId) != null) {
+			List<String> titleList = titleMap.get(applicationId);
+			List<String> urlList = urlMap.get(applicationId);
+			
+			//Adapterに新しいメニューアイテムを追加
+			for (int i = 0; i < titleList.size(); i++) {
+				menuGridAdapter.addMenuItem(titleList.get(i), urlList.get(i), view);
+			}
+			return;
+		}
+		//Mapにメニューアイテム格納されていない場合はJsonから解析
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		Log.e("shohohoho", Integer.toString(applicationId));
-		//menuIconListをjsonから取得
 		String data = prefs.getString("menuIconList", null);
 		
-		if (data == null) {
-			for (int i = 0; i < 9; i++) {
-				menuGridAdapter.addMenuItem(applicationId+"マイパスポート"+i, "http://colopl.jp/", view);
-			}
-		}
-
 		try {
 			JSONArray jsonArray = new JSONArray(data);
+			List<String> menuItemTitleList = new ArrayList<String>();
+			List<String> menuItemUrlList = new ArrayList<String>();
 			try {
 				for (int i = 0; i < jsonArray.length(); i++) {
+					if (applicationId == 0 && i == 8) break; 
 					JSONObject jsonObject = jsonArray.getJSONObject(i);
 					String title = jsonObject.getString(JSON_MENUICON_TITLE);
 					String targetUrl = jsonObject.getString(JSON_MENUICON_TARGETURL);
+					menuItemTitleList.add(title);
+					menuItemUrlList.add(targetUrl);
 					menuGridAdapter.addMenuItem(applicationId+title, targetUrl, view);
 //					Log.e(i+"jsonArray解析ーーーーーー", title + "  " + targetUrl);
 				}
+				menuGridAdapter.putMenuItemTitleToMap(applicationId, menuItemTitleList);
+				menuGridAdapter.putMenuItemTargetUrlToMap(applicationId, menuItemUrlList);
 			} catch (JSONException e) { 
 	        	e.printStackTrace();
 			}

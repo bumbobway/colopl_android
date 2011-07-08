@@ -27,7 +27,6 @@ import jp.colopl.view.ImageButton;
 import jp.colopl.view.LoadingPanel;
 import jp.colopl.view.MenuGridAdapter;
 import jp.colopl.view.MenuGridView;
-import jp.colopl.view.MenuIcon;
 import jp.colopl.view.ObservableHorizontalScrollView;
 
 import org.apache.http.NameValuePair;
@@ -43,7 +42,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.graphics.Bitmap;
@@ -54,7 +52,6 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -247,7 +244,6 @@ public class StartActivity extends ColoplActivity implements View.OnClickListene
 				getAppConfig().getMenuItemDataFromJson(menuGridAdapter, menuGridView, applicationIdOfCurrentPage);
 				menuGridAdapter.getMenuImage(applicationIdOfCurrentPage);
 				menuGridAdapter.changeMenuImageBitmap(applicationIdOfCurrentPage);
-				Log.e("menuGridAdapter", Integer.toString(applicationIdOfCurrentPage));
 			}
 		}
 		
@@ -621,7 +617,6 @@ public class StartActivity extends ColoplActivity implements View.OnClickListene
 		webViewMask = (View) findViewById(R.id.webview_mask);
 		webViewRoot = (FrameLayout) findViewById(R.id.webviewRoot);
 		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view);
-//		menuGridAdapter = new MenuGridAdapter(this, R.layout.item, getMenuIconDataFromJson());
 		menuGridAdapter = new MenuGridAdapter(this, R.layout.item);
 		menuGridView.setAdapter(menuGridAdapter);  
 		menuGridView.setOnItemClickListener(this);
@@ -685,6 +680,7 @@ public class StartActivity extends ColoplActivity implements View.OnClickListene
 	 */
 	@Override
 	public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+		menuGridAdapter.scaleupTouchedIcon(position, view);
 		loadWithSlideAnimation(menuGridAdapter.getItem(position).getTargetUrl());
 	}
 	
