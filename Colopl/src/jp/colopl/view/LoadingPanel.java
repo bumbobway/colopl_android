@@ -64,7 +64,7 @@ public class LoadingPanel extends LinearLayout {
 		dogProgressMessage.setText(getContext().getString(messageId));
 		setVisibility(View.VISIBLE);
 		setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.fadein));
-		//onCreate直後など、postしないとアニメーションが動いてくれないため
+		//onCreate直後、postしないとアニメーションが動いてくれないため
 		this.post( new Runnable() {
 			@Override
 			public void run() {

@@ -59,7 +59,6 @@ import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Picture;
-import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
@@ -74,7 +73,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -82,7 +80,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -108,12 +105,8 @@ public class StartActivity extends ColoplActivity implements
 	private ImageButton checkinButton;
 	private TextView titleView;
 	
-	//読込中のプログレスビュー用
-	private Animation fadeoutAnimation, fadeinAnimation;
+	//宇宙犬の読込中パネル用
 	private LoadingPanel loadingPanel;
-	private ImageView dogProgressImageView;
-	private TextView dogProgressMessage;
-	private AnimationDrawable dogProgressAnimation;
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
