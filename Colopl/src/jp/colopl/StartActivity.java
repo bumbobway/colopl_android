@@ -159,8 +159,7 @@ public class StartActivity extends ColoplActivity implements
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
 
-	@SuppressWarnings("unused")
-	private BroadcastReceiver receiver = new BroadcastReceiver() {
+	private BroadcastReceiver notificationReceiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {	
 			int count = intent.getIntExtra("count", 0);
@@ -726,9 +725,11 @@ public class StartActivity extends ColoplActivity implements
 		// Felica かざすフォルダID 読み込み
 		felicaLibKazasu = new FelicaLib(this, handler);
 		felicaLibKazasu.openFelicaClient(this);
-		startService(new Intent(this, NotificationService.class));
-		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
-		registerReceiver(receiver, filter);
+		if (getConfig().acceptNotification()) {
+			startService(new Intent(this, NotificationService.class));
+			IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
+			registerReceiver(notificationReceiver, filter);
+		}
 	}
 
 	@Override
@@ -792,7 +793,9 @@ public class StartActivity extends ColoplActivity implements
 		stopService(new Intent(this, NotificationService.class));
 		webView.clearCache(true);
 		handler.removeCallbacksAndMessages(null);
-		unregisterReceiver(receiver);
+		if (getConfig().acceptNotification()) {
+			unregisterReceiver(notificationReceiver);
+		}
 		stopLocationMeasurement();
 		cancelAsyncTasks();
 		webView.destroy();

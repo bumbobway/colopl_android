@@ -9,7 +9,6 @@ import java.util.Map;
 import jp.colopl.R;
 import jp.colopl.util.Crypto;
 
-import org.apache.http.client.utils.URLEncodedUtils;
 import org.json.JSONObject;
 
 import android.content.Context;
@@ -21,13 +20,14 @@ import android.util.Log;
 // 設定保持クラス
 public class Config {
 	
-	public static boolean debuggable = false;
+	public static boolean debuggable = true;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://stg.pl.colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
+	private static String PREF_NOTIFICATION_SETTING = "pref_notification";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -129,6 +129,11 @@ public class Config {
 		return getAutoRegisterSetting();
 	}
 
+	public boolean acceptNotification() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getBoolean(PREF_NOTIFICATION_SETTING, false);
+	}
+	
 	// 自動位置登録設定
 	public boolean setAutoRegisterSetting(boolean isAutoRegister) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
