@@ -2,23 +2,50 @@
 <head>
 <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
 <style type="text/css">
+p{
+	text-indent: 1em;
+}
 li{
 	line-height: 150%;
 }
-li.mail{
-	line-height: 200%;
+div.button{
+	text-shadow: gray 0px -1px 1px;
+	color: white;
+	text-align: center;
+	vertical-align: middle;
+	width: 260px;
+	height: 40px;
+	display:table-cell;
+}
+.button_box{
+	background: -webkit-gradient(linear, left top, left bottom, from(#FFC500), to(#FF6D00));
+	-webkit-border-radius: 10px;
+	width: 260px;
+	height: 40px;
+	margin-left:auto;
+	margin-right:auto;
 }
 </style>
+<script>
+var init = function(){
+	if( android.isDoCoMo() ){
+		document.getElementById("spmode").style.display = "block";
+	}
+}
+</script>
 </head>
-<body>
-Android アプリに関するお問い合わせは、下記のリンクからメールにてお願いします。コロプラ+ に登録済みのメールアドレスからお送りください。<br /><br />
-※件名は変更せずに送信してください。<br />
-<ul>
-<li class="mail"><a id="mail1" onclick="android.startMailer(0);return false;" href="#">アプリに関するお問い合わせ</a></li>
-<li class="mail"><a id="mail2" onclick="android.startMailer(1);return false;" href="#">位置登録に関するお問い合わせ</a></li>
-</ul>
-こんな場所では位置登録にずれが生じたり、位置登録
-が正常にできない場合があります。
+<body onload="init()">
+<p>Android アプリに関するお問い合わせは、下記のボタンからメールにてお願いします。コロプラ+ に登録済みのメールアドレスからお送りください。<br />
+※件名は変更せずに送信してください。</p>
+<div class="button_box"><div class="button" onclick="android.startMailer(0);return false;" >アプリに関するお問い合わせ</div></div><br />
+<div class="button_box"><div class="button" onclick="android.startMailer(1);return false;" >位置登録に関するお問い合わせ</div></div>
+
+<div id="spmode" style="display:none">
+<p>NTTドコモのAndroid端末では位置登録の際に基地局の位置情報を利用することが出来ます。</p>
+<div class="button_box"><div class="button" onclick="location.href='file:///android_asset/docomo.html'">基地局位置情報のご案内</div></div>
+</div>
+
+<p>こんな場所では位置登録にずれが生じたり、位置登録が正常にできない場合があります。</p>
 
 <ul>
 <li>移動中の車内</li>
@@ -28,13 +55,14 @@ Android アプリに関するお問い合わせは、下記のリンクからメ
 <li>電波が不安定な場所</li>
 </ul>
 
-コロプラでは「空の見える屋外で、静止している状況」での位置登録を推奨しています。位置登録が正常にできない場合には、以下をお試しください。
+<p>コロプラでは「空の見える屋外で、静止している状況」での位置登録を推奨しています。位置登録が正常にできない場合には、以下をお試しください。</p>
 
 <ul>
 <li>しばらく時間をおく</li>
 <li>別の場所に移動してみる</li>
 <li>携帯端末の電源を切り、再起動する</li>
 </ul>
+
 
 </body>
 </html>
