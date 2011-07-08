@@ -2,6 +2,8 @@ package jp.colopl;
 
 import jp.colopl.StartActivity.AppState;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -19,6 +21,7 @@ public class InquiryActivity extends ColoplActivity {
 	private boolean isDoCoMo;
 	private boolean isGPSLocationEnabled;
 	private boolean isNetworkLocationEnabled;
+	private int connectivityType;
 	
 	private String subjectList[] = {
 		"[android]アプリに関するお問い合わせ",
@@ -34,6 +37,7 @@ public class InquiryActivity extends ColoplActivity {
 		model = Build.MODEL;
 		versionCode = ((ColoplApplication)getApplication()).getVersionCode();
 		versionName = ((ColoplApplication)getApplication()).getVersionName();
+		connectivityType = getConnectivityType();
         
 		isDoCoMo = getApplicationContext().isCarrierDoCoMo();
 		isGPSLocationEnabled = getApplicationContext().isGPSLocationEnabled();
@@ -63,6 +67,12 @@ public class InquiryActivity extends ColoplActivity {
 	}
 	
 	
+	private int getConnectivityType(){
+		ConnectivityManager cm = (ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+		NetworkInfo ni = cm.getActiveNetworkInfo();
+		return ni.getType();
+	}
+
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
 		public void startMailer(int type) {
@@ -82,12 +92,8 @@ public class InquiryActivity extends ColoplActivity {
 	}
 	
 	private String getBodyText(){
-		return getText(R.string.inquiry_body_template)
-			+ "製品名: " + product + "\n"
-		 	+ "モデル名: " + model + "\n"
-		 	+ "version: " + version + "\n"
-			+ "appver: " + versionName + "(" + versionCode + ")\n"
-			+ "gps:" + (isGPSLocationEnabled ? 1 : 0) + ", nw:" + (isNetworkLocationEnabled ? 1 : 0) + "\n"; 
+		return String.format("%s 製品名: %s\nモデル名: %s\nversion: %s\nappver: %s(%d)\ngps: %d, nw: %d\ncnType: %d\n",
+				getText(R.string.inquiry_body_template), product, model, version, versionName, versionCode, (isGPSLocationEnabled ? 1 : 0), (isNetworkLocationEnabled ? 1 : 0), connectivityType);
 	}
 	
 }
