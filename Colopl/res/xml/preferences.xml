@@ -31,4 +31,14 @@
 		</PreferenceScreen>
     </PreferenceCategory>
     
+    <PreferenceCategory
+    	android:key="pref_notification_category"
+    	    	android:title="@string/pref_notification_category">
+        <CheckBoxPreference
+        	android:key="pref_notification"
+			android:title="@string/pref_notification"
+			android:summary="@string/pref_notification_summary"
+			/>
+    </PreferenceCategory>
+    
 </PreferenceScreen>
