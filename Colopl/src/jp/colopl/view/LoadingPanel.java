@@ -62,8 +62,10 @@ public class LoadingPanel extends LinearLayout {
 	}
 	
 	public void showLoadingPanel(int messageId) {
-		if(getVisibility() == View.VISIBLE) return;
-		dogProgressMessage.setText(getContext().getString(messageId));
+		if(getVisibility() == View.VISIBLE) {
+			return;
+		}
+		dogProgressMessage.setText(messageId);
 		setVisibility(View.VISIBLE);
 		setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.fadein));
 		//onCreate直後、postしないとアニメーションが動いてくれないため
@@ -76,7 +78,9 @@ public class LoadingPanel extends LinearLayout {
 	}
 	
 	public void dismissLoadingPanel() {
-		if(getVisibility() == View.GONE) return;//dissmissの状態で、dissmissを呼ぶとfadeoutのとき一瞬ちらつくため
+		if(getVisibility() == View.GONE) {
+			return;//dissmissの状態で、dissmissを呼ぶとfadeoutのとき一瞬ちらつくため
+		}
 		setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.fadeout));
 		dogProgressAnimation.stop();
 		setVisibility(View.GONE);
