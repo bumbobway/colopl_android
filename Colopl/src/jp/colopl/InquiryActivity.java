@@ -17,6 +17,8 @@ public class InquiryActivity extends ColoplActivity {
 	private int versionCode;
 	private String versionName;
 	private boolean isDoCoMo;
+	private boolean isGPSLocationEnabled;
+	private boolean isNetworkLocationEnabled;
 	
 	private String subjectList[] = {
 		"[android]アプリに関するお問い合わせ",
@@ -34,6 +36,9 @@ public class InquiryActivity extends ColoplActivity {
 		versionName = ((ColoplApplication)getApplication()).getVersionName();
         
 		isDoCoMo = getApplicationContext().isCarrierDoCoMo();
+		isGPSLocationEnabled = getApplicationContext().isGPSLocationEnabled();
+		isNetworkLocationEnabled = getApplicationContext().isNetworkLocationEnabled();
+		
 		
 		webView = new WebView(this);
 		webView.getSettings().setJavaScriptEnabled(true);
@@ -81,7 +86,8 @@ public class InquiryActivity extends ColoplActivity {
 			+ "製品名: " + product + "\n"
 		 	+ "モデル名: " + model + "\n"
 		 	+ "version: " + version + "\n"
-			+ "appver: " + versionName + "(" + versionCode + ")\n"; 
+			+ "appver: " + versionName + "(" + versionCode + ")\n"
+			+ "gps:" + (isGPSLocationEnabled ? 1 : 0) + ", nw:" + (isNetworkLocationEnabled ? 1 : 0) + "\n"; 
 	}
 	
 }
