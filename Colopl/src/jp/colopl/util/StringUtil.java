@@ -5,10 +5,20 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.List;
 
+import org.apache.http.NameValuePair;
+import org.apache.http.client.utils.URLEncodedUtils;
+import org.apache.http.message.BasicNameValuePair;
+
+import android.net.Uri;
 import android.util.Log;
 
 public class StringUtil {
+	private static final String TAG = "StringUtil";
 
 	/**
 	 * ストリームを読み込んで、文字列を返す
@@ -39,4 +49,44 @@ public class StringUtil {
         }
         return null;
     }
+
+	public static String getQueryParamter(String url, String param) {
+		List<NameValuePair> params = null;
+		try {
+			URI uri = new URI(url);
+			params = URLEncodedUtils.parse( uri, "UTF-8");
+		} catch (URISyntaxException e) {
+			Log.e(TAG, "failed to new URI object. url = " + url + ", Exception = " + e.toString());
+			return null;
+		}
+		if( params == null ){
+			return null;
+		}
+		for( NameValuePair nvp : params ){
+			String name = nvp.getName();
+			String value = nvp.getValue();
+			if( name.equals(param) ) {
+				return value;
+			}
+		}
+		return null;
+	}
+
+	public static boolean isSameHost(String appUrlStr, String nowUrlStr) {
+		if( appUrlStr == null || nowUrlStr == null ){
+			return false;
+		}
+		
+		Uri appUrl = Uri.parse(appUrlStr);
+		if (appUrl.getHost() == null) {
+			return false;
+		}
+		
+		Uri nowUrl = Uri.parse(nowUrlStr);		
+		if (nowUrl.getHost() == null) {
+			return false;
+		}
+		
+		return appUrl.getHost().equals(nowUrl.getHost());
+	}
 }

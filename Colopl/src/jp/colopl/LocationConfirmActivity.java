@@ -36,6 +36,7 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.view.ViewStub;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -50,7 +51,9 @@ import com.google.android.maps.MapView;
 import com.google.android.maps.MyLocationOverlay;
 
 public class LocationConfirmActivity extends MapActivity implements OnClickListener, DoCoMoAsyncTaskDelegate, ColoplCellLocationListenerCallback {
-
+	
+	private static final String TAG = "LocationConfirmActivity";
+	
 	static final String EXTRAS_KEY_LOCATION = "location";
 	static final int DEFAULT_MAP_ZOOM_LEVEL = 18;
 	static final int DELAY_TO_RELEASE_WAKELOCK = 5; // seconds
@@ -296,6 +299,20 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		setTitle(getString(R.string.app_name));
 		setContentView(R.layout.locationconfirm);
 
+		// view stub is replaced with appropriate mapview for build mode.
+		ViewStub stub = (ViewStub) findViewById(R.id.mapview_stub);
+        if( ((ColoplApplication) getApplicationContext()).isReleaseBuild() ){
+        	Log.v(TAG, "release");
+            stub.setLayoutResource(R.layout.mapview_release);
+        }else{
+        	Log.v(TAG, "debug");
+            stub.setLayoutResource(R.layout.mapview_debug);
+        }
+        map = (MapView) stub.inflate();
+		map.getController().setZoom(DEFAULT_MAP_ZOOM_LEVEL);
+		map.setBuiltInZoomControls(true);
+        
+		
 		// Cancel Button
 		cancelButton = (ImageButton) findViewById(R.id.button_location_cancel);
 		cancelButton.setOnClickListener(this);
@@ -304,11 +321,6 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		bottomButton = (Button) findViewById(R.id.bottom_button);
 		bottomButton.setOnClickListener(this);
 				
-		// Map
-		map = (MapView)findViewById(R.id.map_location_confirm);
-		map.getController().setZoom(DEFAULT_MAP_ZOOM_LEVEL);
-		map.setBuiltInZoomControls(true);
-		
 		// Map reset Button
 		resetButton = (ImageButton) findViewById(R.id.button_map_reset);
 		resetButton.setOnClickListener(this);

@@ -11,6 +11,7 @@ import org.json.JSONObject;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.graphics.drawable.AnimationDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -26,18 +27,27 @@ import android.widget.ImageView;
 public class SplashActivity extends ColoplActivity implements Runnable {
 
 	private boolean isFirstLaunch = true;
+	private AnimationDrawable splashAnimation;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
-		setContentView(R.layout.start);
-		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog("");
-
-		if (isAUDevice()) {
-			ImageView img = (ImageView) findViewById(R.id.start_image);
-			img.setImageResource(R.drawable.start_au);
-		}
+		setContentView(R.layout.splash);
+		getApplicationContext().setUrlOfShowSPModeDialog("");
+				
+		//set splash loading animation
+		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
+		splashAnimation = (AnimationDrawable) getResources().getDrawable( isAUDevice() ? R.anim.splash_anim_au : R.anim.splash_anim );
+		splashImageView.setBackgroundDrawable(splashAnimation);
+		//onCreateではhandler postしないとアニメーションがスタートしないため
+		splashImageView.post(new Runnable() {
+			@Override
+			public void run() {
+				splashAnimation.start();
+			}
+		});
+				
 		if (Config.debuggable) {
 			getConfig().getSession().signOut();
 			LayoutInflater factory = LayoutInflater.from(this);
@@ -64,6 +74,12 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			new Thread(this).start();
 		}
 	}
+	
+	@Override
+	protected void onStart(){
+		super.onStart();
+		
+	}
 
 	@Override
 	public void run() {
@@ -83,7 +99,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			}
 		}
 
-		isFirstLaunch = ((ColoplApplication) getApplicationContext()).isFirstLaunch();
+		isFirstLaunch = getApplicationContext().isFirstLaunch();
 
 		// サーバーから設定情報の取得
 		JSONObject settings = null;
@@ -140,7 +156,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 
 	private boolean checkDoCoMoAPIIsAvailable(){
 		
-		ColoplApplication app = (ColoplApplication) getApplicationContext();
+		ColoplApplication app = getApplicationContext();
 		Log.d("----", "isFirstLaunch() = "+ isFirstLaunch );
 		// DOCOMO 端末かつ、Wifi 接続ではない、かつ、初回起動ではない場合のみ SP モードの利用可否確認を行う
 		if( isFirstLaunch || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
@@ -162,7 +178,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		}
 
 		final String url = resultInfo.getErrorMessage();
-		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog(url);
+		getApplicationContext().setUrlOfShowSPModeDialog(url);
 
 		return false;
 	}
@@ -257,8 +273,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	
 	private boolean isAUDevice() {
 		String carrier = Build.BRAND;
-		return carrier.equals("KDDI");
+		return carrier.equalsIgnoreCase("KDDI");
 	}
 	
-
 }
