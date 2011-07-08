@@ -35,6 +35,7 @@ public class LoadingPanel extends LinearLayout {
 
 	}
 	
+	@Override
 	protected void onFinishInflate(){
 		
 		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
@@ -44,6 +45,7 @@ public class LoadingPanel extends LinearLayout {
 		dogProgressImageView.setBackgroundDrawable(dogProgressAnimation);
 	}
 	
+	@Override
 	protected void onDraw (Canvas canvas){
 		super.onDraw(canvas);
 		int height = getHeight();
