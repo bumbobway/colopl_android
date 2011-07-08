@@ -308,12 +308,22 @@ public class StartActivity extends ColoplActivity implements
 							if( targetUrl != null ){
 								targetUrl = targetUrl.replaceAll("&amp;", "&");
 							}
+
+							
 							FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
+							// special case: if image times out, then remove the
+							// button and start again
+							Bitmap bmp = ImageLoader.getImageCache().getBitmap(iconUrl);
+							if (button != null && bmp == null) {
+								layout.removeView(button);
+								button = null;
+							}
+
 							if (button == null) {
 								button = new FooterButtonContainer( StartActivity.this, title, iconUrl, targetUrl);
 								button.setLayoutParams(new FrameLayout.LayoutParams(width, displayHeight));
 								button.setOnClickListener(StartActivity.this);
-								layout.addView(button);
+								layout.addView(button, i);
 							} else {
 								button.updateButton(title, iconUrl, targetUrl);
 								ViewGroup.LayoutParams params = button.getLayoutParams();
