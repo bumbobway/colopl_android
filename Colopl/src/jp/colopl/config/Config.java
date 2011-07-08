@@ -1,5 +1,7 @@
 package jp.colopl.config;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -7,12 +9,14 @@ import java.util.Map;
 import jp.colopl.R;
 import jp.colopl.util.Crypto;
 
+import org.apache.http.client.utils.URLEncodedUtils;
 import org.json.JSONObject;
 
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.preference.PreferenceManager;
+import android.util.Log;
 
 // 設定保持クラス
 public class Config {
@@ -50,6 +54,8 @@ public class Config {
 	private Context context;
 	
 	private Session session;
+
+	private String plTopPath = null;
 	
 	public Config(Context context) {
 		this.context = context;
@@ -96,6 +102,21 @@ public class Config {
 	public String getAndroidTokenCookieName() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("smartphoneTokenCookieName", null);
+	}
+	
+	public String getMailToPhotoSubmit() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("mailToPhotoSubmit", null);
+	}
+	
+	public String getPhotoPermissionString() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("photoPermission", "公開");
+	}
+	
+	public int getMaxImageSize() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt("maxImageSize", 700);
 	}
 	
 	// 自動位置登録設定
@@ -183,13 +204,32 @@ public class Config {
 		return getUrl("notificationClearUrl");
 	}
 	
+	public String getUrlOfPlTop() {
+		String url = getUrl("platformTopUrl");
+		return url.equals("") ? "http://pl.colopl.jp/c/c/" : url;
+	}
+	
+	// Felica のかざすフォルダで新規入会用アライアンスコード
+	public String getFelicaAllianceCode() {
+		return "1300";
+	}
+
 	public String getUrlOfProfileCameraButton() {
 		String hookUrl = getUrl("nativeHookUrl");
 		return hookUrl.equals("") ? "" : hookUrl + "?type=prfcam";
 	}
-	
+
+	public String getUrlOfFelicaInviteButton() {
+		String hookUrl = getUrl("nativeHookUrl");
+		return hookUrl.equals("") ? "" : hookUrl + "?type=flcinv";
+	}
+
 	public String getUrlOfPhotoUpload() {
 		return getUrl("photoUploadUrl");
+	}
+	
+	public String getUrlOfPhotoPost() {
+		return getUrl("photoPostUrl");
 	}
 	
 	private String getUrl(String url) {
@@ -224,7 +264,9 @@ public class Config {
 			prefs.edit().putString("smartphoneTokenCookieName", settings.getString("smartphoneTokenCookieName")).commit();
 			prefs.edit().putString("sessionName", settings.getString("authenticationCookieName")).commit();
 			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();
-			
+			prefs.edit().putInt("maxImageSize", settings.getInt("maxImageSize")).commit();
+			prefs.edit().putString("mailToPhotoSubmit", settings.getString("mailToPhotoSubmit")).commit();
+
 			// Location Checkin specific settings
 			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timeout"))).commit();
 			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("wait"))).commit();
@@ -245,6 +287,8 @@ public class Config {
 			prefs.edit().putString("notificationClearUrl", settings.getJSONObject("urlSetting").getString("notificationClearUrl")).commit();
 			prefs.edit().putString("nativeHookUrl", settings.getJSONObject("urlSetting").getString("nativeHookUrl")).commit();
 			prefs.edit().putString("photoUploadUrl", settings.getJSONObject("urlSetting").getString("photoUploadUrl")).commit();
+			prefs.edit().putString("photoPostUrl", settings.getJSONObject("urlSetting").getString("photoPostUrl")).commit();
+			prefs.edit().putString("platformTopUrl", settings.getJSONObject("urlSetting").getString("platformTopUrl")).commit();
 			
 		} catch (Exception e) {
 			return false;
@@ -262,6 +306,20 @@ public class Config {
 			return null;
 		}
 		return wordings;
+	}
+
+	public String getPathOfPlTop() {
+		if( plTopPath == null ){
+			String url = getUrlOfPlTop();
+			try {
+				URI uri = new URI(url);
+				plTopPath = uri.getPath();
+			} catch (URISyntaxException e) {
+				Log.e("Config", "failed to new URI object. url = " + url + ", Exception = " + e.toString());
+				return null;
+			}
+		}
+		return plTopPath;
 	}
 	
 }

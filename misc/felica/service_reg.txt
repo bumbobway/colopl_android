@@ -1,0 +1,9 @@
+service_id=SV000043
+service_name=コロプラ＋
+platform_kind=02
+service_provider_name=株式会社コロプラ
+linkage_kind=2
+pa_name=jp.colopl
+app_get=2
+app_get_url=http://market.android.com/details?id=jp.colopl
+url=

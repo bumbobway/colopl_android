@@ -32,7 +32,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		super.onCreate(savedInstanceState);
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.start);
-		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog("");
+		getApplicationContext().setUrlOfShowSPModeDialog("");
 
 		if (isAUDevice()) {
 			ImageView img = (ImageView) findViewById(R.id.start_image);
@@ -66,6 +66,12 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	}
 
 	@Override
+	protected void onStart(){
+		super.onStart();
+		
+	}
+
+	@Override
 	public void run() {
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、5秒待つ）
 		int times = 5;
@@ -83,7 +89,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			}
 		}
 
-		isFirstLaunch = ((ColoplApplication) getApplicationContext()).isFirstLaunch();
+		isFirstLaunch = getApplicationContext().isFirstLaunch();
 
 		// サーバーから設定情報の取得
 		JSONObject settings = null;
@@ -140,7 +146,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 
 	private boolean checkDoCoMoAPIIsAvailable(){
 		
-		ColoplApplication app = (ColoplApplication) getApplicationContext();
+		ColoplApplication app = getApplicationContext();
 		Log.d("----", "isFirstLaunch() = "+ isFirstLaunch );
 		// DOCOMO 端末かつ、Wifi 接続ではない、かつ、初回起動ではない場合のみ SP モードの利用可否確認を行う
 		if( isFirstLaunch || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
@@ -162,7 +168,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		}
 
 		final String url = resultInfo.getErrorMessage();
-		((ColoplApplication) getApplicationContext()).setUrlOfShowSPModeDialog(url);
+		getApplicationContext().setUrlOfShowSPModeDialog(url);
 
 		return false;
 	}
@@ -257,7 +263,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	
 	private boolean isAUDevice() {
 		String carrier = Build.BRAND;
-		return carrier.equals("KDDI");
+		return carrier.equalsIgnoreCase("KDDI");
 	}
 	
 
