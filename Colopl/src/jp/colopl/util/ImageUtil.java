@@ -294,11 +294,12 @@ public class ImageUtil {
     	try {
         	FileInputStream ips = new FileInputStream(file);
         	bmp = BitmapFactory.decodeStream(ips);
+        	return bmp;
         } catch (Exception e) {
         	e.printStackTrace();
+        	return bmp;
         }
         
-        return bmp;
     }
     
 	/*
@@ -317,9 +318,9 @@ public class ImageUtil {
             return BitmapFactory.decodeByteArray(result,0,result.length);
         } catch (Exception e) {
         	e.printStackTrace();
+        	return bmp;
         }
         
-        return bmp;
 	}
 	
     /*
