@@ -1,9 +1,11 @@
 package jp.colopl;
 
+import jp.colopl.StartActivity.AppState;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 
@@ -14,6 +16,7 @@ public class InquiryActivity extends ColoplActivity {
 	private String model;
 	private int versionCode;
 	private String versionName;
+	private boolean isDoCoMo;
 	
 	private String subjectList[] = {
 		"[android]アプリに関するお問い合わせ",
@@ -22,13 +25,16 @@ public class InquiryActivity extends ColoplActivity {
 	
 	public void onCreate(Bundle savedInstanceState) {  
 		super.onCreate(savedInstanceState);
-
+		setTitle(getString(R.string.app_name)+":"+getString(R.string.menu_inquiry));
+		
 		version = Build.VERSION.RELEASE;
 		product = Build.PRODUCT;
 		model = Build.MODEL;
 		versionCode = ((ColoplApplication)getApplication()).getVersionCode();
 		versionName = ((ColoplApplication)getApplication()).getVersionName();
         
+		isDoCoMo = getApplicationContext().isCarrierDoCoMo();
+		
 		webView = new WebView(this);
 		webView.getSettings().setJavaScriptEnabled(true);
 		// この設定がないとJavascriptのAlertやConfirmが表示できない
@@ -39,6 +45,19 @@ public class InquiryActivity extends ColoplActivity {
 
 	}  
 
+	// キー押下時
+	@Override
+	public boolean onKeyDown(int keyCode, KeyEvent event) {
+		if (keyCode == KeyEvent.KEYCODE_BACK) {
+			if (webView.canGoBack()) {
+				webView.goBack();
+				return true;
+			}
+		}
+		return super.onKeyDown(keyCode, event);
+	}
+	
+	
 	private class JavascriptInterface {
 		@SuppressWarnings("unused")
 		public void startMailer(int type) {
@@ -47,6 +66,9 @@ public class InquiryActivity extends ColoplActivity {
 			intent.putExtra(Intent.EXTRA_SUBJECT,  getSubject(type)); 
 			intent.putExtra(Intent.EXTRA_TEXT, getBodyText());
 			startActivity(intent);
+		}
+		public boolean isDoCoMo() {
+			return InquiryActivity.this.isDoCoMo;
 		}
 	}
 	
