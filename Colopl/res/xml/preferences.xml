@@ -38,7 +38,7 @@
         	android:key="pref_notification"
 			android:title="@string/pref_notification"
 			android:summary="@string/pref_notification_summary"
-			android:checked="true"
+			android:defaultValue="true"
 			/>
     </PreferenceCategory>
     
