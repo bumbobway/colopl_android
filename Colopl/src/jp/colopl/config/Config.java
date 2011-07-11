@@ -9,7 +9,6 @@ import java.util.Map;
 import jp.colopl.R;
 import jp.colopl.util.Crypto;
 
-import org.apache.http.client.utils.URLEncodedUtils;
 import org.json.JSONObject;
 
 import android.content.Context;
@@ -52,7 +51,7 @@ public class Config {
 	});
 	
 	//最後に表示したページのapplicationId
-	private int applicationIdOfLastPage = -1;
+	private int applicationIdOfLastPage;
 	
 	public int getApplicationIdOfLastPage() {
 		return applicationIdOfLastPage;
@@ -60,6 +59,16 @@ public class Config {
 	
 	public void setApplicationIdOfLastPage(int applicationId) {
 		this.applicationIdOfLastPage = applicationId;
+	}
+	
+	private int devicePixcelRatio;
+	
+	public int getDevicePixcelRatio() {
+		return this.devicePixcelRatio;
+	}
+	
+	public void setDevicePixcelRatio(int devicePixcelRatio) {
+		this.devicePixcelRatio = devicePixcelRatio;
 	}
 	
 	private Context context;
