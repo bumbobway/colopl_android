@@ -6,11 +6,11 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
 import jp.colopl.R;
+import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 
@@ -22,6 +22,7 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.os.Environment;
 import android.preference.PreferenceManager;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,22 +32,34 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
-		
+	
     private LayoutInflater inflater;  
     private int layoutId;
     
-    private List<String> urlList = new LinkedList<String>();
-    
     //MenuItemのImaegViewの縦横の長さ
-	private final int MENU_ICON_WIDTH = 100;
-	private final int MENU_ICON_HEIGHT = 80;
+	private int MENU_ITEM_IMAGE_WIDTH = 100;
+	private int MENU_ITEM_IMAGE_HEIGHT = 80;
+	
+	//現在表示しているページのメニュー画像のBitmapを保存
+	private Bitmap menuImageBitmap;
+	
+	public Bitmap getMenuImageBitmap() {
+		return this.menuImageBitmap;
+	}
 	
     //各小アプリのメニューイメージ、メニュータイトル、文字列Listが格納されるMap
 	private Map<Integer,Bitmap> cache = new HashMap<Integer,Bitmap>();
+	private Map<Integer, String> cacheMenuImageUrlMap = new HashMap<Integer, String>();
     private Map<Integer, List<String>> cacheMenuItemTitleMap = new HashMap<Integer, List<String>>();
     private Map<Integer, List<String>> cacheMenuItemTargetUrlMap = new HashMap<Integer, List<String>>();
     
-    public void putMenuItemTitleToMap(int key, List<String> value) {
+    private Map<String,Bitmap> menuImageBitmapMap = new HashMap<String,Bitmap>();
+    
+    public Map<String, Bitmap> getMenuImageBitmapMap() {
+    	return menuImageBitmapMap;
+    }
+    
+    public void putTitleToMenuItemTitleToMap(int key, List<String> value) {
     	cacheMenuItemTitleMap.put(key, value);
     }
     
@@ -177,21 +190,14 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
 		try {
 			JSONArray jsonArray = new JSONArray(data);
 			for (int i = 0; i < jsonArray.length(); i++) {
-				urlList.add(i, jsonArray.get(i).toString());
+				cacheMenuImageUrlMap.put(i, jsonArray.get(i).toString());
 			}
 			//サーバーから現在表示しているapplicationIdを取得
-			cache.put(applicationId, getImageFromServer(urlList.get(applicationId)));
+			cache.put(applicationId, getImageFromServer(cacheMenuImageUrlMap.get(applicationId)));
 			
-			if(!ImageUtil.isSdCardWriteable()) return;
-			ImageUtil.saveImageToExternelStoragy(cache.get(applicationId), dir, fileName);//SDカードに保存
-//			ImageUtil.saveImageToInternalStoragy(getContext(), cache.get(applicationId),fileName);
-//			String filepath = getContext().getFilesDir().getAbsolutePath() + "/" +  fileName;
-//			File file = new File(filepath);
-//			File file1 = getContext().getFileStreamPath(fileName); 
-//			boolean isExists = file.exists();
-//			boolean isExists1 = file1.exists();
-//			Log.e("isExists", Boolean.toString(isExists));
-//			Log.e("isExists", Boolean.toString(isExists1));
+			if(ImageUtil.isSdCardWriteable()) {
+				ImageUtil.saveImageToExternelStoragy(cache.get(applicationId), dir, fileName);//SDカードに保存
+			}
 		} catch (JSONException e) { 
         	e.printStackTrace();
 		}
@@ -277,31 +283,37 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
 	private Bitmap createMenuIconBitmap(int menuIconNum) {
 		
 		int bitmapHeight = menuImageBitmap.getHeight();
-		int y = (menuIconNum)*MENU_ICON_HEIGHT;
+		int y = (menuIconNum)*MENU_ITEM_IMAGE_HEIGHT;
 		
 		Bitmap menuIconBitmap = null;
 		//小アプリによって、メニューアイコンの数が異なるため
 		if (y > bitmapHeight) return menuIconBitmap;
-		menuIconBitmap = Bitmap.createBitmap(menuImageBitmap, 0, y, MENU_ICON_WIDTH, MENU_ICON_HEIGHT);
-		 
+		
+		Log.e("HEIGHT", Integer.toString(menuImageBitmap.getHeight()));
+		menuIconBitmap = Bitmap.createBitmap(menuImageBitmap, 0, y, MENU_ITEM_IMAGE_WIDTH, MENU_ITEM_IMAGE_HEIGHT);
+		
 		return menuIconBitmap;
-	}
-	
-	private Bitmap menuImageBitmap;
-	
-	public Bitmap getMenuImageBitmap() {
-		return this.menuImageBitmap;
 	}
 	
 	/*
 	 * applicationIdが変更されたときに、menuImageBitmapの中身を変更する
 	 */
-	public void changeMenuImageBitmap(int applicationid) {
+	public void changeMenuImageBitmap(int applicationid, int devicePixcelRatio) {
 		menuImageBitmap = null;
 		if (cache.get(applicationid) == null) {
 			getMenuImage(applicationid);
 		}
+		
 		menuImageBitmap = cache.get(applicationid);
+		
+		//devicePixcelRatioが2.0かつ、イメージがRetinaでない場合は拡大する
+    	if(devicePixcelRatio == 2 && menuImageBitmap.getWidth() == 100) {
+    		MENU_ITEM_IMAGE_WIDTH = 200;
+			MENU_ITEM_IMAGE_HEIGHT = 160;
+			Log.e("MenuImageHeight", Integer.toString(MENU_ITEM_IMAGE_HEIGHT));
+			Log.e("MenuImageWidth", Integer.toString(MENU_ITEM_IMAGE_WIDTH));
+			menuImageBitmap = Bitmap.createScaledBitmap(menuImageBitmap, MENU_ITEM_IMAGE_WIDTH, MENU_ITEM_IMAGE_HEIGHT*getCount(), true);
+    	}
 	}
 	
 }
