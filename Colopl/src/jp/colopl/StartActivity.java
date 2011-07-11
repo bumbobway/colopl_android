@@ -116,6 +116,9 @@ public class StartActivity extends ColoplActivity implements
 	private Animation fadeoutAnimation, fadeinAnimation;
 	private LoadingPanel loadingPanel;
 
+	//現在表示しているページのメニュー情報を取得するURLを格納する
+	private String menuSettingsUrl;
+	
 	private ImageView dogProgressImageView;
 	private TextView dogProgressMessage;
 	private AnimationDrawable dogProgressAnimation;
@@ -260,15 +263,51 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 		@SuppressWarnings("unused")
+		public void setDevicePixcelRatio(int devicePixcelRatio) {
+			getConfig().setDevicePixcelRatio(devicePixcelRatio);
+			Log.e("devicePixcelRatio",Integer.toString(getConfig().getDevicePixcelRatio()));
+		}
+		
+		@SuppressWarnings("unused")
 		public void setApplicationIdOfLastPage(String applicationIdString) {
-			int applicationIdOfCurrentPage = Integer.valueOf(applicationIdString);
 			
+			//メニュー情報を取得するためのURLがdivに埋めこまれていない場合は、menuをdisableに
+			if (applicationIdString == null) {
+				menuButton.setFocusable(false);
+			}
+			
+			//メニュー取得URLが変更された場合（小アプリ間でページ遷移した場合）
+			if (menuSettingsUrl != applicationIdString) {
+				//現在のメニュー情報を取得するURLにに値を変更
+				menuSettingsUrl = applicationIdString;
+				Bitmap bmp = menuGridAdapter.getMenuImageBitmapMap().get(applicationIdString);
+				
+				//HashMapに保存されてない場合、Json解析→HashMapにmenuSettingsUrlをキーに保存しておく
+				if (bmp == null) {
+					//ratioパラメーターを追加
+					String ratioParameter = "?ratio=" + Integer.toString(getConfig().getDevicePixcelRatio());
+					String menuDataJson = HTTP.get(applicationIdString+ratioParameter,	null);
+					JSONObject json = null;
+					if (menuDataJson != null) {
+						//json解析
+						try {
+							json = new JSONObject(menuDataJson);
+						} catch (JSONException e) {
+							e.printStackTrace();
+						}
+						
+					}
+				}
+			}
+			
+			int applicationIdOfCurrentPage = Integer.valueOf(applicationIdString);
+			Log.e("applicationIdだよー",applicationIdString);
 			//小アプリ→別の子アプリに遷移したとき、もしくは、一回もメニューイメージを取得していないときは、メニューイメージを先にキャッシュしておく
 			if (getConfig().getApplicationIdOfLastPage() != applicationIdOfCurrentPage || menuGridAdapter.getMenuImageBitmap() == null) {
 				getConfig().setApplicationIdOfLastPage(Integer.valueOf(applicationIdString));
 				getAppConfig().getMenuItemDataFromJson(menuGridAdapter, menuGridView, applicationIdOfCurrentPage);
 				menuGridAdapter.getMenuImage(applicationIdOfCurrentPage);
-				menuGridAdapter.changeMenuImageBitmap(applicationIdOfCurrentPage);
+				menuGridAdapter.changeMenuImageBitmap(applicationIdOfCurrentPage, getConfig().getDevicePixcelRatio());
 			}
 		}
 		
@@ -501,7 +540,11 @@ public class StartActivity extends ColoplActivity implements
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
 			view.loadUrl("javascript:android.setTitle(document.title)");
-			view.loadUrl("javascript:android.setApplicationIdOfLastPage(getApplicationId())");
+			//devicePixcelRatioの取得は一度のみにするため
+			if (getConfig().getDevicePixcelRatio() == 0) { 
+				view.loadUrl("javascript:android.setDevicePixcelRatio(window.devicePixelRatio)");
+			}
+			view.loadUrl("javascript:android.setApplicationIdOfLastPage(document.getElementById('spMenuId').innerText)");
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			stopDogProgress();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
