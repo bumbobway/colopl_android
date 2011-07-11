@@ -71,7 +71,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity {
 		if (keyCode == KeyEvent.KEYCODE_BACK) { // 戻るボタンはキャンセル扱い
 			boolean newSetting = notificationPref.getSharedPreferences().getBoolean(KEY_NOTIFICATION, true);
 			Intent data = new Intent();
-			data.putExtra(EXTRA_CHANGED_NOTIFICATION, !acceptNotification == newSetting);
+			data.putExtra(EXTRA_CHANGED_NOTIFICATION, !(acceptNotification == newSetting));
 			setResult(RESULT_OK, data);
 			return true;
 		}
