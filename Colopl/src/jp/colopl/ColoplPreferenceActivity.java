@@ -73,6 +73,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity {
 			Intent data = new Intent();
 			data.putExtra(EXTRA_CHANGED_NOTIFICATION, !(acceptNotification == newSetting));
 			setResult(RESULT_OK, data);
+			finish();
 			return true;
 		}
 		return super.onKeyDown(keyCode, event);
