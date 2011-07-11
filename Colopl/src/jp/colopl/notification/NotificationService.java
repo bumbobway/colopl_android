@@ -25,7 +25,7 @@ public class NotificationService extends Service {
 	private Config config;
 	public static final String ACTION_CHANGED_NOTIFICATION = "actionChangedNotification";
 	private Handler handler = new Handler();
-	private static long DELAY_TIME = 30 * 1000;
+	private static long DELAY_TIME = 5 * 60 * 1000;
 	
 	@Override
 	public IBinder onBind(Intent arg0) {

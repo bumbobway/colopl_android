@@ -726,12 +726,21 @@ public class StartActivity extends ColoplActivity implements
 		felicaLibKazasu = new FelicaLib(this, handler);
 		felicaLibKazasu.openFelicaClient(this);
 		if (getConfig().acceptNotification()) {
-			startService(new Intent(this, NotificationService.class));
-			IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
-			registerReceiver(notificationReceiver, filter);
+			startNotificationService();
 		}
 	}
 
+	private void startNotificationService() {
+		startService(new Intent(this, NotificationService.class));
+		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
+		registerReceiver(notificationReceiver, filter);
+	}
+
+	private void stopNotificationService() {
+		unregisterReceiver(notificationReceiver);
+		stopService(new Intent(this, NotificationService.class));
+	}
+	
 	@Override
 	protected void onResume() {
 		super.onResume();
@@ -790,11 +799,10 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
-		stopService(new Intent(this, NotificationService.class));
 		webView.clearCache(true);
 		handler.removeCallbacksAndMessages(null);
 		if (getConfig().acceptNotification()) {
-			unregisterReceiver(notificationReceiver);
+			stopNotificationService();
 		}
 		stopLocationMeasurement();
 		cancelAsyncTasks();
@@ -917,7 +925,7 @@ public class StartActivity extends ColoplActivity implements
 		setAuthenticationCookies();
 		switch (item.getItemId()) {
 		case MENU_ID_PREFERENCE_MENU:
-			startActivity(new Intent(this, ColoplPreferenceActivity.class));
+			startActivityForResult(new Intent(this, ColoplPreferenceActivity.class), ColoplApplication.REQUEST_SHOW_PREFERENCE);
 			return true;
 		case MENU_ID_MAP:
 			startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")));
@@ -1176,9 +1184,24 @@ public class StartActivity extends ColoplActivity implements
 				i.putExtra(PhotoSubmitActivity.EXTRA_MAIL_ADDRESS, mailToPhotoSubmit);
 				startActivity(i);
 			}
+		} else if (requestCode == ColoplApplication.REQUEST_SHOW_PREFERENCE) {
+			onActivityResultShowPreference(requestCode, resultCode, data);
 		}
 	}
 
+	private void onActivityResultShowPreference(int requestCode, int resultCode, Intent data) {
+		if (resultCode == RESULT_OK) {
+			boolean changed = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_NOTIFICATION, false);
+			if (changed) {
+				if (getConfig().acceptNotification()) {
+					startNotificationService();
+				} else {
+					stopNotificationService();
+				}
+			}
+		}
+	}
+	
 	private void onActivityResultShowLoadingScreen(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
 			loadUrlInLaunch(); 

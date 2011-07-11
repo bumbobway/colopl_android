@@ -131,7 +131,7 @@ public class Config {
 
 	public boolean acceptNotification() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getBoolean(PREF_NOTIFICATION_SETTING, false);
+		return prefs.getBoolean(PREF_NOTIFICATION_SETTING, true);
 	}
 	
 	// 自動位置登録設定

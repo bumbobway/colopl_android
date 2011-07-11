@@ -1,23 +1,28 @@
 package jp.colopl;
 
 import jp.colopl.api.docomo.DoCoMoAPI;
-import android.content.Context;
 import android.content.Intent;
-import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.text.Html;
+import android.view.KeyEvent;
 
 public class ColoplPreferenceActivity extends PreferenceActivity {
 
+	public static final String EXTRA_CHANGED_NOTIFICATION = "changedNotification";
+	
 	static private final String KEY_LOCATION_SERVICE = "location_service";
 	static private final String KEY_DOCOMO_SPMODE = "prefs_docomospmode";
 	static private final String KEY_DOCOMO_SPMODE_CATEGORY = "prefs_docomospmode_category";
+	static private final String KEY_NOTIFICATION = "pref_notification";
 	
 	private Preference locationServicePref;
 	private Preference docomoSpMode;
+	private Preference notificationPref;
+	
+	private boolean acceptNotification;
 	
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -40,6 +45,9 @@ public class ColoplPreferenceActivity extends PreferenceActivity {
         		}
         	});
         }
+        
+        notificationPref = findPreference(KEY_NOTIFICATION);
+        acceptNotification = notificationPref.getSharedPreferences().getBoolean(KEY_NOTIFICATION, true);
     }
     
     @Override
@@ -57,4 +65,17 @@ public class ColoplPreferenceActivity extends PreferenceActivity {
     			gpsOn ? "する" : "しない"
     		)));
     }
+
+    @Override
+	public boolean onKeyDown(int keyCode, KeyEvent event) {
+		if (keyCode == KeyEvent.KEYCODE_BACK) { // 戻るボタンはキャンセル扱い
+			boolean newSetting = notificationPref.getSharedPreferences().getBoolean(KEY_NOTIFICATION, true);
+			Intent data = new Intent();
+			data.putExtra(EXTRA_CHANGED_NOTIFICATION, !acceptNotification == newSetting);
+			setResult(RESULT_OK, data);
+			return true;
+		}
+		return super.onKeyDown(keyCode, event);
+	}
+    
 }
