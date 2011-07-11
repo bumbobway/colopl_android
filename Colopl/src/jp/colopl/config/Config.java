@@ -307,7 +307,7 @@ public class Config {
 	 * 
 	 * @param サーバーから取得したJSONObject形式の設定情報
 	 */
-	public boolean set(JSONObject settings) {
+	public boolean setSettings(JSONObject settings) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		try {
 			Long time = Long.parseLong(settings.getString("time"));

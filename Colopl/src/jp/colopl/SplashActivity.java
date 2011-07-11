@@ -170,7 +170,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		int times = 3;
 		for (int i = 0; i < times; i++) {
 			settings = getSettings();
-			if (settings != null && getConfig().set(settings)) {
+			if (settings != null && getConfig().setSettings(settings)) {
 				getApplicationContext().setConfigDirty(true);
 				break;
 			} else if (i == times - 1) {
