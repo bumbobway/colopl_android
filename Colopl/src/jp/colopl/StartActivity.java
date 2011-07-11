@@ -499,7 +499,7 @@ public class StartActivity extends ColoplActivity implements
 			if (errorCode == -2 || errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
 				view.setTag(failingUrl);
-				view.loadDataWithBaseURL(null, getErrorPageHtml(), "text/html", "utf-8", failingUrl);
+				view.loadDataWithBaseURL("file:///android_asset/", getErrorPageHtml(), "text/html", "utf-8", failingUrl);
 			} else {
 				Log.e(TAG, "ErrorCode:" + errorCode + " Description:" + description + " URL:" + failingUrl);
 			}
