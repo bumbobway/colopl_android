@@ -113,8 +113,8 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			boolean result = getJSONSettings();
 			if( !result ){
 				dismissProgressDialog();
-				finishAfterAlert(getString(R.string.server_connection_error),
-						getString(R.string.server_connection_error_occurred));
+				finishAfterAlert(getString(R.string.settings_error),
+						getString(R.string.settings_error_occurred));
 			}
 		}
 		
