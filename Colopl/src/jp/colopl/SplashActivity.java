@@ -45,7 +45,6 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		}
 
 		isFirstLaunch = getApplicationContext().isFirstLaunch();
-		isFirstLaunch = false;
 		
 		if (Config.debuggable) {
 			getConfig().getSession().signOut();
@@ -172,6 +171,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		for (int i = 0; i < times; i++) {
 			settings = getSettings();
 			if (settings != null && getConfig().set(settings)) {
+				getApplicationContext().setConfigDirty(true);
 				break;
 			} else if (i == times - 1) {
 				return false;

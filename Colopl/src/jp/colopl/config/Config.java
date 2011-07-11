@@ -109,6 +109,12 @@ public class Config {
 		return session;
 	}
 	
+	
+	public boolean isUpdateRequired(int versionCode){
+		int v =  getRequiredVersion();
+		return v > versionCode;
+	}
+
 	// アプリが動作する最低限のバージョン
 	public int getRequiredVersion() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);

@@ -50,6 +50,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private String urlOfShowSPModeDialog = null;
 	private String encryptedFelicaKazasuID = null;
 	public Picture screenShot;
+	private boolean isRequiredVersionDirty = false;
 	
 	public List<Location> getLocations() {
 		return locations;
@@ -258,5 +259,18 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public Uri imageUri;
 	public void setImageUri(Uri image) {
 		imageUri = image;
+	}
+	
+	public void setConfigDirty(boolean isDirty){
+		isRequiredVersionDirty = isDirty;
+	}
+	
+	private Boolean updateRequired = null;
+	public boolean isUpdateRequired(){
+		if( updateRequired == null || isRequiredVersionDirty ){
+			updateRequired = getConfig().isUpdateRequired(getVersionCode());
+			isRequiredVersionDirty = false;
+		}
+		return updateRequired;
 	}
 }
