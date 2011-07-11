@@ -229,6 +229,19 @@ public class StartActivity extends ColoplActivity implements
 			if (((ColoplApplication)getApplication()).networkIsConnected()) {
 				String url = (String)webView.getTag();
 				webView.loadUrl(url);
+			} else {
+				handler.post(new Runnable() {
+	                @Override
+	                public void run() {
+	                	AlertDialog alertDialog = new AlertDialog.Builder(StartActivity.this)
+	        			.setIcon(R.drawable.error_dog)
+	        			.setTitle(R.string.network_error)
+	        			.setMessage(R.string.network_error_occurred)
+	        			.setCancelable(true)
+	        			.setPositiveButton(R.string.ok, null )
+	        			.show();
+	                }
+	            });
 			}
 		}
 		
