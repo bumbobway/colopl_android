@@ -256,7 +256,7 @@ public class ImageUtil {
     /*
      * BitmapをPNGに変換し、SDカードに保存する
      */
-    public static void saveImageToExternelStoragy(Bitmap bmp, File dir, String fileName) {
+    public static Boolean saveImageToExternelStoragy(Bitmap bmp, File dir, String fileName) {
     	
     	File file = new File(dir, fileName);
     	//ディレクトリがない場合は作成する。
@@ -269,8 +269,10 @@ public class ImageUtil {
 			bmp.compress(Bitmap.CompressFormat.PNG, 100, outStream);
 			outStream.flush();
 			outStream.close();
+			return true;
 		} catch (Exception e) {
 			e.printStackTrace();
+			return false;
 		}
     }
     
@@ -326,15 +328,17 @@ public class ImageUtil {
     /*
      * Internal内に画像を保存する
      */
-    public static void saveImageToInternalStoragy(Context context, Bitmap bmp, String fileName) {
+    public static Boolean saveImageToInternalStoragy(Context context, Bitmap bmp, String fileName) {
     	
 		try {
 			FileOutputStream fos = context.openFileOutput(fileName, Context.MODE_PRIVATE);//コロプラアプリのみ編集可能に
 			fos.write(getByteFromBitmap(bmp));
 			fos.flush();
 			fos.close();
+			return true;
 		} catch (Exception e) {
 			e.printStackTrace();
+			return false;
 		}
     }
     
