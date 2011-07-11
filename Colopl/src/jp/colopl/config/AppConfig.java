@@ -113,16 +113,17 @@ public class AppConfig {
 			List<String> menuItemUrlList = new ArrayList<String>();
 			try {
 				for (int i = 0; i < jsonArray.length(); i++) {
-					if (applicationId == 0 && i == 8) break; 
+					if (applicationId == 0 && i >= 8) break; 
 					JSONObject jsonObject = jsonArray.getJSONObject(i);
 					String title = jsonObject.getString(JSON_MENUICON_TITLE);
 					String targetUrl = jsonObject.getString(JSON_MENUICON_TARGETURL);
 					menuItemTitleList.add(title);
 					menuItemUrlList.add(targetUrl);
-					menuGridAdapter.addMenuItem(applicationId+title, targetUrl, view);
+					menuGridAdapter.addMenuItem(title, targetUrl, view);
+//					Log.e("MenuGridAdapter Items", menuGridAdapter.getItem(i).toString());
 //					Log.e(i+"jsonArray解析ーーーーーー", title + "  " + targetUrl);
 				}
-				menuGridAdapter.putMenuItemTitleToMap(applicationId, menuItemTitleList);
+				menuGridAdapter.putTitleToMenuItemTitleToMap(applicationId, menuItemTitleList);
 				menuGridAdapter.putMenuItemTargetUrlToMap(applicationId, menuItemUrlList);
 			} catch (JSONException e) { 
 	        	e.printStackTrace();
