@@ -156,7 +156,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			try {
 				Thread.sleep(MINIMUM_SPLASHTIME - duration);
 			} catch (InterruptedException e) {
-				Log.e(TAG, e);
+				Log.e(TAG, e.toString());
 			}
 		}
 		Log.d("-----", "Activity finish!!");
