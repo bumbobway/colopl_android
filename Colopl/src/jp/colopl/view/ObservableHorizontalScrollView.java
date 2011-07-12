@@ -2,17 +2,17 @@ package jp.colopl.view;
 
 import jp.colopl.R;
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
 import android.util.AttributeSet;
 import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
 
 public class ObservableHorizontalScrollView extends HorizontalScrollView {
 
+	private static final String TAG = "ObservableHorizontalScrollView";
+	
+	public static final int MAX_SHOW = 4;
     private HorizontalScrollViewListener scrollViewListener = null;
-    private Bitmap mBackApp = BitmapFactory.decodeResource(getResources(), R.drawable.back_app);
-    private Bitmap mForwardApp = BitmapFactory.decodeResource(getResources(), R.drawable.forward_app);
+    private LinearLayout appPickerContainer;
 
     public ObservableHorizontalScrollView(Context context) {
         super(context);
@@ -26,10 +26,22 @@ public class ObservableHorizontalScrollView extends HorizontalScrollView {
         super(context, attrs);
     }
     
+	protected void onFinishInflate(){
+		appPickerContainer = (LinearLayout) findViewById(R.id.app_picker_container);
+	}
+	
     public void setHorizontalScrollViewListener(HorizontalScrollViewListener scrollViewListener) {
         this.scrollViewListener = scrollViewListener;
     }
 
+    @Override
+    protected void onSizeChanged (int w, int h, int oldw, int oldh){
+    	super.onSizeChanged(w, h, oldw, oldh);
+    	if( scrollViewListener != null ){
+    		scrollViewListener.onSizeChanged(this, w, h, oldw, oldh);
+    	}
+    }
+    
     @Override
     protected void onScrollChanged(int x, int y, int oldx, int oldy) {
         super.onScrollChanged(x, y, oldx, oldy);
@@ -47,22 +59,22 @@ public class ObservableHorizontalScrollView extends HorizontalScrollView {
 		return x == i;
     }
 
-	@Override
-	protected void onDraw(Canvas canvas) {
-
-		super.onDraw(canvas);
-		
-		int scrollX = getScrollX();
-		
-		if (!isLeftEnd()) {
-			canvas.drawBitmap(mBackApp, scrollX, this.getHeight()/2 - mBackApp.getHeight()/2, null);
+	public void setScroll(int nowAppCount, int appSize) {
+		int newPage = nowAppCount / MAX_SHOW;
+		int indexAppLeft = newPage * MAX_SHOW;
+		FooterButtonContainer button = getFooterButtonContainer(indexAppLeft);
+		int newLeft = 0;
+		if( button != null ){
+			newLeft = button.getLeft();
 		}
-		
-		
-		if (!isRightEnd(scrollX - getPaddingRight())) {
-			canvas.drawBitmap(mForwardApp, scrollX + getWidth() - mForwardApp.getWidth(), this.getHeight()/2 - mForwardApp.getHeight()/2, null);
-		}
-
+		scrollTo( newLeft , 0 );
 	}
 
+	public FooterButtonContainer getFooterButtonContainer(int index){
+		return (FooterButtonContainer) appPickerContainer.getChildAt(index);
+	}
+	
+	public LinearLayout getAppPickerContainer(){
+		return appPickerContainer;
+	}
 }

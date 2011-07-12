@@ -3,6 +3,9 @@ package jp.colopl;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -29,6 +32,7 @@ import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.StringUtil;
+import jp.colopl.view.AppPicker;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
@@ -53,10 +57,10 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Picture;
-import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
@@ -70,9 +74,7 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewGroup.LayoutParams;
 import android.view.Window;
-import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -81,7 +83,6 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -111,18 +112,14 @@ public class StartActivity extends ColoplActivity implements
 	private TextView notificationText;
 	private View errorView;
 	
-	//読込中のプログレスビュー用
-	private Animation fadeoutAnimation, fadeinAnimation;
+	//宇宙犬の読込中パネル用
 	private LoadingPanel loadingPanel;
-	private ImageView dogProgressImageView;
-	private TextView dogProgressMessage;
-	private AnimationDrawable dogProgressAnimation;
-	private Boolean isProgressDialog = false;
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
 	private static final int MENU_ID_APP_END = (Menu.FIRST + 4);
 	private static final int MENU_ID_INQUIRY = (Menu.FIRST + 5);
+	private static final int MENU_ID_SHOW_HTML_SOURCE = (Menu.FIRST + 6);
 
 	private boolean isToContinuingLocationFetch = false;
 	private boolean isToShowLocationRetryDialog = false;
@@ -230,6 +227,28 @@ public class StartActivity extends ColoplActivity implements
 	private int footerButtonSize = 0;
 
 	private class JavascriptInterface {
+		
+		@SuppressWarnings("unused")
+		public void reloadErrorPage() {
+			if (((ColoplApplication)getApplication()).networkIsConnected()) {
+				String url = (String)webView.getTag();
+				webView.loadUrl(url);
+			} else {
+				handler.post(new Runnable() {
+	                @Override
+	                public void run() {
+	                	AlertDialog alertDialog = new AlertDialog.Builder(StartActivity.this)
+	        			.setIcon(R.drawable.error_dog)
+	        			.setTitle(R.string.network_error)
+	        			.setMessage(R.string.network_error_occurred)
+	        			.setCancelable(true)
+	        			.setPositiveButton(R.string.ok, null )
+	        			.show();
+	                }
+	            });
+			}
+		}
+		
 		@SuppressWarnings("unused")
 		public void setTitle(final String title) {
             handler.post(new Runnable() {
@@ -387,19 +406,18 @@ public class StartActivity extends ColoplActivity implements
 		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
-
 			stopLocationMeasurement();
 			if (StartActivity.this.isPrefetchLocationUrl(urlString)) {
 				startLocationMeasurement();
 			}
 			switchState(AppState.LOADING);
 			
-			startDogProgress();
+			loadingPanel.showLoadingPanel(R.string.loading);
 		}
 
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
-			if (!isSameHost(wv.getUrl(), url)) {
+			if (!StringUtil.isSameHost(wv.getUrl(), url)) {
 				setBottomBarState(BottomBarState.GONE);
 			}
 			setAuthenticationCookies();
@@ -464,7 +482,7 @@ public class StartActivity extends ColoplActivity implements
 		@Override
 		public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
 			super.doUpdateVisitedHistory(view, url, isReload);
-			stopDogProgress();//ページをレンダリングし始めたら宇宙犬のプログレスをストップ
+			loadingPanel.dismissLoadingPanel();//ページをレンダリングし始めたら宇宙犬のプログレスをストップ
 		}
 		
 		@Override
@@ -479,16 +497,46 @@ public class StartActivity extends ColoplActivity implements
 			view.loadUrl("javascript:android.setTitle(document.title)");
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
-			stopDogProgress();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
+			loadingPanel.dismissLoadingPanel();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
+			if (url.equals("file:///android_asset/")) {
+				forwardButton.setEnabled(false);
+				reloadButton.setEnabled(false);
+				backButton.setEnabled(false);
+			}
 		}
 
 		@Override
 		public void onReceivedError(WebView view, int errorCode,
 				String description, String failingUrl) {
 			super.onReceivedError(view, errorCode, description, failingUrl);
-			if (errorCode == -6 || errorCode == -8) {
+			if (errorCode == -2 || errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
+				view.setTag(failingUrl);
+				view.loadDataWithBaseURL("file:///android_asset/", getErrorPageHtml(), "text/html", "utf-8", failingUrl);
+			} else {
+				Log.e(TAG, "ErrorCode:" + errorCode + " Description:" + description + " URL:" + failingUrl);
 			}
+		}
+		
+		private String getErrorPageHtml() {
+			AssetManager as = getResources().getAssets();
+			BufferedReader br = null;  
+	        StringBuilder sb = new StringBuilder(); 
+			try {
+				InputStream is = as.open("error.html");
+				br = new BufferedReader(new InputStreamReader(is));
+                String str;     
+                while((str = br.readLine()) != null){     
+                    sb.append(str);    
+                }   
+			} catch (IOException e) {
+				e.printStackTrace();
+			} finally {
+				if (br != null) {
+					try { br.close(); } catch (IOException e) {}
+				}
+			}
+			return sb.toString();
 		}
 	}
 	
@@ -543,23 +591,6 @@ public class StartActivity extends ColoplActivity implements
 	private String getFelicaInviteUrl(String url){
 		String inviteUrl = StringUtil.getQueryParamter(url, "url");
 		return inviteUrl;		
-	}
-		
-	private void startDogProgress() {
-		//if (isProgressDialog) return;
-		dogProgressMessage.setText(getString(R.string.loading));
-		loadingPanel.setVisibility(View.VISIBLE);
-		dogProgressImageView.setVisibility(View.VISIBLE); 
-		dogProgressMessage.setVisibility(View.VISIBLE);
-		loadingPanel.setAnimation(fadeinAnimation);//set animation
-		dogProgressAnimation.start();
-	}
-	
-	private void stopDogProgress() {
-		loadingPanel.setAnimation(fadeoutAnimation);//set animation
-		dogProgressAnimation.stop();
-		loadingPanel.setVisibility(View.GONE);
-		if(isProgressDialog) isProgressDialog = false;
 	}
 	
 	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
@@ -648,10 +679,6 @@ public class StartActivity extends ColoplActivity implements
 		forwardButton = (ImageButton) findViewById(R.id.button_forward);
 		forwardButton.setOnClickListener(this);
 
-		// Reload Button for Error page
-		Button b = (Button) findViewById(R.id.button_reload_error);
-		b.setOnClickListener(this);
-
 		// Stop Button
 		stopButton = (ImageButton) findViewById(R.id.button_stop);
 		stopButton.setOnClickListener(this);
@@ -660,14 +687,8 @@ public class StartActivity extends ColoplActivity implements
 		menuButton = (ImageButton) findViewById(R.id.button_menu);
 		menuButton.setOnClickListener(this);
 
-		//spacedog progress
-		loadingPanel = (LoadingPanel) findViewById(R.id.progressView);
-		dogProgressImageView = (ImageView) findViewById(R.id.dogProgressImage);
-		dogProgressMessage = (TextView) findViewById(R.id.progressMessage);
-		dogProgressImageView.setBackgroundResource(R.anim.dogprogress);
-		dogProgressAnimation = (AnimationDrawable) dogProgressImageView.getBackground();
-		fadeinAnimation = AnimationUtils.loadAnimation(this, R.anim.fadein);
-		fadeoutAnimation = AnimationUtils.loadAnimation(this, R.anim.fadeout);
+		//宇宙犬の読込中パネル
+		loadingPanel = (LoadingPanel) findViewById(R.id.loadingPanel);
 		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
@@ -679,8 +700,6 @@ public class StartActivity extends ColoplActivity implements
 		notificationBar = findViewById(R.id.notificationbar);
 		notificationButton = (Button)findViewById(R.id.button_notification);
 		notificationButton.setOnClickListener(this);
-		
-		errorView = findViewById(R.id.panel_error);
 		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
@@ -758,9 +777,14 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onNewIntent(Intent intent) {
 		super.onNewIntent(intent);
-		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
-		manager.cancel(R.string.app_name);
-		startActivityForResult(new Intent(this, NotificationListActivity.class), ColoplApplication.REQUEST_SHOW_NOTIFICATION);
+		setIntent(intent);
+		if (intent.getData() != null && intent.getData().getScheme().equals("http")) {
+			loadUrlInLaunch();
+		} else {
+			NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+			manager.cancel(R.string.app_name);
+			startActivityForResult(new Intent(this, NotificationListActivity.class), ColoplApplication.REQUEST_SHOW_NOTIFICATION);
+		}		
 	}
 
 	@Override
@@ -840,10 +864,6 @@ public class StartActivity extends ColoplActivity implements
 		// 10分以上放置すると対応してませんページに飛ばされるので。
 		setAuthenticationCookies();
 		switch (v.getId()) {
-		case R.id.button_reload_error:
-			switchState(AppState.LOADING);
-			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
-			// fall through
 		case R.id.button_reload:
 			webView.stopLoading();
 			webView.reload();
@@ -915,6 +935,10 @@ public class StartActivity extends ColoplActivity implements
 		menu.add(Menu.NONE, MENU_ID_APP_END, Menu.NONE, R.string.menu_quit_app)
 			.setIcon(R.drawable.main);
 
+		if (Config.debuggable) {
+			menu.add(Menu.NONE, MENU_ID_SHOW_HTML_SOURCE, Menu.NONE, R.string.menu_show_html_source);
+		}
+		
 		return super.onCreateOptionsMenu(menu);
 	}
 
@@ -935,6 +959,11 @@ public class StartActivity extends ColoplActivity implements
 			return true;
 		case MENU_ID_APP_END:
 			finish();
+			return true;
+		case MENU_ID_SHOW_HTML_SOURCE:
+			Intent intent = new Intent(this, HtmlSourceActivity.class);
+			intent.putExtra("url", webView.getUrl());
+			startActivity(intent);
 			return true;
 		}
 
@@ -1075,7 +1104,7 @@ public class StartActivity extends ColoplActivity implements
 	private synchronized void sendLocations(boolean isAutoRegistered) {
 		// 位置情報のアップデート中止
 		stopLocationMeasurement();
-		showLoadingPanel(isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction, true);
+		showBlockingLoadingPanel(isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction, true);
 		ArrayList<Location> loc = new ArrayList<Location>();
 		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
 		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
@@ -1100,7 +1129,7 @@ public class StartActivity extends ColoplActivity implements
 				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 				postData.add(new BasicNameValuePair("location", locations));
 				final String response = HTTP.post(checkinUrl, postData, cookies);
-				dismissLoadingPanel();
+				dismissBlockingLoadingPanel();
 				// ネットワークトラブル等
 				if (response == null) {
 					// UIスレッドで実行
@@ -1225,7 +1254,7 @@ public class StartActivity extends ColoplActivity implements
 			return;
 		}
 		
-		showLoadingPanel(R.string.upload_profile_image, false);
+		showBlockingLoadingPanel(R.string.upload_profile_image, false);
 		
 		File croppedImage = ImageUtil.getTempFile(this.getApplicationContext());
 		
@@ -1246,7 +1275,7 @@ public class StartActivity extends ColoplActivity implements
 			if (out != null) try { out.close(); } catch (IOException e) {}
 		}
 		if (out == null) {
-			dismissLoadingPanel();
+			dismissBlockingLoadingPanel();
 			DialogUtil.showImageReadErrorDialog(this);
 			return;
 		}
@@ -1262,7 +1291,7 @@ public class StartActivity extends ColoplActivity implements
 
 	@Override
 	public void photoUploadFailure() {
-		dismissLoadingPanel();
+		dismissBlockingLoadingPanel();
 		DialogUtil.showImageUploadErrorDialog(this);
 	}
 
@@ -1273,7 +1302,7 @@ public class StartActivity extends ColoplActivity implements
 	
 	@Override
 	public void photoCropFailure(Exception e) {
-		dismissLoadingPanel();
+		dismissBlockingLoadingPanel();
 		if (e instanceof ImageReadException) {
 			DialogUtil.showImageReadErrorDialog(this);
 		} else {
@@ -1283,7 +1312,7 @@ public class StartActivity extends ColoplActivity implements
 
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			showLoadingPanel(R.string.upload_profile_image, false);
+			showBlockingLoadingPanel(R.string.upload_profile_image, false);
 			startPhotoCropAsyncTask();
 		}
 	}
@@ -1342,7 +1371,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
-		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
+		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
 		if (layout != null)
 			visible = layout.getVisibility() != View.GONE;
 		return visible;
@@ -1410,98 +1439,21 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void showAppPicker(boolean show) {
-		LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker_root);
-		layout.setVisibility(show ? View.VISIBLE : View.GONE);
 		notificationBar.setVisibility(show ? View.VISIBLE : View.GONE);
+		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
+		if (layout != null)
+			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
 	
 	private void populateApps() {
 		
 		List<ColoplApp> apps = getAppConfig().getApps();
 		if (apps != null) {
-			View scroll = findViewById(R.id.app_picker_hscroll);
+			AppPicker appPicker = (AppPicker) findViewById(R.id.app_picker);
 			LinearLayout root = (LinearLayout) findViewById(R.id.panel_root);
-			int displayWidth = root.getWidth()
-					- scroll.getPaddingLeft()
-					- scroll.getPaddingRight();
-			LinearLayout layout = (LinearLayout) findViewById(R.id.app_picker);
-			final int MAX_SHOW = 4;
-			int width = displayWidth / MAX_SHOW;
-			String nowUrl = webView.getUrl();
-			for (int i = 0; i < apps.size(); i++) {
-				ColoplApp app = apps.get(i);
-
-				String appName = app.getName();
-				String appIconUrl = app.getIconUrl();
-				String appTargetUrl = app.getUrl();
-
-				FooterButtonContainer button = (FooterButtonContainer) layout
-						.getChildAt(i);
-				if (button == null) {
-
-					button = new FooterButtonContainer(
-							StartActivity.this, appName, appIconUrl,
-							appTargetUrl);
-					FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-							width, LayoutParams.FILL_PARENT);
-					button.setLayoutParams(lp);
-					button.setVisibility(View.VISIBLE);
-					button.setOnClickListener(StartActivity.this);
-					layout.addView(button);
-				}else {
-					button = (FooterButtonContainer) layout
-							.getChildAt(i);
-					button.updateButton(appName, appIconUrl,
-							appTargetUrl);
-					ViewGroup.LayoutParams params = button
-							.getLayoutParams();
-					params.height = LayoutParams.FILL_PARENT;
-					params.width = width;
-					button.setLayoutParams(params);
-					button.setVisibility(View.VISIBLE);
-				}
-
-				if (button != null
-						&& isSameHost(appTargetUrl, nowUrl)) {
-					button.setActiveAppIndicatorEnabled(true);
-				} else {
-					button.setActiveAppIndicatorEnabled(false);
-				}
-			}
-
-			// Hide remaining app buttons
-			for (int i = apps.size(); i < layout.getChildCount(); ++i) {
-				FooterButtonContainer button = (FooterButtonContainer) layout
-						.getChildAt(i);
-				if (button != null) {
-					ViewGroup.LayoutParams params = button
-							.getLayoutParams();
-					params.height = 0;
-					params.width = 0;
-					button.setLayoutParams(params);
-					button.setVisibility(View.GONE);
-				}
-			}
+			appPicker.populateApps(this, root, this, apps, webView.getUrl());
 		}
 	
-	}
-
-	private boolean isSameHost(String appUrlStr, String nowUrlStr) {
-		if( appUrlStr == null || nowUrlStr == null ){
-			return false;
-		}
-		
-		Uri appUrl = Uri.parse(appUrlStr);
-		if (appUrl.getHost() == null) {
-			return false;
-		}
-		
-		Uri nowUrl = Uri.parse(nowUrlStr);		
-		if (nowUrl.getHost() == null) {
-			return false;
-		}
-		
-		return appUrl.getHost().equals(nowUrl.getHost());
 	}
 
 	private void showLocationRetryDialog() {
@@ -1530,7 +1482,6 @@ public class StartActivity extends ColoplActivity implements
 			footerButtonSize = 0;
 			webView.addJavascriptInterface(javascriptInterface, "android");
 			webView.setVisibility(View.VISIBLE);
-			errorView.setVisibility(View.GONE);
 			reloadButton.setVisibility(View.GONE);
 			stopButton.setVisibility(View.VISIBLE);
 			backButton.setEnabled(false);
@@ -1540,8 +1491,6 @@ public class StartActivity extends ColoplActivity implements
 			break;
 		case ERROR:
 			titleView.setText(R.string.loading_error);
-			errorView.setVisibility(View.VISIBLE);
-			webView.setVisibility(View.GONE);
 			setBottomBarStateRunnable(BottomBarState.GONE);
 			showFooter(false);
 			// fall throw
@@ -1618,23 +1567,22 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
-	//中身なしのdialogを表示させ、読込中のメッセージを変更する。（位置情報送信中は、ユーザーにボタン操作させたくないため）
-   	private void showLoadingPanel(int  messageId, boolean cancelable) {
+	/*
+	 * ユーザーに操作させないように、中身なしのdialogを表示させ、読込中のメッセージを変更する。
+	 * （例:位置情報送信中は、ユーザーにボタン操作させたくないため）
+	 */
+   	private void showBlockingLoadingPanel(int  messageId, boolean cancelable) {
 	    dialog = new Dialog(this, R.style.Dialog);
 	    dialog.setCancelable(cancelable);
-	    dogProgressMessage.setText(getString(messageId));
-	    isProgressDialog = true;
-	    loadingPanel.setVisibility(View.VISIBLE);
-	    loadingPanel.setAnimation(fadeinAnimation);//set animation
-		dogProgressAnimation.start();
+	    loadingPanel.showLoadingPanel(messageId);
 		dialog.show();
 	}
 
-   	private void dismissLoadingPanel() {
+   	private void dismissBlockingLoadingPanel() {
    		handler.post(new Runnable() {
 			@Override
 			public void run() {
-				loadingPanel.setVisibility(View.GONE);
+				loadingPanel.dismissLoadingPanel();//リロードしないときもあるため、LoadingPanelも消す
 				if (dialog != null && dialog.isShowing()) {
 					dialog.dismiss();
 				}

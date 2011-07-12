@@ -8,8 +8,10 @@ import jp.colopl.util.Crypto;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.content.pm.Signature;
 import android.graphics.Picture;
 import android.location.Location;
 import android.location.LocationListener;
@@ -32,6 +34,20 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 
 	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
 	private static final String TAG = "ColoplApplication";
+	
+	/*
+	 *  Running release apk with following code, SIG_RELEASE is got previously. 
+	 *  PackageInfo pi;
+	 *  try {
+	 *  	pi = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES);
+	 *  	Log.i("test", String.format("%X", pi.signatures[0].hashCode()) );
+	 *  } catch (NameNotFoundException e) {
+	 *  	// TODO Auto-generated catch block
+	 *  	e.printStackTrace();
+	 *  }
+	 */
+	private static final int HASH_OF_SIG_RELEASE = 0x813D84F3;
+	private static Boolean isRelease = null;
 	
 	public static final int REQUEST_SHOW_LOADING_SCREEN = 0;
 	public static final int REQUEST_SHOW_LOCATION_CONFIRM = 1;
@@ -260,4 +276,28 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public void setImageUri(Uri image) {
 		imageUri = image;
 	}
+	
+	public boolean isReleaseBuild(){
+		if( isRelease != null ){
+			return isRelease;
+		}
+		isRelease = false;
+		try {
+			PackageManager pm = getPackageManager();
+			PackageInfo pi = pm.getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES);
+			for (Signature sig : pi.signatures) {
+				Log.d("-----", String.format("%x",sig.hashCode()));
+				if (sig.hashCode() == HASH_OF_SIG_RELEASE ) {
+					isRelease = true;
+				}	
+			}	
+		}
+		catch (Exception e) {
+			Log.w("Exception thrown when detecting if app is signed by a release keystore.", e);
+			// Return true if we can't figure it out, just to play it safe
+			isRelease = true;
+		}
+		return isRelease;
+	}
+	
 }
