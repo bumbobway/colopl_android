@@ -70,6 +70,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private int versionCode = 0;
 	private String versionName = null;
 	public Picture screenShot;
+	private boolean isRequiredVersionDirty = false;
 	
 	public List<Location> getLocations() {
 		return locations;
@@ -242,7 +243,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	}
 	
 	public boolean isFirstLaunch() {
-		return getConfig().getBaseUrl().equals("");
+		return ! getConfig().hasSettings();
 	}
 
 	// 使用中のキャリアが DoCoMo かどうか
@@ -282,6 +283,19 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		imageUri = image;
 	}
 	
+	public void setConfigDirty(boolean isDirty){
+		isRequiredVersionDirty = isDirty;
+	}
+	
+	private Boolean updateRequired = null;
+	public boolean isUpdateRequired(){
+		if( updateRequired == null || isRequiredVersionDirty ){
+			updateRequired = getConfig().isUpdateRequired(getVersionCode());
+			isRequiredVersionDirty = false;
+		}
+		return updateRequired;
+	}
+
 	public boolean isReleaseBuild(){
 		if( isRelease != null ){
 			return isRelease;
