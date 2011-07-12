@@ -14,6 +14,7 @@ import com.github.droidfu.concurrent.BetterAsyncTask;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.graphics.drawable.AnimationDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -32,21 +33,29 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	private static final int MINIMUM_SPLASHTIME = 1000; // 最低ロゴ画像を表示する時間(mill sec)
 	private static final int MINIMUM_SPLASHTIME_FIRSTTIME = 2500; // 初回起動時、最低ロゴ画像を表示する時間(mill sec)
 	private boolean isFirstLaunch = true;
+	private AnimationDrawable splashAnimation;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
-		setContentView(R.layout.start);
+		setContentView(R.layout.splash);
 		getApplicationContext().setUrlOfShowSPModeDialog("");
 
-		if (isAUDevice()) {
-			ImageView img = (ImageView) findViewById(R.id.start_image);
-			img.setImageResource(R.drawable.start_au);
-		}
-
 		isFirstLaunch = getApplicationContext().isFirstLaunch();
-		
+
+		//set splash loading animation
+		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
+		splashAnimation = (AnimationDrawable) getResources().getDrawable( isAUDevice() ? R.anim.splash_anim_au : R.anim.splash_anim );
+		splashImageView.setBackgroundDrawable(splashAnimation);
+		//onCreateではhandler postしないとアニメーションがスタートしないため
+		splashImageView.post(new Runnable() {
+			@Override
+			public void run() {
+				splashAnimation.start();
+			}
+		});
+				
 		if (Config.debuggable) {
 			getConfig().getSession().signOut();
 			LayoutInflater factory = LayoutInflater.from(this);
@@ -83,7 +92,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		}
 		
 	}
-
+	
 	@Override
 	protected void onStart(){
 		super.onStart();

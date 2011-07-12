@@ -158,11 +158,6 @@ public class Config {
 		return prefs.getString("mailToPhotoSubmit", null);
 	}
 	
-	public String getPhotoPermissionString() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("photoPermission", "公開");
-	}
-	
 	public int getMaxImageSize() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getInt("maxImageSize", 700);

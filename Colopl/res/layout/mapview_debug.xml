@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- apikey for tsuyuguchi -->
+		<com.google.android.maps.MapView
+			xmlns:android="http://schemas.android.com/apk/res/android"
+			android:id="@+id/map_location_confirm"
+			android:layout_width="fill_parent"
+			android:layout_height="fill_parent"
+			android:enabled="true"
+			android:clickable="true"
+			android:apiKey="0b5kjsIFXLpmyrfdiZm_svnRA9y4KKnO3f6pMzg"
+	 	/>

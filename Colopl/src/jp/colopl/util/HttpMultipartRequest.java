@@ -20,6 +20,7 @@ import android.util.Log;
 public class HttpMultipartRequest {
 	private static final String BOUNDARY = "----------V2ymHFg03ehbqgZCaKO6jy";
 	private String url;
+	private String userAgent;
 	private List<NameValuePair> postData;
 	private List<String> cookies;
 	private File file;
@@ -35,8 +36,8 @@ public class HttpMultipartRequest {
 	 * @throws IllegalArgumentException 引数が間違っているとき
 	 */
 	public HttpMultipartRequest(String url, List<NameValuePair> postData,
-			List<String> cookies, String imagePath) {
-		this(url, postData, cookies, new File(imagePath));
+			List<String> cookies, String imagePath, String userAgent) {
+		this(url, postData, cookies, new File(imagePath), userAgent);
 	}
 
 	/**
@@ -48,7 +49,7 @@ public class HttpMultipartRequest {
 	 * @throws IllegalArgumentException 引数が間違っているとき
 	 */
 	public HttpMultipartRequest(String url, List<NameValuePair> postData,
-			List<String> cookies, File file) {
+			List<String> cookies, File file, String userAgent) {
 		super();
 		if (url == null || file == null) {
 			throw new IllegalArgumentException();
@@ -57,6 +58,7 @@ public class HttpMultipartRequest {
 		this.postData = postData;
 		this.cookies = cookies;
 		this.file = file;
+		this.userAgent = userAgent;
 	}
 	
 	/**
@@ -128,7 +130,7 @@ public class HttpMultipartRequest {
 		
 			conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + BOUNDARY);
  
-			conn.setRequestProperty("User-Agent", "Android");
+			conn.setRequestProperty("User-Agent", userAgent);
 			
 			conn.setConnectTimeout(connectionTimeout);
 			
