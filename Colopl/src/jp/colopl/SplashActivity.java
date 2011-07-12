@@ -30,6 +30,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 
 	private static final String TAG = "SplashActivity";
 	private static final int MINIMUM_SPLASHTIME = 1000; // 最低ロゴ画像を表示する時間(mill sec)
+	private static final int MINIMUM_SPLASHTIME_FIRSTTIME = 2500; // 初回起動時、最低ロゴ画像を表示する時間(mill sec)
 	private boolean isFirstLaunch = true;
 	
 	@Override
@@ -151,9 +152,10 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		
 		long now = System.currentTimeMillis();
 		long duration = now - startTime;
-		if( now - startTime < MINIMUM_SPLASHTIME ){
+		long splashtime = isFirstLaunch ? MINIMUM_SPLASHTIME_FIRSTTIME : MINIMUM_SPLASHTIME;
+		if( now - startTime < splashtime ){
 			try {
-				Thread.sleep(MINIMUM_SPLASHTIME - duration);
+				Thread.sleep(splashtime - duration);
 			} catch (InterruptedException e) {
 				Log.e(TAG, e.toString());
 			}
