@@ -66,6 +66,20 @@ public class HTTP {
 	// 読み込み
 	private static int READ_TIMEOUT_FOR_UPLOAD = 5 * 60 * 1000;
 	
+	private static int versionCode;
+	private static String userAgent;
+
+	public static void setVersionCode(int versionCode){
+		HTTP.versionCode = versionCode;
+	}
+
+	private static String getUserAgent(){
+		if( userAgent == null ){
+			userAgent = "Android" + ((versionCode != 0) ? " v="+versionCode : "");
+		}
+		return userAgent;
+	}
+	
 	/**
 	 * URLからHTTP経由でコンテンツを取得
 	 * 
@@ -79,7 +93,7 @@ public class HTTP {
 		try {
 			http = new URL(url).openConnection();
 			// Android 2.x以前(1.5,1.6)はUAが設定されないので必須
-			http.setRequestProperty("User-Agent", "Android");
+			http.setRequestProperty("User-Agent", getUserAgent() );
 			((HttpURLConnection)http).setRequestMethod("GET");
 			http.setUseCaches(false);
 			http.setConnectTimeout(CONNECT_TIMEOUT);
@@ -116,7 +130,7 @@ public class HTTP {
 		HttpConnectionParams.setConnectionTimeout(httpParams, CONNECT_TIMEOUT);
 		HttpConnectionParams.setSoTimeout(httpParams, READ_TIMEOUT);
 		// UAが設定されないので必須
-		HttpProtocolParams.setUserAgent(httpParams, "Android");
+		HttpProtocolParams.setUserAgent(httpParams, getUserAgent());
 		HttpPost httpPost;
 		try { 
 			httpPost = new HttpPost(url);
@@ -159,7 +173,7 @@ public class HTTP {
 	 * @return レスポンス文字列、失敗したらnull
 	 */
 	public static String postMultipart(String url, List<NameValuePair> postData, List<String> cookies, String imagePath) {
-		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, imagePath);
+		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, imagePath, getUserAgent());
 		request.setConnectionTimeout(CONNECT_TIMEOUT_FOR_UPLOAD);
 		request.setReadingTimeout(READ_TIMEOUT_FOR_UPLOAD);
 		return request.send();
@@ -175,7 +189,7 @@ public class HTTP {
 	 * @return レスポンス文字列、失敗したらnull
 	 */
 	public static String postMultipart(String url, List<NameValuePair> postData, List<String> cookies, File file) {
-		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, file);
+		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, file, getUserAgent());
 		request.setConnectionTimeout(CONNECT_TIMEOUT_FOR_UPLOAD);
 		request.setReadingTimeout(READ_TIMEOUT_FOR_UPLOAD);
 		return request.send();

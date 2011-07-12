@@ -124,9 +124,4 @@ abstract class ColoplActivity extends Activity {
 	public ColoplApplication getApplicationContext(){
 		return (ColoplApplication) super.getApplicationContext();
 	}
-	
-	public Uri theImage;
-	public void setImageUri(Uri image) {
-		theImage = image;
-	}
 }
