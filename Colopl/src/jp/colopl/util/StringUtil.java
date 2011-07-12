@@ -14,6 +14,7 @@ import org.apache.http.NameValuePair;
 import org.apache.http.client.utils.URLEncodedUtils;
 import org.apache.http.message.BasicNameValuePair;
 
+import android.net.Uri;
 import android.util.Log;
 
 public class StringUtil {
@@ -71,4 +72,21 @@ public class StringUtil {
 		return null;
 	}
 
+	public static boolean isSameHost(String appUrlStr, String nowUrlStr) {
+		if( appUrlStr == null || nowUrlStr == null ){
+			return false;
+		}
+		
+		Uri appUrl = Uri.parse(appUrlStr);
+		if (appUrl.getHost() == null) {
+			return false;
+		}
+		
+		Uri nowUrl = Uri.parse(nowUrlStr);		
+		if (nowUrl.getHost() == null) {
+			return false;
+		}
+		
+		return appUrl.getHost().equals(nowUrl.getHost());
+	}
 }

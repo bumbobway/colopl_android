@@ -131,7 +131,14 @@ public class HTTP {
 		HttpConnectionParams.setSoTimeout(httpParams, READ_TIMEOUT);
 		// UAが設定されないので必須
 		HttpProtocolParams.setUserAgent(httpParams, getUserAgent());
-		HttpPost httpPost = new HttpPost(url);
+		HttpPost httpPost;
+		try { 
+			httpPost = new HttpPost(url);
+		} catch (NullPointerException e) {
+			String error = String.format("The following url is illegal %s", url);
+			throw new IllegalArgumentException(error);
+		}
+		
 		for (String cookie : cookies) {
 			httpPost.addHeader("Cookie", cookie);
 		}

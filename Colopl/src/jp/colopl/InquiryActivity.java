@@ -51,6 +51,10 @@ public class InquiryActivity extends ColoplActivity {
 		webView.addJavascriptInterface(new JavascriptInterface(), "android");
 		webView.loadUrl("file:///android_asset/inquiry.html");
 		setContentView(webView);  
+		
+		if( ! getApplicationContext().isReleaseBuild() ){
+			setTitle(getString(R.string.app_name)+"(d)");
+		}
 
 	}  
 

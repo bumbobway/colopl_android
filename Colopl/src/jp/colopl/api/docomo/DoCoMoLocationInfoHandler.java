@@ -166,6 +166,8 @@ public class DoCoMoLocationInfoHandler extends DefaultHandler {
         	Log.d(TAG, e.toString() );
         } catch (IOException e) {
         	Log.d(TAG, e.toString() );
+        } catch (AssertionError e){  // Xml.parse の内部で IOException が発生すると ここに来る
+        	Log.d(TAG, e.toString() );
         } catch (Exception e ) {
         	Log.d(TAG, e.toString() );
         }
