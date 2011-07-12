@@ -717,7 +717,11 @@ public class StartActivity extends ColoplActivity implements
 		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.setOnTouchListener(new View.OnTouchListener() {
 			public boolean onTouch(View v, MotionEvent event) {
-				return (isAppPickerVisible() && event.getAction() == MotionEvent.ACTION_MOVE);
+				if (event.getAction() == MotionEvent.ACTION_DOWN
+						|| event.getAction() == MotionEvent.ACTION_UP) {
+					webView.getSettings().setBuiltInZoomControls(true);
+				}
+				return false ;
 			}
 		});
 		
