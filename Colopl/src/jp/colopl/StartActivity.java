@@ -494,6 +494,11 @@ public class StartActivity extends ColoplActivity implements
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			loadingPanel.dismissLoadingPanel();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
+			if (url.equals("file:///android_asset/")) {
+				forwardButton.setEnabled(false);
+				reloadButton.setEnabled(false);
+				backButton.setEnabled(false);
+			}
 		}
 
 		@Override
