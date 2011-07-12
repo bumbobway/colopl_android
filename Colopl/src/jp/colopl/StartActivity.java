@@ -229,6 +229,19 @@ public class StartActivity extends ColoplActivity implements
 			if (((ColoplApplication)getApplication()).networkIsConnected()) {
 				String url = (String)webView.getTag();
 				webView.loadUrl(url);
+			} else {
+				handler.post(new Runnable() {
+	                @Override
+	                public void run() {
+	                	AlertDialog alertDialog = new AlertDialog.Builder(StartActivity.this)
+	        			.setIcon(R.drawable.error_dog)
+	        			.setTitle(R.string.network_error)
+	        			.setMessage(R.string.network_error_occurred)
+	        			.setCancelable(true)
+	        			.setPositiveButton(R.string.ok, null )
+	        			.show();
+	                }
+	            });
 			}
 		}
 		
@@ -481,6 +494,11 @@ public class StartActivity extends ColoplActivity implements
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			loadingPanel.dismissLoadingPanel();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
+			if (url.equals("file:///android_asset/")) {
+				forwardButton.setEnabled(false);
+				reloadButton.setEnabled(false);
+				backButton.setEnabled(false);
+			}
 		}
 
 		@Override
@@ -490,7 +508,7 @@ public class StartActivity extends ColoplActivity implements
 			if (errorCode == -2 || errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
 				view.setTag(failingUrl);
-				view.loadDataWithBaseURL(null, getErrorPageHtml(), "text/html", "utf-8", failingUrl);
+				view.loadDataWithBaseURL("file:///android_asset/", getErrorPageHtml(), "text/html", "utf-8", failingUrl);
 			} else {
 				Log.e(TAG, "ErrorCode:" + errorCode + " Description:" + description + " URL:" + failingUrl);
 			}
