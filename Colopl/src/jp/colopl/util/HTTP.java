@@ -100,6 +100,36 @@ public class HTTP {
 		return content;
 	}
 
+	public static String getWithUserAgent(String url, String cookie, String userAgent) {
+		URLConnection http = null;
+		String content = null;
+		try {
+			http = new URL(url).openConnection();
+			// Android 2.x以前(1.5,1.6)はUAが設定されないので必須
+//			http.setRequestProperty("User-Agent", "Android");
+			if (userAgent != null) {
+				http.setRequestProperty("User-Agent", userAgent);
+			}
+			((HttpURLConnection)http).setRequestMethod("GET");
+			http.setUseCaches(false);
+			http.setConnectTimeout(CONNECT_TIMEOUT);
+			http.setReadTimeout(READ_TIMEOUT);
+			if (cookie != null) {
+				http.setRequestProperty("Cookie", cookie);
+			}
+			http.connect();
+			// Android 2.3 で FilterInputStream#read でエラーが発生するため
+			InputStream stream = new DoneHandlerInputStream(http.getInputStream());
+			content = StringUtil.convertToString(stream);
+			((HttpURLConnection)http).disconnect();
+			return content;
+		} catch(Exception e) {
+			if (http != null ) 
+				((HttpURLConnection)http).disconnect();
+		}
+		return content;
+	}
+	
 	/**
 	 * 引数のURLにHTTP POSTを行い、取得コンテンツを返す
 	 * 

@@ -61,13 +61,13 @@ public class Config {
 		this.applicationIdOfLastPage = applicationId;
 	}
 	
-	private int devicePixcelRatio;
+	private float devicePixcelRatio;
 	
-	public int getDevicePixcelRatio() {
+	public float getDevicePixcelRatio() {
 		return this.devicePixcelRatio;
 	}
 	
-	public void setDevicePixcelRatio(int devicePixcelRatio) {
+	public void setDevicePixcelRatio(float devicePixcelRatio) {
 		this.devicePixcelRatio = devicePixcelRatio;
 	}
 	
@@ -309,10 +309,6 @@ public class Config {
 			prefs.edit().putString("photoUploadUrl", settings.getJSONObject("urlSetting").getString("photoUploadUrl")).commit();
 			prefs.edit().putString("photoPostUrl", settings.getJSONObject("urlSetting").getString("photoPostUrl")).commit();
 			prefs.edit().putString("platformTopUrl", settings.getJSONObject("urlSetting").getString("platformTopUrl")).commit();
-			
-			//debug
-			prefs.edit().putString("menuImageUrlList", settings.getJSONArray("menuImageUrlList").toString()).commit();
-			prefs.edit().putString("menuIconList", settings.getJSONArray("menuIconList").toString()).commit();
 			
 		} catch (Exception e) {
 			return false;

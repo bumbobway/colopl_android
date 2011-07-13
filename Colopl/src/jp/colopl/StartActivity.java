@@ -10,6 +10,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import jp.colopl.config.Config;
 import jp.colopl.dialog.FelicaDialog;
@@ -115,9 +117,9 @@ public class StartActivity extends ColoplActivity implements
 	//読込中のプログレスビュー用
 	private Animation fadeoutAnimation, fadeinAnimation;
 	private LoadingPanel loadingPanel;
-
+		
 	//現在表示しているページのメニュー情報を取得するURLを格納する
-	private String menuSettingsUrl;
+	private String menuSettingsUrl = null;
 	
 	private ImageView dogProgressImageView;
 	private TextView dogProgressMessage;
@@ -241,7 +243,7 @@ public class StartActivity extends ColoplActivity implements
 	private PageFinishedTask pageFinishedAsync;
 	
 	private int footerButtonSize = 0;
-	
+
 	private class JavascriptInterface {
 		
 		@SuppressWarnings("unused")
@@ -263,51 +265,153 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 		@SuppressWarnings("unused")
-		public void setDevicePixcelRatio(int devicePixcelRatio) {
+		public void setDevicePixcelRatio(float devicePixcelRatio) {
 			getConfig().setDevicePixcelRatio(devicePixcelRatio);
-			Log.e("devicePixcelRatio",Integer.toString(getConfig().getDevicePixcelRatio()));
+			menuGridAdapter.setMenuImageSize(devicePixcelRatio);
+			Log.e("devicePixcelRatio",Float.toString(getConfig().getDevicePixcelRatio()));
 		}
 		
 		@SuppressWarnings("unused")
-		public void setApplicationIdOfLastPage(String applicationIdString) {
-			
-			//メニュー情報を取得するためのURLがdivに埋めこまれていない場合は、menuをdisableに
-			if (applicationIdString == null) {
-				menuButton.setFocusable(false);
+		public void checkMenuSettingsUrl(String obj) {
+			if (obj == null) {
+				setMenuButtonEnabled(false);
+			} else {
+				webView.loadUrl("javascript:android.setMenuSettingsUrl(document.getElementById('spMenuUrl').innerText)");
 			}
+		}
+		
+		@SuppressWarnings("unused")
+		public void setMenuSettingsUrl(String url) {
 			
-			//メニュー取得URLが変更された場合（小アプリ間でページ遷移した場合）
-			if (menuSettingsUrl != applicationIdString) {
-				//現在のメニュー情報を取得するURLにに値を変更
-				menuSettingsUrl = applicationIdString;
-				Bitmap bmp = menuGridAdapter.getMenuImageBitmapMap().get(applicationIdString);
+			Pattern ptRes;
+			Matcher mtRes;
+			ptRes = Pattern.compile("\n");
+			mtRes = ptRes.matcher(url);
+			url = mtRes.replaceAll("");
+			
+			//div内のurlが変更ない場合
+			/*
+			if (url.equals(menuSettingsUrl)) {
+				Bitmap bmp = menuGridAdapter.getCacheMenuImageBitmapMap().get(getConfig().getApplicationIdOfLastPage());
 				
+				//HashMapに保存されている場合、HashMapのビットマップを使用
+				if (bmp != null) {
+					menuGridAdapter.changeMenuImageBitmap(getConfig().getApplicationIdOfLastPage(), getConfig().getDevicePixcelRatio());
+				} else {
+					
+				}
+				
+				setMenuButtonEnabled(true);
+				
+			}*/
+
+			//メニュー取得URLが変更された場合（小アプリ間でページ遷移した場合）
+			if (!url.equals(menuSettingsUrl)) {
+				
+				//現在のメニュー情報を取得するURLにに値を変更
+//				menuSettingsUrl = url;
+				
+				//adapterに登録されているメニューを削除
+				menuGridAdapter.clearMenuItems(menuGridView);
+				
+				//HashMapに保存されている場合、HashMapのビットマップを使用
+//				Bitmap bmp = menuGridAdapter.getCacheMenuImageBitmapMap().get(getConfig().getApplicationIdOfLastPage());
+//				if (bmp != null) {
+//					menuGridAdapter.getMenuImage(getConfig().getApplicationIdOfLastPage());
+//					menuGridAdapter.changeMenuImageBitmap(getConfig().getApplicationIdOfLastPage(), getConfig().getDevicePixcelRatio());
+//				}
+				
+				Bitmap bmp = null;
 				//HashMapに保存されてない場合、Json解析→HashMapにmenuSettingsUrlをキーに保存しておく
 				if (bmp == null) {
 					//ratioパラメーターを追加
-					String ratioParameter = "?ratio=" + Integer.toString(getConfig().getDevicePixcelRatio());
-					String menuDataJson = HTTP.get(applicationIdString+ratioParameter,	null);
+					String ratioParameter = "?ratio=" + Float.toString(getConfig().getDevicePixcelRatio());
+					String menuSettingsUrl = url + ratioParameter;
+					
+					WebSettings webSettings = webView.getSettings();
+					String userAgentString = "";
+					userAgentString = webSettings.getUserAgentString();
+					
+//					String cookie = getConfig().getSession().getName() + "=" + getConfig().getSession().getSid();
+					
+					long currentTime = System.currentTimeMillis();
+					String value = "";
+					try {
+						value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+					//ローカル環境
+//					String cookie = getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken() + "; " 
+//					+ getConfig().getSession().getName() + "=" + getConfig().getSession().getSid();
+//					+ "; "
+					//STG
+					String cookie = getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken() + "; " 
+					+ getConfig().getSession().getName() + "=" + getConfig().getSession().getSid() + "; "
+					+ "_dyhsiuj=" + value + "; "
+					+ "_yomr" + String.valueOf(currentTime);
+					
+					String menuDataJson = HTTP.getAddingUserAgent(menuSettingsUrl, cookie, userAgentString);
+					
 					JSONObject json = null;
+					JSONArray menuesJsonArray = null;
+					
 					if (menuDataJson != null) {
 						//json解析
 						try {
 							json = new JSONObject(menuDataJson);
+							
+							JSONObject statusJson = json.getJSONObject("status");
+							
+							//jsonが正常でない場合はメニューをdisableに
+							if (statusJson.getInt("code") != 100) {
+								setMenuButtonEnabled(false);
+								return;
+							}
+							
+							//applicatioinIdをConfigに保存、のちのちpreferenceに保存？
+							int applicationId = json.getInt("applicationId");
+							getConfig().setApplicationIdOfLastPage(applicationId);
+							
+							//画像のURL
+							String imageUrl = json.getString("imageUrl");
+							//HashMapに保存
+							menuGridAdapter.putCacheMenuImageUrlMap(applicationId, imageUrl);
+							
+							//menu画像を取得
+							menuGridAdapter.getMenuImage(applicationId);
+							menuGridAdapter.setMenuImageBitmap(applicationId, getConfig().getDevicePixcelRatio());
+							
+							menuesJsonArray = json.getJSONArray("menues");
+							
 						} catch (JSONException e) {
 							e.printStackTrace();
+							return;
+						}
+							
+						List<String> menuItemCaptionList = new ArrayList<String>();
+						List<String> menuItemTargetUrlList = new ArrayList<String>();
+						
+						for (int i = 0; i < menuesJsonArray.length(); i++) {						
+							try {
+								JSONObject menuJson = (JSONObject) menuesJsonArray.get(i);
+								int index = menuJson.getInt("index");
+								String linkUrl = menuJson.getString("linkUrl");
+								menuItemTargetUrlList.add(linkUrl);
+								String caption = menuJson.getString("caption");
+								menuItemCaptionList.add(caption);
+								menuGridAdapter.addMenuItem(caption, linkUrl, menuGridView);
+							} catch (JSONException e) {
+								e.printStackTrace();
+								continue;
+							}
 						}
 						
+						menuGridAdapter.putCaptionToCacheMenuItemCaptionMap(getConfig().getApplicationIdOfLastPage(), menuItemCaptionList);
+						menuGridAdapter.putMenuItemTargetUrlToMap(getConfig().getApplicationIdOfLastPage(), menuItemTargetUrlList);
+						setMenuButtonEnabled(true);
 					}
 				}
-			}
-			
-			int applicationIdOfCurrentPage = Integer.valueOf(applicationIdString);
-			Log.e("applicationIdだよー",applicationIdString);
-			//小アプリ→別の子アプリに遷移したとき、もしくは、一回もメニューイメージを取得していないときは、メニューイメージを先にキャッシュしておく
-			if (getConfig().getApplicationIdOfLastPage() != applicationIdOfCurrentPage || menuGridAdapter.getMenuImageBitmap() == null) {
-				getConfig().setApplicationIdOfLastPage(Integer.valueOf(applicationIdString));
-				getAppConfig().getMenuItemDataFromJson(menuGridAdapter, menuGridView, applicationIdOfCurrentPage);
-				menuGridAdapter.getMenuImage(applicationIdOfCurrentPage);
-				menuGridAdapter.changeMenuImageBitmap(applicationIdOfCurrentPage, getConfig().getDevicePixcelRatio());
 			}
 		}
 		
@@ -325,7 +429,6 @@ public class StartActivity extends ColoplActivity implements
 						else{
 							setBottomBarState(BottomBarState.GONE);
 						}
-						menuButton.setEnabled(existsToggleMenu);
 					}
 				});
 			}
@@ -430,7 +533,33 @@ public class StartActivity extends ColoplActivity implements
 			});
 		}
 	}
-
+	
+	private void setMenuButtonEnabled(Boolean enabled) {
+		if (enabled) {
+			enableMenuButton();
+		} else {
+			disableMenuButton();
+		}
+	}
+	
+	private void enableMenuButton() {
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				menuButton.setEnabled(true);
+			}
+		});
+	}
+	
+	private void disableMenuButton() {
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				menuButton.setEnabled(false);
+			}
+		});
+	}
+	
 	private boolean isPrefetchLocationUrl(String urlString) {
 		if (urlString == null) {
 			return false;
@@ -544,7 +673,7 @@ public class StartActivity extends ColoplActivity implements
 			if (getConfig().getDevicePixcelRatio() == 0) { 
 				view.loadUrl("javascript:android.setDevicePixcelRatio(window.devicePixelRatio)");
 			}
-			view.loadUrl("javascript:android.setApplicationIdOfLastPage(document.getElementById('spMenuId').innerText)");
+			view.loadUrl("javascript:android.checkMenuSettingsUrl(document.getElementById('spMenuUrl'))");
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			stopDogProgress();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
@@ -776,7 +905,7 @@ public class StartActivity extends ColoplActivity implements
 		webViewMask = (View) findViewById(R.id.webview_mask);
 		webViewRoot = (FrameLayout) findViewById(R.id.webviewRoot);
 		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view);
-		menuGridAdapter = new MenuGridAdapter(this, R.layout.item);
+		menuGridAdapter = new MenuGridAdapter(this, R.layout.item, getConfig());
 		menuGridView.setAdapter(menuGridAdapter);  
 		menuGridView.setOnItemClickListener(this);
 		
@@ -1000,7 +1129,6 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void onClickSoftMenuButton(){
-//		webView.loadUrl("javascript:mainmenu.switchMenu()");
 		if (state == AppState.LOADED) {
 			menuGridView.show();
 			switchState(AppState.MENU_VISIBLE);
