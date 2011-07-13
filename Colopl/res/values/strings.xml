@@ -13,7 +13,7 @@
     <string name="keep_on">続ける</string>
     <string name="location_settings">設定を確認</string>
     <string name="waiting_for_network">ネットワーク接続中...</string>
-    <string name="network_error_occurred">ネットワークに接続できません。ワイアレス設定を変更するか、電波の良い場所で再度お試し下さい。</string>
+    <string name="network_error_occurred">ネットワークに接続できません。ワイヤレス設定を変更するか、電波の良い場所で再度お試し下さい。</string>
     <string name="system_error_occurred">システムエラーが発生しました</string>
     <string name="server_connection_error">サーバー通信エラー</string>
     <string name="server_connection_error_occurred">サーバーとの通信に失敗しました。お手数ですが、時間をあけて再度実行して下さい。</string>

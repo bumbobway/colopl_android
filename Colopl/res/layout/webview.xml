@@ -114,7 +114,7 @@
     		android:visibility="gone"
     		android:background="@android:color/white" />
 		<!-- progressDialogの背景用に使用するため、heightには、wrap_contentではなく数値を入れる -->
-		<jp.colopl.view.LoadingPanel android:id="@+id/progressView"
+		<jp.colopl.view.LoadingPanel android:id="@+id/loadingPanel"
 				android:gravity="center"
 				android:visibility="gone"
 				android:layout_gravity="center_horizontal"

@@ -100,13 +100,13 @@ public class HTTP {
 		return content;
 	}
 
-	public static String getWithUserAgent(String url, String cookie, String userAgent) {
+	public static String getAddingUserAgent(String url, String cookie, String userAgent) {
 		URLConnection http = null;
 		String content = null;
 		try {
 			http = new URL(url).openConnection();
 			// Android 2.x以前(1.5,1.6)はUAが設定されないので必須
-//			http.setRequestProperty("User-Agent", "Android");
+			http.setRequestProperty("User-Agent", "Android");
 			if (userAgent != null) {
 				http.setRequestProperty("User-Agent", userAgent);
 			}

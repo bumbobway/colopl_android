@@ -64,6 +64,7 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+
 		String cookie = getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken() + "; " 
 			+ getConfig().getSession().getName() + "=" + getConfig().getSession().getSid() + "; "
 			+ "_dyhsiuj=" + value + "; "
@@ -82,10 +83,9 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 			InputStreamReader streamReader = new InputStreamReader(http.getInputStream(), "UTF-8");
 			BufferedReader bufferReader = new BufferedReader(streamReader);
 			StringBuilder builder = new StringBuilder();
-			int i = 1;
+
             for (String line = null; (line = bufferReader.readLine()) != null;) {
-            	builder.append(i + ": ").append(line).append("\n");
-            	i ++;
+            	builder.append(line).append("\n");
             }
             source = builder.toString();
             ((HttpURLConnection)http).disconnect();
@@ -122,12 +122,12 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 		//Stringをbyte配列に変換
 		byte[] buf = source.getBytes();
 
+
 		// ZipOutputStreamオブジェクトの作成
 		try {
 			if (!dir.exists()) {
 				dir.mkdir();
 			}
-
 			String[] files = dir.list();
 			//古いファイルは削除。削除しないと前のファイルの最下行から書きだされるため
 			if (files.length != 0) {
@@ -136,7 +136,7 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 					deleteFile.delete();
 				}
 			}
-
+			
 			File zipFile = new File(dir, zipFileName);
 			zos = new ZipOutputStream(new FileOutputStream(zipFile));
 		} catch (FileNotFoundException e2) {
@@ -152,13 +152,16 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
  
 			// 作成したZIPエントリを登録
 			zos.putNextEntry(ze);
- 
+ 			
+			File zipFile = new File(dir, zipFileName);
+		    zos = new ZipOutputStream(new FileOutputStream(zipFile));
+		    
 			// 入力ストリームからZIP形式の出力ストリームへ書き出す
 			int len=0;
 			while ((len = is.read(buf)) != -1) {
 				zos.write(buf, 0, len);
 			}
-
+			
 			// 入力ストリームを閉じる
 			is.close();
 
@@ -171,10 +174,9 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 			e.printStackTrace();
 		}
 	}
-
-       
+	      
 	/*
-	 * ページのソースのHTMLをSDカードに保存する
+	* ページのソースのHTMLをSDカードに保存する
 	*/
 	public static Boolean saveStringToExternelStoragy(File dir, String fileName, String source) { 
 		File file = new File(dir, fileName);
@@ -182,7 +184,7 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 		if (!dir.exists()) {
 			dir.mkdirs();
 		}
-
+		
 		String[] files = dir.list();
 		//古いファイルは削除。削除しないと前のファイルの最下行から書きだされるため
 		if (files.length != 0) {
@@ -191,7 +193,7 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 				deleteFile.delete();
 			}
 		}
-
+		
 		try {
 			BufferedWriter bw = new BufferedWriter(new OutputStreamWriter( new FileOutputStream(file, true), "UTF-8"));
 			bw.write(source);
@@ -225,7 +227,7 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 			intent.putExtra(Intent.EXTRA_SUBJECT, ImageUtil.createName(System.currentTimeMillis())); 
 			intent.putExtra(Intent.EXTRA_TEXT, url);
 			intent.putExtra(Intent.EXTRA_STREAM, Uri.parse("file://" + sourceFile.getAbsolutePath()));
-			//intent.putExtra(Intent.EXTRA_STREAM, Uri.parse("file://" + zipFile.getAbsolutePath()));
+//			intent.putExtra(Intent.EXTRA_STREAM, Uri.parse("file://" + zipFile.getAbsolutePath()));
 			intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK); 
 			startActivity(intent);
 			return true;
@@ -233,3 +235,4 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 		return super.onOptionsItemSelected(item);
 	}
 }
+

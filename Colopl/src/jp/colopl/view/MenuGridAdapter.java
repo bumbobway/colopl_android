@@ -37,9 +37,7 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
 	
 	public void setMenuImageSize(float devicePixcelRatio) {
 		MENU_ITEM_IMAGE_WIDTH *= devicePixcelRatio;
-		MENU_ITEM_IMAGE_HEIGHT *=devicePixcelRatio;
-		Log.e("メニューサイズ！！", Integer.toString(MENU_ITEM_IMAGE_WIDTH));
-		Log.e("メニューサイズ！！", Integer.toString(MENU_ITEM_IMAGE_HEIGHT));
+		MENU_ITEM_IMAGE_HEIGHT *= devicePixcelRatio;
 	}
 	
 	//現在表示しているページのメニュー画像のBitmapを保存
@@ -49,41 +47,55 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
 		return this.menuImageBitmap;
 	}
 	
+	/*
+	 * applicationIdが変更されたときに、menuImageBitmapの中身を変更する
+	 */
+	public void setMenuImageBitmap(int applicationId, float devicePixcelRatio) {
+		menuImageBitmap = null;
+		if (cacheMenuImageBitmapMap.get(applicationId) == null) {
+			getMenuImage(applicationId);
+		}
+		
+		menuImageBitmap = cacheMenuImageBitmapMap.get(applicationId);
+		
+	}
+	
     //各小アプリのメニューイメージ、メニュータイトル、文字列Listが格納されるMap
     private Map<Integer,Bitmap> cacheMenuImageBitmapMap = new HashMap<Integer,Bitmap>();
 	private Map<Integer, String> cacheMenuImageUrlMap = new HashMap<Integer, String>();
     private Map<Integer, List<String>> cacheMenuItemCaptionMap = new HashMap<Integer, List<String>>();
     private Map<Integer, List<String>> cacheMenuItemTargetUrlMap = new HashMap<Integer, List<String>>();
-        
-    public void putCacheMenuImageUrlMap(int key, String url) {
-    	this.cacheMenuImageUrlMap.put(key, url);
-    }
     
     public Map<Integer, Bitmap> getCacheMenuImageBitmapMap() {
     	return cacheMenuImageBitmapMap;
     }
     
-    public void putCaptionToCacheMenuItemCaptionMap(int key, List<String> value) {
-    	this.cacheMenuItemCaptionMap.put(key, value);
+    public Map<Integer, String> getCacheMenuImageUrlMap() {
+    	return this.cacheMenuImageUrlMap;
+    }
+    
+    public void putCacheMenuImageUrlMap(int key, String url) {
+    	this.cacheMenuImageUrlMap.put(key, url);
     }
     
     public Map<Integer, List<String>> getCacheMenuItemCaptionMap() {
     	return this.cacheMenuItemCaptionMap;
     }
     
-    public void putMenuItemTargetUrlToMap(int key, List<String> value) {
-    	this.cacheMenuItemTargetUrlMap.put(key, value);
+    public void putCaptionToCacheMenuItemCaptionMap(int key, List<String> value) {
+    	this.cacheMenuItemCaptionMap.put(key, value);
     }
     
     public Map<Integer, List<String>> getCacheMenuItemTargetUrlMap() {
     	return this.cacheMenuItemTargetUrlMap;
     }
     
-    private Config config;
-    
-    public MenuGridAdapter(Context context, int layoutId, Config config) {
+    public void putMenuItemTargetUrlToMap(int key, List<String> value) {
+    	this.cacheMenuItemTargetUrlMap.put(key, value);
+    }
+        
+    public MenuGridAdapter(Context context, int layoutId) {
     	super(context, layoutId);
-    	this.config = config;
     	this.inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
     	this.layoutId = layoutId;
     	
@@ -309,19 +321,6 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
 		
 		menuIconBitmap = Bitmap.createBitmap(menuImageBitmap, 0, y, width, height);
 		return new BitmapDrawable(menuIconBitmap);
-	}
-	
-	/*
-	 * applicationIdが変更されたときに、menuImageBitmapの中身を変更する
-	 */
-	public void setMenuImageBitmap(int applicationId, float devicePixcelRatio) {
-		menuImageBitmap = null;
-		if (cacheMenuImageBitmapMap.get(applicationId) == null) {
-			getMenuImage(applicationId);
-		}
-		
-		menuImageBitmap = cacheMenuImageBitmapMap.get(applicationId);
-		
 	}
 	
 }
