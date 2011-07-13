@@ -726,12 +726,8 @@ public class StartActivity extends ColoplActivity implements
 			webView.setOnLongClickListener(new View.OnLongClickListener() {
 				@Override
 				public boolean onLongClick(View v) {
-					try {
-				        KeyEvent shiftPressEvent = new KeyEvent(0,0,KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_SHIFT_LEFT,0,0);
-				        shiftPressEvent.dispatch(webView);
-				    } catch (Exception e) {
-				        throw new AssertionError(e);
-				    }
+					KeyEvent shiftPressEvent = new KeyEvent(0,0,KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_SHIFT_LEFT,0,0);
+			        shiftPressEvent.dispatch(webView);
 					return false;
 				}
 			});
