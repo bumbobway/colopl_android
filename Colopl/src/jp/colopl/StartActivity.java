@@ -272,7 +272,7 @@ public class StartActivity extends ColoplActivity implements
 			getConfig().setDevicePixcelRatio(devicePixcelRatio);
 			Log.e("devicePixcelRatio",Float.toString(getConfig().getDevicePixcelRatio()));
 		}
-				
+		
 		@SuppressWarnings("unused")
 		public void createAppMenu(String url) {
 			
@@ -314,9 +314,9 @@ public class StartActivity extends ColoplActivity implements
 							public void run() {
 								if (menuGridAdapter == null) {
 									menuGridAdapter = new MenuGridAdapter(StartActivity.this);
-								} else {
-									menuGridAdapter.clear();
 								}
+								menuGridAdapter.clear();
+								
 								menuGridAdapter.setImageUrl(imageUrl, StartActivity.this);
 								for (int i = 0; i < menuesJsonArray.length(); i++) {
 									try {
@@ -707,15 +707,9 @@ public class StartActivity extends ColoplActivity implements
 	 * webViewでページを読み込むときに、横スライドのアニメーションをつける
 	 */
 	public void loadWithSlideAnimation(String url) {
-		//webViewMask
-		webViewMask.setVisibility(View.VISIBLE);
-		webViewMask.setAnimation(AnimationUtils.loadAnimation(this, R.anim.webview_rightin));
-		
-		setBottomBarStateRunnable(BottomBarState.GONE);
-		
+		setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
+		menuGridView.hide();
 		webView.loadUrl(url);
-		switchState(AppState.LOADING);//現在と同じページを選択した場合、メニューが消えないため
-		loadingPanel.dismissLoadingPanel();//ここで呼ばないと、LoadingPanelがVISIBLEにならないので
 	}
 
 	
@@ -1016,9 +1010,6 @@ public class StartActivity extends ColoplActivity implements
 			clearTitleView();
 			break;
 		default:
-//			if (isAppPickerVisible()) {
-//				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
-//			}
 			FooterButton b = (FooterButton) v;
 			String targetUrl = b.getTargetUrl();
 			if( targetUrl != null ){
@@ -1571,16 +1562,6 @@ public class StartActivity extends ColoplActivity implements
 	private void showAppPicker(boolean show) {
 		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
 		if (layout != null)
-			
-			//アニメーションをセット
-//			if (layout.getVisibility() == View.VISIBLE && !show) {
-//				layout.setAnimation(AnimationUtils.loadAnimation( this, R.anim.fadeout));//GONEのときに、fadeoutすると一瞬表示されてしまうため
-//			} else 
-				
-			if (layout.getVisibility() == View.GONE && show) {
-				layout.setAnimation(AnimationUtils.loadAnimation( this, R.anim.menu_rightin));
-			}
-			
 			layout.setVisibility(show ? View.VISIBLE : View.GONE);
 	}
 	

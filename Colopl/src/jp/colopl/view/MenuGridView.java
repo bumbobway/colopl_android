@@ -13,7 +13,6 @@ public class MenuGridView extends GridView implements AbsListView.OnScrollListen
     public MenuGridView(Context context, AttributeSet attrs) {
         super(context, attrs);
         setOnScrollListener(this);
-//        int scrollPosition = getLastVisiblePosition();
     }
     
     public Boolean getIsShow() {
@@ -26,11 +25,11 @@ public class MenuGridView extends GridView implements AbsListView.OnScrollListen
     
     public void show() {
     	setVisibility(View.VISIBLE);
-    	setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.menu_rightin));
+    	setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.gridview_rightin));
     }
     
     public void hide() {
-    	setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.fadeout));
+    	setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.gridview_leftout));
     	setVisibility(View.GONE);
     }
 
