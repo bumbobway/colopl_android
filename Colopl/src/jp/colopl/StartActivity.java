@@ -118,7 +118,6 @@ public class StartActivity extends ColoplActivity implements
 	
 	private MenuGridView menuGridView;
 	private View webViewMask;
-	private FrameLayout webViewRoot;
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
@@ -691,11 +690,14 @@ public class StartActivity extends ColoplActivity implements
 	 * webViewでページを読み込むときに、横スライドのアニメーションをつける
 	 */
 	public void loadWithSlideAnimation(String url) {
+		//webViewMask
 		webViewMask.setVisibility(View.VISIBLE);
+		webViewMask.setAnimation(AnimationUtils.loadAnimation(this, R.anim.webview_rightin));
+		
 		setBottomBarStateRunnable(BottomBarState.GONE);
-		webViewRoot.setAnimation(AnimationUtils.loadAnimation(this, R.anim.webview_rightin));
+		
 		webView.loadUrl(url);
-		switchState(AppState.LOADING);//webviewと同じページを選択した場合、メニューが消えないため
+		switchState(AppState.LOADING);//現在と同じページを選択した場合、メニューが消えないため
 		loadingPanel.dismissLoadingPanel();//ここで呼ばないと、LoadingPanelがVISIBLEにならないので
 	}
 
@@ -774,6 +776,7 @@ public class StartActivity extends ColoplActivity implements
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		startActivityForResult(new Intent(this, SplashActivity.class), ColoplApplication.REQUEST_SHOW_LOADING_SCREEN);
 		setContentView(R.layout.webview);
+		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
 		backButton.setOnClickListener(this);
@@ -799,7 +802,6 @@ public class StartActivity extends ColoplActivity implements
 		
 		//menu用
 		webViewMask = (View) findViewById(R.id.webview_mask);
-		webViewRoot = (FrameLayout) findViewById(R.id.webviewRoot);
 		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view); 
 		menuGridView.setOnItemClickListener(this);
 		
