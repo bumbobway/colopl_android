@@ -1,21 +1,17 @@
 package jp.colopl;
 
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLConnection;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import jp.colopl.util.Crypto;
+import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import android.content.Intent;
 import android.net.Uri;
@@ -27,22 +23,19 @@ import android.widget.TextView;
 
 public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 
-	private TextView sourceView;
-
-	private String externalStoragePath = Environment.getExternalStorageDirectory() + "/jp.colopl/";
-	//zip用のパス
-	private String zipDirectoryPath = externalStoragePath + "/zip/";
-	private String zipFileName = ImageUtil.createName(System.currentTimeMillis()) + ".zip";
+	private static final String EXTERNAL_STORAGE_PATH = Environment.getExternalStorageDirectory() + "/jp.colopl";
+	
 	//source.html用のパス
-	private String sourcePath = externalStoragePath + "/source/";
-	private String sourceFileName = "source.html";
+	private static final String SOURCE_PATH = EXTERNAL_STORAGE_PATH + "/source";
+	private static final String SOURCE_FILE_NAME = "source.html";
 
-	private File sourceFile = new File(sourcePath + sourceFileName);
+	private File sourceFile;
 
 	//送信先のメールアドレス
 	private String emailAddress = "itabashi@colopl.co.jp";
 	
-	private String source;
+	private TextView sourceView;
+	
 	private String url;
 	
 	@Override
@@ -71,31 +64,12 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 			+ "_yomr" + String.valueOf(currentTime);
 
 		//HTTP通信
-		try {
-			URLConnection http = new URL(url).openConnection();
-			http.setRequestProperty("User-Agent", "Android");
-			((HttpURLConnection)http).setRequestMethod("GET");
-			http.setUseCaches(false);
-			if (cookie != null) {
-				http.setRequestProperty("Cookie", cookie);
-			}
-			http.connect();
-			InputStreamReader streamReader = new InputStreamReader(http.getInputStream(), "UTF-8");
-			BufferedReader bufferReader = new BufferedReader(streamReader);
-			StringBuilder builder = new StringBuilder();
+		final String source = HTTP.get(url, cookie);
 
-            for (String line = null; (line = bufferReader.readLine()) != null;) {
-            	builder.append(line).append("\n");
-            }
-            source = builder.toString();
-            ((HttpURLConnection)http).disconnect();
-            dismissProgressDialog();
-		} catch (Exception e){
-			e.printStackTrace();
-		}
-
+		dismissProgressDialog();
+		
 		/*ページソースをSDカードに保存*/
-		HtmlSourceActivity.saveStringToExternelStoragy(new File(sourcePath), sourceFileName, source);
+		saveStringToExternelStorage(source);
 
 		/*zip圧縮*/
 		//HtmlSourceActivity.compressStringToZip(new File(zipDirectoryPath), zipFileName, source);
@@ -178,24 +152,17 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 	/*
 	* ページのソースのHTMLをSDカードに保存する
 	*/
-	public static Boolean saveStringToExternelStoragy(File dir, String fileName, String source) { 
-		File file = new File(dir, fileName);
+	public boolean saveStringToExternelStorage(String source) { 
+		File dir = new File(SOURCE_PATH);
 		//ディレクトリがない場合は作成する。
 		if (!dir.exists()) {
 			dir.mkdirs();
 		}
 		
-		String[] files = dir.list();
-		//古いファイルは削除。削除しないと前のファイルの最下行から書きだされるため
-		if (files.length != 0) {
-			for (int i = 0; i < files.length; i++) {
-				File deleteFile = new File(dir, files[i]);
-				deleteFile.delete();
-			}
-		}
-		
+		sourceFile = new File(dir, SOURCE_FILE_NAME);
+				
 		try {
-			BufferedWriter bw = new BufferedWriter(new OutputStreamWriter( new FileOutputStream(file, true), "UTF-8"));
+			BufferedWriter bw = new BufferedWriter(new OutputStreamWriter( new FileOutputStream(sourceFile), "UTF-8"));
 			bw.write(source);
 			bw.close();
 			return true;
@@ -222,7 +189,7 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 			Intent intent=new Intent();
 			intent.setAction(Intent.ACTION_SEND);
 			intent.setType("message/rfc822");
-			String [] mailto = {emailAddress};
+			String[] mailto = new String[]{emailAddress};
 			intent.putExtra(Intent.EXTRA_EMAIL, mailto);
 			intent.putExtra(Intent.EXTRA_SUBJECT, ImageUtil.createName(System.currentTimeMillis())); 
 			intent.putExtra(Intent.EXTRA_TEXT, url);
