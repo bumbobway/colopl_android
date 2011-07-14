@@ -72,6 +72,13 @@ public class StringUtil {
 		return null;
 	}
 
+	public static boolean isMarketUrl(String url) {
+		Uri uri = Uri.parse(url);
+		String host = uri.getHost();
+		String scheme = uri.getScheme();
+		return scheme.equals("auonemkt") || scheme.equals("market") || host.endsWith("market.auone.jp") || host.endsWith("market.android.com");
+	}
+
 	public static boolean isSameHost(String appUrlStr, String nowUrlStr) {
 		if( appUrlStr == null || nowUrlStr == null ){
 			return false;
@@ -89,4 +96,5 @@ public class StringUtil {
 		
 		return appUrl.getHost().equals(nowUrl.getHost());
 	}
+
 }

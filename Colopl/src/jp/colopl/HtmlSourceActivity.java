@@ -7,9 +7,12 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStreamWriter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import jp.colopl.config.Config;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
@@ -50,21 +53,23 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 	@Override
 	public void run() {
 		url = getIntent().getExtras().getString("url");
-		long currentTime = System.currentTimeMillis();
-		String value = "";
-		try {
-			value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
-		} catch (Exception e) {
-			e.printStackTrace();
+		
+		List<String> cookies = new ArrayList<String>();
+		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+		cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+		if (Config.debuggable) {
+			long currentTime = System.currentTimeMillis();
+			try {
+				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+				cookies.add("_dyhsiuj" + "=" + value);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
 		}
 
-		String cookie = getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken() + "; " 
-			+ getConfig().getSession().getName() + "=" + getConfig().getSession().getSid() + "; "
-			+ "_dyhsiuj=" + value + "; "
-			+ "_yomr" + String.valueOf(currentTime);
-
 		//HTTP通信
-		final String source = HTTP.get(url, cookie);
+		final String source = HTTP.get(url, cookies);
 
 		dismissProgressDialog();
 		

@@ -9,7 +9,10 @@ import jp.colopl.util.HTTP;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.github.droidfu.concurrent.BetterAsyncTask;
+
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.drawable.AnimationDrawable;
 import android.os.Build;
@@ -26,6 +29,9 @@ import android.widget.ImageView;
  */
 public class SplashActivity extends ColoplActivity implements Runnable {
 
+	private static final String TAG = "SplashActivity";
+	private static final int MINIMUM_SPLASHTIME = 1000; // 最低ロゴ画像を表示する時間(mill sec)
+	private static final int MINIMUM_SPLASHTIME_FIRSTTIME = 2500; // 初回起動時、最低ロゴ画像を表示する時間(mill sec)
 	private boolean isFirstLaunch = true;
 	private AnimationDrawable splashAnimation;
 	
@@ -35,7 +41,9 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.splash);
 		getApplicationContext().setUrlOfShowSPModeDialog("");
-				
+
+		isFirstLaunch = getApplicationContext().isFirstLaunch();
+
 		//set splash loading animation
 		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
 		splashAnimation = (AnimationDrawable) getResources().getDrawable( isAUDevice() ? R.anim.splash_anim_au : R.anim.splash_anim );
@@ -72,17 +80,27 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 							}).show();
 		} else {
 			new Thread(this).start();
+			if( !isFirstLaunch ){
+				// ２回目移行の軌道は JSON settings だけは別スレッドで動作させる
+				new Thread(new Runnable(){
+					@Override
+					public void run() {
+						getJSONSettings();
+					}					
+				}).start();
+			}
 		}
+		
 	}
 	
 	@Override
 	protected void onStart(){
 		super.onStart();
-		
 	}
 
 	@Override
 	public void run() {
+		long startTime = System.currentTimeMillis();
 		// ネットワークの接続確認 （アイドル状態の場合、ネット接続が切断され、復帰に時間がかかる為、5秒待つ）
 		int times = 5;
 		for (int i = 0; i < times; i++) {
@@ -99,27 +117,17 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			}
 		}
 
-		isFirstLaunch = getApplicationContext().isFirstLaunch();
-
-		// サーバーから設定情報の取得
-		JSONObject settings = null;
-		times = 3;
-		for (int i = 0; i < times; i++) {
-			settings = getSettings();
-			if (settings != null && getConfig().set(settings)) {
-				break;
-			} else if (i == times - 1) {
+		if( isFirstLaunch ){
+			// サーバーから設定情報の取得
+			Log.d(TAG, "isFirstLaunch call getJSONSettings");
+			boolean result = getJSONSettings();
+			if( !result ){
 				dismissProgressDialog();
-				finishAfterAlert(getString(R.string.server_connection_error),
-						getString(R.string.server_connection_error_occurred));
-				return;
-			}
-			try {
-				Thread.sleep(500);
-			} catch (Exception e) {
+				finishAfterAlert(getString(R.string.settings_error),
+						getString(R.string.settings_error_occurred));
 			}
 		}
-
+		
 		// 古いクッキーを削除
 		setCookie(getConfig().getCookieDomain(), "androidRequestToken", "");
 
@@ -150,10 +158,43 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		
 		checkDoCoMoAPIIsAvailable();
 		setResult(RESULT_OK);
+		
+		long now = System.currentTimeMillis();
+		long duration = now - startTime;
+		long splashtime = isFirstLaunch ? MINIMUM_SPLASHTIME_FIRSTTIME : MINIMUM_SPLASHTIME;
+		if( now - startTime < splashtime ){
+			try {
+				Thread.sleep(splashtime - duration);
+			} catch (InterruptedException e) {
+				Log.e(TAG, e.toString());
+			}
+		}
+		Log.d("-----", "Activity finish!!");
 		finish();
 
 	}
 
+	private boolean getJSONSettings(){
+		Log.d(TAG, "getJSONSettings -- start --");
+		// サーバーから設定情報の取得
+		JSONObject settings = null;
+		int times = 3;
+		for (int i = 0; i < times; i++) {
+			settings = getSettings();
+			if (settings != null && getConfig().setSettings(settings)) {
+				getApplicationContext().setConfigDirty(true);
+				break;
+			} else if (i == times - 1) {
+				return false;
+			}
+			try {
+				Thread.sleep(500);
+			} catch (Exception e) {
+			}
+		}
+		return true;
+	}
+	
 	private boolean checkDoCoMoAPIIsAvailable(){
 		
 		ColoplApplication app = getApplicationContext();
@@ -275,5 +316,5 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		String carrier = Build.BRAND;
 		return carrier.equalsIgnoreCase("KDDI");
 	}
-	
+
 }

@@ -1,5 +1,6 @@
 package jp.colopl.notification;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -53,8 +54,9 @@ public class NotificationService extends Service {
 			if (mainToken == null) {
 				return;
 			}
-			String cookie = config.getAndroidTokenCookieName() + "=" + config.generateToken();
-			String response = HTTP.get(config.getUrlOfNotificationCount() + mainToken, cookie);
+			List<String> cookies = new ArrayList<String>();
+			cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
+			String response = HTTP.get(config.getUrlOfNotificationCount() + mainToken, cookies);
 			try {
 				JSONObject json = new JSONObject(response);
 				JSONObject countJson = json.getJSONObject("latestCount");

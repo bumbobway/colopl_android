@@ -20,10 +20,11 @@ import android.util.Log;
 // 設定保持クラス
 public class Config {
 	
-	public static boolean debuggable = true;
+	private static final String TAG = "Config";
+	public static boolean debuggable = false;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://stg.pl.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
@@ -60,6 +61,49 @@ public class Config {
 		this.devicePixcelRatio = devicePixcelRatio;
 	}
 	
+	private static final String SETTING_KEY_HAS_SETTINGS = "hasSettings";
+	private static final int SETTING_TYPE_INT = 0;
+	private static final int SETTING_TYPE_STRING = 1;
+	// settings 直下の設定項目
+	//   HashMap: key : SharedPreference のキー名
+	//            value[0]: 型
+	//            value[1]: settings のキー名
+	private static HashMap<String, Object[]> appSettingList = new HashMap<String, Object[]>(){{
+		put("requiredVersion",  new Object[]{SETTING_TYPE_INT, "requiredVersion"});
+		put("smartphoneTokenCookieName", new Object[]{SETTING_TYPE_STRING, "smartphoneTokenCookieName"});
+		put("sessionName", new Object[]{SETTING_TYPE_STRING, "authenticationCookieName"});
+		put("cookieDomain", new Object[]{SETTING_TYPE_STRING, "cookieDomain"});
+		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
+		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
+	}};
+
+	// settings の checkinSetting 以下の設定項目
+	private static HashMap<String, Object[]> checkinSettingList = new HashMap<String, Object[]>(){{
+		put("checkInTimeout", new Object[]{SETTING_TYPE_INT, "timeout"});
+		put("checkInWait", new Object[]{SETTING_TYPE_INT, "wait"});
+	}};
+
+	// settings の urlSetting 以下の設定項目
+	private static HashMap<String, Object[]> urlSettingList = new HashMap<String, Object[]>(){{
+		put("baseUrl", new Object[]{SETTING_TYPE_STRING, "baseUrl"});
+		put("startUrl", new Object[]{SETTING_TYPE_STRING, "startUrl"});
+		put("upgradeUrl", new Object[]{SETTING_TYPE_STRING, "upgradeUrl"});
+		put("applicationsUrl", new Object[]{SETTING_TYPE_STRING, "applicationsUrl"});
+		put("singleCheckinUrl", new Object[]{SETTING_TYPE_STRING, "singleCheckinUrl"});
+		put("singleCheckinLinkUrl", new Object[]{SETTING_TYPE_STRING, "singleCheckinLinkUrl"});
+		put("singleCheckinPostUrl", new Object[]{SETTING_TYPE_STRING, "singleCheckinPostUrl"});
+		put("multicastCheckinUrl", new Object[]{SETTING_TYPE_STRING, "multicastCheckinUrl"});
+		put("multicastCheckinLinkUrl", new Object[]{SETTING_TYPE_STRING, "multicastCheckinLinkUrl"});
+		put("multicastCheckinPostUrl", new Object[]{SETTING_TYPE_STRING, "multicastCheckinPostUrl"});
+		put("notificationCountUrl", new Object[]{SETTING_TYPE_STRING, "notificationCountUrl"});
+		put("notificationListUrl", new Object[]{SETTING_TYPE_STRING, "notificationListUrl"});
+		put("notificationClearUrl", new Object[]{SETTING_TYPE_STRING, "notificationClearUrl"});
+		put("nativeHookUrl", new Object[]{SETTING_TYPE_STRING, "nativeHookUrl"});
+		put("photoUploadUrl", new Object[]{SETTING_TYPE_STRING, "photoUploadUrl"});
+		put("photoPostUrl", new Object[]{SETTING_TYPE_STRING, "photoPostUrl"});
+		put("platformTopUrl", new Object[]{SETTING_TYPE_STRING, "platformTopUrl"});
+	}};
+	
 	private Context context;
 	
 	private Session session;
@@ -75,6 +119,12 @@ public class Config {
 		return session;
 	}
 	
+	
+	public boolean isUpdateRequired(int versionCode){
+		int v =  getRequiredVersion();
+		return v > versionCode;
+	}
+
 	// アプリが動作する最低限のバージョン
 	public int getRequiredVersion() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
@@ -116,11 +166,6 @@ public class Config {
 	public String getMailToPhotoSubmit() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("mailToPhotoSubmit", null);
-	}
-	
-	public String getPhotoPermissionString() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("photoPermission", "公開");
 	}
 	
 	public int getMaxImageSize() {
@@ -257,52 +302,57 @@ public class Config {
 		return (Config.debuggable && url.startsWith("https")) ? "http"+url.substring(5) : url;
 	}
 	
+	public boolean hasSettings() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getBoolean(SETTING_KEY_HAS_SETTINGS, false);
+	}
+	
 	/**
 	 * 引数の設定情報をフィールドにセット
 	 * 
 	 * @param サーバーから取得したJSONObject形式の設定情報
 	 */
-	public boolean set(JSONObject settings) {
+	public boolean setSettings(JSONObject settings) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		try {
 			Long time = Long.parseLong(settings.getString("time"));
 			if (time < 1278509264436L) return false;
+
+			setSettings(prefs, settings, appSettingList);
+			setSettings(prefs, settings.getJSONObject("checkinSetting"), checkinSettingList);
+			setSettings(prefs, settings.getJSONObject("urlSetting"), urlSettingList);
 			
-			// Application validation settings
-			prefs.edit().putInt("requiredVersion", Integer.valueOf(settings.getString("requiredVersion"))).commit();
-			prefs.edit().putString("smartphoneTokenCookieName", settings.getString("smartphoneTokenCookieName")).commit();
-			prefs.edit().putString("sessionName", settings.getString("authenticationCookieName")).commit();
-			prefs.edit().putString("cookieDomain", settings.getString("cookieDomain")).commit();
-			prefs.edit().putInt("maxImageSize", settings.getInt("maxImageSize")).commit();
-			prefs.edit().putString("mailToPhotoSubmit", settings.getString("mailToPhotoSubmit")).commit();
-
-			// Location Checkin specific settings
-			prefs.edit().putInt("checkInTimeout", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("timeout"))).commit();
-			prefs.edit().putInt("checkInWait", Integer.valueOf(settings.getJSONObject("checkinSetting").getString("wait"))).commit();
-
-			// URL Settings
-			prefs.edit().putString("baseUrl", settings.getJSONObject("urlSetting").getString("baseUrl")).commit();
-			prefs.edit().putString("startUrl", settings.getJSONObject("urlSetting").getString("startUrl")).commit();
-			prefs.edit().putString("upgradeUrl", settings.getJSONObject("urlSetting").getString("upgradeUrl")).commit();
-			prefs.edit().putString("applicationsUrl", settings.getJSONObject("urlSetting").getString("applicationsUrl")).commit();
-			prefs.edit().putString("singleCheckinUrl", settings.getJSONObject("urlSetting").getString("singleCheckinUrl")).commit();
-			prefs.edit().putString("singleCheckinLinkUrl", settings.getJSONObject("urlSetting").getString("singleCheckinLinkUrl")).commit();
-			prefs.edit().putString("singleCheckinPostUrl", settings.getJSONObject("urlSetting").getString("singleCheckinPostUrl")).commit();
-			prefs.edit().putString("multicastCheckinUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinUrl")).commit();
-			prefs.edit().putString("multicastCheckinLinkUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinLinkUrl")).commit();
-			prefs.edit().putString("multicastCheckinPostUrl", settings.getJSONObject("urlSetting").getString("multicastCheckinPostUrl")).commit();
-			prefs.edit().putString("notificationCountUrl", settings.getJSONObject("urlSetting").getString("notificationCountUrl")).commit();
-			prefs.edit().putString("notificationListUrl", settings.getJSONObject("urlSetting").getString("notificationListUrl")).commit();
-			prefs.edit().putString("notificationClearUrl", settings.getJSONObject("urlSetting").getString("notificationClearUrl")).commit();
-			prefs.edit().putString("nativeHookUrl", settings.getJSONObject("urlSetting").getString("nativeHookUrl")).commit();
-			prefs.edit().putString("photoUploadUrl", settings.getJSONObject("urlSetting").getString("photoUploadUrl")).commit();
-			prefs.edit().putString("photoPostUrl", settings.getJSONObject("urlSetting").getString("photoPostUrl")).commit();
-			prefs.edit().putString("platformTopUrl", settings.getJSONObject("urlSetting").getString("platformTopUrl")).commit();
+			// json settings を SharedPreference に格納する処理はここよりも上に書くこと
+			prefs.edit().putBoolean(SETTING_KEY_HAS_SETTINGS, true).commit(); // 設定がすべて格納されたことを示すフラグ
 			
 		} catch (Exception e) {
 			return false;
 		}
 		return true;
+	}
+
+	
+	private void setSettings(SharedPreferences prefs, JSONObject settings, HashMap<String, Object[]> settingList) throws Exception {
+		try {
+			for( Map.Entry<String, Object[]> entry : settingList.entrySet() ){
+				String keyInPref = entry.getKey();
+				int type = (Integer) entry.getValue()[0];
+				String keyInJson = (String) entry.getValue()[1];
+				if( type == SETTING_TYPE_INT ){
+					int valueInt = Integer.valueOf(settings.getString(keyInJson));
+//					Log.d(TAG, keyInPref + ": " + valueInt);
+					prefs.edit().putInt(keyInPref, valueInt).commit();
+				}
+				else if( type == SETTING_TYPE_STRING ){
+					String valueStr = settings.getString(keyInJson);
+//					Log.d(TAG, keyInPref + ": " + valueStr);
+					prefs.edit().putString(keyInPref, valueStr).commit();
+				}
+			}
+		} catch (Exception e) {
+			Log.e(TAG, "setSetting: " + e);
+			throw e;
+		}
 	}
 	
 	public String[] getLocationSettingWording(){

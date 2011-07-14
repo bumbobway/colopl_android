@@ -284,7 +284,7 @@ public class StartActivity extends ColoplActivity implements
 				//ratioパラメーターを追加
 				String ratioParameter = "?ratio=" + Float.toString(getConfig().getDevicePixcelRatio());
 				String menuSettingsUrl = url + ratioParameter;	
-				String menuDataJson = HTTP.get(menuSettingsUrl, null);
+				String menuDataJson = HTTP.get(menuSettingsUrl, createCookies());
 
 				JSONObject json = null;
 					
@@ -329,7 +329,7 @@ public class StartActivity extends ColoplActivity implements
 								menuGridView.setAdapter(menuGridAdapter);
 							}
 						});
-						
+						urlOfMenuAtLast = url;
 					} catch (JSONException e) {
 						e.printStackTrace();
 						return;
@@ -405,12 +405,22 @@ public class StartActivity extends ColoplActivity implements
 							if( targetUrl != null ){
 								targetUrl = targetUrl.replaceAll("&amp;", "&");
 							}
+
+							
 							FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
+							// special case: if image times out, then remove the
+							// button and start again
+							Bitmap bmp = ImageLoader.getImageCache().getBitmap(iconUrl);
+							if (button != null && bmp == null) {
+								layout.removeView(button);
+								button = null;
+							}
+
 							if (button == null) {
 								button = new FooterButtonContainer( StartActivity.this, title, iconUrl, targetUrl);
 								button.setLayoutParams(new FrameLayout.LayoutParams(width, displayHeight));
 								button.setOnClickListener(StartActivity.this);
-								layout.addView(button);
+								layout.addView(button, i);
 							} else {
 								button.updateButton(title, iconUrl, targetUrl);
 								ViewGroup.LayoutParams params = button.getLayoutParams();
@@ -507,6 +517,12 @@ public class StartActivity extends ColoplActivity implements
 				setBottomBarState(BottomBarState.GONE);
 			}
 			setAuthenticationCookies();
+			if ( getApplicationContext().isUpdateRequired() ) {
+				if( ! StringUtil.isMarketUrl(url) ){ // アップデートを誘導するために、マーケットへの遷移は有効にしておく
+					loadUpdatePage(wv);
+					return true;
+				}
+			}
 			if (url.startsWith(getConfig().getUrlOfPlTop())) { // "http://pl.colopl.jp/c/c/" で *始まる* url の場合
 				// url が "http://pl.colopl.jp/c/c/" かつ a, c, p パラメータがない場合は felica かざすフォルダの パラメータ付きの url へ移動する
 				String urlWithFelicaParam = getFelicaNewComerUrl(url); 
@@ -680,7 +696,7 @@ public class StartActivity extends ColoplActivity implements
 			}
 			return null;
 		}
-		
+	
 	private String getFelicaInviteUrl(String url){
 		String inviteUrl = StringUtil.getQueryParamter(url, "url");
 		return inviteUrl;		
@@ -820,7 +836,10 @@ public class StartActivity extends ColoplActivity implements
 		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.setOnTouchListener(new View.OnTouchListener() {
 			public boolean onTouch(View v, MotionEvent event) {
-				return (isAppPickerVisible() && event.getAction() == MotionEvent.ACTION_MOVE);
+				if (event.getAction() == MotionEvent.ACTION_DOWN) {
+					webView.getSettings().setBuiltInZoomControls(true);
+				}
+				return false ;
 			}
 		});
 		
@@ -946,24 +965,12 @@ public class StartActivity extends ColoplActivity implements
 		setAuthenticationCookies();
 
 		String mainUrl = getConfig().getUrlOfStart();
-		if (getConfig().getRequiredVersion() > getVersionCode()) {
+		if ( getApplicationContext().isUpdateRequired() ) {
 			mainUrl = getConfig().getUrlOfUpgrade();
 		} else if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
 			mainUrl = getIntent().getDataString();
 		}
 		webView.loadUrl(mainUrl);
-	}
-	
-	private int getVersionCode() {
-		int versionCode = 0;
-		try {
-			String packegeName = getPackageName();
-			versionCode = getPackageManager().getPackageInfo(packegeName,
-					PackageManager.GET_META_DATA).versionCode;
-		} catch (NameNotFoundException e) {
-			e.printStackTrace();
-		}
-		return versionCode;
 	}
 
 	@Override
@@ -994,7 +1001,7 @@ public class StartActivity extends ColoplActivity implements
 			onClickSoftMenuButton();
 			break;
 		case R.id.button_checkin:
-			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
+			loadUrlWithCheckRequiredVersion(webView, getConfig().getUrlOfMulticastCheckIn());
 			break;
 		case R.id.text_title:
 			Intent intent = new Intent(this, NotificationListActivity.class);
@@ -1019,6 +1026,7 @@ public class StartActivity extends ColoplActivity implements
 				} else {
 					webView.loadUrl(targetUrl);
 				}
+				loadUrlWithCheckRequiredVersion(webView, targetUrl);
 			}
 			break;
 		}
@@ -1234,22 +1242,9 @@ public class StartActivity extends ColoplActivity implements
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
-				List<String> cookies = new ArrayList<String>();
-				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
-				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
-				if (Config.debuggable) {
-					long currentTime = System.currentTimeMillis();
-					try {
-						String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
-						cookies.add("_dyhsiuj" + "=" + value);
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
-				}
 				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 				postData.add(new BasicNameValuePair("location", locations));
-				final String response = HTTP.post(checkinUrl, postData, cookies);
+				final String response = HTTP.post(checkinUrl, postData, createCookies());
 				dismissBlockingLoadingPanel();
 				// ネットワークトラブル等
 				if (response == null) {
@@ -1299,6 +1294,35 @@ public class StartActivity extends ColoplActivity implements
 		}).start();
 	}
 
+	private List<String> createCookies() {
+		List<String> cookies = new ArrayList<String>();
+		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+		cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+		if (Config.debuggable) {
+			long currentTime = System.currentTimeMillis();
+			try {
+				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+				cookies.add("_dyhsiuj" + "=" + value);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+		}
+		return cookies;
+	}
+	private void loadUrlWithCheckRequiredVersion(WebView wv, String url){
+		if( getApplicationContext().isUpdateRequired() ){
+			loadUpdatePage(wv);
+		} else {
+			wv.loadUrl(url);
+		}
+	}
+
+	private void loadUpdatePage(WebView wv){
+		String updateUrl = getConfig().getUrlOfUpgrade();
+		webView.loadUrl(updateUrl);
+	}
+	
 	private void transitionActivityToLocationConfirm(Location locationForMap) {
 		Location locationToBeSent = (locationForMap != null) ? new Location(locationForMap) : null;
 		Intent intent = new Intent(this, LocationConfirmActivity.class);
@@ -1317,7 +1341,7 @@ public class StartActivity extends ColoplActivity implements
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_NOTIFICATION) {
 			if (resultCode == RESULT_OK) {
 				setAuthenticationCookies();
-				webView.loadUrl(data.getStringExtra("url"));
+				loadUrlWithCheckRequiredVersion(webView, data.getStringExtra("url"));
 			}
 		} else if ( requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE) {
 			onActivityResultChoiceImage(requestCode, resultCode, data);
