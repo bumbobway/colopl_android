@@ -91,7 +91,9 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
 		
 		Bitmap menuIconBitmap = null;
 		//小アプリによって、メニューアイコンの数が異なるため
-		if (y > bitmapHeight) return null;
+		if (y + height > bitmapHeight){ // 画像の高さが足らないときは、切り取れる高さだけ切り取る。
+			height = bitmapHeight - y;
+		}
 		
 		menuIconBitmap = Bitmap.createBitmap(menuImageBitmap, 0, y, width, height);
 		return new BitmapDrawable(menuIconBitmap);
