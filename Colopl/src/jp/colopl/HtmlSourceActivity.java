@@ -23,10 +23,10 @@ import android.widget.TextView;
 
 public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 
-	private static final String EXTERNAL_STORAGE_PATH = Environment.getExternalStorageDirectory() + "/jp.colopl/";
+	private static final String EXTERNAL_STORAGE_PATH = Environment.getExternalStorageDirectory() + "/jp.colopl";
 	
 	//source.html用のパス
-	private static final String SOURCE_PATH = EXTERNAL_STORAGE_PATH + "/source/";
+	private static final String SOURCE_PATH = EXTERNAL_STORAGE_PATH + "/source";
 	private static final String SOURCE_FILE_NAME = "source.html";
 
 	private File sourceFile;
@@ -69,7 +69,7 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 		dismissProgressDialog();
 		
 		/*ページソースをSDカードに保存*/
-		saveStringToExternelStoragy(source);
+		saveStringToExternelStorage(source);
 
 		/*zip圧縮*/
 		//HtmlSourceActivity.compressStringToZip(new File(zipDirectoryPath), zipFileName, source);
@@ -152,7 +152,7 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 	/*
 	* ページのソースのHTMLをSDカードに保存する
 	*/
-	public Boolean saveStringToExternelStoragy(String source) { 
+	public boolean saveStringToExternelStorage(String source) { 
 		File dir = new File(SOURCE_PATH);
 		//ディレクトリがない場合は作成する。
 		if (!dir.exists()) {
@@ -160,18 +160,9 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 		}
 		
 		sourceFile = new File(dir, SOURCE_FILE_NAME);
-		
-		String[] files = dir.list();
-		//古いファイルは削除。削除しないと前のファイルの最下行から書きだされるため
-		if (files.length != 0) {
-			for (int i = 0; i < files.length; i++) {
-				File deleteFile = new File(dir, files[i]);
-				deleteFile.delete();
-			}
-		}
-		
+				
 		try {
-			BufferedWriter bw = new BufferedWriter(new OutputStreamWriter( new FileOutputStream(sourceFile, true), "UTF-8"));
+			BufferedWriter bw = new BufferedWriter(new OutputStreamWriter( new FileOutputStream(sourceFile), "UTF-8"));
 			bw.write(source);
 			bw.close();
 			return true;
@@ -198,7 +189,7 @@ public class HtmlSourceActivity extends ColoplActivity implements Runnable {
 			Intent intent=new Intent();
 			intent.setAction(Intent.ACTION_SEND);
 			intent.setType("message/rfc822");
-			String [] mailto = {emailAddress};
+			String[] mailto = new String[]{emailAddress};
 			intent.putExtra(Intent.EXTRA_EMAIL, mailto);
 			intent.putExtra(Intent.EXTRA_SUBJECT, ImageUtil.createName(System.currentTimeMillis())); 
 			intent.putExtra(Intent.EXTRA_TEXT, url);
