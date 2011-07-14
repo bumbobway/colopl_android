@@ -47,7 +47,10 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
         }
         
         ImageView imageView = (ImageView)convertView.findViewWithTag(R.id.imageView);
-        imageView.setImageDrawable(createMenuIconDrawable(position));
+        BitmapDrawable d = createMenuIconDrawable(position);
+        if (d != null) {
+        	imageView.setImageDrawable(d);
+        }
         
         TextView titleView = (TextView)convertView.findViewById(R.id.titleView);
         TextView targetUrlView = (TextView) convertView.findViewById(R.id.targetUrlView);
@@ -65,6 +68,9 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
 	
 	private BitmapDrawable createMenuIconDrawable(int menuIconNum) {
 		
+		if (menuImageBitmap == null) {
+			return null;
+		}
 		int width = menuImageBitmap.getWidth();
 		int height = (int) (width * 0.8);
 		int bitmapHeight = menuImageBitmap.getHeight();
