@@ -95,7 +95,7 @@ import com.github.droidfu.imageloader.ImageLoader;
  */
 public class StartActivity extends ColoplActivity implements
 		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate, 
-		FelicaCallback, MenuGridView.OnItemClickListener, MenuGridAdapter.MenuImageLoaderCallback {	
+		FelicaCallback, MenuGridView.OnItemClickListener {	
 
 	private static final String TAG = "StartActivity";
 
@@ -235,7 +235,7 @@ public class StartActivity extends ColoplActivity implements
 	
 	private int footerButtonSize = 0;
 
-	private class JavascriptInterface {
+	private class JavascriptInterface implements MenuGridAdapter.MenuImageLoaderCallback {
 		
 		@SuppressWarnings("unused")
 		public void reloadErrorPage() {
@@ -318,7 +318,7 @@ public class StartActivity extends ColoplActivity implements
 								} else {
 									menuGridAdapter.clear();
 								}
-								menuGridAdapter.setImageUrl(imageUrl, StartActivity.this);
+								menuGridAdapter.setImageUrl(imageUrl, JavascriptInterface.this);
 								for (int i = 0; i < menuesJsonArray.length(); i++) {
 									try {
 										JSONObject o = (JSONObject)menuesJsonArray.get(i);
@@ -465,6 +465,16 @@ public class StartActivity extends ColoplActivity implements
 					}
 					return str;
 				}
+			});
+		}
+
+		@Override
+		public void loadedMenuImage() {
+			handler.post(new Runnable(){
+				@Override
+				public void run() {
+					menuGridAdapter.notifyDataSetChanged();
+				}			
 			});
 		}
 	}
@@ -1768,15 +1778,5 @@ public class StartActivity extends ColoplActivity implements
 			}
 		}
 		
-	}
-
-	@Override
-	public void loadedMenuImage() {
-		handler.post(new Runnable(){
-			@Override
-			public void run() {
-				menuGridAdapter.notifyDataSetChanged();
-			}			
-		});
 	}
 }
