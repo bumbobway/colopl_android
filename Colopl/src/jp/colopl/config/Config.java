@@ -50,17 +50,6 @@ public class Config {
 		}
 	});
 	
-	//最後に表示したページのapplicationId
-	private int applicationIdOfLastPage;
-	
-	public int getApplicationIdOfLastPage() {
-		return applicationIdOfLastPage;
-	}
-	
-	public void setApplicationIdOfLastPage(int applicationId) {
-		this.applicationIdOfLastPage = applicationId;
-	}
-	
 	private float devicePixcelRatio;
 	
 	public float getDevicePixcelRatio() {
