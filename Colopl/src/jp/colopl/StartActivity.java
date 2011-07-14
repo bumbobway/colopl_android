@@ -94,7 +94,8 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class StartActivity extends ColoplActivity implements
-		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate, FelicaCallback, MenuGridView.OnItemClickListener {	
+		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate, 
+		FelicaCallback, MenuGridView.OnItemClickListener, MenuGridAdapter.MenuImageLoaderCallback {	
 
 	private static final String TAG = "StartActivity";
 
@@ -317,7 +318,7 @@ public class StartActivity extends ColoplActivity implements
 								} else {
 									menuGridAdapter.clear();
 								}
-								menuGridAdapter.setImageUrl(imageUrl);
+								menuGridAdapter.setImageUrl(imageUrl, StartActivity.this);
 								for (int i = 0; i < menuesJsonArray.length(); i++) {
 									try {
 										JSONObject o = (JSONObject)menuesJsonArray.get(i);
@@ -1747,5 +1748,15 @@ public class StartActivity extends ColoplActivity implements
 			}
 		}
 		
+	}
+
+	@Override
+	public void loadedMenuImage() {
+		handler.post(new Runnable(){
+			@Override
+			public void run() {
+				menuGridAdapter.notifyDataSetChanged();
+			}			
+		});
 	}
 }

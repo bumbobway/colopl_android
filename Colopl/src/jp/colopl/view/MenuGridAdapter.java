@@ -8,9 +8,14 @@ import jp.colopl.util.HTTP;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.github.droidfu.imageloader.ImageLoader;
+import com.github.droidfu.imageloader.ImageLoaderHandler;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
+import android.os.Message;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,7 +36,6 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
 	
     private LayoutInflater inflater;  
 	private String imageUrl;
-    private Bitmap menuImageBitmap;
     private ArrayList<BitmapDrawable> iconList = new ArrayList<BitmapDrawable>();
 
     public MenuGridAdapter(Context context) {
@@ -39,16 +43,43 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
     	this.inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
     }
 	
-    public void setImageUrl(String imageUrl) {
+    public void setImageUrl(String imageUrl, MenuImageLoaderCallback callback) {
 		this.imageUrl = imageUrl;
-		getMenuImageBitmap();
+		getMenuImageBitmap(callback);
 	}
 
-	private void getMenuImageBitmap() {
-    	try {
-    		menuImageBitmap = HTTP.image(imageUrl);
-    	} catch (Exception e) {
+    public interface MenuImageLoaderCallback{
+    	public void loadedMenuImage();
+    }
+    
+    private class MenuImageLoaderHandler extends ImageLoaderHandler{
+    	MenuImageLoaderCallback callback;
+    	public MenuImageLoaderHandler(String imageUrl, MenuImageLoaderCallback callback){
+    		super(null, imageUrl);
+    		this.callback = callback;
     	}
+        protected boolean handleImageLoaded(final Bitmap bitmap, Message msg) {
+        	new Thread(new Runnable(){
+				@Override
+				public void run() {
+		        	for(int i = 0; i < MenuGridAdapter.this.getCount(); i++ ){
+		        		BitmapDrawable d = createMenuIconDrawable(bitmap, i);
+		        		if( d != null) {
+		        			iconList.add(i, d);
+		        		}
+		        	}
+		        	if( callback != null ){
+		        		callback.loadedMenuImage();
+		        	}
+				}        		
+        	}).start();
+        	return true;
+        }
+    }
+    
+	private void getMenuImageBitmap(MenuImageLoaderCallback callback) {
+		MenuImageLoaderHandler handler = new MenuImageLoaderHandler(imageUrl, callback);
+		ImageLoader.start(imageUrl, handler);
     }
     
     @Override  
@@ -68,11 +99,6 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
         }
 
     	BitmapDrawable d = position < iconList.size() ? iconList.get(position) : null;
-    	if( d == null ){
-    		 d = createMenuIconDrawable(position);
-    		 iconList.add(position, d);
-    	}
-
         holder.imageView.setImageDrawable(d);
         
 		try {
@@ -91,14 +117,14 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
     	iconList.clear();
     }
 
-	private BitmapDrawable createMenuIconDrawable(int menuIconNum) {
+	private BitmapDrawable createMenuIconDrawable(Bitmap bitmap, int menuIconNum) {
 		
-		if (menuImageBitmap == null) {
+		if (bitmap == null) {
 			return null;
 		}
-		int width = menuImageBitmap.getWidth();
+		int width = bitmap.getWidth();
 		int height = (int) (width * 0.8);
-		int bitmapHeight = menuImageBitmap.getHeight();
+		int bitmapHeight = bitmap.getHeight();
 		int y = height*menuIconNum;
 		
 		Bitmap menuIconBitmap = null;
@@ -107,7 +133,7 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
 			height = bitmapHeight - y;
 		}
 		
-		menuIconBitmap = Bitmap.createBitmap(menuImageBitmap, 0, y, width, height);
+		menuIconBitmap = Bitmap.createBitmap(bitmap, 0, y, width, height);
 		return new BitmapDrawable(menuIconBitmap);
 	}
 }
