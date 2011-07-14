@@ -344,19 +344,15 @@ public class StartActivity extends ColoplActivity implements
 		public void enableMenuButton(String defined) {
 			final boolean existsToggleMenu = Boolean.valueOf(defined);
 			// Menu Button
-			if (menuButton != null) {
-				handler.post(new Runnable() {
-					@Override
-					public void run() {
-						if( existsToggleMenu )  {
-							setBottomBarState(BottomBarState.FOOTER_VISIBLE);
-						}
-						else{
-							setBottomBarState(BottomBarState.GONE);
-						}
-					}
-				});
+			if (menuButton == null) {
+				return;
 			}
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					setBottomBarState(existsToggleMenu ? BottomBarState.FOOTER_VISIBLE : BottomBarState.GONE);
+				}
+			});
 		}
 
 		@SuppressWarnings("unused")
