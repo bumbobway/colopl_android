@@ -2,7 +2,7 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
 	<PreferenceCategory
-		android:title="@string/preferences">            
+		android:title="@string/prefs_location">            
 		
         <PreferenceScreen
         	android:key="location_service"

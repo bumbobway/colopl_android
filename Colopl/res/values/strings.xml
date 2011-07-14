@@ -32,7 +32,8 @@
 	<string name="loading">読み込み中...</string>
 	<string name="loading_error">ページ読み込みエラー</string>
 	<string name="menu_map">現在地を確認</string>
-	<string name="preferences">位置登録設定</string>
+	<string name="preferences">設定</string>
+	<string name="prefs_location">位置登録設定</string>
 	<string name="pref_location_services">現在地の取得設定</string>
 	<string name="pref_location_services_summary" formatted="false">現在の設定は「ネットワークから&lt;big&gt;&lt;b&gt;取得%s&lt;/b&gt;&lt;/big&gt;、GPSから&lt;big&gt;&lt;b&gt;取得%s&lt;/b&gt;&lt;/big&gt;」です</string>
 	<string name="pref_auto_register">位置の確認をスキップ</string>
