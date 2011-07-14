@@ -5,6 +5,7 @@ import java.util.List;
 
 import jp.colopl.config.Config;
 import jp.colopl.util.Crypto;
+import jp.colopl.util.HTTP;
 
 import android.content.Context;
 import android.content.Intent;
@@ -65,7 +66,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private Config config;
 	private String urlOfShowSPModeDialog = null;
 	private String encryptedFelicaKazasuID = null;
+	private int versionCode = 0;
+	private String versionName = null;
 	public Picture screenShot;
+	private boolean isRequiredVersionDirty = false;
 	
 	public List<Location> getLocations() {
 		return locations;
@@ -78,7 +82,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		config = new Config(this);
-
+		HTTP.setVersionCode( getVersionCode() );
 	}
 
 	public boolean releaseWakeLock(){
@@ -191,21 +195,23 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	}
 	
 	public int getVersionCode(){
-		int versionCode = 0;
-		String packegeName = getPackageName();
-		try {
-			versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
-		} catch (NameNotFoundException e) {
+		if( versionCode == 0 ){
+			String packegeName = getPackageName();
+			try {
+				versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
+			} catch (NameNotFoundException e) {
+			}
 		}
 		return versionCode;
 	}
 
 	public String getVersionName(){
-		String versionName = "";
-		String packegeName = getPackageName();
-		try {
-			versionName = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionName;
-		} catch (NameNotFoundException e) {
+		if( versionName == null ){
+			String packegeName = getPackageName();
+			try {
+				versionName = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionName;
+			} catch (NameNotFoundException e) {
+			}
 		}
 		return versionName;
 	}
@@ -236,7 +242,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	}
 	
 	public boolean isFirstLaunch() {
-		return getConfig().getBaseUrl().equals("");
+		return ! getConfig().hasSettings();
 	}
 
 	// 使用中のキャリアが DoCoMo かどうか
@@ -276,6 +282,19 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		imageUri = image;
 	}
 	
+	public void setConfigDirty(boolean isDirty){
+		isRequiredVersionDirty = isDirty;
+	}
+	
+	private Boolean updateRequired = null;
+	public boolean isUpdateRequired(){
+		if( updateRequired == null || isRequiredVersionDirty ){
+			updateRequired = getConfig().isUpdateRequired(getVersionCode());
+			isRequiredVersionDirty = false;
+		}
+		return updateRequired;
+	}
+
 	public boolean isReleaseBuild(){
 		if( isRelease != null ){
 			return isRelease;
