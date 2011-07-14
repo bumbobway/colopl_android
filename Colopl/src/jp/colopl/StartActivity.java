@@ -114,7 +114,7 @@ public class StartActivity extends ColoplActivity implements
 		
 	//現在表示しているページのメニュー情報を取得するURLを格納する
 	private String urlOfMenuAtLast;
-
+	private MenuGridAdapter menuGridAdapter;
 	
 	private MenuGridView menuGridView;
 	private View webViewMask;
@@ -306,19 +306,27 @@ public class StartActivity extends ColoplActivity implements
 						//画像のURL
 						final String imageUrl = json.getString("imageUrl");
 						
-						JSONArray menuesJsonArray = json.getJSONArray("menues");
-						final List<JSONObject> list = new ArrayList<JSONObject>();
-						
-						for (int i = 0; i < menuesJsonArray.length(); i++) {
-							JSONObject o = (JSONObject)menuesJsonArray.get(i);
-							list.add(o);
-						}
+						final JSONArray menuesJsonArray = json.getJSONArray("menues");
 						
 						handler.post(new Runnable() {
 							
 							@Override
 							public void run() {
-								MenuGridAdapter menuGridAdapter = new MenuGridAdapter(StartActivity.this, imageUrl, list);
+								if (menuGridAdapter == null) {
+									menuGridAdapter = new MenuGridAdapter(StartActivity.this);
+								} else {
+									menuGridAdapter.clear();
+								}
+								menuGridAdapter.setImageUrl(imageUrl);
+								for (int i = 0; i < menuesJsonArray.length(); i++) {
+									try {
+										JSONObject o = (JSONObject)menuesJsonArray.get(i);
+										menuGridAdapter.add(o);
+									} catch (JSONException e) {
+										e.printStackTrace();
+									}
+								}
+								
 								menuGridView.setAdapter(menuGridAdapter);
 							}
 						});

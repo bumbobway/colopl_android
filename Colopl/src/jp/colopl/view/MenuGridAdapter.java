@@ -22,18 +22,19 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
 	
     private LayoutInflater inflater;  
 	private String imageUrl;
-	private List<JSONObject> items;
     private Bitmap menuImageBitmap;
     
-    public MenuGridAdapter(Context context, String imageUrl, List<JSONObject> items) {
-    	super(context, R.layout.app_menu_grid_row, items);
-    	this.imageUrl = imageUrl;
-    	this.items = items;
+    public MenuGridAdapter(Context context) {
+    	super(context, R.layout.app_menu_grid_row);
     	this.inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
     	getMenuImageBitmap();
     }
 	
-    private void getMenuImageBitmap() {
+    public void setImageUrl(String imageUrl) {
+		this.imageUrl = imageUrl;
+	}
+
+	private void getMenuImageBitmap() {
     	try {
     		menuImageBitmap = HTTP.image(imageUrl);
     	} catch (Exception e) {
@@ -41,7 +42,7 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
     }
     
     @Override  
-    public View getView(int position, View convertView, ViewGroup parent) {  
+    public View getView(int position, View convertView, ViewGroup parent) {
         if (convertView == null) {  
             convertView = inflater.inflate(R.layout.app_menu_grid_row, parent, false);
         }
@@ -53,7 +54,7 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
         TextView targetUrlView = (TextView) convertView.findViewById(R.id.targetUrlView);
         
 		try {
-			JSONObject json = items.get(position);
+			JSONObject json = getItem(position);
 			titleView.setText(json.getString("caption"));
 			targetUrlView.setText(json.getString("linkUrl"));
 		} catch (JSONException e) {
