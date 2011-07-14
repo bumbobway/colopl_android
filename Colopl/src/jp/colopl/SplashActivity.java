@@ -117,7 +117,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			}
 		}
 
-		if( isFirstLaunch ){
+		if( Config.debuggable || isFirstLaunch ){
 			// サーバーから設定情報の取得
 			Log.d(TAG, "isFirstLaunch call getJSONSettings");
 			boolean result = getJSONSettings();

@@ -64,6 +64,7 @@ import android.graphics.Picture;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
@@ -728,6 +729,17 @@ public class StartActivity extends ColoplActivity implements
 				return (isAppPickerVisible() && event.getAction() == MotionEvent.ACTION_MOVE);
 			}
 		});
+		// Android 2.3 以降のみテキストのコピーに対応
+		if(Build.VERSION.SDK_INT >= 9) {
+			webView.setOnLongClickListener(new View.OnLongClickListener() {
+				@Override
+				public boolean onLongClick(View v) {
+					KeyEvent shiftPressEvent = new KeyEvent(0,0,KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_SHIFT_LEFT,0,0);
+			        shiftPressEvent.dispatch(webView);
+					return false;
+				}
+			});
+		}
 		
 		WebSettings wb = webView.getSettings();
 		wb.setRenderPriority(WebSettings.RenderPriority.HIGH);
