@@ -285,7 +285,7 @@ public class StartActivity extends ColoplActivity implements
 				//ratioパラメーターを追加
 				String ratioParameter = "?ratio=" + Float.toString(getConfig().getDevicePixcelRatio());
 				String menuSettingsUrl = url + ratioParameter;	
-				String menuDataJson = HTTP.get(menuSettingsUrl, null);
+				String menuDataJson = HTTP.get(menuSettingsUrl, createCookies());
 
 				JSONObject json = null;
 					
@@ -330,7 +330,7 @@ public class StartActivity extends ColoplActivity implements
 								menuGridView.setAdapter(menuGridAdapter);
 							}
 						});
-						
+						urlOfMenuAtLast = url;
 					} catch (JSONException e) {
 						e.printStackTrace();
 						return;
@@ -1232,22 +1232,9 @@ public class StartActivity extends ColoplActivity implements
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
-				List<String> cookies = new ArrayList<String>();
-				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
-				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
-				if (Config.debuggable) {
-					long currentTime = System.currentTimeMillis();
-					try {
-						String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
-						cookies.add("_dyhsiuj" + "=" + value);
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
-				}
 				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 				postData.add(new BasicNameValuePair("location", locations));
-				final String response = HTTP.post(checkinUrl, postData, cookies);
+				final String response = HTTP.post(checkinUrl, postData, createCookies());
 				dismissBlockingLoadingPanel();
 				// ネットワークトラブル等
 				if (response == null) {
@@ -1297,6 +1284,23 @@ public class StartActivity extends ColoplActivity implements
 		}).start();
 	}
 
+	private List<String> createCookies() {
+		List<String> cookies = new ArrayList<String>();
+		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+		cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+		if (Config.debuggable) {
+			long currentTime = System.currentTimeMillis();
+			try {
+				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+				cookies.add("_dyhsiuj" + "=" + value);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+		}
+		return cookies;
+	}
+	
 	private void transitionActivityToLocationConfirm(Location locationForMap) {
 		Location locationToBeSent = (locationForMap != null) ? new Location(locationForMap) : null;
 		Intent intent = new Intent(this, LocationConfirmActivity.class);
