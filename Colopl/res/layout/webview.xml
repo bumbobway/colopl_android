@@ -104,7 +104,8 @@
 			android:numColumns="3"
 			android:verticalSpacing="8dip"
 			android:horizontalSpacing="5dip"
-			android:stretchMode="columnWidth"  
+			android:stretchMode="columnWidth"
+			android:paddingTop="16dip"
 			android:gravity="center"
 			android:visibility="gone"
 			android:background="#fff" /> 
