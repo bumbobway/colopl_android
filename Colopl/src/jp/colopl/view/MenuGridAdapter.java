@@ -1,9 +1,10 @@
 package jp.colopl.view;
 
+import java.util.List;
+
 import jp.colopl.R;
 import jp.colopl.util.HTTP;
 
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -17,15 +18,15 @@ import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
+public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
 	
     private LayoutInflater inflater;  
 	private String imageUrl;
-	private JSONArray items;
+	private List<JSONObject> items;
     private Bitmap menuImageBitmap;
     
-    public MenuGridAdapter(Context context, String imageUrl, JSONArray items) {
-    	super(context, R.layout.app_menu_grid_row);
+    public MenuGridAdapter(Context context, String imageUrl, List<JSONObject> items) {
+    	super(context, R.layout.app_menu_grid_row, items);
     	this.imageUrl = imageUrl;
     	this.items = items;
     	this.inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
@@ -52,7 +53,7 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
         TextView targetUrlView = (TextView) convertView.findViewById(R.id.targetUrlView);
         
 		try {
-			JSONObject json = items.getJSONObject(position);
+			JSONObject json = items.get(position);
 			titleView.setText(json.getString("caption"));
 			targetUrlView.setText(json.getString("linkUrl"));
 		} catch (JSONException e) {

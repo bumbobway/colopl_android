@@ -306,14 +306,20 @@ public class StartActivity extends ColoplActivity implements
 						//画像のURL
 						final String imageUrl = json.getString("imageUrl");
 						
-						final JSONArray menuesJsonArray = json.getJSONArray("menues");
+						JSONArray menuesJsonArray = json.getJSONArray("menues");
+						final List<JSONObject> list = new ArrayList<JSONObject>();
+						
+						for (int i = 0; i < menuesJsonArray.length(); i++) {
+							JSONObject o = (JSONObject)menuesJsonArray.get(i);
+							list.add(o);
+						}
 						
 						handler.post(new Runnable() {
 							
 							@Override
 							public void run() {
-								MenuGridAdapter menuGridAdapter = new MenuGridAdapter(StartActivity.this, imageUrl, menuesJsonArray);
-								menuGridView.setAdapter(menuGridAdapter); 
+								MenuGridAdapter menuGridAdapter = new MenuGridAdapter(StartActivity.this, imageUrl, list);
+								menuGridView.setAdapter(menuGridAdapter);
 							}
 						});
 						
