@@ -85,6 +85,11 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
         return convertView;
     }
 	
+    public void clear(){
+    	super.clear();
+    	iconList.clear();
+    }
+
 	private BitmapDrawable createMenuIconDrawable(int menuIconNum) {
 		
 		if (menuImageBitmap == null) {
