@@ -856,8 +856,8 @@ public class StartActivity extends ColoplActivity implements
 	 */
 	@Override
 	public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-		TextView t = (TextView) view.findViewById(R.id.targetUrlView);
-		loadWithSlideAnimation(t.getText().toString());
+		String url = ((MenuGridAdapter.MenuItemHolder) view.getTag()).getTargetUrl();
+		loadWithSlideAnimation(url);
 	}
 	
 	@Override
