@@ -808,11 +808,11 @@ public class StartActivity extends ColoplActivity implements
 		setIntent(intent);
 		if (intent.getData() != null && intent.getData().getScheme().equals("http")) {
 			loadUrlInLaunch();
-		} else {
-			NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
-			manager.cancel(R.string.app_name);
+		} else if (intent.getData() != null && intent.getData().getScheme().equals("colopl")) {
 			startActivityForResult(new Intent(this, NotificationListActivity.class), ColoplApplication.REQUEST_SHOW_NOTIFICATION);
-		}		
+		}
+		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+		manager.cancel(R.string.app_name);
 	}
 
 	@Override
