@@ -46,11 +46,8 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
             convertView = inflater.inflate(R.layout.app_menu_grid_row, parent, false);
         }
         
-        ImageView imageView = (ImageView)convertView.findViewWithTag(R.id.imageView);
-        BitmapDrawable d = createMenuIconDrawable(position);
-        if (d != null) {
-        	imageView.setImageDrawable(d);
-        }
+        ImageView imageView = (ImageView)convertView.findViewById(R.id.imageView);
+        imageView.setImageDrawable(createMenuIconDrawable(position));
         
         TextView titleView = (TextView)convertView.findViewById(R.id.titleView);
         TextView targetUrlView = (TextView) convertView.findViewById(R.id.targetUrlView);
