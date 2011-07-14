@@ -37,11 +37,11 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
     public MenuGridAdapter(Context context) {
     	super(context, R.layout.app_menu_grid_row);
     	this.inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-    	getMenuImageBitmap();
     }
 	
     public void setImageUrl(String imageUrl) {
 		this.imageUrl = imageUrl;
+		getMenuImageBitmap();
 	}
 
 	private void getMenuImageBitmap() {
