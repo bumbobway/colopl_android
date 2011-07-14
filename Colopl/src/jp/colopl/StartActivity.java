@@ -273,7 +273,6 @@ public class StartActivity extends ColoplActivity implements
 		@SuppressWarnings("unused")
 		public void setDevicePixcelRatio(float devicePixcelRatio) {
 			getConfig().setDevicePixcelRatio(devicePixcelRatio);
-			menuGridAdapter.setMenuImageSize(devicePixcelRatio);
 			Log.e("devicePixcelRatio",Float.toString(getConfig().getDevicePixcelRatio()));
 		}
 		
@@ -338,7 +337,7 @@ public class StartActivity extends ColoplActivity implements
 					String userAgentString = "";
 					userAgentString = webSettings.getUserAgentString();
 					
-//					String cookie = getConfig().getSession().getName() + "=" + getConfig().getSession().getSid();
+//						String cookie = getConfig().getSession().getName() + "=" + getConfig().getSession().getSid();
 					
 					long currentTime = System.currentTimeMillis();
 					String value = "";
@@ -348,9 +347,9 @@ public class StartActivity extends ColoplActivity implements
 						e.printStackTrace();
 					}
 					//ローカル環境
-//					String cookie = getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken() + "; " 
-//					+ getConfig().getSession().getName() + "=" + getConfig().getSession().getSid();
-//					+ "; "
+//						String cookie = getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken() + "; " 
+//						+ getConfig().getSession().getName() + "=" + getConfig().getSession().getSid();
+//						+ "; "
 					//STG
 					String cookie = getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken() + "; " 
 					+ getConfig().getSession().getName() + "=" + getConfig().getSession().getSid() + "; "
@@ -401,7 +400,6 @@ public class StartActivity extends ColoplActivity implements
 						for (int i = 0; i < menuesJsonArray.length(); i++) {						
 							try {
 								JSONObject menuJson = (JSONObject) menuesJsonArray.get(i);
-								int index = menuJson.getInt("index");
 								String linkUrl = menuJson.getString("linkUrl");
 								menuItemTargetUrlList.add(linkUrl);
 								String caption = menuJson.getString("caption");
@@ -420,7 +418,7 @@ public class StartActivity extends ColoplActivity implements
 				}
 			}
 		}
-		
+				
 		@SuppressWarnings("unused")
 		public void enableMenuButton(String defined) {
 			final boolean existsToggleMenu = Boolean.valueOf(defined);

@@ -10,14 +10,12 @@ import java.util.List;
 import java.util.Map;
 
 import jp.colopl.R;
-import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.ImageUtil;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.Environment;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,15 +28,6 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
 	
     private LayoutInflater inflater;  
     private int layoutId;
-    
-    //MenuItemのImaegViewの縦横の長さ
-	private int MENU_ITEM_IMAGE_WIDTH = 100;
-	private int MENU_ITEM_IMAGE_HEIGHT = 80;
-	
-	public void setMenuImageSize(float devicePixcelRatio) {
-		MENU_ITEM_IMAGE_WIDTH *= devicePixcelRatio;
-		MENU_ITEM_IMAGE_HEIGHT *= devicePixcelRatio;
-	}
 	
 	//現在表示しているページのメニュー画像のBitmapを保存
 	private Bitmap menuImageBitmap;
@@ -278,7 +267,6 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
         	menuIconContainer = (MenuItemContainer) convertView.getTag();  
         }
         menuIconContainer.getTextView().setText(getItem(position).getTitle());
-//        menuIconContainer.getImageView().setImageBitmap(createMenuIconBitmap(position));
         menuIconContainer.getImageView().setImageDrawable(createMenuIconDrawable(position));
         return convertView;
     }
@@ -289,23 +277,6 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
 	public void scaleupTouchedIcon(int position, View view) {
 		MenuItemContainer mi = (MenuItemContainer) view.getTag();
 		mi.getImageView().startAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.menuicon_scaleup_anim));
-	}
-    	
-	/*
-	 * 各小アプリのメニュー画像（大きな1枚絵）から各アイコンを切り出し、Bitmapで返す
-	 */
-	private Bitmap createMenuIconBitmap(int menuIconNum) {
-		
-		int bitmapHeight = menuImageBitmap.getHeight();
-		int y = (menuIconNum)*MENU_ITEM_IMAGE_HEIGHT;
-		
-		Bitmap menuIconBitmap = null;
-		//小アプリによって、メニューアイコンの数が異なるため
-		if (y > bitmapHeight) return menuIconBitmap;
-		
-		menuIconBitmap = Bitmap.createBitmap(menuImageBitmap, 0, y, MENU_ITEM_IMAGE_WIDTH, MENU_ITEM_IMAGE_HEIGHT);
-		
-		return menuIconBitmap;
 	}
 	
 	private BitmapDrawable createMenuIconDrawable(int menuIconNum) {
@@ -322,5 +293,4 @@ public class MenuGridAdapter extends ArrayAdapter<MenuItem> {
 		menuIconBitmap = Bitmap.createBitmap(menuImageBitmap, 0, y, width, height);
 		return new BitmapDrawable(menuIconBitmap);
 	}
-	
 }
