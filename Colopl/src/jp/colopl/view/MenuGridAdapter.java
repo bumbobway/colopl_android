@@ -1,5 +1,6 @@
 package jp.colopl.view;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.R;
@@ -31,13 +32,12 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
 	
     private LayoutInflater inflater;  
 	private String imageUrl;
-	private List<JSONObject> items;
     private Bitmap menuImageBitmap;
+    private ArrayList<BitmapDrawable> iconList = new ArrayList<BitmapDrawable>();
     
     public MenuGridAdapter(Context context, String imageUrl, List<JSONObject> items) {
     	super(context, R.layout.app_menu_grid_row, items);
     	this.imageUrl = imageUrl;
-    	this.items = items;
     	this.inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
     	getMenuImageBitmap();
     }
@@ -64,12 +64,18 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
         else{
         	holder = (MenuItemHolder) convertView.getTag();
         }
-        
-        BitmapDrawable d = createMenuIconDrawable(position);
+
+    	BitmapDrawable d = position < iconList.size() ? iconList.get(position) : null;
+    	if( d == null ){
+    		 d = createMenuIconDrawable(position);
+    		 iconList.add(position, d);
+    	}
+
+//    	BitmapDrawable d = createMenuIconDrawable(position);
         holder.imageView.setImageDrawable(d);
         
 		try {
-			JSONObject json = items.get(position);
+			JSONObject json = getItem(position);
 			holder.titleView.setText(json.getString("caption"));
 			holder.targetUrl = json.getString("linkUrl");
 		} catch (JSONException e) {
