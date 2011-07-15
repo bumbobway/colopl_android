@@ -278,7 +278,9 @@ public class StartActivity extends ColoplActivity implements
 		
 		@SuppressWarnings("unused")
 		public void createAppMenu(String url) {
-			
+			if(url == null || url.equals("") ){
+				return;
+			}
 			url = url.replaceAll("\n", "");
 						
 			setMenuButtonEnabled(!url.equals(""));
@@ -616,7 +618,7 @@ public class StartActivity extends ColoplActivity implements
 			if (getConfig().getDevicePixcelRatio() == 0) { 
 				view.loadUrl("javascript:android.setDevicePixcelRatio(window.devicePixelRatio)");
 			}
-			view.loadUrl("javascript:android.createAppMenu(document.getElementById('spMenuUrl').innerText)");
+			view.loadUrl("javascript:android.createAppMenu(document.getElementById('spMenuUrl') ? document.getElementById('spMenuUrl').innerText : '' )");
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			
