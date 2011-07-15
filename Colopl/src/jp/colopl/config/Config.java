@@ -26,7 +26,7 @@ public class Config {
 	// 設定情報を取得するURL
 	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
-	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
+	private static String PREF_AUTO_REGISTER_SETTING = "autoregister2"; // 自動位置登録からいっぱつ位置登録に変えたので設定キーも変えた
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 

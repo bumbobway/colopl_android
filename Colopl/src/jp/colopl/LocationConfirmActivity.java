@@ -136,11 +136,16 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			locationToRegister = location;
 			updateLocationOnMap(locationToRegister);
 			overlayPins.setSuitableZoomLevelForAccuracyRadius(map);
+			
+			boolean isAutoRegisterON = config.isAutoRegisterSettingON();
+			if( isAutoRegisterON && LocationUtil.isSuitableForAutoRegister(location) ){
+				finishToRegisterLocation(); // 一発位置登録処理
+			}
 			if( hasEnoughAccuracy() ){
 				stopLocationReceiver(false);
 				releaseWakeLockWithDelay(DELAY_TO_RELEASE_WAKELOCK);
 				showGotLocationWithEnoughAccuracy();
-				if( config.isAutoRegisterSettingON() ){
+				if( config.isAutoRegisterSettingON() ){ // 精度が取れたから自動で位置登録する
 					finishToRegisterLocation();
 				}
 			}

@@ -7,6 +7,7 @@ import jp.colopl.config.Config;
 import jp.colopl.libs.ColoplCellLocationListener;
 import jp.colopl.libs.ColoplCellLocationListenerCallback;
 import jp.colopl.util.Crypto;
+import jp.colopl.util.LocationUtil;
 
 import android.content.Context;
 import android.content.Intent;
@@ -320,6 +321,14 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			isRelease = true;
 		}
 		return isRelease;
+	}
+
+	public boolean hasSuitableLocationForAutoRegister() {
+		Location location = LocationUtil.getMostAccurateLocation(locations);
+		if( LocationUtil.isSuitableForAutoRegister(location) ){
+			return true;
+		}
+		return false;
 	}
 	
 }
