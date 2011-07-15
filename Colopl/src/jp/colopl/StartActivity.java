@@ -1565,10 +1565,12 @@ public class StartActivity extends ColoplActivity implements
 	}
 		
 	private void showAppPicker(boolean show) {
-		if (appPicker != null)
+		if (appPicker != null) {
 			appPicker.setVisibility(show ? View.VISIBLE : View.GONE);
-			int animId = show ? R.anim.menu_rightin : R.anim.fadeout;
-			appPicker.setAnimation(AnimationUtils.loadAnimation(this, animId));
+			if(show) {
+				appPicker.setAnimation(AnimationUtils.loadAnimation(this, R.anim.menu_rightin));
+			}
+		}
 	}
 	
 	private void populateApps() {

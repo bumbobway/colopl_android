@@ -83,7 +83,6 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
     }
     
     @Override  
-
     public View getView(int position, View convertView, ViewGroup parent) {  
     	MenuItemHolder holder;
     	if (convertView == null) {  
