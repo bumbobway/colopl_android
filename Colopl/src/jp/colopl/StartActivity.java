@@ -291,12 +291,16 @@ public class StartActivity extends ColoplActivity implements
 				
 				String cacheKey = CacheHelper.getFileNameFromUrl(menuSettingsUrl);
 				String response = CacheUtil.get(cacheKey);
+				boolean shouldSaveJson = false;
 				if (response == null) {
 					response = HTTP.get(menuSettingsUrl, createCookies());
-					CacheUtil.save(cacheKey, response);
+					shouldSaveJson = true;
 				}
 				
-				if (response != null) {
+				if (response == null) {
+					shouldSaveJson = false;
+				}
+				else {
 					//json解析
 					try {
 						JSONObject json = new JSONObject(response);
@@ -335,6 +339,10 @@ public class StartActivity extends ColoplActivity implements
 						e.printStackTrace();
 						return;
 					}
+				}
+
+				if( shouldSaveJson ){
+					CacheUtil.save(cacheKey, response);
 				}
 			}
 		}
