@@ -5,11 +5,6 @@ import java.util.TimerTask;
 
 import jp.colopl.R;
 import jp.colopl.api.docomo.DoCoMoAPI;
-import jp.colopl.api.docomo.DoCoMoAsyncTask;
-import jp.colopl.api.docomo.DoCoMoAsyncTaskDelegate;
-import jp.colopl.api.docomo.DoCoMoLocationInfo;
-import jp.colopl.api.docomo.Feature;
-import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
 import jp.colopl.overlay.PinItemizedOverlay;
 import jp.colopl.util.LocationUtil;
@@ -47,7 +42,7 @@ import com.google.android.maps.MapController;
 import com.google.android.maps.MapView;
 import com.google.android.maps.MyLocationOverlay;
 
-public class LocationConfirmActivity extends MapActivity implements OnClickListener, DoCoMoAsyncTaskDelegate {
+public class LocationConfirmActivity extends MapActivity implements OnClickListener {
 	
 	private static final String TAG = "LocationConfirmActivity";
 	
@@ -93,11 +88,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private TextView infoMessageTextView;
 	
 	private AlertDialog dialogToBack;
-	
-	private DoCoMoLocationInfo docomoLocationInfo = null;
-	private DoCoMoAsyncTask docomoAsyncTask = null;
-	private String urlForAuthorizeDoCoMoAPI = null;
-	
+		
 	protected Config getConfig() {
 		return config;
 	}
@@ -238,6 +229,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 											showLocationWaitingInfo();
 										}
 									});
+						final String urlForAuthorizeDoCoMoAPI = ((ColoplApplication) getApplication()).getUrlForAuthorizeDoCoMoAPI();
 						if( urlForAuthorizeDoCoMoAPI != null ){
 							builder.setMessage( R.string.cannot_get_location3 )
 								.setNeutralButton(
@@ -293,14 +285,14 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		
-		config = new Config(this.getApplicationContext());
+		config = new Config(getApplicationContext());
 		
 		setTitle(getString(R.string.app_name));
 		setContentView(R.layout.locationconfirm);
 
 		// view stub is replaced with appropriate mapview for build mode.
 		ViewStub stub = (ViewStub) findViewById(R.id.mapview_stub);
-        if( ((ColoplApplication) getApplicationContext()).isReleaseBuild() ){
+        if( ((ColoplApplication) getApplication()).isReleaseBuild() ){
         	Log.v(TAG, "release");
             stub.setLayoutResource(R.layout.mapview_release);
         }else{
@@ -445,8 +437,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			showGotLocationWithEnoughAccuracy();
 		}
 		else {
-			if( docomoLocationInfo == null ){
-				requestDoCoMoLocationInfo();
+			if( ((ColoplApplication) getApplication()).isResultInFailureDoCoMOAPI() ){
+				((ColoplApplication) getApplication()).requestDoCoMoLocationInfo();
 			}
 			if ( isFirstOnStart ){
 				isFirstOnStart = false;
@@ -470,7 +462,6 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		super.onStop();
 		Log.d("LocationConfirmActivity", "onStop");
 		stopLocationReceiver(true);
-		cleanDoCoMoAsyncTask();
 	}
 	
 	@Override
@@ -501,23 +492,6 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			startLeftTimeCountdownTimer();
 		}
 		
-	}
-	
-	private void requestDoCoMoLocationInfo() {
-		if( !DoCoMoAPI.isAvailableDoCoMoAPI( (ColoplApplication) getApplicationContext() ) ){
-			return;
-		}
-		cleanDoCoMoAsyncTask();
-		docomoAsyncTask = new DoCoMoAsyncTask(getApplicationContext());
-		docomoAsyncTask.setDelegate(this);
-		docomoAsyncTask.execute();
-	}
-	
-	private void cleanDoCoMoAsyncTask(){
-		if( docomoAsyncTask != null ){
-			docomoAsyncTask.cancel(true);
-			docomoAsyncTask.setDelegate(null);
-		}
 	}
 	
 	private void setLocationText(Location location) {
@@ -680,6 +654,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 					public void run() {
 						if( timeToGetLocation <= 0){
 							showLocationTimerStop();
+							String urlForAuthorizeDoCoMoAPI = ((ColoplApplication) getApplication()).getUrlForAuthorizeDoCoMoAPI();
 							if( urlForAuthorizeDoCoMoAPI != null && !hasGPSLocation() ){
 								// SP モードの同意がまだかつ、GPS で位置が取れなかった
 								showDialogToDoCoMoSpAPION();
@@ -759,30 +734,11 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 
 	private void clearDoCoMoLocationInfo(){
-		urlForAuthorizeDoCoMoAPI = null;
-		docomoLocationInfo = null;
+		((ColoplApplication) getApplication()).clearDoCoMoLocationInfo();
 	}
-	
-	@Override
-	public void receiveSuccessDoCoMoLocationInfo(DoCoMoLocationInfo docomoLocationInfo) {
-		Log.d("LocationConfirmActivity", "receiveSuccessDoCoMoLocationInfo");
-		this.docomoLocationInfo = docomoLocationInfo;
-		Feature feature = docomoLocationInfo.getFeature();
-		Location location = feature.getLocation();
-		((ColoplApplication) getApplicationContext()).onLocationChanged(location); // LocationManager から位置が取れた時と同じ処理をする。
-	}
-
-	@Override
-	public void receiveErrorDoCoMoLocationInfo(DoCoMoLocationInfo docomoLocationInfo) {
-		this.docomoLocationInfo = docomoLocationInfo;
-		ResultInfo resultInfo = docomoLocationInfo.getResultInfo();
-		if( resultInfo.isNeedToAuthroize() ){
-			urlForAuthorizeDoCoMoAPI = resultInfo.getErrorMessage();
-		}
-		// isNeedToAuthorize 以外のエラーの時はなにもしない
-	}
-	
+		
 	protected void showDialogToDoCoMoSpAPION() {
+		final String urlForAuthorizeDoCoMoAPI = ((ColoplApplication) getApplication()).getUrlForAuthorizeDoCoMoAPI();
 		if( urlForAuthorizeDoCoMoAPI == null ){
 			return;
 		}

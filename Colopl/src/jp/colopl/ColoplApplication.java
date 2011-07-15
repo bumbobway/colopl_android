@@ -3,6 +3,12 @@ package jp.colopl;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.colopl.api.docomo.DoCoMoAPI;
+import jp.colopl.api.docomo.DoCoMoAsyncTask;
+import jp.colopl.api.docomo.DoCoMoAsyncTaskDelegate;
+import jp.colopl.api.docomo.DoCoMoLocationInfo;
+import jp.colopl.api.docomo.Feature;
+import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
 import jp.colopl.libs.ColoplCellLocationListener;
 import jp.colopl.libs.ColoplCellLocationListenerCallback;
@@ -33,7 +39,7 @@ import android.widget.Toast;
 import com.github.droidfu.DroidFuApplication;
 
 
-public class ColoplApplication extends DroidFuApplication implements LocationListener, ColoplCellLocationListenerCallback {
+public class ColoplApplication extends DroidFuApplication implements LocationListener, ColoplCellLocationListenerCallback, DoCoMoAsyncTaskDelegate {
 
 	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
 	private static final String TAG = "ColoplApplication";
@@ -70,6 +76,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private String encryptedFelicaKazasuID = null;
 	public Picture screenShot;
 	private ColoplCellLocationListener cellLocationListener;
+	private String urlForAuthorizeDoCoMoAPI;
+	private boolean isResultInFailureDoCoMOAPI;
 	
 	public List<Location> getLocations() {
 		return locations;
@@ -115,6 +123,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
 		ColoplCellLocationListener.startListenCellLocationChange(this, getColoplCellLocationListener());
+		requestDoCoMoLocationInfo();
 		return true;
 	}
 	
@@ -126,6 +135,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			locationManager.removeUpdates(this);
 		}
 		ColoplCellLocationListener.stopListenCellLocationChange(this, getColoplCellLocationListener());
+		cleanDoCoMoAsyncTask();
 	}
 	
 	public float getNowAccuracy(){
@@ -156,6 +166,57 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	@Override
 	public void receiveFailedCdmaCellLocation( ColoplCellLocationListener listener) {
 		ColoplCellLocationListener.stopListenCellLocationChange(this, listener);
+	}
+
+	private DoCoMoAsyncTask docomoAsyncTask;
+	public void requestDoCoMoLocationInfo() {
+		if( !DoCoMoAPI.isAvailableDoCoMoAPI(this) ){
+			return;
+		}
+		isResultInFailureDoCoMOAPI = false;
+		clearDoCoMoLocationInfo();
+		cleanDoCoMoAsyncTask();
+		docomoAsyncTask = new DoCoMoAsyncTask(this);
+		docomoAsyncTask.setDelegate(this);
+		docomoAsyncTask.execute();
+	}
+	
+	public void cleanDoCoMoAsyncTask(){
+		if( docomoAsyncTask != null ){
+			docomoAsyncTask.cancel(true);
+			docomoAsyncTask.setDelegate(null);
+		}
+	}
+	
+	@Override
+	public void receiveSuccessDoCoMoLocationInfo(DoCoMoLocationInfo docomoLocationInfo) {
+		Log.d("LocationConfirmActivity", "receiveSuccessDoCoMoLocationInfo");
+		Feature feature = docomoLocationInfo.getFeature();
+		Location location = feature.getLocation();
+		isResultInFailureDoCoMOAPI = false;
+		onLocationChanged(location); // LocationManager から位置が取れた時と同じ処理をする。
+	}
+
+	@Override
+	public void receiveErrorDoCoMoLocationInfo(DoCoMoLocationInfo docomoLocationInfo) {
+		isResultInFailureDoCoMOAPI = true;
+		ResultInfo resultInfo = docomoLocationInfo.getResultInfo();
+		if( resultInfo.isNeedToAuthroize() ){
+			urlForAuthorizeDoCoMoAPI = resultInfo.getErrorMessage();
+		}
+		// isNeedToAuthorize 以外のエラーの時はなにもしない
+	}
+
+	public boolean isResultInFailureDoCoMOAPI(){
+		return isResultInFailureDoCoMOAPI;
+	}
+	
+	public void clearDoCoMoLocationInfo(){
+		urlForAuthorizeDoCoMoAPI = null;
+	}
+	
+	public String getUrlForAuthorizeDoCoMoAPI(){
+		return urlForAuthorizeDoCoMoAPI;
 	}
 	
 	private boolean updateLocation(Location location){
@@ -330,5 +391,5 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 		return false;
 	}
-	
+
 }
