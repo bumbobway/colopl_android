@@ -1,11 +1,11 @@
 package jp.colopl.view;
 
-public class MenuItem {
+public class AppMenuItem {
 		
 	private String title;
 	private String targetUrl;
 	
-	public MenuItem(String title, String targetUrl) {  
+	public AppMenuItem(String title, String targetUrl) {  
         this.title = title; 
         this.targetUrl = targetUrl;
     }
