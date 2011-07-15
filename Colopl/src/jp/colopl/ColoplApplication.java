@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.libs.ColoplCellLocationListener;
+import jp.colopl.libs.ColoplCellLocationListenerCallback;
 import jp.colopl.util.Crypto;
 
 import android.content.Context;
@@ -30,7 +32,7 @@ import android.widget.Toast;
 import com.github.droidfu.DroidFuApplication;
 
 
-public class ColoplApplication extends DroidFuApplication implements LocationListener {
+public class ColoplApplication extends DroidFuApplication implements LocationListener, ColoplCellLocationListenerCallback {
 
 	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
 	private static final String TAG = "ColoplApplication";
@@ -66,9 +68,17 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private String urlOfShowSPModeDialog = null;
 	private String encryptedFelicaKazasuID = null;
 	public Picture screenShot;
+	private ColoplCellLocationListener cellLocationListener;
 	
 	public List<Location> getLocations() {
 		return locations;
+	}
+	
+	private ColoplCellLocationListener getColoplCellLocationListener(){
+		if( cellLocationListener == null ){
+			cellLocationListener = new ColoplCellLocationListener(this);
+		}
+		return cellLocationListener;
 	}
 
 	@Override
@@ -103,6 +113,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		for (String provider : providers) {
 			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
+		ColoplCellLocationListener.startListenCellLocationChange(this, getColoplCellLocationListener());
 		return true;
 	}
 	
@@ -113,6 +124,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		if (locationManager != null) {
 			locationManager.removeUpdates(this);
 		}
+		ColoplCellLocationListener.stopListenCellLocationChange(this, getColoplCellLocationListener());
 	}
 	
 	public float getNowAccuracy(){
@@ -134,6 +146,17 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 	}
 
+	@Override
+	public void receiveSuccessCdmaCellLocation( ColoplCellLocationListener listener, Location location) {		
+		ColoplCellLocationListener.stopListenCellLocationChange(this, listener);
+		onLocationChanged(location); // LocationManager から位置が取れた時と同じ処理をする。
+	}
+
+	@Override
+	public void receiveFailedCdmaCellLocation( ColoplCellLocationListener listener) {
+		ColoplCellLocationListener.stopListenCellLocationChange(this, listener);
+	}
+	
 	private boolean updateLocation(Location location){
 		boolean update = false;
 		// ひとつ目の位置情報と、以降は精度が良くなったときのみ locations に入れる
