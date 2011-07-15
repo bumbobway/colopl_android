@@ -25,6 +25,7 @@ import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.FelicaLib;
 import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.notification.NotificationListActivity;
+import jp.colopl.util.CacheUtil;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
 import jp.colopl.util.HTTP;
@@ -55,8 +56,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -87,6 +86,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.github.droidfu.cachefu.CacheHelper;
 import com.github.droidfu.concurrent.BetterAsyncTask;
 import com.github.droidfu.imageloader.ImageLoader;
 
@@ -285,15 +285,19 @@ public class StartActivity extends ColoplActivity implements
 				
 				//ratioパラメーターを追加
 				String ratioParameter = "?ratio=" + Float.toString(getConfig().getDevicePixcelRatio());
-				String menuSettingsUrl = url + ratioParameter;	
-				String menuDataJson = HTTP.get(menuSettingsUrl, createCookies());
-
-				JSONObject json = null;
-					
-				if (menuDataJson != null) {
+				String menuSettingsUrl = url + ratioParameter;
+				
+				String cacheKey = CacheHelper.getFileNameFromUrl(menuSettingsUrl);
+				String response = CacheUtil.get(cacheKey);
+				if (response == null) {
+					response = HTTP.get(menuSettingsUrl, createCookies());
+					CacheUtil.save(cacheKey, response);
+				}
+				
+				if (response != null) {
 					//json解析
 					try {
-						json = new JSONObject(menuDataJson);
+						JSONObject json = new JSONObject(response);
 						JSONObject statusJson = json.getJSONObject("status");
 						//jsonが正常でない場合はメニューをdisableに
 						if (statusJson.getInt("code") != 100) {
@@ -301,16 +305,11 @@ public class StartActivity extends ColoplActivity implements
 							return;
 						}
 							
-						//applicatioinIdをConfigに保存、のちのちpreferenceに保存？
-						int applicationId = json.getInt("applicationId");
-							
 						//画像のURL
 						final String imageUrl = json.getString("imageUrl");
-						
 						final JSONArray menuesJsonArray = json.getJSONArray("menues");
 						
 						handler.post(new Runnable() {
-							
 							@Override
 							public void run() {
 								if (menuGridAdapter == null) {
@@ -327,7 +326,6 @@ public class StartActivity extends ColoplActivity implements
 										e.printStackTrace();
 									}
 								}
-								
 								menuGridView.setAdapter(menuGridAdapter);
 							}
 						});
