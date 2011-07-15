@@ -109,12 +109,7 @@
 			android:paddingTop="14dip"
 			android:gravity="center"
 			android:visibility="gone"
-			android:background="#fff" /> 
- 		<View android:id="@+id/webview_mask"
-    		android:layout_width="fill_parent"
-    		android:layout_height="fill_parent"
-    		android:visibility="gone"
-    		android:background="@android:color/white" />
+			android:background="#fff" />
 		<!-- progressDialogの背景用に使用するため、heightには、wrap_contentではなく数値を入れる -->
 		<jp.colopl.view.LoadingPanel android:id="@+id/loadingPanel"
 				android:gravity="center"

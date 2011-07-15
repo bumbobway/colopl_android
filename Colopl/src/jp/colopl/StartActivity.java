@@ -55,8 +55,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -75,6 +73,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -115,10 +114,12 @@ public class StartActivity extends ColoplActivity implements
 		
 	//現在表示しているページのメニュー情報を取得するURLを格納する
 	private String urlOfMenuAtLast;
-	private MenuGridAdapter menuGridAdapter;
 	
+	private MenuGridAdapter menuGridAdapter;
 	private MenuGridView menuGridView;
-	private View webViewMask;
+	
+	//アプリ一覧表示用のフレームレイアウト
+	private AppPicker appPicker;
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
@@ -712,6 +713,7 @@ public class StartActivity extends ColoplActivity implements
 	 * webViewでページを読み込むときに、横スライドのアニメーションをつける
 	 */
 	public void loadWithSlideAnimation(String url) {
+		appPicker.setAnimation(AnimationUtils.loadAnimation(this, R.anim.menu_rightout));
 		setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 		menuGridView.hide();
 		webView.loadUrl(url);
@@ -816,8 +818,10 @@ public class StartActivity extends ColoplActivity implements
 		//宇宙犬の読込中パネル
 		loadingPanel = (LoadingPanel) findViewById(R.id.loadingPanel);
 		
+		//AppPicker
+		appPicker = (AppPicker) findViewById(R.id.app_picker);
+		
 		//menu用
-		webViewMask = (View) findViewById(R.id.webview_mask);
 		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view); 
 		menuGridView.setOnItemClickListener(this);
 		
@@ -985,9 +989,6 @@ public class StartActivity extends ColoplActivity implements
 		case R.id.button_stop:
 			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			webView.stopLoading();
-			if(webViewMask.getVisibility() == View.VISIBLE) {
-				webViewMask.setVisibility(View.GONE);
-			}
 			break;
 		case R.id.button_back:
 			if (webView.canGoBack())
@@ -1497,9 +1498,8 @@ public class StartActivity extends ColoplActivity implements
 	}
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
-		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
-		if (layout != null)
-			visible = layout.getVisibility() != View.GONE;
+		if (appPicker != null)
+			visible = appPicker.getVisibility() != View.GONE;
 		return visible;
 	}
 	
@@ -1563,18 +1563,18 @@ public class StartActivity extends ColoplActivity implements
 		if (layout != null)
 			layout.setVisibility( (show && footerButtonSize != 0) ? View.VISIBLE : View.GONE);
 	}
-
+		
 	private void showAppPicker(boolean show) {
-		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
-		if (layout != null)
-			layout.setVisibility(show ? View.VISIBLE : View.GONE);
+		if (appPicker != null)
+			appPicker.setVisibility(show ? View.VISIBLE : View.GONE);
+			int animId = show ? R.anim.menu_rightin : R.anim.fadeout;
+			appPicker.setAnimation(AnimationUtils.loadAnimation(this, animId));
 	}
 	
 	private void populateApps() {
 		
 		List<ColoplApp> apps = getAppConfig().getApps();
 		if (apps != null) {
-			AppPicker appPicker = (AppPicker) findViewById(R.id.app_picker);
 			LinearLayout root = (LinearLayout) findViewById(R.id.panel_root);
 			appPicker.populateApps(this, root, this, apps, webView.getUrl());
 		}
@@ -1623,10 +1623,6 @@ public class StartActivity extends ColoplActivity implements
 			showFooter(false);
 			// fall throw
 		case LOADED:
-			if ( webViewMask.getVisibility() == View.VISIBLE) {
-				webViewMask.setAnimation(AnimationUtils.loadAnimation(this, R.anim.fadeout));
-				webViewMask.setVisibility(View.GONE);
-			}
 			webView.setVerticalScrollBarEnabled(true);
 			webView.setHorizontalScrollBarEnabled(true);
 			reloadButton.setVisibility(View.VISIBLE);

@@ -9,7 +9,7 @@ import android.widget.AbsListView;
 import android.widget.GridView;
 
 public class MenuGridView extends GridView implements AbsListView.OnScrollListener{
-
+	
     public MenuGridView(Context context, AttributeSet attrs) {
         super(context, attrs);
         setOnScrollListener(this);
@@ -25,11 +25,11 @@ public class MenuGridView extends GridView implements AbsListView.OnScrollListen
     
     public void show() {
     	setVisibility(View.VISIBLE);
-    	setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.gridview_rightin));
+    	setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.menu_rightin));
     }
     
     public void hide() {
-    	setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.gridview_leftout));
+    	setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.menu_rightout));
     	setVisibility(View.GONE);
     }
 
