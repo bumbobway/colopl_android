@@ -11,8 +11,10 @@ import android.os.Environment;
 
 public class CacheUtil {
 	
+	private static final String DIR_NAME = "/Android/data/jp.colopl/cache/menu";
+	
 	public static void save(String key, String value) {
-		final File path = new File(Environment.getExternalStorageDirectory() + "/jp.colopl/cache");
+		final File path = new File(Environment.getExternalStorageDirectory() + DIR_NAME);
 		if (!path.exists()){
 			path.mkdir();
 		}
@@ -26,7 +28,7 @@ public class CacheUtil {
 	}
 	
 	public static String get(String key) {
-		final File file = new File(Environment.getExternalStorageDirectory() + "/jp.colopl/cache", key);
+		final File file = new File(Environment.getExternalStorageDirectory() + DIR_NAME, key);
 		if (!file.exists()){
 			return null;
 		}
@@ -46,7 +48,7 @@ public class CacheUtil {
 			br.close();
 		} catch (IOException e) {
 		}
-		if (builder == null) {
+		if (builder == null || builder.length() == 0) {
 			return null;
 		}
 		return builder.toString();

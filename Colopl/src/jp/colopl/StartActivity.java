@@ -278,7 +278,9 @@ public class StartActivity extends ColoplActivity implements
 		
 		@SuppressWarnings("unused")
 		public void createAppMenu(String url) {
-			
+			if(url == null || url.equals("") ){
+				return;
+			}
 			url = url.replaceAll("\n", "");
 						
 			setMenuButtonEnabled(!url.equals(""));
@@ -291,12 +293,16 @@ public class StartActivity extends ColoplActivity implements
 				
 				String cacheKey = CacheHelper.getFileNameFromUrl(menuSettingsUrl);
 				String response = CacheUtil.get(cacheKey);
+				boolean shouldSaveJson = false;
 				if (response == null) {
 					response = HTTP.get(menuSettingsUrl, createCookies());
-					CacheUtil.save(cacheKey, response);
+					shouldSaveJson = true;
 				}
 				
-				if (response != null) {
+				if (response == null) {
+					shouldSaveJson = false;
+				}
+				else {
 					//json解析
 					try {
 						JSONObject json = new JSONObject(response);
@@ -335,6 +341,10 @@ public class StartActivity extends ColoplActivity implements
 						e.printStackTrace();
 						return;
 					}
+				}
+
+				if( shouldSaveJson ){
+					CacheUtil.save(cacheKey, response);
 				}
 			}
 		}
@@ -608,7 +618,7 @@ public class StartActivity extends ColoplActivity implements
 			if (getConfig().getDevicePixcelRatio() == 0) { 
 				view.loadUrl("javascript:android.setDevicePixcelRatio(window.devicePixelRatio)");
 			}
-			view.loadUrl("javascript:android.createAppMenu(document.getElementById('spMenuUrl').innerText)");
+			view.loadUrl("javascript:android.createAppMenu(document.getElementById('spMenuUrl') ? document.getElementById('spMenuUrl').innerText : '' )");
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			
