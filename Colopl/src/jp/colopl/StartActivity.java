@@ -851,10 +851,13 @@ public class StartActivity extends ColoplActivity implements
 		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.setOnTouchListener(new View.OnTouchListener() {
 			public boolean onTouch(View v, MotionEvent event) {
+				return (isAppPickerVisible() && event.getAction() == MotionEvent.ACTION_MOVE);
+				/*
 				if (event.getAction() == MotionEvent.ACTION_DOWN) {
 					webView.getSettings().setBuiltInZoomControls(true);
 				}
 				return false ;
+				*/
 			}
 		});
 		// Android 2.3 以降のみテキストのコピーに対応
