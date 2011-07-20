@@ -1,5 +1,6 @@
 package jp.colopl.notification;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.R;
@@ -25,7 +26,7 @@ public class NotificationService extends Service {
 	private Config config;
 	public static final String ACTION_CHANGED_NOTIFICATION = "actionChangedNotification";
 	private Handler handler = new Handler();
-	private static long DELAY_TIME = 5 * 60 * 1000;
+	private static long DELAY_TIME = 30 * 1000;
 	
 	@Override
 	public IBinder onBind(Intent arg0) {
@@ -52,8 +53,9 @@ public class NotificationService extends Service {
 			if (mainToken == null) {
 				return;
 			}
-			String cookie = config.getAndroidTokenCookieName() + "=" + config.generateToken();
-			String response = HTTP.get(config.getUrlOfNotificationCount() + mainToken, cookie);
+			List<String> cookies = new ArrayList<String>();
+			cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
+			String response = HTTP.get(config.getUrlOfNotificationCount() + mainToken, cookies);
 			try {
 				JSONObject json = new JSONObject(response);
 				JSONObject countJson = json.getJSONObject("latestCount");

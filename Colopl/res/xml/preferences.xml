@@ -2,7 +2,7 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
 	<PreferenceCategory
-		android:title="@string/preferences">            
+		android:title="@string/prefs_location">            
 		
         <PreferenceScreen
         	android:key="location_service"
@@ -40,6 +40,21 @@
 			android:summary="@string/pref_notification_summary"
 			android:defaultValue="true"
 			/>
+	</PreferenceCategory>
+    <PreferenceCategory>
+		android:title="@string/prefs_cache">
+        <jp.colopl.prefs.IconCacheDialogPreference
+        	android:key="prefs_iconcache"
+        	android:dialogIcon="@drawable/spacedog"
+        	android:dialogTitle="@string/confirm"
+        	android:dialogMessage="@string/prefs_imagecache_dialog_message"
+        	android:positiveButtonText="@string/prefs_cache_delete"
+        	android:negativeButtonText="@string/cancel"
+			android:title="@string/prefs_imagecache_title"
+			android:summary="@string/prefs_imagecache_message"
+			>
+		</jp.colopl.prefs.IconCacheDialogPreference>
     </PreferenceCategory>
+
     
 </PreferenceScreen>

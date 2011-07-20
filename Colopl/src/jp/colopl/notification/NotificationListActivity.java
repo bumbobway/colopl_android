@@ -22,6 +22,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -89,8 +90,9 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 	public void run() {
 		String mainToken = config.getSession().getSid();
 		String url = config.getUrlOfNotificationList() + mainToken + "&count=20";
-		String cookie = config.getAndroidTokenCookieName() + "=" + config.generateToken();
-		String response = HTTP.get(url, cookie);
+		List<String> cookies = new ArrayList<String>();
+		cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
+		String response = HTTP.get(url, cookies);
 		final List<JSONObject> list = new ArrayList<JSONObject>();
 		try {
 			JSONObject json = new JSONObject(response);
@@ -114,9 +116,9 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 		setLastResponse(response);
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("mainToken", mainToken));
-		List<String> cookies = new ArrayList<String>();
-		cookies.add(cookie);
-		HTTP.post(config.getUrlOfNotificationClear(), postData, cookies);
+
+		String postResponse = HTTP.post(config.getUrlOfNotificationClear(), postData, cookies);
+		Log.i("Notidication Clear", postResponse);
 	}
 	
 	private List<JSONObject> convertToList(String response) {

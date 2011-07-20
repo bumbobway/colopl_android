@@ -87,7 +87,7 @@ public class HTTP {
 	 * @param cookie クッキー
 	 * @return 取得コンテンツ
 	 */
-	public static String get(String url, String cookie) {
+	public static String get(String url, List<String> cookies) {
 		URLConnection http = null;
 		String content = null;
 		try {
@@ -98,8 +98,13 @@ public class HTTP {
 			http.setUseCaches(false);
 			http.setConnectTimeout(CONNECT_TIMEOUT);
 			http.setReadTimeout(READ_TIMEOUT);
-			if (cookie != null) {
-				http.setRequestProperty("Cookie", cookie);
+			if (cookies != null) {
+				StringBuilder builder = new StringBuilder();
+				for (String cookie : cookies) {
+					builder.append(cookie);
+					builder.append(";");
+				}
+				http.setRequestProperty("Cookie", builder.toString());
 			}
 			http.connect();
 			// Android 2.3 で FilterInputStream#read でエラーが発生するため
@@ -113,7 +118,7 @@ public class HTTP {
 		}
 		return content;
 	}
-
+	
 	/**
 	 * 引数のURLにHTTP POSTを行い、取得コンテンツを返す
 	 * 

@@ -3,12 +3,13 @@ package jp.colopl.config;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.colopl.ColoplApp;
+import jp.colopl.util.HTTP;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import jp.colopl.ColoplApp;
-import jp.colopl.util.HTTP;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;

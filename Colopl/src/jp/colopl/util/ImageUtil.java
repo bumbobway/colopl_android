@@ -1,6 +1,8 @@
 package jp.colopl.util;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -22,6 +24,7 @@ import android.provider.MediaStore;
 import android.provider.MediaStore.Audio.Media;
 import android.provider.MediaStore.Images;
 import android.text.format.DateFormat;
+import android.util.Log;
 
 public class ImageUtil {
 	
@@ -65,8 +68,18 @@ public class ImageUtil {
 		return false;
 	}
 	
+	public static boolean isSdCardReadable() {
+		String status = Environment.getExternalStorageState();
+		if (status.equals(Environment.MEDIA_MOUNTED_READ_ONLY)) {
+			return true;
+		}
+		return false;
+	}
+	
+	public static final String DATE_PATTERN = "yyyy-MM-dd_kk.mm.ss"; 
+	
 	public static String createName(long dateTaken) {  
-        return DateFormat.format("yyyy-MM-dd_kk.mm.ss", dateTaken).toString();  
+        return DateFormat.format(DATE_PATTERN, dateTaken).toString();  
     } 
 	
 	public static String createNameFromDate() {  
@@ -239,4 +252,103 @@ public class ImageUtil {
 
 		return degrees;
 	}
+	
+    /*
+     * BitmapをPNGに変換し、SDカードに保存する
+     */
+    public static Boolean saveImageToExternelStoragy(Bitmap bmp, File dir, String fileName) {
+    	
+    	File file = new File(dir, fileName);
+    	//ディレクトリがない場合は作成する。
+    	if (!dir.exists()) {
+    		dir.mkdirs();
+    	}
+    	
+		try {
+			OutputStream outStream = new FileOutputStream(file.getPath());
+			bmp.compress(Bitmap.CompressFormat.PNG, 100, outStream);
+			outStream.flush();
+			outStream.close();
+			return true;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return false;
+		}
+    }
+    
+	/*
+	 * SDカードからPNGを呼び出し、Bitmapを返す
+	 */
+    public static Bitmap getBitmapFromExternalStorage(File dir, String fileName) {
+    	
+    	Bitmap bmp = null;
+    	
+    	//SDカードで読み書き付加な場合nullを返す
+    	if (!isSdCardWriteable()) return bmp;
+    	
+    	File file = new File(dir, fileName);
+    	
+    	//ファイルが存在しない場合はnullを返す
+       	if (!file.exists()) {
+    		return bmp;
+    	}
+       	
+    	try {
+        	FileInputStream ips = new FileInputStream(file);
+        	bmp = BitmapFactory.decodeStream(ips);
+        	return bmp;
+        } catch (Exception e) {
+        	e.printStackTrace();
+        	return bmp;
+        }
+        
+    }
+    
+	/*
+	 * Internalメモリーから画像のbyte配列をBitmapに変換し返す
+	 */
+	public static Bitmap getBitmapFromInternalStorage(Context context, String fileName) {
+		Bitmap bmp = null;
+		
+    	try {
+    		FileInputStream ips = context.openFileInput(fileName);
+    		byte[] w = new byte[102400];
+            int size=ips.read(w);
+            ips.close();
+            byte[] result = new byte[size];
+            System.arraycopy(w,0,result,0,size);
+            return BitmapFactory.decodeByteArray(result,0,result.length);
+        } catch (Exception e) {
+        	e.printStackTrace();
+        	return bmp;
+        }
+        
+	}
+	
+    /*
+     * Internal内に画像を保存する
+     */
+    public static Boolean saveImageToInternalStoragy(Context context, Bitmap bmp, String fileName) {
+    	
+		try {
+			FileOutputStream fos = context.openFileOutput(fileName, Context.MODE_PRIVATE);//コロプラアプリのみ編集可能に
+			fos.write(getByteFromBitmap(bmp));
+			fos.flush();
+			fos.close();
+			return true;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return false;
+		}
+    }
+    
+    /*
+     * Bitmapからbyte配列へ変換する
+     */
+    public static byte[] getByteFromBitmap(Bitmap bmp) {
+    	ByteArrayOutputStream bos = new ByteArrayOutputStream();
+    	bmp.compress(CompressFormat.PNG, 100, bos);
+    	return bos.toByteArray();
+    }
+    
 }

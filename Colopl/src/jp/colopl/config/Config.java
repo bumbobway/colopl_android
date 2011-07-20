@@ -52,6 +52,16 @@ public class Config {
 		}
 	});
 	
+	private float devicePixcelRatio;
+	
+	public float getDevicePixcelRatio() {
+		return this.devicePixcelRatio;
+	}
+	
+	public void setDevicePixcelRatio(float devicePixcelRatio) {
+		this.devicePixcelRatio = devicePixcelRatio;
+	}
+	
 	private static final String SETTING_KEY_HAS_SETTINGS = "hasSettings";
 	private static final int SETTING_TYPE_INT = 0;
 	private static final int SETTING_TYPE_STRING = 1;
