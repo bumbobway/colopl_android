@@ -177,7 +177,7 @@
 				android:layout_width="fill_parent"
 				android:layout_height="wrap_content"
 				android:src="@drawable/checkin"
-				android:background="@drawable/checkin_button_background"
+				android:background="@drawable/toolbar_button_background"
 				android:paddingBottom="8dip"
 				/>
 			<TextView   
