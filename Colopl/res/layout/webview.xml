@@ -75,6 +75,7 @@
         	android:cursorVisible="false" 
         	android:focusable="false" 
         	android:textStyle="bold"
+        	android:textColor="#fff"
         	 />
         <ImageView 
         	android:layout_width="wrap_content" 
@@ -90,13 +91,25 @@
         	android:background="@drawable/navigationbar_button_background"/>
     </LinearLayout>
     <!-- layout_heightが0pxなのはAndroid1.6,2.1のクリックタッチイベントが効かないバグ回避のため -->
-    <FrameLayout android:gravity="center"
-    			android:layout_height="0px"
-    			android:layout_width="fill_parent"
-    			android:layout_weight="1">
+    <FrameLayout android:id="@+id/webviewRoot" 
+    	android:gravity="center"
+    	android:layout_height="0px"
+    	android:layout_width="fill_parent"
+    	android:layout_weight="1" >
 		<WebView android:id="@+id/webview" 
 			android:layout_width="fill_parent"
 			android:layout_height="fill_parent"/>
+		<jp.colopl.view.MenuGridView android:id="@+id/menu_grid_view"  
+    		android:layout_width="fill_parent"   
+    		android:layout_height="fill_parent"  
+			android:numColumns="3"
+			android:verticalSpacing="8dip"
+			android:horizontalSpacing="5dip"
+			android:stretchMode="columnWidth"
+			android:paddingTop="14dip"
+			android:gravity="center"
+			android:visibility="gone"
+			android:background="#fff" />
 		<!-- progressDialogの背景用に使用するため、heightには、wrap_contentではなく数値を入れる -->
 		<jp.colopl.view.LoadingPanel android:id="@+id/loadingPanel"
 				android:gravity="center"

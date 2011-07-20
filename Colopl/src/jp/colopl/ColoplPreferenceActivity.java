@@ -1,23 +1,38 @@
 package jp.colopl;
 
+import java.io.File;
+import java.io.FilenameFilter;
+import java.util.Set;
+
+import com.github.droidfu.cachefu.AbstractCache;
+import com.github.droidfu.cachefu.ImageCache;
+import com.github.droidfu.imageloader.ImageLoader;
+
 import jp.colopl.api.docomo.DoCoMoAPI;
-import android.content.Context;
+import jp.colopl.prefs.IconCacheDialogPreference;
+import android.app.Dialog;
 import android.content.Intent;
-import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.text.Html;
+import android.widget.TextView;
+import android.widget.Toast;
 
-public class ColoplPreferenceActivity extends PreferenceActivity {
+public class ColoplPreferenceActivity extends PreferenceActivity implements IconCacheDialogPreference.IconCacheDialogPreferenceCallback {
 
 	static private final String KEY_LOCATION_SERVICE = "location_service";
 	static private final String KEY_DOCOMO_SPMODE = "prefs_docomospmode";
 	static private final String KEY_DOCOMO_SPMODE_CATEGORY = "prefs_docomospmode_category";
+	static private final String KEY_ICON_CACHE ="prefs_iconcache";
 	
+	protected Handler handler = new Handler();
 	private Preference locationServicePref;
 	private Preference docomoSpMode;
+	private IconCacheDialogPreference cachePrefs;
+	private Dialog progressDialog;
 	
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -40,6 +55,10 @@ public class ColoplPreferenceActivity extends PreferenceActivity {
         		}
         	});
         }
+        
+        cachePrefs = (IconCacheDialogPreference) findPreference(KEY_ICON_CACHE);
+        cachePrefs.setCallback(this);
+        
     }
     
     @Override
@@ -57,4 +76,103 @@ public class ColoplPreferenceActivity extends PreferenceActivity {
     			gpsOn ? "する" : "しない"
     		)));
     }
+
+	@Override
+	public void onClickPositiveButton(IconCacheDialogPreference preference) {
+		new Thread(new Runnable(){
+
+			@Override
+			public void run() {
+				showProgressDialog(getString(R.string.prefs_iconcache_deleting), false);
+				ImageCache imageCache = ImageLoader.getImageCache();
+				removeAllWithStringPrefix(imageCache, "http");		
+				dismissProgressDialog();
+				handler.post(new Runnable() {
+					@Override
+					public void run() {
+						Toast.makeText(ColoplPreferenceActivity.this, R.string.prefs_iconcache_delete_complete, Toast.LENGTH_LONG).show();
+					}
+				});
+			}
+			
+		}).start();
+	}
+
+	// Copy from latest CacheHelper.java
+	//   see: https://github.com/kaeppler/droid-fu/blob/master/src/main/java/com/github/droidfu/cachefu/CacheHelper.java
+    public static void removeAllWithStringPrefix(AbstractCache<String, ?> cache, String urlPrefix) {
+        Set<String> keys = cache.keySet();
+
+        for (String key : keys) {
+            if (key.startsWith(urlPrefix)) {
+                cache.remove(key);
+            }
+        }
+
+        if (cache.isDiskCacheEnabled()) {
+            removeExpiredCache(cache, urlPrefix);
+        }
+    }
+
+	// Copy from latest CacheHelper.java
+	//   see: https://github.com/kaeppler/droid-fu/blob/master/src/main/java/com/github/droidfu/cachefu/CacheHelper.java
+    private static void removeExpiredCache(final AbstractCache<String, ?> cache, final String urlPrefix) {
+        final File cacheDir = new File(cache.getDiskCacheDirectory());
+
+        if (!cacheDir.exists()) {
+            return;
+        }
+
+        File[] list = cacheDir.listFiles(new FilenameFilter() {
+            @Override
+            public boolean accept(File dir, String filename) {
+                return dir.equals(cacheDir)
+                        && filename.startsWith(cache.getFileNameForKey(urlPrefix));
+            }
+        });
+
+        if (list == null || list.length == 0) {
+            return;
+        }
+
+        for (File file : list) {
+            file.delete();
+        }
+    }
+    
+	/**
+	 * Progress dialogの表示
+	 * 
+	 * @param メッセージ
+	 * @param cancelable on / off
+	 */
+	protected void showProgressDialog(final String message, final boolean cancelable) {
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+			    progressDialog = new Dialog(ColoplPreferenceActivity.this, R.style.Dialog);
+			    progressDialog.setCancelable(cancelable);
+			    progressDialog.setContentView(R.layout.custom_progress_dialog);
+		        //message変更
+			    TextView dialogMessage = (TextView) progressDialog.findViewById(R.id.progressDialogMessage);
+			    dialogMessage.setText(message);
+			    progressDialog.show();
+			}
+		});
+	}
+
+	/**
+	 * Progress dialogを消す
+	 */
+	protected void dismissProgressDialog() {
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				if (progressDialog != null && progressDialog.isShowing()) {
+					progressDialog.dismiss();
+				}
+			}
+		});
+	}
+	
 }

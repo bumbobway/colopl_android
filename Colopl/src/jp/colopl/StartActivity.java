@@ -25,6 +25,7 @@ import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.FelicaLib;
 import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.notification.NotificationListActivity;
+import jp.colopl.util.CacheUtil;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
 import jp.colopl.util.HTTP;
@@ -36,6 +37,8 @@ import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
 import jp.colopl.view.LoadingPanel;
+import jp.colopl.view.MenuGridAdapter;
+import jp.colopl.view.MenuGridView;
 import jp.colopl.view.ObservableHorizontalScrollView;
 
 import org.apache.http.NameValuePair;
@@ -53,8 +56,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -62,6 +63,7 @@ import android.graphics.Picture;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
@@ -73,17 +75,20 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.AdapterView;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.github.droidfu.cachefu.CacheHelper;
 import com.github.droidfu.concurrent.BetterAsyncTask;
 import com.github.droidfu.imageloader.ImageLoader;
 
@@ -91,7 +96,9 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class StartActivity extends ColoplActivity implements
-		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate, FelicaCallback {	
+		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate, 
+		FelicaCallback, MenuGridView.OnItemClickListener {	
+
 	private static final String TAG = "StartActivity";
 
 	private WebView webView;
@@ -107,6 +114,15 @@ public class StartActivity extends ColoplActivity implements
 	
 	//宇宙犬の読込中パネル用
 	private LoadingPanel loadingPanel;
+		
+	//現在表示しているページのメニュー情報を取得するURLを格納する
+	private String urlOfMenuAtLast;
+	
+	private MenuGridAdapter menuGridAdapter;
+	private MenuGridView menuGridView;
+	
+	//アプリ一覧表示用のフレームレイアウト
+	private AppPicker appPicker;
 	
 	private static final int MENU_ID_PREFERENCE_MENU = (Menu.FIRST + 1);
 	private static final int MENU_ID_MAP = (Menu.FIRST + 2);
@@ -222,7 +238,7 @@ public class StartActivity extends ColoplActivity implements
 	
 	private int footerButtonSize = 0;
 
-	private class JavascriptInterface {
+	private class JavascriptInterface implements MenuGridAdapter.MenuImageLoaderCallback {
 		
 		@SuppressWarnings("unused")
 		public void reloadErrorPage() {
@@ -256,23 +272,97 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 		@SuppressWarnings("unused")
+		public void setDevicePixcelRatio(float devicePixcelRatio) {
+			getConfig().setDevicePixcelRatio(devicePixcelRatio);
+			Log.e("devicePixcelRatio",Float.toString(getConfig().getDevicePixcelRatio()));
+		}
+		
+		@SuppressWarnings("unused")
+		public void createAppMenu(String url) {
+			if(url == null || url.equals("") ){
+				return;
+			}
+			url = url.replaceAll("\n", "");
+						
+			setMenuButtonEnabled(!url.equals(""));
+			
+			if (!url.equals(urlOfMenuAtLast)) {
+				
+				//ratioパラメーターを追加
+				String ratioParameter = "?ratio=" + Float.toString(getConfig().getDevicePixcelRatio());
+				String menuSettingsUrl = url + ratioParameter;
+				
+				String cacheKey = CacheHelper.getFileNameFromUrl(menuSettingsUrl);
+				String response = CacheUtil.get(cacheKey);
+				boolean shouldSaveJson = false;
+				if (response == null) {
+					response = HTTP.get(menuSettingsUrl, createCookies());
+					shouldSaveJson = true;
+				}
+				
+				if (response == null) {
+					shouldSaveJson = false;
+				}
+				else {
+					//json解析
+					try {
+						JSONObject json = new JSONObject(response);
+						JSONObject statusJson = json.getJSONObject("status");
+						//jsonが正常でない場合はメニューをdisableに
+						if (statusJson.getInt("code") != 100) {
+							setMenuButtonEnabled(false);
+							return;
+						}
+							
+						//画像のURL
+						final String imageUrl = json.getString("imageUrl");
+						final JSONArray menuesJsonArray = json.getJSONArray("menues");
+						
+						handler.post(new Runnable() {
+							@Override
+							public void run() {
+								if (menuGridAdapter == null) {
+									menuGridAdapter = new MenuGridAdapter(StartActivity.this);
+								}
+								menuGridAdapter.clear();
+								menuGridAdapter.setImageUrl(imageUrl, JavascriptInterface.this);
+								for (int i = 0; i < menuesJsonArray.length(); i++) {
+									try {
+										JSONObject o = (JSONObject)menuesJsonArray.get(i);
+										menuGridAdapter.add(o);
+									} catch (JSONException e) {
+										e.printStackTrace();
+									}
+								}
+								menuGridView.setAdapter(menuGridAdapter);
+							}
+						});
+						urlOfMenuAtLast = url;
+					} catch (JSONException e) {
+						e.printStackTrace();
+						return;
+					}
+				}
+
+				if( shouldSaveJson ){
+					CacheUtil.save(cacheKey, response);
+				}
+			}
+		}
+				
+		@SuppressWarnings("unused")
 		public void enableMenuButton(String defined) {
 			final boolean existsToggleMenu = Boolean.valueOf(defined);
 			// Menu Button
-			if (menuButton != null) {
-				handler.post(new Runnable() {
-					@Override
-					public void run() {
-						if( existsToggleMenu )  {
-							setBottomBarState(BottomBarState.FOOTER_VISIBLE);
-						}
-						else{
-							setBottomBarState(BottomBarState.GONE);
-						}
-						menuButton.setEnabled(existsToggleMenu);
-					}
-				});
+			if (menuButton == null) {
+				return;
 			}
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					setBottomBarState(existsToggleMenu ? BottomBarState.FOOTER_VISIBLE : BottomBarState.GONE);
+				}
+			});
 		}
 
 		@SuppressWarnings("unused")
@@ -323,12 +413,22 @@ public class StartActivity extends ColoplActivity implements
 							if( targetUrl != null ){
 								targetUrl = targetUrl.replaceAll("&amp;", "&");
 							}
+
+							
 							FooterButtonContainer button = (FooterButtonContainer) layout.getChildAt(i);
+							// special case: if image times out, then remove the
+							// button and start again
+							Bitmap bmp = ImageLoader.getImageCache().getBitmap(iconUrl);
+							if (button != null && bmp == null) {
+								layout.removeView(button);
+								button = null;
+							}
+
 							if (button == null) {
 								button = new FooterButtonContainer( StartActivity.this, title, iconUrl, targetUrl);
 								button.setLayoutParams(new FrameLayout.LayoutParams(width, displayHeight));
 								button.setOnClickListener(StartActivity.this);
-								layout.addView(button);
+								layout.addView(button, i);
 							} else {
 								button.updateButton(title, iconUrl, targetUrl);
 								ViewGroup.LayoutParams params = button.getLayoutParams();
@@ -373,8 +473,27 @@ public class StartActivity extends ColoplActivity implements
 				}
 			});
 		}
-	}
 
+		@Override
+		public void loadedMenuImage() {
+			handler.post(new Runnable(){
+				@Override
+				public void run() {
+					menuGridAdapter.notifyDataSetChanged();
+				}			
+			});
+		}
+	}
+	
+	private void setMenuButtonEnabled(final Boolean enabled) {
+		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				menuButton.setEnabled(enabled);
+			}
+		});
+	}
+	
 	private boolean isPrefetchLocationUrl(String urlString) {
 		if (urlString == null) {
 			return false;
@@ -399,7 +518,7 @@ public class StartActivity extends ColoplActivity implements
 		public ColoplWebViewClient() {
 			super();
 		}
-		
+				
 		@Override
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
@@ -408,7 +527,6 @@ public class StartActivity extends ColoplActivity implements
 				startLocationMeasurement();
 			}
 			switchState(AppState.LOADING);
-			
 			loadingPanel.showLoadingPanel(R.string.loading);
 		}
 
@@ -418,6 +536,12 @@ public class StartActivity extends ColoplActivity implements
 				setBottomBarState(BottomBarState.GONE);
 			}
 			setAuthenticationCookies();
+			if ( getApplicationContext().isUpdateRequired() ) {
+				if( ! StringUtil.isMarketUrl(url) ){ // アップデートを誘導するために、マーケットへの遷移は有効にしておく
+					loadUpdatePage(wv);
+					return true;
+				}
+			}
 			if (url.startsWith(getConfig().getUrlOfPlTop())) { // "http://pl.colopl.jp/c/c/" で *始まる* url の場合
 				// url が "http://pl.colopl.jp/c/c/" かつ a, c, p パラメータがない場合は felica かざすフォルダの パラメータ付きの url へ移動する
 				String urlWithFelicaParam = getFelicaNewComerUrl(url); 
@@ -487,21 +611,28 @@ public class StartActivity extends ColoplActivity implements
 			super.onPageFinished(view, url);
 			cancelPageFinishedTask();
 			startPageFinishedTask(StartActivity.this);
-			
+						
 			if (Config.debuggable) {
 				Toast.makeText(getApplicationContext(), url, Toast.LENGTH_LONG).show();
 			}
 			view.loadUrl("javascript:android.setTitle(document.title)");
+			//devicePixcelRatioの取得は一度のみにするため
+			if (getConfig().getDevicePixcelRatio() == 0) { 
+				view.loadUrl("javascript:android.setDevicePixcelRatio(window.devicePixelRatio)");
+			}
+			view.loadUrl("javascript:android.createAppMenu(document.getElementById('spMenuUrl') ? document.getElementById('spMenuUrl').innerText : '' )");
 			switchState(AppState.LOADED);
 			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
+			
 			loadingPanel.dismissLoadingPanel();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
+			
 			if (url.equals("file:///android_asset/")) {
 				forwardButton.setEnabled(false);
 				reloadButton.setEnabled(false);
 				backButton.setEnabled(false);
 			}
 		}
-
+		
 		@Override
 		public void onReceivedError(WebView view, int errorCode,
 				String description, String failingUrl) {
@@ -584,11 +715,22 @@ public class StartActivity extends ColoplActivity implements
 			}
 			return null;
 		}
-		
+	
 	private String getFelicaInviteUrl(String url){
 		String inviteUrl = StringUtil.getQueryParamter(url, "url");
 		return inviteUrl;		
 	}
+
+	/*
+	 * webViewでページを読み込むときに、横スライドのアニメーションをつける
+	 */
+	public void loadWithSlideAnimation(String url) {
+		appPicker.setAnimation(AnimationUtils.loadAnimation(this, R.anim.menu_rightout));
+		setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
+		menuGridView.hide();
+		webView.loadUrl(url);
+	}
+
 	
 	private class LoadApplicationsTask extends BetterAsyncTask<String, Void, Boolean> {
 
@@ -664,6 +806,7 @@ public class StartActivity extends ColoplActivity implements
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		startActivityForResult(new Intent(this, SplashActivity.class), ColoplApplication.REQUEST_SHOW_LOADING_SCREEN);
 		setContentView(R.layout.webview);
+		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
 		backButton.setOnClickListener(this);
@@ -687,6 +830,13 @@ public class StartActivity extends ColoplActivity implements
 		//宇宙犬の読込中パネル
 		loadingPanel = (LoadingPanel) findViewById(R.id.loadingPanel);
 		
+		//AppPicker
+		appPicker = (AppPicker) findViewById(R.id.app_picker);
+		
+		//menu用
+		menuGridView = (MenuGridView) findViewById(R.id.menu_grid_view); 
+		menuGridView.setOnItemClickListener(this);
+		
 		// Location Register
 		checkinButton = (ImageButton) findViewById(R.id.button_checkin);
 		checkinButton.setOnClickListener(this);
@@ -703,8 +853,25 @@ public class StartActivity extends ColoplActivity implements
 		webView.setOnTouchListener(new View.OnTouchListener() {
 			public boolean onTouch(View v, MotionEvent event) {
 				return (isAppPickerVisible() && event.getAction() == MotionEvent.ACTION_MOVE);
+				/*
+				if (event.getAction() == MotionEvent.ACTION_DOWN) {
+					webView.getSettings().setBuiltInZoomControls(true);
+				}
+				return false ;
+				*/
 			}
 		});
+		// Android 2.3 以降のみテキストのコピーに対応
+		if(Build.VERSION.SDK_INT >= 9) {
+			webView.setOnLongClickListener(new View.OnLongClickListener() {
+				@Override
+				public boolean onLongClick(View v) {
+					KeyEvent shiftPressEvent = new KeyEvent(0,0,KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_SHIFT_LEFT,0,0);
+			        shiftPressEvent.dispatch(webView);
+					return false;
+				}
+			});
+		}
 		
 		WebSettings wb = webView.getSettings();
 		wb.setRenderPriority(WebSettings.RenderPriority.HIGH);
@@ -737,9 +904,19 @@ public class StartActivity extends ColoplActivity implements
 		// Felica かざすフォルダID 読み込み
 		felicaLibKazasu = new FelicaLib(this, handler);
 		felicaLibKazasu.openFelicaClient(this);
+
 		//startService(new Intent(this, NotificationService.class));
 		//IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		//registerReceiver(receiver, filter);
+	}
+	
+	/*
+	 * Menuアイコンが押されたときのクリックリスナー
+	 */
+	@Override
+	public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+		String url = ((MenuGridAdapter.MenuItemHolder) view.getTag()).getTargetUrl();
+		loadWithSlideAnimation(url);
 	}
 	
 	@Override
@@ -818,24 +995,12 @@ public class StartActivity extends ColoplActivity implements
 		setAuthenticationCookies();
 
 		String mainUrl = getConfig().getUrlOfStart();
-		if (getConfig().getRequiredVersion() > getVersionCode()) {
+		if ( getApplicationContext().isUpdateRequired() ) {
 			mainUrl = getConfig().getUrlOfUpgrade();
 		} else if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
 			mainUrl = getIntent().getDataString();
 		}
 		webView.loadUrl(mainUrl);
-	}
-	
-	private int getVersionCode() {
-		int versionCode = 0;
-		try {
-			String packegeName = getPackageName();
-			versionCode = getPackageManager().getPackageInfo(packegeName,
-					PackageManager.GET_META_DATA).versionCode;
-		} catch (NameNotFoundException e) {
-			e.printStackTrace();
-		}
-		return versionCode;
 	}
 
 	@Override
@@ -849,7 +1014,6 @@ public class StartActivity extends ColoplActivity implements
 			break;
 		case R.id.button_stop:
 			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
-			webView.loadUrl("javascript:mainmenu.closeMenu()");
 			webView.stopLoading();
 			break;
 		case R.id.button_back:
@@ -864,7 +1028,7 @@ public class StartActivity extends ColoplActivity implements
 			onClickSoftMenuButton();
 			break;
 		case R.id.button_checkin:
-			webView.loadUrl(getConfig().getUrlOfMulticastCheckIn());
+			loadUrlWithCheckRequiredVersion(webView, getConfig().getUrlOfMulticastCheckIn());
 			break;
 		case R.id.text_title:
 			Intent intent = new Intent(this, NotificationListActivity.class);
@@ -878,27 +1042,30 @@ public class StartActivity extends ColoplActivity implements
 			clearTitleView();
 			break;
 		default:
-			if (isAppPickerVisible()) {
-				setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
-			}
 			FooterButton b = (FooterButton) v;
 			String targetUrl = b.getTargetUrl();
 			if( targetUrl != null ){
-				webView.loadUrl(targetUrl);
+				if (isAppPickerVisible()) {
+					loadWithSlideAnimation(targetUrl);
+				} else {
+					webView.loadUrl(targetUrl);
+				}
+				loadUrlWithCheckRequiredVersion(webView, targetUrl);
 			}
 			break;
 		}
 	}
 
 	private void onClickSoftMenuButton(){
-		webView.loadUrl("javascript:mainmenu.switchMenu()");
 		if (state == AppState.LOADED) {
+			menuGridView.show();
 			switchState(AppState.MENU_VISIBLE);
 			setBottomBarStateRunnable(BottomBarState.APPS_VISIBLE);
 			populateApps();
 		} else {
 			switchState(AppState.LOADED);
 			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
+			menuGridView.hide();
 		}
 	}
 	
@@ -1099,22 +1266,9 @@ public class StartActivity extends ColoplActivity implements
 		new Thread(new Runnable() {
 			@Override
 			public void run() {
-				List<String> cookies = new ArrayList<String>();
-				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
-				cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
-				if (Config.debuggable) {
-					long currentTime = System.currentTimeMillis();
-					try {
-						String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
-						cookies.add("_dyhsiuj" + "=" + value);
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-					cookies.add("_yomr" + "=" + String.valueOf(currentTime));
-				}
 				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 				postData.add(new BasicNameValuePair("location", locations));
-				final String response = HTTP.post(checkinUrl, postData, cookies);
+				final String response = HTTP.post(checkinUrl, postData, createCookies());
 				dismissBlockingLoadingPanel();
 				// ネットワークトラブル等
 				if (response == null) {
@@ -1164,6 +1318,35 @@ public class StartActivity extends ColoplActivity implements
 		}).start();
 	}
 
+	private List<String> createCookies() {
+		List<String> cookies = new ArrayList<String>();
+		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+		cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+		if (Config.debuggable) {
+			long currentTime = System.currentTimeMillis();
+			try {
+				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+				cookies.add("_dyhsiuj" + "=" + value);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+		}
+		return cookies;
+	}
+	private void loadUrlWithCheckRequiredVersion(WebView wv, String url){
+		if( getApplicationContext().isUpdateRequired() ){
+			loadUpdatePage(wv);
+		} else {
+			wv.loadUrl(url);
+		}
+	}
+
+	private void loadUpdatePage(WebView wv){
+		String updateUrl = getConfig().getUrlOfUpgrade();
+		webView.loadUrl(updateUrl);
+	}
+	
 	private void transitionActivityToLocationConfirm(Location locationForMap) {
 		Location locationToBeSent = (locationForMap != null) ? new Location(locationForMap) : null;
 		Intent intent = new Intent(this, LocationConfirmActivity.class);
@@ -1182,7 +1365,7 @@ public class StartActivity extends ColoplActivity implements
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_NOTIFICATION) {
 			if (resultCode == RESULT_OK) {
 				setAuthenticationCookies();
-				webView.loadUrl(data.getStringExtra("url"));
+				loadUrlWithCheckRequiredVersion(webView, data.getStringExtra("url"));
 			}
 		} else if ( requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE) {
 			onActivityResultChoiceImage(requestCode, resultCode, data);
@@ -1341,9 +1524,8 @@ public class StartActivity extends ColoplActivity implements
 	}
 	private boolean isAppPickerVisible() {
 		boolean visible = false;
-		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
-		if (layout != null)
-			visible = layout.getVisibility() != View.GONE;
+		if (appPicker != null)
+			visible = appPicker.getVisibility() != View.GONE;
 		return visible;
 	}
 	
@@ -1407,18 +1589,20 @@ public class StartActivity extends ColoplActivity implements
 		if (layout != null)
 			layout.setVisibility( (show && footerButtonSize != 0) ? View.VISIBLE : View.GONE);
 	}
-
+		
 	private void showAppPicker(boolean show) {
-		AppPicker layout = (AppPicker) findViewById(R.id.app_picker);
-		if (layout != null)
-			layout.setVisibility(show ? View.VISIBLE : View.GONE);
+		if (appPicker != null) {
+			appPicker.setVisibility(show ? View.VISIBLE : View.GONE);
+			if(show) {
+				appPicker.setAnimation(AnimationUtils.loadAnimation(this, R.anim.menu_rightin));
+			}
+		}
 	}
 	
 	private void populateApps() {
 		
 		List<ColoplApp> apps = getAppConfig().getApps();
 		if (apps != null) {
-			AppPicker appPicker = (AppPicker) findViewById(R.id.app_picker);
 			LinearLayout root = (LinearLayout) findViewById(R.id.panel_root);
 			appPicker.populateApps(this, root, this, apps, webView.getUrl());
 		}
@@ -1449,6 +1633,9 @@ public class StartActivity extends ColoplActivity implements
 		switch (state) {
 		case LOADING:
 			footerButtonSize = 0;
+			if (menuGridView.getIsShow()) {
+				menuGridView.hide();
+			}
 			webView.addJavascriptInterface(javascriptInterface, "android");
 			webView.setVisibility(View.VISIBLE);
 			reloadButton.setVisibility(View.GONE);
