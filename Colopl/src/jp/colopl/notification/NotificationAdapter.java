@@ -20,14 +20,12 @@ import android.widget.TextView;
 
 public class NotificationAdapter extends ArrayAdapter<JSONObject> {
 
-	private List<JSONObject> items;
 	private LayoutInflater inflater;
 	private int numOfNewNotification;
 	
 	public NotificationAdapter(Context context, int textViewResourceId,
 			List<JSONObject> items, int numOfNewNotification) {
 		super(context, textViewResourceId, items);
-		this.items= items;
 		this.inflater = (LayoutInflater)context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
 		this.numOfNewNotification = numOfNewNotification;
 	}
@@ -48,7 +46,7 @@ public class NotificationAdapter extends ArrayAdapter<JSONObject> {
 		ImageView thumb = (ImageView)convertView.findViewById(R.id.thumbnail);
 		TextView notificationUrl = (TextView)convertView.findViewById(R.id.notification_url);
 		ImageView icon = (ImageView)convertView.findViewById(R.id.icon);
-		JSONObject o = items.get(position);
+		JSONObject o = getItem(position);
 		try {
 			content.setText(o.getString("content"));
 			fedAt.setText(o.getString("fedAt"));
