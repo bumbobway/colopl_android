@@ -166,7 +166,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 	
 	private void startLocationReceiver() {
-		boolean started = ((ColoplApplication) getApplication()).startLocationMeasurement();
+		boolean started = getColoplApplication().startLocationMeasurement();
 		if (!started) {
 			String[] wording = getConfig().getLocationSettingWording();
 			new AlertDialog.Builder(LocationConfirmActivity.this)
@@ -194,7 +194,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private void stopLocationReceiver(boolean isReleaseWakeLock){
 		stopTimer();
 		Log.d("LocationConfirmActivity", "timer stop");
-		((ColoplApplication)getApplication()).stopLocationMeasurement(isReleaseWakeLock);
+		getColoplApplication().stopLocationMeasurement(isReleaseWakeLock);
 		unregisterLocationReceiver();
 	}
 	
@@ -229,7 +229,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 											showLocationWaitingInfo();
 										}
 									});
-						final String urlForAuthorizeDoCoMoAPI = ((ColoplApplication) getApplication()).getUrlForAuthorizeDoCoMoAPI();
+						final String urlForAuthorizeDoCoMoAPI = getColoplApplication().getUrlForAuthorizeDoCoMoAPI();
 						if( urlForAuthorizeDoCoMoAPI != null ){
 							builder.setMessage( R.string.cannot_get_location3 )
 								.setNeutralButton(
@@ -292,7 +292,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 
 		// view stub is replaced with appropriate mapview for build mode.
 		ViewStub stub = (ViewStub) findViewById(R.id.mapview_stub);
-        if( ((ColoplApplication) getApplication()).isReleaseBuild() ){
+        if( getColoplApplication().isReleaseBuild() ){
         	Log.v(TAG, "release");
             stub.setLayoutResource(R.layout.mapview_release);
         }else{
@@ -437,8 +437,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			showGotLocationWithEnoughAccuracy();
 		}
 		else {
-			if( ((ColoplApplication) getApplication()).isResultInFailureDoCoMOAPI() ){
-				((ColoplApplication) getApplication()).requestDoCoMoLocationInfo();
+			if( getColoplApplication().isResultInFailureDoCoMOAPI() ){
+				getColoplApplication().requestDoCoMoLocationInfo();
 			}
 			if ( isFirstOnStart ){
 				isFirstOnStart = false;
@@ -626,7 +626,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		Log.d("LocationConfirmActivity", "finish");
 		stopTimer();
 		unregisterLocationReceiver();
-		((ColoplApplication)getApplication()).stopLocationMeasurement(true);
+		getColoplApplication().stopLocationMeasurement(true);
 		super.finish();
 	}
 
@@ -654,7 +654,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 					public void run() {
 						if( timeToGetLocation <= 0){
 							showLocationTimerStop();
-							String urlForAuthorizeDoCoMoAPI = ((ColoplApplication) getApplication()).getUrlForAuthorizeDoCoMoAPI();
+							String urlForAuthorizeDoCoMoAPI = getColoplApplication().getUrlForAuthorizeDoCoMoAPI();
 							if( urlForAuthorizeDoCoMoAPI != null && !hasGPSLocation() ){
 								// SP モードの同意がまだかつ、GPS で位置が取れなかった
 								showDialogToDoCoMoSpAPION();
@@ -706,9 +706,9 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 	
 	private int getHintStringId(){
-		return !((ColoplApplication) getApplication()).isNetworkLocationEnabled()
+		return !getColoplApplication().isNetworkLocationEnabled()
 				? R.string.please_network_on
-				: ((ColoplApplication) getApplication()).isGPSLocationEnabled()
+				: getColoplApplication().isGPSLocationEnabled()
 					? R.string.please_stand_under_the_sky
 					: R.string.please_gps_on;
 	}
@@ -734,11 +734,11 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 
 	private void clearDoCoMoLocationInfo(){
-		((ColoplApplication) getApplication()).clearDoCoMoLocationInfo();
+		getColoplApplication().clearDoCoMoLocationInfo();
 	}
 		
 	protected void showDialogToDoCoMoSpAPION() {
-		final String urlForAuthorizeDoCoMoAPI = ((ColoplApplication) getApplication()).getUrlForAuthorizeDoCoMoAPI();
+		final String urlForAuthorizeDoCoMoAPI = getColoplApplication().getUrlForAuthorizeDoCoMoAPI();
 		if( urlForAuthorizeDoCoMoAPI == null ){
 			return;
 		}
@@ -771,4 +771,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			alert.show();
 	}
 
+	private ColoplApplication getColoplApplication(){
+		return (ColoplApplication) super.getApplication();
+	}
 }
