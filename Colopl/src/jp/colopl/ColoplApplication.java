@@ -194,7 +194,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	
 	@Override
 	public void receiveSuccessDoCoMoLocationInfo(DoCoMoLocationInfo docomoLocationInfo) {
-		Log.d("LocationConfirmActivity", "receiveSuccessDoCoMoLocationInfo");
+		Log.d(TAG, "receiveSuccessDoCoMoLocationInfo");
 		Feature feature = docomoLocationInfo.getFeature();
 		Location location = feature.getLocation();
 		isResultInFailureDoCoMOAPI = false;
