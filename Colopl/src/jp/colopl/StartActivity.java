@@ -188,7 +188,7 @@ public class StartActivity extends ColoplActivity implements
 			Drawable d = getResources().getDrawable(id);
 			notificationText.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
 			notificationText.setTextColor(Color.WHITE);
-			//notificationView.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
+			notificationText.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
 		}
 	};
 	
@@ -1709,7 +1709,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	private void clearNotificationView() {
-		notificationText.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
+		notificationText.setCompoundDrawablesWithIntrinsicBounds(getResources().getDrawable(R.drawable.n0), null, null, null);
 		notificationText.setTextColor(Color.LTGRAY);
 	}
 	
