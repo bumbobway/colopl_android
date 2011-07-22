@@ -8,6 +8,7 @@ import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import jp.colopl.ColoplApplication;
 import jp.colopl.R;
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
@@ -91,6 +92,8 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 		String url = config.getUrlOfNotificationList() + mainToken + "&count=20";
 		List<String> cookies = new ArrayList<String>();
 		cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
+		ColoplApplication application = (ColoplApplication) getApplication();
+		cookies.add(application.getConfig().getAppVersionCookieName() + "=" + application.getVersionCode());
 		String response = HTTP.get(url, cookies);
 		final List<JSONObject> list = new ArrayList<JSONObject>();
 		try {

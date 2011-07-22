@@ -75,6 +75,7 @@ public class Config {
 		put("cookieDomain", new Object[]{SETTING_TYPE_STRING, "cookieDomain"});
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
+		put("appVersionName", new Object[]{SETTING_TYPE_STRING, "appVersionName"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -135,6 +136,11 @@ public class Config {
 	public String getCookieDomain() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("cookieDomain", null);
+	}
+	
+	public String getAppVersionCookieName() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("appVersionName", "apv");
 	}
 	
 	// 位置登録のタイムアウト時間
@@ -380,5 +386,5 @@ public class Config {
 		}
 		return plTopPath;
 	}
-	
+
 }

@@ -83,6 +83,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		} else {
 			new Thread(this).start();
 			if( !isFirstLaunch ){
+				setVersionCookie();
 				// ２回目移行の軌道は JSON settings だけは別スレッドで動作させる
 				new Thread(new Runnable(){
 					@Override
@@ -123,6 +124,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			// サーバーから設定情報の取得
 			Log.d(TAG, "isFirstLaunch call getJSONSettings");
 			boolean result = getJSONSettings();
+			setVersionCookie();
 			if( !result ){
 				dismissProgressDialog();
 				finishAfterAlert(getString(R.string.settings_error),
@@ -139,6 +141,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			setCookie(getConfig().getCookieDomain(), getConfig().getSession()
 					.getName(), cookie);
 		}
+
 		/*
 		Intent intent = new Intent(this, MainActivity.class);
 		if (getConfig().getRequiredVersion() > versionCode) {
@@ -319,4 +322,9 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		return carrier.equalsIgnoreCase("KDDI");
 	}
 
+	
+	private void setVersionCookie() {
+		String versionString = Integer.toString(getApplicationContext().getVersionCode());
+		setCookie(getConfig().getCookieDomain(), getConfig().getAppVersionCookieName(), versionString);
+	}
 }
