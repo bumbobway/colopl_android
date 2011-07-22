@@ -13,6 +13,8 @@ import org.json.JSONObject;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Build;
 import android.preference.PreferenceManager;
 import android.util.Log;
@@ -28,6 +30,7 @@ public class Config {
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
+	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -206,6 +209,31 @@ public class Config {
 		return result;
 	}
 	
+	public boolean isFirstLunchOfThisVersion() {
+		boolean result = false;
+		int versionCode = getVersionCode();
+		int lastLaunchVersionCode = getVersionCodeOfLastLaunch();
+		if( lastLaunchVersionCode < versionCode){
+			return true;
+		}
+		return false;
+	}
+	
+	public int getVersionCodeOfLastLaunch(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt(PREF_APP_VER_OF_LAST_LAUNCH, 0);
+	}
+	
+	public int updateVersionCodeOfLastLaunch(){
+		int versionCode = getVersionCode();
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		boolean result = prefs.edit().putInt(PREF_APP_VER_OF_LAST_LAUNCH, versionCode).commit();
+		if( result ){
+			return versionCode;
+		}
+		return 0;
+	}
+	
 	public String getBaseUrl() {
 		return getUrl("baseUrl");
 	}
@@ -379,6 +407,16 @@ public class Config {
 			}
 		}
 		return plTopPath;
+	}
+	
+	private int getVersionCode(){
+		int versionCode = 0;
+		String packegeName = context.getPackageName();
+		try {
+			versionCode = context.getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
+		} catch (NameNotFoundException e) {
+		}
+		return versionCode;
 	}
 	
 }

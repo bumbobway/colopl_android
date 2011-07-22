@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.dialog.ColoplDialog;
 import jp.colopl.dialog.FelicaDialog;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
@@ -959,7 +960,10 @@ public class StartActivity extends ColoplActivity implements
 		
 		ColoplApplication application = getApplicationContext();
 		String docomoSPUrl = application.getUrlOfShowSPModeDialog();
-		if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){
+		if( getConfig().isFirstLunchOfThisVersion() ){
+			handler.post(new RunnableToShowInformIconChangeDialog());
+		}
+		else if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){
 			handler.post(new RunnableToShowSPModeDialog(docomoSPUrl) );
 			application.setUrlOfShowSPModeDialog(null);
 		}
@@ -1777,6 +1781,17 @@ public class StartActivity extends ColoplActivity implements
 				Intent intent = new Intent( Intent.ACTION_VIEW, Uri.parse( authorizeUrl != null ? authorizeUrl : "" ) );
 				startActivity(intent);
 			}
+		}
+		
+	}
+	
+	private class RunnableToShowInformIconChangeDialog implements Runnable{
+
+		@Override
+		public void run() {
+			ColoplDialog.Builder builder = new ColoplDialog.Builder(StartActivity.this);
+			ColoplDialog dialog = builder.createInformIconChangeDialog();
+			dialog.show();
 		}
 		
 	}

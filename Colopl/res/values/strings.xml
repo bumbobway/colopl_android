@@ -153,4 +153,6 @@
 	<string name="photo_comment">コメント</string>
 	<string name="upload_profile_image">写真を投稿中...</string>
 
+	<string name="inform_icon_change_title">アプリ名が変わりました！</string>
+	<string name="inform_icon_change_message">アプリ名とアイコンが\n次のように変わりました！\n今後ともよろしくお願いします</string>
 </resources>
