@@ -79,7 +79,8 @@ public class NotificationService extends Service {
 			if (apps != null) {
 				for (RunningAppProcessInfo app : apps) {
 					if (getApplicationInfo().processName.equals(app.processName)) {
-						if (app.importance == RunningAppProcessInfo.IMPORTANCE_SERVICE) {
+						if (app.importance == RunningAppProcessInfo.IMPORTANCE_SERVICE
+								|| app.importance == RunningAppProcessInfo.IMPORTANCE_BACKGROUND) {
 							Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("colopl://colopl.jp/notification"));
 							PendingIntent pending = PendingIntent.getActivity(NotificationService.this, 0, intent, PendingIntent.FLAG_ONE_SHOT);
 							Notification n = new Notification(R.drawable.icon, getString(R.string.notification_arrival), System.currentTimeMillis());
