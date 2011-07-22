@@ -22,10 +22,6 @@
 			android:layout_width="48dip" 
 			android:layout_gravity="center_vertical|center_horizontal|center"
 			android:background="@drawable/navigationbar_button_background" />
-		<ImageView
-			android:src="@drawable/divider" 
-			android:layout_height="wrap_content" 
-			android:layout_width="wrap_content"/>
 		<FrameLayout
             android:layout_height="fill_parent"
         	android:layout_width="48dip">
@@ -48,10 +44,6 @@
 	        	android:layout_gravity="center_vertical|center_horizontal"
 	        	android:background="@drawable/navigationbar_button_background" />
 		</FrameLayout>
-		<ImageView
-			android:src="@drawable/divider" 
-			android:layout_height="wrap_content" 
-			android:layout_width="wrap_content"/>
 		<jp.colopl.view.ImageButton
 			android:id="@+id/button_forward"
 			android:src="@drawable/forward" 
@@ -61,10 +53,6 @@
 			android:layout_width="48dip" 
 			android:layout_gravity="center_vertical|center_horizontal|center"
 			android:background="@drawable/navigationbar_button_background" />
-        <ImageView
-        	android:layout_width="wrap_content" 
-        	android:layout_height="wrap_content" 
-        	android:src="@drawable/divider"/>
         <TextView android:id="@+id/text_title"
         	android:layout_width="wrap_content" 
         	android:layout_height="fill_parent" 
@@ -76,11 +64,8 @@
         	android:focusable="false" 
         	android:textStyle="bold"
         	android:textColor="#fff"
+        	android:background="@drawable/header_back2"
         	 />
-        <ImageView 
-        	android:layout_width="wrap_content" 
-        	android:layout_height="wrap_content" 
-        	android:src="@drawable/divider"/>
         <jp.colopl.view.ImageButton android:id="@+id/button_menu" 
         	android:src="@drawable/menu" 
         	android:layout_height="fill_parent"
@@ -177,7 +162,7 @@
 				android:layout_width="fill_parent"
 				android:layout_height="wrap_content"
 				android:src="@drawable/checkin"
-				android:background="@drawable/toolbar_button_background"
+				android:background="@drawable/checkin_button_background"
 				android:paddingBottom="8dip"
 				/>
 			<TextView   
@@ -186,6 +171,7 @@
 				android:layout_height="wrap_content" 
 				android:textSize="10dip"
 				android:text="位置登録"
+				android:textColor="#15ade7"
 				android:layout_gravity="bottom|center_horizontal"
 				/>  
 		</FrameLayout>
