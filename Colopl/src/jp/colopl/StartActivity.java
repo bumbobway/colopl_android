@@ -1723,7 +1723,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	private void clearNotificationView() {
-		notificationText.setCompoundDrawablesWithIntrinsicBounds(getResources().getDrawable(R.drawable.n0), null, null, null);
+		notificationText.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
 		notificationText.setTextColor(Color.LTGRAY);
 	}
 	
