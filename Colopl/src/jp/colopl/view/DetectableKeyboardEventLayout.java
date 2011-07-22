@@ -37,14 +37,19 @@ public class DetectableKeyboardEventLayout extends LinearLayout {
 		}
 		int proposedheight = MeasureSpec.getSize(heightMeasureSpec);
 	    int actualHeight = getHeight();
-	    int difference = actualHeight - proposedheight;
+	    final int difference = actualHeight - proposedheight;
 	    if (difference == 0) {
 	    	return;
 	    }
-	    if (difference > MIN_KEYBOARD_HEIGHT){
-	    	keyboardListener.onKeyboardShown();
-	    } else if (difference < -MIN_KEYBOARD_HEIGHT) {
-	    	keyboardListener.onKeyboardHidden();
-	    }
+	    getHandler().post(new Runnable() {
+			@Override
+			public void run() {
+				if (difference > MIN_KEYBOARD_HEIGHT){
+			    	keyboardListener.onKeyboardShown();
+			    } else if (difference < -MIN_KEYBOARD_HEIGHT) {
+			    	keyboardListener.onKeyboardHidden();
+			    }
+			}
+		});
 	}
 }
