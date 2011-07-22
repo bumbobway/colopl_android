@@ -34,6 +34,7 @@ import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.StringUtil;
 import jp.colopl.view.AppPicker;
+import jp.colopl.view.DetectableKeyboardEventLayout;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
@@ -98,8 +99,8 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class StartActivity extends ColoplActivity implements
-		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate, 
-		FelicaCallback, MenuGridView.OnItemClickListener {	
+		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, 
+		PhotoUploadAsyncTaskDelegate, FelicaCallback, MenuGridView.OnItemClickListener, DetectableKeyboardEventLayout.KeyboardListener {	
 
 	private static final String TAG = "StartActivity";
 
@@ -809,6 +810,9 @@ public class StartActivity extends ColoplActivity implements
 		startActivityForResult(new Intent(this, SplashActivity.class), ColoplApplication.REQUEST_SHOW_LOADING_SCREEN);
 		setContentView(R.layout.webview);
 		
+		DetectableKeyboardEventLayout rootView = (DetectableKeyboardEventLayout)findViewById(R.id.panel_root);
+		rootView.setKeyboardListener(this);
+		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
 		backButton.setOnClickListener(this);
@@ -1010,6 +1014,16 @@ public class StartActivity extends ColoplActivity implements
 		webView = null;
 	}
 	
+	@Override
+	public void onKeyboardShown() {
+		showFooter(false);
+	}
+
+	@Override
+	public void onKeyboardHidden() {
+		showFooter(true);
+	}
+
 	private void loadUrlInLaunch() {
 		
 		setAuthenticationCookies();
