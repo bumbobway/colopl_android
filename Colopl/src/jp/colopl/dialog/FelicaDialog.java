@@ -3,21 +3,14 @@ package jp.colopl.dialog;
 import jp.colopl.R;
 import jp.colopl.StartActivity;
 
-import android.app.Dialog;
 import android.content.Context;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.Button;
+import android.view.ViewStub;
 import android.widget.ImageView;
-import android.widget.TextView;
 
-public class FelicaDialog extends Dialog implements View.OnClickListener {
+public class FelicaDialog extends ColoplDialog {
 
-	private TextView text1View;
-	private TextView text2View;
-	private Button positiveButton;
-	private Button negativeButton;
-	private Button closeButton;
 	private ImageView image1View;
 	private ImageView image2View;
 	
@@ -111,7 +104,6 @@ public class FelicaDialog extends Dialog implements View.OnClickListener {
 			felicaAlertDialog.setPositiveButton(R.string.felica_dialog_push_send, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
-					// TODO: push
 					activity.pushFelica(nowPushUrl);
 					felicaAlertDialog.dismiss();
 				}
@@ -209,72 +201,14 @@ public class FelicaDialog extends Dialog implements View.OnClickListener {
 	}
 	
 	public FelicaDialog(Context context) {
-		super(context, R.style.Theme_FelicaDialog);
-		setContentView(R.layout.felica_dialog);
-		text1View = (TextView) findViewById(R.id.text1);
-		text2View = (TextView) findViewById(R.id.text2);
-		positiveButton = (Button) findViewById(R.id.button_ok);
-		negativeButton = (Button) findViewById(R.id.button_cancel);
-		closeButton = (Button) findViewById(R.id.button_close);
+		super(context);
+		ViewStub stub = (ViewStub) findViewById(R.id.stub);
+		stub.setLayoutResource(R.layout.colopl_dialog_felica);
+		stub.inflate();
 		image1View = (ImageView) findViewById(R.id.image1);
 		image2View = (ImageView) findViewById(R.id.image2);
-		
-		text1View.setVisibility(View.GONE);
-		text2View.setVisibility(View.GONE);
-		positiveButton.setVisibility(View.GONE);
-		negativeButton.setVisibility(View.GONE);
 		image1View.setVisibility(View.GONE);
 		image2View.setVisibility(View.GONE);
-		closeButton.setOnClickListener(this);
-	}
-
-	public void setText2Gravity(int gravity) {
-		text2View.setGravity(gravity);
-	}
-
-	@Override
-	public void onClick(View v) {
-		if( v == closeButton ){
-			dismiss();
-		}	
-	}
-
-	public void setText1(int rid){
-		setText1(getContext().getString(rid));
-	}
-	
-	public void setText1(String text){
-		text1View.setText(text);
-		text1View.setVisibility(View.VISIBLE);
-	}
-
-	public void setText2(int rid){
-		setText2(getContext().getString(rid));
-	}
-	
-	public void setText2(String text){
-		text2View.setText(text);
-		text2View.setVisibility(View.VISIBLE);
-	}
-
-	public void setPositiveButton(int rid, View.OnClickListener listener){
-		setPositiveButton( getContext().getString(rid), listener);
-	}
-
-	public void setPositiveButton(String string, View.OnClickListener listener){
-		positiveButton.setText(string);
-		positiveButton.setOnClickListener(listener);
-		positiveButton.setVisibility(View.VISIBLE);
-	}
-
-	public void setNegativeButton(int rid, View.OnClickListener listener){
-		setNegativeButton( getContext().getString(rid), listener);
-	}
-
-	public void setNegativeButton(String string, View.OnClickListener listener){
-		negativeButton.setText(string);
-		negativeButton.setOnClickListener(listener);
-		negativeButton.setVisibility(View.VISIBLE);
 	}
 
 	public void setImage1Resource(int drawable){
