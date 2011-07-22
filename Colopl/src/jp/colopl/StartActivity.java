@@ -117,7 +117,6 @@ public class StartActivity extends ColoplActivity implements
 	private View notificationBar;
 	private Button notificationButton;
 	private TextView notificationText;
-	private View errorView;
 	
 	//宇宙犬の読込中パネル用
 	private LoadingPanel loadingPanel;
