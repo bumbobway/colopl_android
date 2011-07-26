@@ -1,9 +1,9 @@
 package jp.colopl;
 
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.URI;
@@ -26,6 +26,7 @@ import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.FelicaLib;
 import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.notification.NotificationListActivity;
+import jp.colopl.notification.NotificationService;
 import jp.colopl.util.CacheUtil;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
@@ -34,6 +35,7 @@ import jp.colopl.util.ImageUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.StringUtil;
 import jp.colopl.view.AppPicker;
+import jp.colopl.view.DetectableKeyboardEventLayout;
 import jp.colopl.view.FooterButton;
 import jp.colopl.view.FooterButtonContainer;
 import jp.colopl.view.ImageButton;
@@ -57,6 +59,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -81,6 +84,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.AdapterView;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
@@ -96,8 +100,8 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class StartActivity extends ColoplActivity implements
-		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate, 
-		FelicaCallback, MenuGridView.OnItemClickListener {	
+		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, 
+		PhotoUploadAsyncTaskDelegate, FelicaCallback, MenuGridView.OnItemClickListener, DetectableKeyboardEventLayout.KeyboardListener {	
 
 	private static final String TAG = "StartActivity";
 
@@ -111,6 +115,9 @@ public class StartActivity extends ColoplActivity implements
 	private ImageButton menuButton;
 	private ImageButton checkinButton;
 	private TextView titleView;
+	private View notificationBar;
+	private Button notificationButton;
+	private TextView notificationText;
 	
 	//宇宙犬の読込中パネル用
 	private LoadingPanel loadingPanel;
@@ -166,13 +173,12 @@ public class StartActivity extends ColoplActivity implements
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
 
-	@SuppressWarnings("unused")
-	private BroadcastReceiver receiver = new BroadcastReceiver() {
+	private BroadcastReceiver notificationReceiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {	
 			int count = intent.getIntExtra("count", 0);
 			if (count == 0) {
-				clearTitleView();
+				clearNotificationView();
 				return;
 			}
 			int id = 0;
@@ -182,11 +188,9 @@ public class StartActivity extends ColoplActivity implements
 				id = R.drawable.more;
 			}
 			Drawable d = getResources().getDrawable(id);
-			titleView.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
-			titleView.setText(getString(R.string.notification_new));
-			titleView.setTextColor(Color.WHITE);
-			titleView.setTag(new Integer(count));
-			titleView.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
+			notificationText.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
+			notificationText.setTextColor(Color.WHITE);
+			notificationText.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
 		}
 	};
 	
@@ -383,9 +387,7 @@ public class StartActivity extends ColoplActivity implements
 					}	
 					 
 					int displayWidth = webView.getWidth();
-					float scale = StartActivity.this.getResources().getDisplayMetrics().density;
-					// 高さを48dipにする
-					int displayHeight = (int)(48 * scale + 0.5f);
+					int displayHeight = (int) getResources().getDimension(R.dimen.toolbar_height);
 					try {
 						LinearLayout layout = (LinearLayout) findViewById(R.id.footer_buttons);
 						JSONArray footerArray = new JSONArray(data);
@@ -807,6 +809,9 @@ public class StartActivity extends ColoplActivity implements
 		startActivityForResult(new Intent(this, SplashActivity.class), ColoplApplication.REQUEST_SHOW_LOADING_SCREEN);
 		setContentView(R.layout.webview);
 		
+		DetectableKeyboardEventLayout rootView = (DetectableKeyboardEventLayout)findViewById(R.id.panel_root);
+		rootView.setKeyboardListener(this);
+		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
 		backButton.setOnClickListener(this);
@@ -842,7 +847,11 @@ public class StartActivity extends ColoplActivity implements
 		checkinButton.setOnClickListener(this);
 
 		titleView = (TextView) findViewById(R.id.text_title);
-		titleView.setOnClickListener(this);
+		
+		notificationText = (TextView)findViewById(R.id.text_notification);
+		notificationBar = findViewById(R.id.notificationbar);
+		notificationButton = (Button)findViewById(R.id.button_notification);
+		notificationButton.setOnClickListener(this);
 		
 		webView = (WebView) findViewById(R.id.webview);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
@@ -905,9 +914,20 @@ public class StartActivity extends ColoplActivity implements
 		felicaLibKazasu = new FelicaLib(this, handler);
 		felicaLibKazasu.openFelicaClient(this);
 
-		//startService(new Intent(this, NotificationService.class));
-		//IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
-		//registerReceiver(receiver, filter);
+		if (getConfig().acceptNotification()) {
+			startNotificationService();
+		}
+	}
+
+	private void startNotificationService() {
+		startService(new Intent(this, NotificationService.class));
+		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
+		registerReceiver(notificationReceiver, filter);
+	}
+
+	private void stopNotificationService() {
+		unregisterReceiver(notificationReceiver);
+		stopService(new Intent(this, NotificationService.class));
 	}
 	
 	/*
@@ -939,10 +959,11 @@ public class StartActivity extends ColoplActivity implements
 		setIntent(intent);
 		if (intent.getData() != null && intent.getData().getScheme().equals("http")) {
 			loadUrlInLaunch();
-		} else {
-			NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
-			manager.cancel(R.string.app_name);
-		}		
+		} else if (intent.getData() != null && intent.getData().getScheme().equals("colopl")) {
+			startActivityForResult(new Intent(this, NotificationListActivity.class), ColoplApplication.REQUEST_SHOW_NOTIFICATION);
+		}
+		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+		manager.cancel(R.string.app_name);
 	}
 
 	@Override
@@ -995,13 +1016,25 @@ public class StartActivity extends ColoplActivity implements
 		super.onDestroy();
 		webView.clearCache(true);
 		handler.removeCallbacksAndMessages(null);
-		//unregisterReceiver(receiver);
+		if (getConfig().acceptNotification()) {
+			stopNotificationService();
+		}
 		stopLocationMeasurement();
 		cancelAsyncTasks();
 		webView.destroy();
 		webView = null;
 	}
 	
+	@Override
+	public void onKeyboardShown() {
+		showFooter(false);
+	}
+
+	@Override
+	public void onKeyboardHidden() {
+		showFooter(true);
+	}
+
 	private void loadUrlInLaunch() {
 		
 		setAuthenticationCookies();
@@ -1042,16 +1075,9 @@ public class StartActivity extends ColoplActivity implements
 		case R.id.button_checkin:
 			loadUrlWithCheckRequiredVersion(webView, getConfig().getUrlOfMulticastCheckIn());
 			break;
-		case R.id.text_title:
+		case R.id.button_notification:
 			Intent intent = new Intent(this, NotificationListActivity.class);
-			int count = 0;
-			if (titleView.getTag() != null) {
-				count = (Integer)titleView.getTag();
-				titleView.setTag(null);
-			} 
-			intent.putExtra("count", count);
 			startActivityForResult(intent, ColoplApplication.REQUEST_SHOW_NOTIFICATION);
-			clearTitleView();
 			break;
 		default:
 			FooterButton b = (FooterButton) v;
@@ -1114,7 +1140,7 @@ public class StartActivity extends ColoplActivity implements
 		setAuthenticationCookies();
 		switch (item.getItemId()) {
 		case MENU_ID_PREFERENCE_MENU:
-			startActivity(new Intent(this, ColoplPreferenceActivity.class));
+			startActivityForResult(new Intent(this, ColoplPreferenceActivity.class), ColoplApplication.REQUEST_SHOW_PREFERENCE);
 			return true;
 		case MENU_ID_MAP:
 			startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")));
@@ -1334,6 +1360,7 @@ public class StartActivity extends ColoplActivity implements
 		List<String> cookies = new ArrayList<String>();
 		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
 		cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+		cookies.add(getConfig().getAppVersionCookieName() + "=" + getApplicationContext().getVersionCode());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {
@@ -1375,6 +1402,7 @@ public class StartActivity extends ColoplActivity implements
 		} else if( requestCode == ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM ){
 			onActivityResultShowLocaitonConfirm(requestCode, resultCode, data);
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_NOTIFICATION) {
+			clearNotificationView();
 			if (resultCode == RESULT_OK) {
 				setAuthenticationCookies();
 				loadUrlWithCheckRequiredVersion(webView, data.getStringExtra("url"));
@@ -1393,9 +1421,24 @@ public class StartActivity extends ColoplActivity implements
 				i.putExtra(PhotoSubmitActivity.EXTRA_MAIL_ADDRESS, mailToPhotoSubmit);
 				startActivity(i);
 			}
+		} else if (requestCode == ColoplApplication.REQUEST_SHOW_PREFERENCE) {
+			onActivityResultShowPreference(requestCode, resultCode, data);
 		}
 	}
 
+	private void onActivityResultShowPreference(int requestCode, int resultCode, Intent data) {
+		if (resultCode == RESULT_OK) {
+			boolean changed = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_NOTIFICATION, false);
+			if (changed) {
+				if (getConfig().acceptNotification()) {
+					startNotificationService();
+				} else {
+					stopNotificationService();
+				}
+			}
+		}
+	}
+	
 	private void onActivityResultShowLoadingScreen(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
 			loadUrlInLaunch();
@@ -1512,6 +1555,7 @@ public class StartActivity extends ColoplActivity implements
 		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
 		List<String> cookies = new ArrayList<String>();
 		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+		cookies.add(getConfig().getAppVersionCookieName() + "=" + getApplicationContext().getVersionCode());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {
@@ -1604,6 +1648,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 		
 	private void showAppPicker(boolean show) {
+		notificationBar.setVisibility(show ? View.VISIBLE : View.GONE);
 		if (appPicker != null) {
 			appPicker.setVisibility(show ? View.VISIBLE : View.GONE);
 			if(show) {
@@ -1671,7 +1716,6 @@ public class StartActivity extends ColoplActivity implements
 			backButton.setEnabled(webView.canGoBack());
 			forwardButton.setEnabled(webView.canGoForward());
 			if (state == AppState.LOADED) {
-				//titleView.setEnabled(getConfig().getSession().getSid() != null);
 				webView.loadUrl("javascript:android.getFooterMenuData(footermenu.getData())");
 			}
 			break;
@@ -1692,10 +1736,9 @@ public class StartActivity extends ColoplActivity implements
 		return ((ColoplApplication) getApplication()).getLocations();
 	}
 	
-	private void clearTitleView() {
-		titleView.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
-		titleView.setText(getString(R.string.notification_empty));
-		titleView.setTextColor(Color.LTGRAY);
+	private void clearNotificationView() {
+		notificationText.setCompoundDrawablesWithIntrinsicBounds(null, null, null, null);
+		notificationText.setTextColor(Color.LTGRAY);
 	}
 	
 	private void startLocationMeasurement() {
