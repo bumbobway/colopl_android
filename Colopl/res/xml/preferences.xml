@@ -41,7 +41,7 @@
 			android:defaultValue="true"
 			/>
 	</PreferenceCategory>
-    <PreferenceCategory>
+    <PreferenceCategory
 		android:title="@string/prefs_cache">
         <jp.colopl.prefs.IconCacheDialogPreference
         	android:key="prefs_iconcache"
