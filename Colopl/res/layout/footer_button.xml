@@ -4,7 +4,7 @@
 	android:layout_width="fill_parent"   
 	android:layout_height="fill_parent" 
 	android:gravity="center"
-	android:paddingBottom="2dip" >
+	>
 	<jp.colopl.view.FooterButton  
 		android:id="@+id/footerbutton"  
 		android:layout_width="fill_parent"  
@@ -24,5 +24,6 @@
 		android:layout_height="wrap_content" 
 		android:textSize="10dip"
 		android:layout_gravity="bottom|center_horizontal"
+		android:paddingBottom="2dip"
 		/>  
 </FrameLayout>

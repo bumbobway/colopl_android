@@ -385,9 +385,7 @@ public class StartActivity extends ColoplActivity implements
 					}	
 					 
 					int displayWidth = webView.getWidth();
-					float scale = StartActivity.this.getResources().getDisplayMetrics().density;
-					// 高さを48dipにする
-					int displayHeight = (int)(48 * scale + 0.5f);
+					int displayHeight = (int) getResources().getDimension(R.dimen.toolbar_height);
 					try {
 						LinearLayout layout = (LinearLayout) findViewById(R.id.footer_buttons);
 						JSONArray footerArray = new JSONArray(data);
