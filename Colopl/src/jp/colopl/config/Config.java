@@ -123,9 +123,9 @@ public class Config {
 	}
 	
 	
-	public boolean isUpdateRequired(int versionCode){
+	public boolean isUpdateRequired(){
 		int v =  getRequiredVersion();
-		return v > versionCode;
+		return v > getVersionCode();
 	}
 
 	// アプリが動作する最低限のバージョン
@@ -210,7 +210,6 @@ public class Config {
 	}
 	
 	public boolean isFirstLaunchOfThisVersion() {
-		boolean result = false;
 		int versionCode = getVersionCode();
 		int lastLaunchVersionCode = getVersionCodeOfLastLaunch();
 		if( lastLaunchVersionCode < versionCode){
@@ -409,7 +408,7 @@ public class Config {
 		return plTopPath;
 	}
 	
-	private int getVersionCode(){
+	public int getVersionCode(){
 		int versionCode = 0;
 		String packegeName = context.getPackageName();
 		try {
@@ -418,5 +417,14 @@ public class Config {
 		}
 		return versionCode;
 	}
-	
+
+	public String getVersionName(){
+		String versionName = null;
+		String packegeName = context.getPackageName();
+		try {
+			versionName = context.getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionName;
+		} catch (NameNotFoundException e) {
+		}
+		return versionName;
+	}
 }

@@ -4,14 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
-import jp.colopl.util.Crypto;
-import jp.colopl.util.HTTP;
-
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.pm.Signature;
 import android.graphics.Picture;
 import android.location.Location;
@@ -66,8 +62,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private Config config;
 	private String urlOfShowSPModeDialog = null;
 	private String encryptedFelicaKazasuID = null;
-	private int versionCode = 0;
-	private String versionName = null;
 	public Picture screenShot;
 	private boolean isRequiredVersionDirty = false;
 	
@@ -82,7 +76,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		config = new Config(this);
-		HTTP.setVersionCode( getVersionCode() );
 	}
 
 	public boolean releaseWakeLock(){
@@ -194,28 +187,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
 	}
 	
-	public int getVersionCode(){
-		if( versionCode == 0 ){
-			String packegeName = getPackageName();
-			try {
-				versionCode = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
-			} catch (NameNotFoundException e) {
-			}
-		}
-		return versionCode;
-	}
-
-	public String getVersionName(){
-		if( versionName == null ){
-			String packegeName = getPackageName();
-			try {
-				versionName = getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionName;
-			} catch (NameNotFoundException e) {
-			}
-		}
-		return versionName;
-	}
-	
 	/**
 	 * デバイスがエミュレーターかどうかを判定
 	 * 
@@ -289,7 +260,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private Boolean updateRequired = null;
 	public boolean isUpdateRequired(){
 		if( updateRequired == null || isRequiredVersionDirty ){
-			updateRequired = getConfig().isUpdateRequired(getVersionCode());
+			updateRequired = getConfig().isUpdateRequired();
 			isRequiredVersionDirty = false;
 		}
 		return updateRequired;

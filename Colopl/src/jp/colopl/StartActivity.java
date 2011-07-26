@@ -76,7 +76,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -952,7 +951,7 @@ public class StartActivity extends ColoplActivity implements
 		if( shouldShowFirstLaunchDialog && getConfig().isFirstLaunchOfThisVersion() ){
 			shouldShowFirstLaunchDialog = false;
 			handler.post(new RunnableToShowInformIconChangeDialog());
-			if( getApplicationContext().getVersionCode() == 49 ){ // 49 は「コロプラ＋」を「コロプラ」に変更した時のバージョン
+			if( getConfig().getVersionCode() == 49 ){ // 49 は「コロプラ＋」を「コロプラ」に変更した時のバージョン
 				CacheUtil.removeAllMenuCache();
 			}
 		}
