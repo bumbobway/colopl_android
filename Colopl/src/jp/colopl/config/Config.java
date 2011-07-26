@@ -21,10 +21,10 @@ import android.util.Log;
 public class Config {
 	
 	private static final String TAG = "Config";
-	public static boolean debuggable = false;
+	public static boolean debuggable = true;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://fujita.colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
@@ -75,7 +75,7 @@ public class Config {
 		put("cookieDomain", new Object[]{SETTING_TYPE_STRING, "cookieDomain"});
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
-		put("appVersionName", new Object[]{SETTING_TYPE_STRING, "appVersionName"});
+		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -140,7 +140,7 @@ public class Config {
 	
 	public String getAppVersionCookieName() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("appVersionName", "apv");
+		return prefs.getString("appVersionCookieName", "apv");
 	}
 	
 	// 位置登録のタイムアウト時間
