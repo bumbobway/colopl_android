@@ -3,6 +3,11 @@ package jp.colopl.notification;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.colopl.R;
+import jp.colopl.config.Config;
+import jp.colopl.util.HTTP;
+import jp.colopl.view.ImageButton;
+
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONArray;
@@ -118,6 +123,7 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 		setLastResponse(response);
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("mainToken", mainToken));
+
 		String postResponse = HTTP.post(config.getUrlOfNotificationClear(), postData, cookies);
 		Log.i("Notidication Clear", postResponse);
 	}

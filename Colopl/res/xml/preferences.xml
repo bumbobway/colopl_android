@@ -32,6 +32,16 @@
     </PreferenceCategory>
     
     <PreferenceCategory
+    	android:key="pref_notification_category"
+    	    	android:title="@string/pref_notification_category">
+        <CheckBoxPreference
+        	android:key="pref_notification"
+			android:title="@string/pref_notification"
+			android:summary="@string/pref_notification_summary"
+			android:defaultValue="true"
+			/>
+	</PreferenceCategory>
+    <PreferenceCategory
 		android:title="@string/prefs_cache">
         <jp.colopl.prefs.IconCacheDialogPreference
         	android:key="prefs_iconcache"

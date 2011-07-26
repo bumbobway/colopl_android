@@ -28,6 +28,7 @@ public class Config {
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
+	private static String PREF_NOTIFICATION_SETTING = "pref_notification";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -189,6 +190,11 @@ public class Config {
 		return getAutoRegisterSetting();
 	}
 
+	public boolean acceptNotification() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getBoolean(PREF_NOTIFICATION_SETTING, true);
+	}
+	
 	// 自動位置登録設定
 	public boolean setAutoRegisterSetting(boolean isAutoRegister) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);

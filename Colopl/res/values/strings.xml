@@ -33,11 +33,15 @@
 	<string name="loading_error">ページ読み込みエラー</string>
 	<string name="menu_map">現在地を確認</string>
 	<string name="preferences">設定</string>
+
 	<string name="prefs_location">位置登録設定</string>
 	<string name="pref_location_services">現在地の取得設定</string>
 	<string name="pref_location_services_summary" formatted="false">現在の設定は「ネットワークから&lt;big&gt;&lt;b&gt;取得%s&lt;/b&gt;&lt;/big&gt;、GPSから&lt;big&gt;&lt;b&gt;取得%s&lt;/b&gt;&lt;/big&gt;」です</string>
 	<string name="pref_auto_register">位置の確認をスキップ</string>
 	<string name="pref_auto_register_summary">現在地の取得中に高精度の位置情報が取得できると、ボタンを押さなくても位置登録処理が行われます</string>
+	<string name="pref_notification_category">お知らせ</string>
+	<string name="pref_notification">お知らせ通知を行う</string>
+	<string name="pref_notification_summary">アプリが起動していないときにコロプラ＋からのお知らせを定期的にチェックします。</string>
 	<string name="prefs_docomospmode">sp モードの位置情報利用</string>
 	<string name="prefs_docomospmode_title">同意状況を確認する</string>
 	<string name="prefs_docomospmode_message">sp モードのWebサイトへアクセスして位置情報の利用設定を確認します。3G回線での接続が必要です。</string>

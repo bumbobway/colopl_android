@@ -10,8 +10,10 @@
 	<item
 		android:drawable="@android:color/transparent"
 		android:state_selected="true" />
+<!-- 
 	<item
 		android:drawable="@android:color/transparent"
 		android:state_window_focused="false" />
-	<!-- <item android:drawable="@drawable/toolbar_back" /> --> <!-- default -->
+ -->
+	<item android:drawable="@drawable/header_back" />
 </selector>

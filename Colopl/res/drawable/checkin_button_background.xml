@@ -10,5 +10,5 @@
 	<item
 		android:drawable="@android:color/transparent"
 		android:state_selected="true" />
-	<item android:drawable="@drawable/checkin_back" /><!-- default -->
+	<item android:drawable="@drawable/header_back2" /><!-- default -->
 </selector>
