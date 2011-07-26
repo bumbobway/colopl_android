@@ -960,7 +960,7 @@ public class StartActivity extends ColoplActivity implements
 		
 		ColoplApplication application = getApplicationContext();
 		String docomoSPUrl = application.getUrlOfShowSPModeDialog();
-		if( getConfig().isFirstLunchOfThisVersion() ){
+		if( getConfig().isFirstLaunchOfThisVersion() ){
 			handler.post(new RunnableToShowInformIconChangeDialog());
 		}
 		else if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){

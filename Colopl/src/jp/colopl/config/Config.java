@@ -209,7 +209,7 @@ public class Config {
 		return result;
 	}
 	
-	public boolean isFirstLunchOfThisVersion() {
+	public boolean isFirstLaunchOfThisVersion() {
 		boolean result = false;
 		int versionCode = getVersionCode();
 		int lastLaunchVersionCode = getVersionCodeOfLastLaunch();
