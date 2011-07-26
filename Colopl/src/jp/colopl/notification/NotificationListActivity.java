@@ -98,7 +98,7 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 		List<String> cookies = new ArrayList<String>();
 		cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
 		ColoplApplication application = (ColoplApplication) getApplication();
-		cookies.add(application.getConfig().getAppVersionCookieName() + "=" + application.getVersionCode());
+		cookies.add(application.getConfig().getAppVersionCookieName() + "=" + config.getVersionCode());
 		String response = HTTP.get(url, cookies);
 		final List<JSONObject> list = new ArrayList<JSONObject>();
 		try {

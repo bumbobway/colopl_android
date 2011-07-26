@@ -158,7 +158,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		postData.add(new BasicNameValuePair("comment", comment.getText().toString()));
 		List<String> cookies = new ArrayList<String>();
 		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
-		cookies.add(getConfig().getAppVersionCookieName() + "=" + getApplicationContext().getVersionCode());
+		cookies.add(getConfig().getAppVersionCookieName() + "=" + getConfig().getVersionCode());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {

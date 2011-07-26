@@ -324,7 +324,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 
 	
 	private void setVersionCookie() {
-		String versionString = Integer.toString(getApplicationContext().getVersionCode());
+		String versionString = Integer.toString(getConfig().getVersionCode());
 		setCookie(getConfig().getCookieDomain(), getConfig().getAppVersionCookieName(), versionString);
 	}
 }
