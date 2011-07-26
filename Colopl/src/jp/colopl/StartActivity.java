@@ -152,6 +152,7 @@ public class StartActivity extends ColoplActivity implements
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 
 	private String mailToPhotoSubmit;
+	private boolean shouldShowFirstLaunchDialog = false;
 	
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
@@ -946,6 +947,18 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	@Override
+	protected void onStart() {
+		super.onStart();
+		if( shouldShowFirstLaunchDialog && getConfig().isFirstLaunchOfThisVersion() ){
+			shouldShowFirstLaunchDialog = false;
+			handler.post(new RunnableToShowInformIconChangeDialog());
+			if( getApplicationContext().getVersionCode() == 49 ){ // 49 は「コロプラ＋」を「コロプラ」に変更した時のバージョン
+				CacheUtil.removeAllMenuCache();
+			}
+		}
+	}
+	
+	@Override
 	protected void onRestart() {
 		super.onRestart();
 		Log.e(TAG, "onRestart");
@@ -960,10 +973,7 @@ public class StartActivity extends ColoplActivity implements
 		
 		ColoplApplication application = getApplicationContext();
 		String docomoSPUrl = application.getUrlOfShowSPModeDialog();
-		if( getConfig().isFirstLaunchOfThisVersion() ){
-			handler.post(new RunnableToShowInformIconChangeDialog());
-		}
-		else if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){
+		if( docomoSPUrl != null && docomoSPUrl.length() != 0 ){
 			handler.post(new RunnableToShowSPModeDialog(docomoSPUrl) );
 			application.setUrlOfShowSPModeDialog(null);
 		}
@@ -1389,7 +1399,8 @@ public class StartActivity extends ColoplActivity implements
 
 	private void onActivityResultShowLoadingScreen(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			loadUrlInLaunch(); 
+			loadUrlInLaunch();
+			shouldShowFirstLaunchDialog = true;
 		} else if (resultCode == RESULT_CANCELED) {
 			finish();
 		}

@@ -53,4 +53,19 @@ public class CacheUtil {
 		}
 		return builder.toString();
 	}
+
+	public static void removeAllMenuCache() {
+		final File path = new File(Environment.getExternalStorageDirectory() + DIR_NAME);
+		try{
+			if( !path.exists() ){
+				return;
+			}
+			File[] files = path.listFiles();
+			for( File file: files){
+				file.delete();
+			}
+		} catch (SecurityException ex){
+		}
+	}
+
 }
