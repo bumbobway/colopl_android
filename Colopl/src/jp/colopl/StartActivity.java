@@ -1346,6 +1346,7 @@ public class StartActivity extends ColoplActivity implements
 		List<String> cookies = new ArrayList<String>();
 		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
 		cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+		cookies.add(getConfig().getAppVersionCookieName() + "=" + getApplicationContext().getVersionCode());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {
@@ -1539,6 +1540,7 @@ public class StartActivity extends ColoplActivity implements
 		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
 		List<String> cookies = new ArrayList<String>();
 		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+		cookies.add(getConfig().getAppVersionCookieName() + "=" + getApplicationContext().getVersionCode());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {

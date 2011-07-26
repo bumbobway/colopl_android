@@ -24,7 +24,7 @@ public class Config {
 	public static boolean debuggable = false;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
@@ -76,6 +76,7 @@ public class Config {
 		put("cookieDomain", new Object[]{SETTING_TYPE_STRING, "cookieDomain"});
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
+		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -136,6 +137,11 @@ public class Config {
 	public String getCookieDomain() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("cookieDomain", null);
+	}
+	
+	public String getAppVersionCookieName() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("appVersionCookieName", "apv");
 	}
 	
 	// 位置登録のタイムアウト時間
@@ -386,5 +392,5 @@ public class Config {
 		}
 		return plTopPath;
 	}
-	
+
 }
