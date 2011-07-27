@@ -290,4 +290,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return isRelease;
 	}
 	
+	public boolean isAUDevice() {
+		String carrier = Build.BRAND;
+		return carrier.equalsIgnoreCase("KDDI");
+	}
 }

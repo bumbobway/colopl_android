@@ -46,7 +46,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 
 		//set splash loading animation
 		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
-		splashImageView.setBackgroundResource(isAUDevice() ? R.drawable.splash_au01 : R.drawable.splash01);
+		splashImageView.setBackgroundResource(getApplicationContext().isAUDevice() ? R.drawable.splash_au01 : R.drawable.splash01);
 		
 //		splashAnimation = (AnimationDrawable) getResources().getDrawable( isAUDevice() ? R.anim.splash_anim_au : R.anim.splash_anim );
 //		splashImageView.setBackgroundDrawable(splashAnimation);
@@ -315,11 +315,6 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 								}).show();
 			}
 		});
-	}
-	
-	private boolean isAUDevice() {
-		String carrier = Build.BRAND;
-		return carrier.equalsIgnoreCase("KDDI");
 	}
 
 	

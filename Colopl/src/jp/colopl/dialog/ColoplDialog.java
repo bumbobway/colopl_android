@@ -9,6 +9,7 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewStub;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 public class ColoplDialog extends Dialog implements View.OnClickListener {
@@ -34,7 +35,13 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 			coloplDialog.setText2(R.string.inform_icon_change_message);
 			ViewStub stub = (ViewStub) coloplDialog.findViewById(R.id.stub);
 			stub.setLayoutResource(R.layout.colopl_dialog_icon_change);
-			stub.inflate();
+			View inflated = stub.inflate();
+			if( activity.getApplicationContext().isAUDevice() ){
+				ImageView image2 = (ImageView) inflated.findViewById(R.id.image2);
+				image2.setImageResource(R.drawable.icon_old_au);
+				ImageView image3 = (ImageView) inflated.findViewById(R.id.image3);
+				image3.setImageResource(R.drawable.icon_au);
+			}
 			coloplDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
