@@ -67,7 +67,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			edit.setText(Config.URL_SETTINGS);
 			new AlertDialog.Builder(this)
 					.setTitle("URL設定")
-					.setIcon(R.drawable.spacedog)
+					.setIcon(R.drawable.kuma)
 					.setMessage("サーバのURLを入力してください")
 					.setView(entryView)
 					.setPositiveButton("OK",
@@ -239,7 +239,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 				return;
 			}
 			new AlertDialog.Builder(SplashActivity.this)
-					.setIcon(R.drawable.error_dog)
+					.setIcon(R.drawable.error_kuma)
 					.setTitle(getString(R.string.network_error))
 					.setMessage(getString(R.string.network_error_occurred))
 					.setCancelable(false)
@@ -300,7 +300,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 					return;
 				}
 				new AlertDialog.Builder(SplashActivity.this)
-						.setIcon(R.drawable.error_dog)
+						.setIcon(R.drawable.error_kuma)
 						.setTitle(title)
 						.setMessage(message)
 						.setCancelable(false)

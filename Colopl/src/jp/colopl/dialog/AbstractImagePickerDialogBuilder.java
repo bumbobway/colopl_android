@@ -46,7 +46,7 @@ public abstract class AbstractImagePickerDialogBuilder {
 		}
 		
 		return new AlertDialog.Builder(activity)
-			.setIcon(R.drawable.spacedog)
+			.setIcon(R.drawable.kuma)
 			.setTitle(R.string.image_picker_dialog_title)
 			.setNeutralButton(android.R.string.cancel, null)
 			.setItems((String[])itemStrings.toArray(new String[itemStrings.size()]) , new DialogInterface.OnClickListener() {

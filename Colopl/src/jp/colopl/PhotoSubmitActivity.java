@@ -176,7 +176,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	private void showConfirmDialogToBack() {
 		new AlertDialog.Builder(this)
 			.setTitle(R.string.confirm)
-			.setIcon(R.drawable.spacedog)
+			.setIcon(R.drawable.kuma)
 			.setMessage(R.string.confirm_to_main_for_upload)
 			.setCancelable(false)
 			.setNegativeButton(R.string.button_to_stay,

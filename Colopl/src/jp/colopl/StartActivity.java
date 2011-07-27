@@ -255,7 +255,7 @@ public class StartActivity extends ColoplActivity implements
 	                @Override
 	                public void run() {
 	                	AlertDialog alertDialog = new AlertDialog.Builder(StartActivity.this)
-	        			.setIcon(R.drawable.error_dog)
+	        			.setIcon(R.drawable.error_kuma)
 	        			.setTitle(R.string.network_error)
 	        			.setMessage(R.string.network_error_occurred)
 	        			.setCancelable(true)
@@ -1322,7 +1322,7 @@ public class StartActivity extends ColoplActivity implements
 											getString(R.string.network_error))
 									.setMessage(
 											getString(R.string.network_error_occurred))
-									.setIcon(R.drawable.error_dog)
+									.setIcon(R.drawable.error_kuma)
 									.setCancelable(true)
 									.setPositiveButton(
 											R.string.retry,
@@ -1670,7 +1670,7 @@ public class StartActivity extends ColoplActivity implements
 	private void showLocationRetryDialog() {
 		new AlertDialog.Builder(this)
 				.setTitle(R.string.dialog_title_location_retry)
-				.setIcon(R.drawable.spacedog)
+				.setIcon(R.drawable.kuma)
 				.setMessage(R.string.dialog_message_location_retry)
 				.setCancelable(false)
 				.setPositiveButton(R.string.retry,
@@ -1750,7 +1750,7 @@ public class StartActivity extends ColoplActivity implements
 					.setMessage( wording == null
 									? getString(R.string.cannot_access_location)
 									: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]) )
-					.setIcon(R.drawable.error_dog)
+					.setIcon(R.drawable.error_kuma)
 					.setCancelable(false)
 					.setPositiveButton(R.string.location_settings,
 							new DialogInterface.OnClickListener() {
@@ -1817,7 +1817,7 @@ public class StartActivity extends ColoplActivity implements
             final View dialogView = factory.inflate(R.layout.alert_dialog_docomo_api, null);
             notShowAgain = (CheckBox) dialogView.findViewById(R.id.not_show_again);
     		AlertDialog alertDialog = new AlertDialog.Builder(StartActivity.this)
-    			.setIcon(R.drawable.spacedog)
+    			.setIcon(R.drawable.kuma)
     			.setView(dialogView)
     			.setTitle( getString(R.string.need_spmode_authorize_title) )
     			.setCancelable(true)

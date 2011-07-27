@@ -10,7 +10,7 @@
 		android:id="@+id/image1"
 		android:layout_height="wrap_content"
 		android:layout_width="wrap_content"
-		android:src="@drawable/felica_arrow"
+		android:src="@drawable/arrow"
 		android:layout_centerInParent="true" />
 	<LinearLayout
 		android:layout_height="wrap_content"
@@ -24,12 +24,12 @@
 		android:id="@+id/image2"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:src="@drawable/icon"
+		android:src="@drawable/icon_old"
 		/>
 	<TextView
 		android:layout_height="wrap_content"
 		android:layout_width="wrap_content"
-		android:text="コロプラ+"
+		android:text="@string/app_name_old"
 		/>
 	</LinearLayout>
 	
@@ -45,12 +45,12 @@
 		android:id="@+id/image3"
 		android:layout_height="wrap_content"
 		android:layout_width="wrap_content"
-		android:src="@drawable/icon_au"
+		android:src="@drawable/icon"
 		android:layout_toRightOf="@id/image1" />
 	<TextView
 		android:layout_height="wrap_content"
 		android:layout_width="wrap_content"
-		android:text="コロプラ"
+		android:text="@string/app_name"
 		android:layout_below="@id/image2"
 		android:layout_alignRight="@id/image2"
 		/>

@@ -21,7 +21,7 @@ public class DialogUtil {
 	private static void showErrorDialog(Context context, int titleId, int messageId) {
 		new AlertDialog.Builder(context)
 			.setTitle(titleId)
-			.setIcon(R.drawable.spacedog)
+			.setIcon(R.drawable.kuma)
 			.setMessage(messageId)
 			.setCancelable(false)
 			.setPositiveButton(R.string.ok, null).show();

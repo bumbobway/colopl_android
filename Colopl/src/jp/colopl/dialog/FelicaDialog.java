@@ -55,7 +55,7 @@ public class FelicaDialog extends ColoplDialog {
 		public FelicaDialog createConfirmAppInstalledkDialog(){
 			final FelicaDialog felicaAlertDialog = new FelicaDialog(activity);
 			felicaAlertDialog.setText1(R.string.felica_dialog_app_installed);
-			felicaAlertDialog.setImage1Resource(R.drawable.icon_inu);
+			felicaAlertDialog.setImage1Resource(R.drawable.icon_kuma);
 			felicaAlertDialog.setImage2Resource(R.drawable.felica_arrow);
 			felicaAlertDialog.setPositiveButton(R.string.yes, new View.OnClickListener() {
 				@Override
@@ -85,7 +85,7 @@ public class FelicaDialog extends ColoplDialog {
 			felicaAlertDialog.setText1(R.string.felica_dialog_sorry_only_felica);
 			felicaAlertDialog.setText2(R.string.felica_dialog_sorry_only_felica2);
 			felicaAlertDialog.setText2Gravity(Gravity.LEFT);
-			felicaAlertDialog.setImage1Resource(R.drawable.error_dog);
+			felicaAlertDialog.setImage1Resource(R.drawable.error_kuma);
 			felicaAlertDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
@@ -114,7 +114,7 @@ public class FelicaDialog extends ColoplDialog {
 		public FelicaDialog createConfirmSentDialog(){
 			final FelicaDialog felicaAlertDialog = new FelicaDialog(activity);
 			felicaAlertDialog.setText1(R.string.felica_dialog_push_confirm_send);
-			felicaAlertDialog.setImage1Resource(R.drawable.spacedog);
+			felicaAlertDialog.setImage1Resource(R.drawable.kuma);
 			felicaAlertDialog.setPositiveButton(R.string.felica_dialog_push_send_complete, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
@@ -147,7 +147,7 @@ public class FelicaDialog extends ColoplDialog {
 			felicaAlertDialog.setText1(R.string.felica_dialog_install_done_text1);
 			felicaAlertDialog.setText2(R.string.felica_dialog_install_done_text2);
 			felicaAlertDialog.setText2Gravity(Gravity.LEFT);
-			felicaAlertDialog.setImage1Resource(R.drawable.spacedog);
+			felicaAlertDialog.setImage1Resource(R.drawable.kuma);
 			felicaAlertDialog.setPositiveButton(R.string.felica_dialog_install_done_button, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
@@ -166,7 +166,7 @@ public class FelicaDialog extends ColoplDialog {
 			felicaAlertDialog.setText1(R.string.felica_dialog_please_access_text1);
 			felicaAlertDialog.setText2(R.string.felica_dialog_please_access_text2);
 			felicaAlertDialog.setText2Gravity(Gravity.LEFT);
-			felicaAlertDialog.setImage1Resource(R.drawable.spacedog);
+			felicaAlertDialog.setImage1Resource(R.drawable.kuma);
 			felicaAlertDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
@@ -189,7 +189,7 @@ public class FelicaDialog extends ColoplDialog {
 			felicaAlertDialog.setText1(R.string.felica_dialog_open_error1);
 			felicaAlertDialog.setText2(R.string.felica_dialog_open_error2);
 			felicaAlertDialog.setText2Gravity(Gravity.LEFT);
-			felicaAlertDialog.setImage1Resource(R.drawable.error_dog);
+			felicaAlertDialog.setImage1Resource(R.drawable.error_kuma);
 			felicaAlertDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {

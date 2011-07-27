@@ -108,7 +108,8 @@
 				android:paddingBottom="5dip">
     					<ImageView android:id="@+id/dogProgressImage"
     						android:layout_width="30dip"
-    						android:layout_height="30dip"/>
+    						android:layout_height="30dip"
+    						android:scaleType="centerInside"/>
  						<TextView android:id="@+id/progressMessage"
  								android:layout_width="wrap_content"
  								android:layout_height="wrap_content"
