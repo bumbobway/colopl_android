@@ -36,7 +36,7 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 			ViewStub stub = (ViewStub) coloplDialog.findViewById(R.id.stub);
 			stub.setLayoutResource(R.layout.colopl_dialog_icon_change);
 			View inflated = stub.inflate();
-			if( activity.getApplicationContext().isAUDevice() ){
+			if( activity.getApplicationContext().isFromAuOneMarket() ){
 				ImageView image2 = (ImageView) inflated.findViewById(R.id.image2);
 				image2.setImageResource(R.drawable.icon_old_au);
 				ImageView image3 = (ImageView) inflated.findViewById(R.id.image3);

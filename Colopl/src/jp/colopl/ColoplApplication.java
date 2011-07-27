@@ -294,4 +294,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		String carrier = Build.BRAND;
 		return carrier.equalsIgnoreCase("KDDI");
 	}
+	
+	// アプリアイコンが icon_au かどうかで au one market からインストールしたアプリか判定する
+	public boolean isFromAuOneMarket() {
+		return getApplicationInfo().icon == R.drawable.icon_au;
+	}
 }
