@@ -780,8 +780,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	public void receiveErrorDoCoMoLocationInfo(DoCoMoLocationInfo docomoLocationInfo) {
 		this.docomoLocationInfo = docomoLocationInfo;
 		ResultInfo resultInfo = docomoLocationInfo.getResultInfo();
-		if( resultInfo.isNeedToAuthroize() ){
-			urlForAuthorizeDoCoMoAPI = resultInfo.getErrorMessage();
+		if( resultInfo.isNeedToAuthroize() || resultInfo.isNeedToAuthroizeAll() ){
+			urlForAuthorizeDoCoMoAPI = resultInfo.getUrlForAuthorize();
 		}
 		// isNeedToAuthorize 以外のエラーの時はなにもしない
 	}

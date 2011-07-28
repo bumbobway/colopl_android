@@ -216,11 +216,11 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		DoCoMoLocationInfo result = docomoAPI.getLocationInfo();
 		ResultInfo resultInfo = (result == null) ? null : result.getResultInfo();
 		
-		if( resultInfo == null || ! resultInfo.isNeedToAuthroize() ) { // 何らかのエラー もしくは すでに承認済みの場合
+		if( resultInfo == null || (! resultInfo.isNeedToAuthroize() && !resultInfo.isNeedToAuthroizeAll()) ) { // 何らかのエラー もしくは すでに承認済みの場合
 			return false;
 		}
 
-		final String url = resultInfo.getErrorMessage();
+		final String url = resultInfo.getUrlForAuthorize();
 		getApplicationContext().setUrlOfShowSPModeDialog(url);
 
 		return false;
