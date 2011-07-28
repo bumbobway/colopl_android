@@ -44,7 +44,12 @@
 	<string name="pref_notification_summary">アプリが起動していないときにコロプラ＋からのお知らせを定期的にチェックします。</string>
 	<string name="prefs_docomospmode">sp モードの位置情報利用</string>
 	<string name="prefs_docomospmode_title">同意状況を確認する</string>
-	<string name="prefs_docomospmode_message">sp モードのWebサイトへアクセスして位置情報の利用設定を確認します。3G回線での接続が必要です。</string>
+	<string name="prefs_docomospmode_message">sp モードのWebサイトへアクセスして位置情報の利用設定を確認します。</string>
+	<string name="prefs_docomospmode_title2">アプリ個別の同意状況</string>
+	<string name="prefs_docomospmode_message2">sp モードのWebサイトへアクセスして位置情報のアプリ個別の利用設定を確認します。</string>
+	<string name="prefs_needed_mobile_connectivity">sp モードの設定確認は 3G 接続が必要です。</string>
+	<string name="prefs_docomochkonlaunch_title">起動時に確認する</string>
+	<string name="prefs_docomochkonlaunch_message">起動時に sp モード位置情報利用の同意状況を確認します。</string>
 	<string name="prefs_cache">キャッシュ</string>
 	<string name="prefs_cache_delete">削除する</string>
 	<string name="prefs_imagecache_title">アイコン画像キャッシュ</string>

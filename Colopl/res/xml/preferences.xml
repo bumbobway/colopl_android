@@ -29,6 +29,17 @@
 			android:summary="@string/prefs_docomospmode_message"
 			>
 		</PreferenceScreen>
+        <PreferenceScreen
+        	android:key="prefs_docomospmode2"
+			android:title="@string/prefs_docomospmode_title2"
+			android:summary="@string/prefs_docomospmode_message2"
+			>
+		</PreferenceScreen>
+		<CheckBoxPreference
+			android:key="prefs_docomochkonlaunch"
+			android:title="@string/prefs_docomochkonlaunch_title"
+			android:summary="@string/prefs_docomochkonlaunch_message"
+			/>
     </PreferenceCategory>
     
     <PreferenceCategory

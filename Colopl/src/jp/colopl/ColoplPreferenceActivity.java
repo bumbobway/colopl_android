@@ -19,6 +19,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
+import android.preference.PreferenceCategory;
 import android.text.Html;
 
 import android.view.KeyEvent;
@@ -32,13 +33,14 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
 	
 	static private final String KEY_LOCATION_SERVICE = "location_service";
 	static private final String KEY_DOCOMO_SPMODE = "prefs_docomospmode";
+	static private final String KEY_DOCOMO_SPMODE2 = "prefs_docomospmode2";
+	static private final String KEY_DOCOMO_CHECK_ONLAUNCH = "prefs_docomochkonlaunch";
 	static private final String KEY_DOCOMO_SPMODE_CATEGORY = "prefs_docomospmode_category";
 	static private final String KEY_NOTIFICATION = "pref_notification";
 	static private final String KEY_ICON_CACHE ="prefs_iconcache";
 	
 	protected Handler handler = new Handler();
 	private Preference locationServicePref;
-	private Preference docomoSpMode;
 	private Preference notificationPref;
 	
 	private boolean acceptNotification;
@@ -53,15 +55,34 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
         
         locationServicePref = findPreference(KEY_LOCATION_SERVICE);
         
-        docomoSpMode = findPreference(KEY_DOCOMO_SPMODE);
-        if( !DoCoMoAPI.isAvailableDoCoMoAPI((ColoplApplication) getApplicationContext()) ){
-        	getPreferenceScreen().removePreference( findPreference(KEY_DOCOMO_SPMODE_CATEGORY) );
+    	Preference docomoSpMode = findPreference(KEY_DOCOMO_SPMODE);
+    	Preference docomoSpMode2 = findPreference(KEY_DOCOMO_SPMODE2);
+    	Preference docomoDialogOnLaunch = findPreference(KEY_DOCOMO_CHECK_ONLAUNCH);
+    	PreferenceCategory docomoCategory = (PreferenceCategory) findPreference(KEY_DOCOMO_SPMODE_CATEGORY);
+    	
+        if( !((ColoplApplication) getApplicationContext()).isCarrierDoCoMo() ){
+        	getPreferenceScreen().removePreference( docomoCategory );
+        }
+        else if( !((ColoplApplication) getApplicationContext()).isMobileConnectivity() ) {
+        	docomoSpMode.setEnabled(false);
+        	docomoSpMode.setSummary(R.string.prefs_needed_mobile_connectivity);
+        	docomoSpMode2.setEnabled(false);
+        	docomoSpMode2.setSummary(R.string.prefs_needed_mobile_connectivity);
+        	docomoDialogOnLaunch.setEnabled(false);
+        	docomoDialogOnLaunch.setSummary(R.string.prefs_needed_mobile_connectivity);
         }
         else{
         	docomoSpMode.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener(){
         		@Override
         		public boolean onPreferenceClick(Preference preference) {
         			startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(DoCoMoAPI.SETTING_SITE_URL) ));
+        			return true;
+        		}
+        	});
+        	docomoSpMode2.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener(){
+        		@Override
+        		public boolean onPreferenceClick(Preference preference) {
+        			startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(DoCoMoAPI.SETTING_SITE_APP_URL) ));
         			return true;
         		}
         	});
