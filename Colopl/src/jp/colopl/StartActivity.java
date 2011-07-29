@@ -93,6 +93,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.github.droidfu.cachefu.CacheHelper;
+import com.github.droidfu.cachefu.ImageCache;
 import com.github.droidfu.concurrent.BetterAsyncTask;
 import com.github.droidfu.imageloader.ImageLoader;
 
@@ -974,6 +975,13 @@ public class StartActivity extends ColoplActivity implements
 			handler.post(new RunnableToShowInformIconChangeDialog());
 			if( getConfig().getVersionCode() == 49 ){ // 49 は「コロプラ＋」を「コロプラ」に変更した時のバージョン
 				CacheUtil.removeAllMenuCache();
+				new Thread(new Runnable() {
+					@Override
+					public void run() {
+						ImageCache imageCache = ImageLoader.getImageCache();
+						CacheUtil.removeAllWithStringPrefix(imageCache, "http");
+					}
+				}).start();
 			}
 		}
 	}
