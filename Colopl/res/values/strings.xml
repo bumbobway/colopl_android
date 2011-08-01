@@ -42,7 +42,7 @@
 	<string name="pref_auto_register_summary">現在地の取得中に高精度の位置情報が取得できると、ボタンを押さなくても位置登録処理が行われます</string>
 	<string name="pref_notification_category">お知らせ</string>
 	<string name="pref_notification">お知らせ通知を行う</string>
-	<string name="pref_notification_summary">アプリが起動していないときにコロプラ＋からのお知らせを定期的にチェックします。</string>
+	<string name="pref_notification_summary">アプリが起動していないときにコロプラからのお知らせを定期的にチェックします。</string>
 	<string name="prefs_docomospmode">sp モードの位置情報利用</string>
 	<string name="prefs_docomospmode_title">同意状況を確認する</string>
 	<string name="prefs_docomospmode_message">sp モードのWebサイトへアクセスして位置情報の利用設定を確認します。</string>
@@ -136,7 +136,7 @@
 	<string name="felica_dialog_msg_open_error_not_formatting">おサイフケータイの初期設定が終わっていないため、機能を利用できませんでした。おサイフケータイアプリを開いて初期設定を終えてから、もう一度操作をお願いします。</string>
 	<string name="felica_dialog_msg_open_error">Felica 機能を利用できませんでした。しばらくした後でもう一度お試しください。</string>
 	<string name="felica_dialog_title_push">かざしてお友達招待</string>
-	<string name="felica_dialog_msg_push">Felica 対応の Android端末を持っているお友達をタッチでコロプラに招待できます。\n自分とお友達の端末のFelicaマーク同士を併せた状態で下のボタンを押して招待状を送ろう</string>
+	<string name="felica_dialog_msg_push">Felica 対応の Android端末を持っているお友達をタッチでコロニーな生活に招待できます。\n自分とお友達の端末のFelicaマーク同士を併せた状態で下のボタンを押して招待状を送ろう</string>
 	<string name="felica_dialog_posbutton_push">招待通知を送る</string>
 	<string name="felica_dialog_exists_felica_mark">あなたとお友達の端末にFeliCaマークはありますか?</string>
 	<string name="felica_dialog_sorry_only_felica">申しわけありません</string>
@@ -152,7 +152,7 @@
 	<string name="felica_dialog_install_done_text2">お友達のケータイでマーケットからアプリのダウンロードをお願いします。\nダウンロードが終わったら下のボタンを押して友達招待URLを送りましょう。</string>
 	<string name="felica_dialog_install_done_button">招待URLを送る</string>
 	<string name="felica_dialog_please_access_text1">アプリを起動してもらおう</string>
-	<string name="felica_dialog_please_access_text2">受け取った招待URLをコロプラ＋のアプリで開くようにお友達に伝えてください</string>
+	<string name="felica_dialog_please_access_text2">受け取った招待URLをコロプラのアプリで開くようにお友達に伝えてください</string>
 	<string name="felica_in_sending">送信中です…</string>
 	<string name="felica_dialog_open_error1">URL 送信エラー</string>
 	<string name="felica_dialog_open_error2">FeliCaでURLを送信するのに失敗しました。お使いの端末がおサイフケータイ対応端末であることをご確認の上、もう一度おねがいします。</string>
