@@ -39,6 +39,7 @@
 			android:key="prefs_docomochkonlaunch"
 			android:title="@string/prefs_docomochkonlaunch_title"
 			android:summary="@string/prefs_docomochkonlaunch_message"
+			android:defaultValue="true"
 			/>
     </PreferenceCategory>
     

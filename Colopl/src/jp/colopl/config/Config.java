@@ -29,9 +29,10 @@ public class Config {
 	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
-	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
+//	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; 欠番
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	private static String PREF_NOTIFICATION_SETTING = "pref_notification";
+	private static String PREF_DOCOMOCHK_ON_LAUNCH = "prefs_docomochkonlaunch";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -207,7 +208,7 @@ public class Config {
 	
 	public boolean getShowDialogForDoCoMoAPI(){
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getBoolean(PREF_DIALOG_DOCOMO_API, true); // 初期値はダイアログを表示する設定
+		return prefs.getBoolean(PREF_DOCOMOCHK_ON_LAUNCH, true); // 初期値はダイアログを表示する設定
 	}
 
 	public boolean isShowDialogForDoCoMoAPION() {
@@ -217,7 +218,7 @@ public class Config {
 	// （DoCoMo 端末のみ）起動時に sp mode api のダイアログを表示するか
 	public boolean setShowDialogForDoCoMoAPI(boolean isShowDialogForDoCoMoAPION) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		boolean result = prefs.edit().putBoolean(PREF_DIALOG_DOCOMO_API, isShowDialogForDoCoMoAPION).commit();
+		boolean result = prefs.edit().putBoolean(PREF_DOCOMOCHK_ON_LAUNCH, isShowDialogForDoCoMoAPION).commit();
 		return result;
 	}
 	
