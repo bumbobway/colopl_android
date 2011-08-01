@@ -82,6 +82,7 @@ public class Config {
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
 		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
 		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
+		put("termCookieName", new Object[]{SETTING_TYPE_STRING, "termCookieName"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -247,6 +248,11 @@ public class Config {
 		return 0;
 	}
 	
+	public String getPseudoTermIdCookieName(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("termCookieName", "cp");
+	}
+
 	public String getTrackingCookieName(){
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("trackingCookieName", "ct");
@@ -457,4 +463,18 @@ public class Config {
 		}
 		return versionName;
 	}
+	
+	public String getPseudoTermId(){
+		// refs. http://www.pocketmagic.net/?p=1662
+		String pseudoTermID = "35" + //we make this look like a valid IMEI
+    		Build.BOARD.length()%10+ Build.BRAND.length()%10 +
+    		Build.CPU_ABI.length()%10 + Build.DEVICE.length()%10 +
+    		Build.DISPLAY.length()%10 + Build.HOST.length()%10 +
+    		Build.ID.length()%10 + Build.MANUFACTURER.length()%10 +
+    		Build.MODEL.length()%10 + Build.PRODUCT.length()%10 +
+    		Build.TAGS.length()%10 + Build.TYPE.length()%10 +
+    		Build.USER.length()%10 ; //13 digits
+		return pseudoTermID;
+	}
+
 }
