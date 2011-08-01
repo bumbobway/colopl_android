@@ -158,6 +158,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		postData.add(new BasicNameValuePair("comment", comment.getText().toString()));
 		List<String> cookies = new ArrayList<String>();
 		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+		cookies.add(getConfig().getAppVersionCookieName() + "=" + getConfig().getVersionCode());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {
@@ -175,7 +176,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	private void showConfirmDialogToBack() {
 		new AlertDialog.Builder(this)
 			.setTitle(R.string.confirm)
-			.setIcon(R.drawable.spacedog)
+			.setIcon(R.drawable.kuma)
 			.setMessage(R.string.confirm_to_main_for_upload)
 			.setCancelable(false)
 			.setNegativeButton(R.string.button_to_stay,

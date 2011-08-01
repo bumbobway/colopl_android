@@ -1,6 +1,5 @@
 package jp.colopl;
 
-import jp.colopl.StartActivity.AppState;
 import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
@@ -35,8 +34,8 @@ public class InquiryActivity extends ColoplActivity {
 		version = Build.VERSION.RELEASE;
 		product = Build.PRODUCT;
 		model = Build.MODEL;
-		versionCode = ((ColoplApplication)getApplication()).getVersionCode();
-		versionName = ((ColoplApplication)getApplication()).getVersionName();
+		versionCode = getConfig().getVersionCode();
+		versionName = getConfig().getVersionName();
 		connectivityType = getConnectivityType();
         
 		isDoCoMo = getApplicationContext().isCarrierDoCoMo();

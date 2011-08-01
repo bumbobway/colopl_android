@@ -10,7 +10,7 @@
 	android:background="#ffffff"
 	>
     <LinearLayout android:id="@+id/navigationbar" 
-    	android:layout_height="48dip" 
+    	android:layout_height="@dimen/title_bar_height" 
     	android:orientation="horizontal" 
     	android:layout_width="fill_parent" 
 		android:background="@drawable/header_back">
@@ -25,7 +25,7 @@
 			android:background="@drawable/navigationbar_button_background" />
 		<FrameLayout
             android:layout_height="fill_parent"
-        	android:layout_width="48dip">
+        	android:layout_width="@dimen/title_bar_height">
 	        <jp.colopl.view.ImageButton
 	        	android:id="@+id/button_stop" 
 	        	android:layout_height="fill_parent"
@@ -51,7 +51,7 @@
 			android:padding="8dip"
 			android:scaleType="centerInside"
 			android:layout_height="fill_parent" 
-			android:layout_width="48dip" 
+			android:layout_width="@dimen/title_bar_height" 
 			android:layout_gravity="center_vertical|center_horizontal|center"
 			android:background="@drawable/navigationbar_button_background" />
         <TextView android:id="@+id/text_title"
@@ -72,7 +72,7 @@
         	android:layout_height="fill_parent"
         	android:padding="8dip"
         	android:scaleType="centerInside"
-        	android:layout_width="48dip" 
+        	android:layout_width="@dimen/title_bar_height" 
         	android:layout_gravity="left|center_vertical|center_horizontal"
         	android:background="@drawable/navigationbar_button_background"/>
     </LinearLayout>
@@ -108,7 +108,8 @@
 				android:paddingBottom="5dip">
     					<ImageView android:id="@+id/dogProgressImage"
     						android:layout_width="30dip"
-    						android:layout_height="30dip"/>
+    						android:layout_height="30dip"
+    						android:scaleType="centerInside"/>
  						<TextView android:id="@+id/progressMessage"
  								android:layout_width="wrap_content"
  								android:layout_height="wrap_content"
@@ -168,7 +169,7 @@
 				/>
 	</jp.colopl.view.AppPicker>
 	<LinearLayout android:id="@+id/toolbar"
-		android:layout_height="48dip"
+		android:layout_height="@dimen/toolbar_height"
 		android:layout_width="fill_parent" 
 		android:background="@drawable/header_back"
 		android:visibility="gone">
@@ -177,7 +178,7 @@
 			android:layout_width="wrap_content"   
 			android:layout_height="fill_parent" 
 			android:gravity="center"
-			android:paddingBottom="2dip" >
+			>
 			<jp.colopl.view.ImageButton android:id="@+id/button_checkin"
 				android:layout_width="fill_parent"
 				android:layout_height="wrap_content"
@@ -193,6 +194,7 @@
 				android:text="位置登録"
 				android:textColor="#15ade7"
 				android:layout_gravity="bottom|center_horizontal"
+				android:paddingBottom="2dip"
 				/>  
 		</FrameLayout>
 		<LinearLayout android:id="@+id/footer_buttons"

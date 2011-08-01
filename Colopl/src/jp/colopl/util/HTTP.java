@@ -66,16 +66,11 @@ public class HTTP {
 	// 読み込み
 	private static int READ_TIMEOUT_FOR_UPLOAD = 5 * 60 * 1000;
 	
-	private static int versionCode;
 	private static String userAgent;
-
-	public static void setVersionCode(int versionCode){
-		HTTP.versionCode = versionCode;
-	}
 
 	private static String getUserAgent(){
 		if( userAgent == null ){
-			userAgent = "Android" + ((versionCode != 0) ? " v="+versionCode : "");
+			userAgent = "Android";
 		}
 		return userAgent;
 	}

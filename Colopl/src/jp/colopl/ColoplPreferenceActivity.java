@@ -11,6 +11,7 @@ import com.github.droidfu.imageloader.ImageLoader;
 import jp.colopl.api.docomo.DoCoMoAPI;
 
 import jp.colopl.prefs.IconCacheDialogPreference;
+import jp.colopl.util.CacheUtil;
 import android.app.Dialog;
 
 import android.content.Intent;
@@ -132,7 +133,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
 			public void run() {
 				showProgressDialog(getString(R.string.prefs_iconcache_deleting), false);
 				ImageCache imageCache = ImageLoader.getImageCache();
-				removeAllWithStringPrefix(imageCache, "http");		
+				CacheUtil.removeAllWithStringPrefix(imageCache, "http");		
 				dismissProgressDialog();
 				handler.post(new Runnable() {
 					@Override
@@ -145,47 +146,6 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
 		}).start();
 	}
 
-	// Copy from latest CacheHelper.java
-	//   see: https://github.com/kaeppler/droid-fu/blob/master/src/main/java/com/github/droidfu/cachefu/CacheHelper.java
-    public static void removeAllWithStringPrefix(AbstractCache<String, ?> cache, String urlPrefix) {
-        Set<String> keys = cache.keySet();
-
-        for (String key : keys) {
-            if (key.startsWith(urlPrefix)) {
-                cache.remove(key);
-            }
-        }
-
-        if (cache.isDiskCacheEnabled()) {
-            removeExpiredCache(cache, urlPrefix);
-        }
-    }
-
-	// Copy from latest CacheHelper.java
-	//   see: https://github.com/kaeppler/droid-fu/blob/master/src/main/java/com/github/droidfu/cachefu/CacheHelper.java
-    private static void removeExpiredCache(final AbstractCache<String, ?> cache, final String urlPrefix) {
-        final File cacheDir = new File(cache.getDiskCacheDirectory());
-
-        if (!cacheDir.exists()) {
-            return;
-        }
-
-        File[] list = cacheDir.listFiles(new FilenameFilter() {
-            @Override
-            public boolean accept(File dir, String filename) {
-                return dir.equals(cacheDir)
-                        && filename.startsWith(cache.getFileNameForKey(urlPrefix));
-            }
-        });
-
-        if (list == null || list.length == 0) {
-            return;
-        }
-
-        for (File file : list) {
-            file.delete();
-        }
-    }
     
 	/**
 	 * Progress dialogの表示

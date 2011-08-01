@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jp.colopl.config.Config;
+import jp.colopl.dialog.ColoplDialog;
 import jp.colopl.dialog.FelicaDialog;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
@@ -92,6 +93,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.github.droidfu.cachefu.CacheHelper;
+import com.github.droidfu.cachefu.ImageCache;
 import com.github.droidfu.concurrent.BetterAsyncTask;
 import com.github.droidfu.imageloader.ImageLoader;
 
@@ -157,6 +159,7 @@ public class StartActivity extends ColoplActivity implements
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 
 	private String mailToPhotoSubmit;
+	private boolean shouldShowFirstLaunchDialog = false;
 	
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
@@ -253,7 +256,7 @@ public class StartActivity extends ColoplActivity implements
 	                @Override
 	                public void run() {
 	                	AlertDialog alertDialog = new AlertDialog.Builder(StartActivity.this)
-	        			.setIcon(R.drawable.error_dog)
+	        			.setIcon(R.drawable.error_kuma)
 	        			.setTitle(R.string.network_error)
 	        			.setMessage(R.string.network_error_occurred)
 	        			.setCancelable(true)
@@ -385,9 +388,7 @@ public class StartActivity extends ColoplActivity implements
 					}	
 					 
 					int displayWidth = webView.getWidth();
-					float scale = StartActivity.this.getResources().getDisplayMetrics().density;
-					// 高さを48dipにする
-					int displayHeight = (int)(48 * scale + 0.5f);
+					int displayHeight = (int) getResources().getDimension(R.dimen.toolbar_height);
 					try {
 						LinearLayout layout = (LinearLayout) findViewById(R.id.footer_buttons);
 						JSONArray footerArray = new JSONArray(data);
@@ -967,6 +968,25 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	@Override
+	protected void onStart() {
+		super.onStart();
+		if( shouldShowFirstLaunchDialog && getConfig().isFirstLaunchOfThisVersion() ){
+			shouldShowFirstLaunchDialog = false;
+			handler.post(new RunnableToShowInformIconChangeDialog());
+			if( getConfig().getVersionCode() == 49 ){ // 49 は「コロプラ＋」を「コロプラ」に変更した時のバージョン
+				CacheUtil.removeAllMenuCache();
+				new Thread(new Runnable() {
+					@Override
+					public void run() {
+						ImageCache imageCache = ImageLoader.getImageCache();
+						CacheUtil.removeAllWithStringPrefix(imageCache, "http");
+					}
+				}).start();
+			}
+		}
+	}
+	
+	@Override
 	protected void onRestart() {
 		super.onRestart();
 		Log.e(TAG, "onRestart");
@@ -1310,7 +1330,7 @@ public class StartActivity extends ColoplActivity implements
 											getString(R.string.network_error))
 									.setMessage(
 											getString(R.string.network_error_occurred))
-									.setIcon(R.drawable.error_dog)
+									.setIcon(R.drawable.error_kuma)
 									.setCancelable(true)
 									.setPositiveButton(
 											R.string.retry,
@@ -1348,6 +1368,7 @@ public class StartActivity extends ColoplActivity implements
 		List<String> cookies = new ArrayList<String>();
 		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
 		cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
+		cookies.add(getConfig().getAppVersionCookieName() + "=" + getConfig().getVersionCode());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {
@@ -1428,7 +1449,8 @@ public class StartActivity extends ColoplActivity implements
 	
 	private void onActivityResultShowLoadingScreen(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			loadUrlInLaunch(); 
+			loadUrlInLaunch();
+			shouldShowFirstLaunchDialog = true;
 		} else if (resultCode == RESULT_CANCELED) {
 			finish();
 		}
@@ -1541,6 +1563,7 @@ public class StartActivity extends ColoplActivity implements
 		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
 		List<String> cookies = new ArrayList<String>();
 		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+		cookies.add(getConfig().getAppVersionCookieName() + "=" + getConfig().getVersionCode());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {
@@ -1655,7 +1678,7 @@ public class StartActivity extends ColoplActivity implements
 	private void showLocationRetryDialog() {
 		new AlertDialog.Builder(this)
 				.setTitle(R.string.dialog_title_location_retry)
-				.setIcon(R.drawable.spacedog)
+				.setIcon(R.drawable.kuma)
 				.setMessage(R.string.dialog_message_location_retry)
 				.setCancelable(false)
 				.setPositiveButton(R.string.retry,
@@ -1735,7 +1758,7 @@ public class StartActivity extends ColoplActivity implements
 					.setMessage( wording == null
 									? getString(R.string.cannot_access_location)
 									: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]) )
-					.setIcon(R.drawable.error_dog)
+					.setIcon(R.drawable.error_kuma)
 					.setCancelable(false)
 					.setPositiveButton(R.string.location_settings,
 							new DialogInterface.OnClickListener() {
@@ -1802,7 +1825,7 @@ public class StartActivity extends ColoplActivity implements
             final View dialogView = factory.inflate(R.layout.alert_dialog_docomo_api, null);
             notShowAgain = (CheckBox) dialogView.findViewById(R.id.not_show_again);
     		AlertDialog alertDialog = new AlertDialog.Builder(StartActivity.this)
-    			.setIcon(R.drawable.spacedog)
+    			.setIcon(R.drawable.kuma)
     			.setView(dialogView)
     			.setTitle( getString(R.string.need_spmode_authorize_title) )
     			.setCancelable(true)
@@ -1819,6 +1842,17 @@ public class StartActivity extends ColoplActivity implements
 				Intent intent = new Intent( Intent.ACTION_VIEW, Uri.parse( authorizeUrl != null ? authorizeUrl : "" ) );
 				startActivity(intent);
 			}
+		}
+		
+	}
+	
+	private class RunnableToShowInformIconChangeDialog implements Runnable{
+
+		@Override
+		public void run() {
+			ColoplDialog.Builder builder = new ColoplDialog.Builder(StartActivity.this);
+			ColoplDialog dialog = builder.createInformIconChangeDialog();
+			dialog.show();
 		}
 		
 	}

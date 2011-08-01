@@ -56,7 +56,7 @@
 		android:title="@string/prefs_cache">
         <jp.colopl.prefs.IconCacheDialogPreference
         	android:key="prefs_iconcache"
-        	android:dialogIcon="@drawable/spacedog"
+        	android:dialogIcon="@drawable/kuma"
         	android:dialogTitle="@string/confirm"
         	android:dialogMessage="@string/prefs_imagecache_dialog_message"
         	android:positiveButtonText="@string/prefs_cache_delete"

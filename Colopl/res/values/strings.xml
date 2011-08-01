@@ -6,7 +6,8 @@
     <string name="check_in">位置登録</string>
     <string name="cancel">キャンセル</string>
     <string name="reload">再読み込み</string>
-    <string name="app_name">コロプラ+</string>
+    <string name="app_name">コロプラ</string>
+    <string name="app_name_old">コロプラ+</string>
     <string name="error">エラー</string>
     <string name="network_error">ネットワークエラー</string>
     <string name="retry">もう一度</string>
@@ -162,4 +163,6 @@
 	<string name="photo_comment">コメント</string>
 	<string name="upload_profile_image">写真を投稿中...</string>
 
+	<string name="inform_icon_change_title">アプリ名が変わりました！</string>
+	<string name="inform_icon_change_message">アプリ名とアイコンが\n次のように変わりました！\n今後ともよろしくお願いします</string>
 </resources>

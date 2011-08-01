@@ -183,7 +183,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 					.setMessage( wording == null
 									? getString(R.string.cannot_access_location)
 									: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]) )
-					.setIcon(R.drawable.error_dog)
+					.setIcon(R.drawable.error_kuma)
 					.setCancelable(true)
 					.setPositiveButton(R.string.location_settings,
 							new DialogInterface.OnClickListener() {
@@ -227,7 +227,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 						String[] wording = getConfig().getLocationSettingWording();
 						AlertDialog.Builder builder = new AlertDialog.Builder( LocationConfirmActivity.this)
 								.setTitle( getString(R.string.location_error_title))
-								.setIcon(R.drawable.error_dog)
+								.setIcon(R.drawable.error_kuma)
 								.setCancelable(true)
 								.setPositiveButton(
 									R.string.retry,
@@ -631,7 +631,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		}
 		dialogToBack = new AlertDialog.Builder(this)
 			.setTitle(R.string.confirm)
-			.setIcon(R.drawable.spacedog)
+			.setIcon(R.drawable.kuma)
 			.setMessage(R.string.confirm_to_main)
 			.setPositiveButton(R.string.button_to_goback_to_main, new DialogInterface.OnClickListener(){
 				@Override
@@ -794,7 +794,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		AlertDialog alert = new AlertDialog.Builder(this)
 				.setTitle( getString(R.string.docomo_apion_title))
 				.setMessage( getString(R.string.docomo_apion_message) )
-				.setIcon(R.drawable.spacedog)
+				.setIcon(R.drawable.kuma)
 				.setCancelable(true)
 				.setPositiveButton(
 					R.string.goto_sp_mode_site,
