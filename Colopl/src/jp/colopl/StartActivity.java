@@ -686,7 +686,10 @@ public class StartActivity extends ColoplActivity implements
 				params = URLEncodedUtils.parse( uri, "UTF-8");
 			} catch (URISyntaxException e) {
 				// TODO Auto-generated catch block
-				Log.e("MainActivity", "failed to new URI object. url = " + url + ", Exception = " + e.toString());
+				Log.e(TAG, "failed to new URI object. url = " + url + ", Exception = " + e.toString());
+				return null;
+			} catch ( IllegalArgumentException e ){
+				Log.i(TAG, "failed to parse. url = " + url);
 				return null;
 			}
 			if( path != null && plTopPath != null && path.equals(plTopPath) ){
