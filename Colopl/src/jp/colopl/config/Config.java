@@ -32,6 +32,7 @@ public class Config {
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	private static String PREF_NOTIFICATION_SETTING = "pref_notification";
+	private static String PREF_REFERRER_AT_INSTALLED = "pref_ref_installed";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -80,6 +81,7 @@ public class Config {
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
 		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
+		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -243,6 +245,22 @@ public class Config {
 			return versionCode;
 		}
 		return 0;
+	}
+	
+	public String getTrackingCookieName(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("trackingCookieName", "ct");
+	}
+
+	public String getReferrerAtInstalled(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString(PREF_REFERRER_AT_INSTALLED, "");
+	}
+
+	public boolean setReferrerAtInstalled(String referrer){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		boolean result = prefs.edit().putString(PREF_REFERRER_AT_INSTALLED, referrer).commit();
+		return result;
 	}
 	
 	public String getBaseUrl() {

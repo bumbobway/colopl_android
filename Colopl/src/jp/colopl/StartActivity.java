@@ -1777,6 +1777,7 @@ public class StartActivity extends ColoplActivity implements
 	private void setAuthenticationCookies() {
 		setCookie(getConfig().getCookieDomain(), getConfig()
 				.getAndroidTokenCookieName(), getConfig().generateToken());
+		setCookie(getConfig().getCookieDomain(), getConfig().getTrackingCookieName(), getConfig().getReferrerAtInstalled());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {

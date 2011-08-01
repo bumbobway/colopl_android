@@ -54,6 +54,11 @@
         <service android:name="com.felicanetworks.mfc.Felica" android:exported="false" />
         <service android:name="com.felicanetworks.mfc.FSC" android:exported="false" />
         <service android:name="jp.colopl.notification.NotificationService" />
+		<receiver android:name="jp.colopl.libs.ReferrerReceiver" android:exported="true">
+			<intent-filter>
+				<action android:name="com.android.vending.INSTALL_REFERRER" />
+			</intent-filter>
+		</receiver>
         <uses-library android:name="com.google.android.maps" /> 
 	</application>
 	<uses-permission android:name="android.permission.CAMERA" /> 
