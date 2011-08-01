@@ -63,6 +63,9 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
 				@Override
 				public void run() {
 		        	for(int i = 0; i < MenuGridAdapter.this.getCount(); i++ ){
+		        		if( i > 0 && iconList.size() == 0 ){
+		        			continue;
+		        		}
 		        		BitmapDrawable d = createMenuIconDrawable(bitmap, i);
 		        		if( d != null) {
 		        			iconList.add(i, d);
