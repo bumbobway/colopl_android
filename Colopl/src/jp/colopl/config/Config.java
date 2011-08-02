@@ -15,8 +15,13 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.preference.PreferenceManager;
+import android.provider.Settings;
+import android.telephony.TelephonyManager;
+import android.text.TextUtils;
 import android.util.Log;
 
 // 設定保持クラス
@@ -32,6 +37,7 @@ public class Config {
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	private static String PREF_NOTIFICATION_SETTING = "pref_notification";
+	private static String PREF_REFERRER_AT_INSTALLED = "pref_ref_installed";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -56,6 +62,7 @@ public class Config {
 	});
 	
 	private float devicePixcelRatio;
+	private String pseudoTermId;
 	
 	public float getDevicePixcelRatio() {
 		return this.devicePixcelRatio;
@@ -80,6 +87,8 @@ public class Config {
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
 		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
+//		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
+//		put("termCookieName", new Object[]{SETTING_TYPE_STRING, "termCookieName"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -243,6 +252,27 @@ public class Config {
 			return versionCode;
 		}
 		return 0;
+	}
+	
+	public String getPseudoTermIdCookieName(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("termCookieName", "cp");
+	}
+
+	public String getTrackingCookieName(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("trackingCookieName", "ct");
+	}
+
+	public String getReferrerAtInstalled(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString(PREF_REFERRER_AT_INSTALLED, "");
+	}
+
+	public boolean setReferrerAtInstalled(String referrer){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		boolean result = prefs.edit().putString(PREF_REFERRER_AT_INSTALLED, referrer).commit();
+		return result;
 	}
 	
 	public String getBaseUrl() {
@@ -439,4 +469,39 @@ public class Config {
 		}
 		return versionName;
 	}
+	
+	// 疑似端末ID Mac アドレス か ANDROID_ID を MD5 化したもの
+	public String getPseudoTermId(){
+		
+		if( pseudoTermId != null ){
+			return pseudoTermId;
+		}
+		
+		WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
+		WifiInfo wifiInfo = wifiManager.getConnectionInfo();
+		String rawPseudoTermID = null;//wifiInfo.getMacAddress();
+
+		Log.d("Sample", "Mac Address:"+ rawPseudoTermID);
+
+		// Mac アドレスが取れなかったら ANDROID_ID をとる
+		if( TextUtils.isEmpty(rawPseudoTermID) ){
+			rawPseudoTermID = Settings.Secure.getString(context.getContentResolver(), Settings.System.ANDROID_ID);
+			if( TextUtils.isEmpty(rawPseudoTermID) ){
+				rawPseudoTermID = "";
+			}
+		}
+		
+		pseudoTermId = "";
+		if( !TextUtils.isEmpty(rawPseudoTermID) ){
+			try {
+				pseudoTermId = Crypto.encryptMD5(rawPseudoTermID);
+			} catch (Exception e) {
+				pseudoTermId = "";
+				e.printStackTrace();
+			}
+		}
+		Log.d(TAG, "pseudoTermID = " + pseudoTermId);
+		return pseudoTermId;
+	}
+
 }
