@@ -1,10 +1,5 @@
 package jp.colopl;
 
-import java.io.File;
-import java.io.FilenameFilter;
-import java.util.Set;
-
-import com.github.droidfu.cachefu.AbstractCache;
 import com.github.droidfu.cachefu.ImageCache;
 import com.github.droidfu.imageloader.ImageLoader;
 
@@ -32,14 +27,6 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
 
 	public static final String EXTRA_CHANGED_NOTIFICATION = "changedNotification";
 	
-	static private final String KEY_LOCATION_SERVICE = "location_service";
-	static private final String KEY_DOCOMO_SPMODE = "prefs_docomospmode";
-	static private final String KEY_DOCOMO_SPMODE2 = "prefs_docomospmode2";
-	static private final String KEY_DOCOMO_CHECK_ONLAUNCH = "prefs_docomochkonlaunch";
-	static private final String KEY_DOCOMO_SPMODE_CATEGORY = "prefs_docomospmode_category";
-	static private final String KEY_NOTIFICATION = "pref_notification";
-	static private final String KEY_ICON_CACHE ="prefs_iconcache";
-	
 	protected Handler handler = new Handler();
 	private Preference locationServicePref;
 	private Preference notificationPref;
@@ -54,12 +41,12 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
         
         addPreferencesFromResource(R.xml.preferences);
         
-        locationServicePref = findPreference(KEY_LOCATION_SERVICE);
+        locationServicePref = findPreference(getString(R.string.pref_key_location_service));
         
-    	Preference docomoSpMode = findPreference(KEY_DOCOMO_SPMODE);
-    	Preference docomoSpMode2 = findPreference(KEY_DOCOMO_SPMODE2);
-    	Preference docomoDialogOnLaunch = findPreference(KEY_DOCOMO_CHECK_ONLAUNCH);
-    	PreferenceCategory docomoCategory = (PreferenceCategory) findPreference(KEY_DOCOMO_SPMODE_CATEGORY);
+    	Preference docomoSpMode = findPreference(getString(R.string.pref_key_docomospmode));
+    	Preference docomoSpMode2 = findPreference(getString(R.string.pref_key_docomospmode2));
+    	Preference docomoDialogOnLaunch = findPreference(getString(R.string.pref_key_docomochkonlaunch));
+    	PreferenceCategory docomoCategory = (PreferenceCategory) findPreference(getString(R.string.prefs_category_docomospmode_category));
     	
         if( !((ColoplApplication) getApplicationContext()).isCarrierDoCoMo() ){
         	getPreferenceScreen().removePreference( docomoCategory );
@@ -89,9 +76,11 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
         	});
         }
         
-        notificationPref = findPreference(KEY_NOTIFICATION);
-        acceptNotification = notificationPref.getSharedPreferences().getBoolean(KEY_NOTIFICATION, true);
-        cachePrefs = (IconCacheDialogPreference) findPreference(KEY_ICON_CACHE);
+        String prefKeyNotification = getString(R.string.pref_key_notification);
+        notificationPref = findPreference(prefKeyNotification);
+        acceptNotification = notificationPref.getSharedPreferences().getBoolean(prefKeyNotification, true);
+        
+        cachePrefs = (IconCacheDialogPreference) findPreference(getString(R.string.pref_key_iconcache));
         cachePrefs.setCallback(this);
         
     }
@@ -115,7 +104,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
     @Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
 		if (keyCode == KeyEvent.KEYCODE_BACK) { // 戻るボタンはキャンセル扱い
-			boolean newSetting = notificationPref.getSharedPreferences().getBoolean(KEY_NOTIFICATION, true);
+			boolean newSetting = notificationPref.getSharedPreferences().getBoolean(getString(R.string.pref_key_notification), true);
 			Intent data = new Intent();
 			data.putExtra(EXTRA_CHANGED_NOTIFICATION, !(acceptNotification == newSetting));
 			setResult(RESULT_OK, data);
