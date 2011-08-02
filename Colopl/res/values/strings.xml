@@ -39,7 +39,7 @@
 	<string name="pref_location_services">現在地の取得設定</string>
 	<string name="pref_location_services_summary" formatted="false">現在の設定は「ネットワークから&lt;big&gt;&lt;b&gt;取得%s&lt;/b&gt;&lt;/big&gt;、GPSから&lt;big&gt;&lt;b&gt;取得%s&lt;/b&gt;&lt;/big&gt;」です</string>
 	<string name="pref_auto_register">いっぱつ位置登録</string>
-	<string name="pref_auto_register_summary">基地局かGPSから位置が取れていたら地図を表示せず位置登録を行います</string>
+	<string name="pref_auto_register_summary">基地局かGPSから位置情報が取れたら地図を表示せず位置登録を行います</string>
 	<string name="pref_notification_category">お知らせ</string>
 	<string name="pref_notification">お知らせ通知を行う</string>
 	<string name="pref_notification_summary">アプリが起動していないときにコロプラ＋からのお知らせを定期的にチェックします。</string>
