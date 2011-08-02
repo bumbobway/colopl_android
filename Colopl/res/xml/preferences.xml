@@ -14,7 +14,7 @@
 				/>
 		</PreferenceScreen>
 		<CheckBoxPreference
-			android:key="autoregister"
+			android:key="autoregister2"
 			android:title="@string/pref_auto_register"
 			android:summary="@string/pref_auto_register_summary"
 			/>
