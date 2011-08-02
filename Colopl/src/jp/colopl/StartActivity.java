@@ -1854,8 +1854,10 @@ public class StartActivity extends ColoplActivity implements
 		@Override
 		public void run() {
 			ColoplDialog.Builder builder = new ColoplDialog.Builder(StartActivity.this);
-			ColoplDialog dialog = builder.createInformIconChangeDialog();
-			dialog.show();
+			ColoplDialog dialog = builder.createInformChangeDialog();
+			if( dialog != null ){
+				dialog.show();
+			}
 		}
 		
 	}
