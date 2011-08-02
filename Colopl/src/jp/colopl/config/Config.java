@@ -15,6 +15,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.preference.PreferenceManager;
 import android.provider.Settings;
@@ -467,37 +469,31 @@ public class Config {
 		return versionName;
 	}
 	
-	// 疑似端末ID  ANDROID_ID か Build 情報からランダムな文字列を作る
+	// 疑似端末ID Mac アドレス か ANDROID_ID を MD5 化したもの
 	public String getPseudoTermId(){
-		String pseudoTermID = Settings.Secure.getString(context.getContentResolver(), Settings.System.ANDROID_ID);
-		if( TextUtils.isEmpty(pseudoTermID) ){
-			// refs. http://www.pocketmagic.net/?p=1662
-			/*
-			Log.d(TAG, "Build.BOARD = " + Build.BOARD);
-			Log.d(TAG, "Build.BRAND = " + Build.BRAND);
-			Log.d(TAG, "Build.CPU_ABI = " + Build.CPU_ABI);
-			Log.d(TAG, "Build.DEVICE = " + Build.DEVICE);
-			Log.d(TAG, "Build.DISPLAY = " + Build.DISPLAY);
-			Log.d(TAG, "Build.HOST = " + Build.HOST);
-			Log.d(TAG, "Build.ID = " + Build.ID);
-			Log.d(TAG, "Build.MANUFACTURER = " + Build.MANUFACTURER);
-			Log.d(TAG, "Build.MODEL = " + Build.MODEL);
-			Log.d(TAG, "Build.PRODUCT = " + Build.PRODUCT);
-			Log.d(TAG, "Build.TAGS = " + Build.TAGS);
-			Log.d(TAG, "Build.TYPE = " + Build.TYPE);
-			Log.d(TAG, "Build.USER = " + Build.USER) ; //13 digits
-			*/
-			pseudoTermID = "35" + //we make this look like a valid IMEI
-	    		Build.BOARD.length()%10+ Build.BRAND.length()%10 +
-	    		Build.CPU_ABI.length()%10 + Build.DEVICE.length()%10 +
-	    		Build.DISPLAY.length()%10 + Build.HOST.length()%10 +
-	    		Build.ID.length()%10 + Build.MANUFACTURER.length()%10 +
-	    		Build.MODEL.length()%10 + Build.PRODUCT.length()%10 +
-	    		Build.TAGS.length()%10 + Build.TYPE.length()%10 +
-	    		Build.USER.length()%10 ; //13 digits
+		
+		WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
+		WifiInfo wifiInfo = wifiManager.getConnectionInfo();
+		String rawPseudoTermID = wifiInfo.getMacAddress();
+
+		Log.d("Sample", "Mac Address:"+ rawPseudoTermID);
+
+		// Mac アドレスが取れなかったら ANDROID_ID をとる
+		if( TextUtils.isEmpty(rawPseudoTermID) ){
+			rawPseudoTermID = Settings.Secure.getString(context.getContentResolver(), Settings.System.ANDROID_ID);
+			if( TextUtils.isEmpty(rawPseudoTermID) ){
+				rawPseudoTermID = "";
+			}
 		}
-		if( TextUtils.isEmpty(pseudoTermID) ){
-			pseudoTermID = "";
+		
+		String pseudoTermID = "";
+		if( !TextUtils.isEmpty(rawPseudoTermID) ){
+			try {
+				pseudoTermID = Crypto.encryptMD5(rawPseudoTermID);
+			} catch (Exception e) {
+				pseudoTermID = "";
+				e.printStackTrace();
+			}
 		}
 		Log.d(TAG, "pseudoTermID = " + pseudoTermID);
 		return pseudoTermID;
