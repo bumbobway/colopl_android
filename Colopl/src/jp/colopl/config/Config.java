@@ -17,6 +17,9 @@ import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Build;
 import android.preference.PreferenceManager;
+import android.provider.Settings;
+import android.telephony.TelephonyManager;
+import android.text.TextUtils;
 import android.util.Log;
 
 // 設定保持クラス
@@ -81,8 +84,8 @@ public class Config {
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
 		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
-		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
-		put("termCookieName", new Object[]{SETTING_TYPE_STRING, "termCookieName"});
+//		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
+//		put("termCookieName", new Object[]{SETTING_TYPE_STRING, "termCookieName"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -464,16 +467,39 @@ public class Config {
 		return versionName;
 	}
 	
+	// 疑似端末ID  ANDROID_ID か Build 情報からランダムな文字列を作る
 	public String getPseudoTermId(){
-		// refs. http://www.pocketmagic.net/?p=1662
-		String pseudoTermID = "35" + //we make this look like a valid IMEI
-    		Build.BOARD.length()%10+ Build.BRAND.length()%10 +
-    		Build.CPU_ABI.length()%10 + Build.DEVICE.length()%10 +
-    		Build.DISPLAY.length()%10 + Build.HOST.length()%10 +
-    		Build.ID.length()%10 + Build.MANUFACTURER.length()%10 +
-    		Build.MODEL.length()%10 + Build.PRODUCT.length()%10 +
-    		Build.TAGS.length()%10 + Build.TYPE.length()%10 +
-    		Build.USER.length()%10 ; //13 digits
+		String pseudoTermID = Settings.Secure.getString(context.getContentResolver(), Settings.System.ANDROID_ID);
+		if( TextUtils.isEmpty(pseudoTermID) ){
+			// refs. http://www.pocketmagic.net/?p=1662
+			/*
+			Log.d(TAG, "Build.BOARD = " + Build.BOARD);
+			Log.d(TAG, "Build.BRAND = " + Build.BRAND);
+			Log.d(TAG, "Build.CPU_ABI = " + Build.CPU_ABI);
+			Log.d(TAG, "Build.DEVICE = " + Build.DEVICE);
+			Log.d(TAG, "Build.DISPLAY = " + Build.DISPLAY);
+			Log.d(TAG, "Build.HOST = " + Build.HOST);
+			Log.d(TAG, "Build.ID = " + Build.ID);
+			Log.d(TAG, "Build.MANUFACTURER = " + Build.MANUFACTURER);
+			Log.d(TAG, "Build.MODEL = " + Build.MODEL);
+			Log.d(TAG, "Build.PRODUCT = " + Build.PRODUCT);
+			Log.d(TAG, "Build.TAGS = " + Build.TAGS);
+			Log.d(TAG, "Build.TYPE = " + Build.TYPE);
+			Log.d(TAG, "Build.USER = " + Build.USER) ; //13 digits
+			*/
+			pseudoTermID = "35" + //we make this look like a valid IMEI
+	    		Build.BOARD.length()%10+ Build.BRAND.length()%10 +
+	    		Build.CPU_ABI.length()%10 + Build.DEVICE.length()%10 +
+	    		Build.DISPLAY.length()%10 + Build.HOST.length()%10 +
+	    		Build.ID.length()%10 + Build.MANUFACTURER.length()%10 +
+	    		Build.MODEL.length()%10 + Build.PRODUCT.length()%10 +
+	    		Build.TAGS.length()%10 + Build.TYPE.length()%10 +
+	    		Build.USER.length()%10 ; //13 digits
+		}
+		if( TextUtils.isEmpty(pseudoTermID) ){
+			pseudoTermID = "";
+		}
+		Log.d(TAG, "pseudoTermID = " + pseudoTermID);
 		return pseudoTermID;
 	}
 
