@@ -42,7 +42,7 @@
 	<string name="pref_auto_register_summary">基地局かGPSから位置情報が取れたら地図を表示せず位置登録を行います</string>
 	<string name="pref_notification_category">お知らせ</string>
 	<string name="pref_notification">お知らせ通知を行う</string>
-	<string name="pref_notification_summary">アプリが起動していないときにコロプラ＋からのお知らせを定期的にチェックします。</string>
+	<string name="pref_notification_summary">アプリが起動していないときにコロプラからのお知らせを定期的にチェックします。</string>
 	<string name="prefs_docomospmode">sp モードの位置情報利用</string>
 	<string name="prefs_docomospmode_title">同意状況を確認する</string>
 	<string name="prefs_docomospmode_message">sp モードのWebサイトへアクセスして位置情報の利用設定を確認します。3G回線での接続が必要です。</string>
