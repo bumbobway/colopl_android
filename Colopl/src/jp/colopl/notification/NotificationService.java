@@ -2,8 +2,6 @@ package jp.colopl.notification;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
 
 import jp.colopl.R;
 import jp.colopl.config.Config;
@@ -20,13 +18,15 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Handler;
 import android.os.IBinder;
 
 public class NotificationService extends Service {
 
-	private Timer timer;
 	private Config config;
 	public static final String ACTION_CHANGED_NOTIFICATION = "actionChangedNotification";
+	private Handler handler = new Handler();
+	private static long DELAY_TIME = 5 * 60 * 1000;
 	
 	@Override
 	public IBinder onBind(Intent arg0) {
@@ -37,17 +37,16 @@ public class NotificationService extends Service {
 	public void onStart(Intent intent, int startId) {
 		super.onStart(intent, startId);
 		config = new Config(this.getApplicationContext());
-		timer = new Timer();
-		timer.schedule(new NotificationTask(), 0, 5 * 60 * 1000);
+		handler.post(task);
 	}
 
 	@Override
 	public void onDestroy() {
 		super.onDestroy();
-		timer.cancel();
+		handler.removeCallbacks(task);
 	}
 	
-	private class NotificationTask extends TimerTask {
+	private Runnable task = new  Runnable() {
 		@Override
 		public void run() {
 			String mainToken = config.getSession().getSid();
@@ -72,6 +71,7 @@ public class NotificationService extends Service {
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
+			handler.postDelayed(this, DELAY_TIME);
 		}
 		private void notifyActivity() {
 			ActivityManager activityManager = (ActivityManager)getSystemService(ACTIVITY_SERVICE);
@@ -79,7 +79,8 @@ public class NotificationService extends Service {
 			if (apps != null) {
 				for (RunningAppProcessInfo app : apps) {
 					if (getApplicationInfo().processName.equals(app.processName)) {
-						if (app.importance == RunningAppProcessInfo.IMPORTANCE_SERVICE) {
+						if (app.importance == RunningAppProcessInfo.IMPORTANCE_SERVICE
+								|| app.importance == RunningAppProcessInfo.IMPORTANCE_BACKGROUND) {
 							Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("colopl://colopl.jp/notification"));
 							PendingIntent pending = PendingIntent.getActivity(NotificationService.this, 0, intent, PendingIntent.FLAG_ONE_SHOT);
 							Notification n = new Notification(R.drawable.icon, getString(R.string.notification_arrival), System.currentTimeMillis());
@@ -92,5 +93,5 @@ public class NotificationService extends Service {
 				}
 			}
 		}
-	}
+	};
 }

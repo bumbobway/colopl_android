@@ -46,7 +46,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 
 		//set splash loading animation
 		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
-		splashImageView.setBackgroundResource(isAUDevice() ? R.drawable.splash_au01 : R.drawable.splash01);
+		splashImageView.setBackgroundResource(getApplicationContext().isAUDevice() ? R.drawable.splash_au01 : R.drawable.splash01);
 		
 //		splashAnimation = (AnimationDrawable) getResources().getDrawable( isAUDevice() ? R.anim.splash_anim_au : R.anim.splash_anim );
 //		splashImageView.setBackgroundDrawable(splashAnimation);
@@ -67,7 +67,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			edit.setText(Config.URL_SETTINGS);
 			new AlertDialog.Builder(this)
 					.setTitle("URL設定")
-					.setIcon(R.drawable.spacedog)
+					.setIcon(R.drawable.kuma)
 					.setMessage("サーバのURLを入力してください")
 					.setView(entryView)
 					.setPositiveButton("OK",
@@ -83,6 +83,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		} else {
 			new Thread(this).start();
 			if( !isFirstLaunch ){
+				setVersionCookie();
 				// ２回目移行の軌道は JSON settings だけは別スレッドで動作させる
 				new Thread(new Runnable(){
 					@Override
@@ -123,6 +124,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			// サーバーから設定情報の取得
 			Log.d(TAG, "isFirstLaunch call getJSONSettings");
 			boolean result = getJSONSettings();
+			setVersionCookie();
 			if( !result ){
 				dismissProgressDialog();
 				finishAfterAlert(getString(R.string.settings_error),
@@ -139,6 +141,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			setCookie(getConfig().getCookieDomain(), getConfig().getSession()
 					.getName(), cookie);
 		}
+
 		/*
 		Intent intent = new Intent(this, MainActivity.class);
 		if (getConfig().getRequiredVersion() > versionCode) {
@@ -236,7 +239,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 				return;
 			}
 			new AlertDialog.Builder(SplashActivity.this)
-					.setIcon(R.drawable.error_dog)
+					.setIcon(R.drawable.error_kuma)
 					.setTitle(getString(R.string.network_error))
 					.setMessage(getString(R.string.network_error_occurred))
 					.setCancelable(false)
@@ -297,7 +300,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 					return;
 				}
 				new AlertDialog.Builder(SplashActivity.this)
-						.setIcon(R.drawable.error_dog)
+						.setIcon(R.drawable.error_kuma)
 						.setTitle(title)
 						.setMessage(message)
 						.setCancelable(false)
@@ -313,10 +316,10 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			}
 		});
 	}
-	
-	private boolean isAUDevice() {
-		String carrier = Build.BRAND;
-		return carrier.equalsIgnoreCase("KDDI");
-	}
 
+	
+	private void setVersionCookie() {
+		String versionString = Integer.toString(getConfig().getVersionCode());
+		setCookie(getConfig().getCookieDomain(), getConfig().getAppVersionCookieName(), versionString);
+	}
 }

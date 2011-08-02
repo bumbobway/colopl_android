@@ -13,6 +13,8 @@ import org.json.JSONObject;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Build;
 import android.preference.PreferenceManager;
 import android.util.Log;
@@ -28,6 +30,8 @@ public class Config {
 	
 	private static String PREF_AUTO_REGISTER_SETTING = "autoregister2"; // 自動位置登録からいっぱつ位置登録に変えたので設定キーも変えた
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo";
+	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
+	private static String PREF_NOTIFICATION_SETTING = "pref_notification";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -75,6 +79,7 @@ public class Config {
 		put("cookieDomain", new Object[]{SETTING_TYPE_STRING, "cookieDomain"});
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
+		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -120,9 +125,9 @@ public class Config {
 	}
 	
 	
-	public boolean isUpdateRequired(int versionCode){
+	public boolean isUpdateRequired(){
 		int v =  getRequiredVersion();
-		return v > versionCode;
+		return v > getVersionCode();
 	}
 
 	// アプリが動作する最低限のバージョン
@@ -135,6 +140,11 @@ public class Config {
 	public String getCookieDomain() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("cookieDomain", null);
+	}
+	
+	public String getAppVersionCookieName() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("appVersionCookieName", "apv");
 	}
 	
 	// 位置登録のタイムアウト時間
@@ -183,6 +193,11 @@ public class Config {
 		return getAutoRegisterSetting();
 	}
 
+	public boolean acceptNotification() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getBoolean(PREF_NOTIFICATION_SETTING, true);
+	}
+	
 	// 自動位置登録設定
 	public boolean setAutoRegisterSetting(boolean isAutoRegister) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
@@ -204,6 +219,30 @@ public class Config {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		boolean result = prefs.edit().putBoolean(PREF_DIALOG_DOCOMO_API, isShowDialogForDoCoMoAPION).commit();
 		return result;
+	}
+	
+	public boolean isFirstLaunchOfThisVersion() {
+		int versionCode = getVersionCode();
+		int lastLaunchVersionCode = getVersionCodeOfLastLaunch();
+		if( lastLaunchVersionCode < versionCode){
+			return true;
+		}
+		return false;
+	}
+	
+	public int getVersionCodeOfLastLaunch(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt(PREF_APP_VER_OF_LAST_LAUNCH, 0);
+	}
+	
+	public int updateVersionCodeOfLastLaunch(){
+		int versionCode = getVersionCode();
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		boolean result = prefs.edit().putInt(PREF_APP_VER_OF_LAST_LAUNCH, versionCode).commit();
+		if( result ){
+			return versionCode;
+		}
+		return 0;
 	}
 	
 	public String getBaseUrl() {
@@ -381,4 +420,23 @@ public class Config {
 		return plTopPath;
 	}
 	
+	public int getVersionCode(){
+		int versionCode = 0;
+		String packegeName = context.getPackageName();
+		try {
+			versionCode = context.getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionCode;
+		} catch (NameNotFoundException e) {
+		}
+		return versionCode;
+	}
+
+	public String getVersionName(){
+		String versionName = null;
+		String packegeName = context.getPackageName();
+		try {
+			versionName = context.getPackageManager().getPackageInfo(packegeName, PackageManager.GET_META_DATA).versionName;
+		} catch (NameNotFoundException e) {
+		}
+		return versionName;
+	}
 }

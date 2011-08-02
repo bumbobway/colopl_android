@@ -9,8 +9,11 @@ import com.github.droidfu.cachefu.ImageCache;
 import com.github.droidfu.imageloader.ImageLoader;
 
 import jp.colopl.api.docomo.DoCoMoAPI;
+
 import jp.colopl.prefs.IconCacheDialogPreference;
+import jp.colopl.util.CacheUtil;
 import android.app.Dialog;
+
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -18,19 +21,28 @@ import android.os.Handler;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.text.Html;
+
+import android.view.KeyEvent;
+
 import android.widget.TextView;
 import android.widget.Toast;
 
 public class ColoplPreferenceActivity extends PreferenceActivity implements IconCacheDialogPreference.IconCacheDialogPreferenceCallback {
 
+	public static final String EXTRA_CHANGED_NOTIFICATION = "changedNotification";
+	
 	static private final String KEY_LOCATION_SERVICE = "location_service";
 	static private final String KEY_DOCOMO_SPMODE = "prefs_docomospmode";
 	static private final String KEY_DOCOMO_SPMODE_CATEGORY = "prefs_docomospmode_category";
+	static private final String KEY_NOTIFICATION = "pref_notification";
 	static private final String KEY_ICON_CACHE ="prefs_iconcache";
 	
 	protected Handler handler = new Handler();
 	private Preference locationServicePref;
 	private Preference docomoSpMode;
+	private Preference notificationPref;
+	
+	private boolean acceptNotification;
 	private IconCacheDialogPreference cachePrefs;
 	private Dialog progressDialog;
 	
@@ -56,6 +68,8 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
         	});
         }
         
+        notificationPref = findPreference(KEY_NOTIFICATION);
+        acceptNotification = notificationPref.getSharedPreferences().getBoolean(KEY_NOTIFICATION, true);
         cachePrefs = (IconCacheDialogPreference) findPreference(KEY_ICON_CACHE);
         cachePrefs.setCallback(this);
         
@@ -77,6 +91,19 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
     		)));
     }
 
+    @Override
+	public boolean onKeyDown(int keyCode, KeyEvent event) {
+		if (keyCode == KeyEvent.KEYCODE_BACK) { // 戻るボタンはキャンセル扱い
+			boolean newSetting = notificationPref.getSharedPreferences().getBoolean(KEY_NOTIFICATION, true);
+			Intent data = new Intent();
+			data.putExtra(EXTRA_CHANGED_NOTIFICATION, !(acceptNotification == newSetting));
+			setResult(RESULT_OK, data);
+			finish();
+			return true;
+		}
+		return super.onKeyDown(keyCode, event);
+	}
+    
 	@Override
 	public void onClickPositiveButton(IconCacheDialogPreference preference) {
 		new Thread(new Runnable(){
@@ -85,7 +112,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
 			public void run() {
 				showProgressDialog(getString(R.string.prefs_iconcache_deleting), false);
 				ImageCache imageCache = ImageLoader.getImageCache();
-				removeAllWithStringPrefix(imageCache, "http");		
+				CacheUtil.removeAllWithStringPrefix(imageCache, "http");		
 				dismissProgressDialog();
 				handler.post(new Runnable() {
 					@Override
@@ -98,47 +125,6 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
 		}).start();
 	}
 
-	// Copy from latest CacheHelper.java
-	//   see: https://github.com/kaeppler/droid-fu/blob/master/src/main/java/com/github/droidfu/cachefu/CacheHelper.java
-    public static void removeAllWithStringPrefix(AbstractCache<String, ?> cache, String urlPrefix) {
-        Set<String> keys = cache.keySet();
-
-        for (String key : keys) {
-            if (key.startsWith(urlPrefix)) {
-                cache.remove(key);
-            }
-        }
-
-        if (cache.isDiskCacheEnabled()) {
-            removeExpiredCache(cache, urlPrefix);
-        }
-    }
-
-	// Copy from latest CacheHelper.java
-	//   see: https://github.com/kaeppler/droid-fu/blob/master/src/main/java/com/github/droidfu/cachefu/CacheHelper.java
-    private static void removeExpiredCache(final AbstractCache<String, ?> cache, final String urlPrefix) {
-        final File cacheDir = new File(cache.getDiskCacheDirectory());
-
-        if (!cacheDir.exists()) {
-            return;
-        }
-
-        File[] list = cacheDir.listFiles(new FilenameFilter() {
-            @Override
-            public boolean accept(File dir, String filename) {
-                return dir.equals(cacheDir)
-                        && filename.startsWith(cache.getFileNameForKey(urlPrefix));
-            }
-        });
-
-        if (list == null || list.length == 0) {
-            return;
-        }
-
-        for (File file : list) {
-            file.delete();
-        }
-    }
     
 	/**
 	 * Progress dialogの表示

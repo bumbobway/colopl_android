@@ -4,7 +4,7 @@
 	<translate 
 		android:fromYDelta="0%" 
 		android:toYDelta="0%"
-		android:duration="500" 
+		android:duration="300" 
 		android:fillAfter="true" 
 		android:fillEnabled="true"/>
 </set>

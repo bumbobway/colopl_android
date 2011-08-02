@@ -14,7 +14,7 @@ public class ErrorDialogBuilder{
 	public static AlertDialog create(Context context, String title, String message) {
 		return 	new AlertDialog.Builder(context)
 			.setTitle(title)
-			.setIcon(R.drawable.error_dog)
+			.setIcon(R.drawable.error_kuma)
 			.setMessage(message)
 			.setNeutralButton(R.string.ok, null)
 			.create();
