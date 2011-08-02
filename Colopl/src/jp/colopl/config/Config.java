@@ -62,6 +62,7 @@ public class Config {
 	});
 	
 	private float devicePixcelRatio;
+	private String pseudoTermId;
 	
 	public float getDevicePixcelRatio() {
 		return this.devicePixcelRatio;
@@ -472,9 +473,13 @@ public class Config {
 	// 疑似端末ID Mac アドレス か ANDROID_ID を MD5 化したもの
 	public String getPseudoTermId(){
 		
+		if( pseudoTermId != null ){
+			return pseudoTermId;
+		}
+		
 		WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
 		WifiInfo wifiInfo = wifiManager.getConnectionInfo();
-		String rawPseudoTermID = wifiInfo.getMacAddress();
+		String rawPseudoTermID = null;//wifiInfo.getMacAddress();
 
 		Log.d("Sample", "Mac Address:"+ rawPseudoTermID);
 
@@ -486,17 +491,17 @@ public class Config {
 			}
 		}
 		
-		String pseudoTermID = "";
+		pseudoTermId = "";
 		if( !TextUtils.isEmpty(rawPseudoTermID) ){
 			try {
-				pseudoTermID = Crypto.encryptMD5(rawPseudoTermID);
+				pseudoTermId = Crypto.encryptMD5(rawPseudoTermID);
 			} catch (Exception e) {
-				pseudoTermID = "";
+				pseudoTermId = "";
 				e.printStackTrace();
 			}
 		}
-		Log.d(TAG, "pseudoTermID = " + pseudoTermID);
-		return pseudoTermID;
+		Log.d(TAG, "pseudoTermID = " + pseudoTermId);
+		return pseudoTermId;
 	}
 
 }
