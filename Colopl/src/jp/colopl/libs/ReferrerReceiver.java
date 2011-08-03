@@ -38,16 +38,15 @@ public class ReferrerReceiver extends BroadcastReceiver {
 
 		Config config = ((ColoplApplication) context.getApplicationContext()).getConfig();
 		
-		String raw = filteredReferrer + config.getReferrerMD5Salt();
 		String hash = null;
 		try {
-			hash = Crypto.encryptMD5(raw);
+			hash = Crypto.getMD5withSalt(filteredReferrer, config.getCookieMD5Salt());
 		} catch (Exception e) {
 			e.printStackTrace();
 			return;
 		}
 
-		String filteredReferrerWithHash = filteredReferrer + config.getReferrerCheckSumKey() + "=" + hash;
+		String filteredReferrerWithHash = filteredReferrer + config.getCookieCheckSumKey() + "=" + hash;
 		
 		config.setReferrerAtInstalled(filteredReferrerWithHash);
 		

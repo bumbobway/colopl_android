@@ -63,6 +63,7 @@ public class Config {
 	
 	private float devicePixcelRatio;
 	private String pseudoTermId;
+	private String pseudoTermIdCookie;
 	
 	public float getDevicePixcelRatio() {
 		return this.devicePixcelRatio;
@@ -504,11 +505,32 @@ public class Config {
 		return pseudoTermId;
 	}
 	
-	public String getReferrerMD5Salt(){
+	public String getPseudoTermIdCookieString(){
+		if( pseudoTermIdCookie != null ){
+			return pseudoTermIdCookie;
+		}
+		
+		String pseudoId = getPseudoTermId();
+		if( TextUtils.isEmpty(pseudoId) ){
+			return "";
+		}
+		try {
+			String hash = Crypto.getMD5withSalt(pseudoId, getCookieMD5Salt());
+			StringBuilder builder = new StringBuilder();
+			builder.append(getPseudoTermIdCookieName()).append("=").append(pseudoId)
+					.append("&").append(getCookieCheckSumKey()).append("=").append(hash);
+			pseudoTermIdCookie = builder.toString();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return pseudoTermIdCookie;
+	}
+	
+	public String getCookieMD5Salt(){
 		return "hklvruo";
 	}
 
-	public String getReferrerCheckSumKey(){
+	public String getCookieCheckSumKey(){
 		return "c";
 	}
 
