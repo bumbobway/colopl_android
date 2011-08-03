@@ -503,5 +503,13 @@ public class Config {
 		Log.d(TAG, "pseudoTermID = " + pseudoTermId);
 		return pseudoTermId;
 	}
+	
+	public String getReferrerMD5Salt(){
+		return "hklvruo";
+	}
+
+	public String getReferrerCheckSumKey(){
+		return "c";
+	}
 
 }

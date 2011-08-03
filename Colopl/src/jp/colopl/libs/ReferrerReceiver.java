@@ -1,13 +1,17 @@
 package jp.colopl.libs;
 
 import java.net.URLDecoder;
+import java.util.TreeMap;
+
 import jp.colopl.ColoplApplication;
 import jp.colopl.config.Config;
+import jp.colopl.util.Crypto;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.text.TextUtils;
+import android.util.Log;
 
 
 public class ReferrerReceiver extends BroadcastReceiver {
@@ -28,17 +32,35 @@ public class ReferrerReceiver extends BroadcastReceiver {
 		}
 		
 		String filteredReferrer = filterReferrer(decodedReferrer, "clp_");
+		if( TextUtils.isEmpty(filteredReferrer) ){
+			return;
+		}
 
 		Config config = ((ColoplApplication) context.getApplicationContext()).getConfig();
-		config.setReferrerAtInstalled(filteredReferrer);
+		
+		String raw = filteredReferrer + config.getReferrerMD5Salt();
+		String hash = null;
+		try {
+			hash = Crypto.encryptMD5(raw);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return;
+		}
+
+		String filteredReferrerWithHash = filteredReferrer + config.getReferrerCheckSumKey() + "=" + hash;
+		
+		config.setReferrerAtInstalled(filteredReferrerWithHash);
 		
 //		Log.d(TAG, String.format("referrer: %s", referrer));
 //		Log.d(TAG, String.format("decodedReferrer: %s", decodedReferrer));
 //		Log.d(TAG, String.format("filteredReferrer: %s", filteredReferrer));
+//		Log.d(TAG, String.format("raw: %s", raw));
+//		Log.d(TAG, String.format("filteredReferrerWithHash: %s", filteredReferrerWithHash));
 		
 	}
  
 
+	// prefix で始まるパラメータのみ利用し、かつ、キー順にソートしなおす
 	private String filterReferrer(String referrer, String prefix){
 		String[] keyValues = referrer.split("&");
 		if( keyValues == null ){
@@ -46,6 +68,7 @@ public class ReferrerReceiver extends BroadcastReceiver {
 		}
 
 		StringBuilder result = new StringBuilder();
+		TreeMap<String, String> map = new TreeMap<String, String>(); 
 		for( String kv : keyValues ){
 			String[] pair = kv.split("=", 2);
 			if( pair == null || pair.length != 2 ){
@@ -55,10 +78,14 @@ public class ReferrerReceiver extends BroadcastReceiver {
 			if( ! key.startsWith(prefix) ){
 				continue;
 			}
+			map.put(key, pair[1]);
+		}
+
+		for(String key: map.keySet()){
 			if( result.length() != 0 ){
 				result.append("&");
 			}
-			result.append(kv);
+			result.append(key).append("=").append(map.get(key));
 		}
 		return result.toString();
 	}
