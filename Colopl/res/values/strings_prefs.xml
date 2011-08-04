@@ -2,7 +2,9 @@
 <resources>
 	<!-- ここの値は Preferrence のキーになっているものがあるので変更する時は要注意！ -->
 	<string name="pref_key_location_service">location_service</string>
-	<string name="pref_key_autoregister">autoregister</string>
+	<!-- 
+	<string name="pref_key_autoregister">autoregister</string> 欠番
+	 -->
 	<string name="pref_key_autoregister2">autoregister2</string>
 	<string name="pref_key_notification">pref_notification</string>
 	<string name="pref_key_iconcache">pref_iconcache</string>
