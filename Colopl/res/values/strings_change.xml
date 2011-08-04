@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 		<string name="inform_change_title">アップデートについて</string>
+<!--
 		<string name="inform_change_message_50">アップデートありがとうございます！このバージョンでの変更点は以下の通りです。\n\n・(ドコモのみ)spモードの位置情報利用確認の設定項目を追加\n・クラッシュするバグをいくつか修正</string>
+ -->
 </resources>
