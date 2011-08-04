@@ -277,6 +277,22 @@ public class Config {
 		return result;
 	}
 	
+	public int getNumberOfLaunces(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt(context.getString(R.string.pref_num_of_launches), 0);
+	}
+
+	public boolean incrementNumberOfLaunches(){
+		int times = getNumberOfLaunces();
+		return setNumberOfLaunces( ++times );
+	}
+	
+	public boolean setNumberOfLaunces(int times){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		boolean result = prefs.edit().putInt(context.getString(R.string.pref_num_of_launches), times).commit();
+		return result;
+	}
+
 	public String getBaseUrl() {
 		return getUrl("baseUrl");
 	}

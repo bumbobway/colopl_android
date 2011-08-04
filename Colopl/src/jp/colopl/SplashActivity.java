@@ -33,6 +33,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	private static final int MINIMUM_SPLASHTIME = 1000; // 最低ロゴ画像を表示する時間(mill sec)
 	private static final int MINIMUM_SPLASHTIME_FIRSTTIME = 2500; // 初回起動時、最低ロゴ画像を表示する時間(mill sec)
 	private boolean isFirstLaunch = true;
+	private int numOfLaunches;
 	private AnimationDrawable splashAnimation;
 	
 	@Override
@@ -41,6 +42,9 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.splash);
 		getApplicationContext().setUrlOfShowSPModeDialog("");
+
+		numOfLaunches = getConfig().getNumberOfLaunces();
+		getConfig().incrementNumberOfLaunches();
 
 		isFirstLaunch = getApplicationContext().isFirstLaunch();
 
@@ -197,8 +201,8 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		
 		ColoplApplication app = getApplicationContext();
 		Log.d("----", "isFirstLaunch() = "+ isFirstLaunch );
-		// DOCOMO 端末かつ、Wifi 接続ではない、かつ、初回起動ではない場合のみ SP モードの利用可否確認を行う
-		if( isFirstLaunch || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
+		// DOCOMO 端末かつ、Wifi 接続ではない、かつ、起動3回目以上のみ SP モードの利用可否確認を行う
+		if( numOfLaunches < 2 || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
 			return false;
 		}
 
