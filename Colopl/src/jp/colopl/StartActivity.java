@@ -1417,7 +1417,11 @@ public class StartActivity extends ColoplActivity implements
 			clearNotificationView();
 			if (resultCode == RESULT_OK) {
 				setAuthenticationCookies();
-				loadUrlWithCheckRequiredVersion(webView, data.getStringExtra("url"));
+				if (data.getStringExtra("url").equals(webView.getOriginalUrl())) {
+					webView.reload();
+				} else {
+					loadUrlWithCheckRequiredVersion(webView, data.getStringExtra("url"));
+				}
 			}
 		} else if ( requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE) {
 			onActivityResultChoiceImage(requestCode, resultCode, data);
