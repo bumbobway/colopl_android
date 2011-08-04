@@ -1763,7 +1763,7 @@ public class StartActivity extends ColoplActivity implements
 									? getString(R.string.cannot_access_location)
 									: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]) )
 					.setIcon(R.drawable.error_kuma)
-					.setCancelable(false)
+					.setCancelable(true)
 					.setPositiveButton(R.string.location_settings,
 							new DialogInterface.OnClickListener() {
 								@Override
