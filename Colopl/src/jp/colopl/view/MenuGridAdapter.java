@@ -63,6 +63,9 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
 				@Override
 				public void run() {
 		        	for(int i = 0; i < MenuGridAdapter.this.getCount(); i++ ){
+		        		if( i > 0 && iconList.size() == 0 ){
+		        			continue;
+		        		}
 		        		BitmapDrawable d = createMenuIconDrawable(bitmap, i);
 		        		if( d != null) {
 		        			iconList.add(i, d);
@@ -130,6 +133,9 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
 		//小アプリによって、メニューアイコンの数が異なるため
 		if (y + height > bitmapHeight){ // 画像の高さが足らないときは、切り取れる高さだけ切り取る。
 			height = bitmapHeight - y;
+		}
+		if( height <= 0 ){
+			return null;
 		}
 		
 		menuIconBitmap = Bitmap.createBitmap(bitmap, 0, y, width, height);

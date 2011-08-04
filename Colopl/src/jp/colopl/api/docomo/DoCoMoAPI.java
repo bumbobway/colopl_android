@@ -9,6 +9,7 @@ public class DoCoMoAPI {
 
 	public static final String ENTRY_POINT = "https://api.spmode.ne.jp/nwLocation/GetLocation";
 	public static final String SETTING_SITE_URL = "https://spmode.ne.jp/setting/apiControlAuthKeyClean.do";
+	public static final String SETTING_SITE_APP_URL = "https://spmode.ne.jp/setting/apiUsePermitAuthAction.do?apikey=colopl-cOlopg001";
 	
 	private static final String REQUEST_XML = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><DDF ver=\"1.0\"><RequestInfo><RequestParam>"
 								+ "<APIKey><APIKey1_ID>%s</APIKey1_ID ><APIKey2>%s</APIKey2></APIKey>"

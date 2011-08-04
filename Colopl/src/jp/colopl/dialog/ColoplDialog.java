@@ -6,6 +6,7 @@ import jp.colopl.StartActivity;
 import android.app.Dialog;
 import android.content.Context;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewStub;
 import android.widget.Button;
@@ -29,10 +30,19 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 			this.activity = activity;
 		}
 		
-		public ColoplDialog createInformIconChangeDialog(){
+		public ColoplDialog createInformChangeDialog(){
 			final ColoplDialog coloplDialog = new ColoplDialog(activity);
-			coloplDialog.setText1(R.string.inform_icon_change_title);
-			coloplDialog.setText2(R.string.inform_icon_change_message);
+			coloplDialog.setText1(R.string.inform_change_title);
+			String messageIdStr = "inform_change_message_" + activity.getApplicationContext().getConfig().getVersionCode();
+			int messageResId = activity.getResources().getIdentifier(messageIdStr, "string", "jp.colopl");
+			if( messageResId == 0 ){
+				return null;
+			}
+			coloplDialog.setText2(messageResId);
+			coloplDialog.setText2Gravity(Gravity.LEFT);
+			ViewStub stub = (ViewStub) coloplDialog.findViewById(R.id.stub);
+			stub.setVisibility(View.GONE);
+/*
 			ViewStub stub = (ViewStub) coloplDialog.findViewById(R.id.stub);
 			stub.setLayoutResource(R.layout.colopl_dialog_icon_change);
 			View inflated = stub.inflate();
@@ -42,6 +52,7 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 				ImageView image3 = (ImageView) inflated.findViewById(R.id.image3);
 				image3.setImageResource(R.drawable.icon_au);
 			}
+*/
 			coloplDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {

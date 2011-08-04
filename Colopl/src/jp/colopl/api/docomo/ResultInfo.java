@@ -46,8 +46,23 @@ public class ResultInfo{
 		return resultCode == 2000;
 	}
 	
-	public boolean isNeedToAuthroize(){ // sp モードのサイトで「位置情報を利用する」の同意が取れているか
+	public boolean isNeedToAuthroize(){ // sp モードのサイトで「位置情報を利用する」のアプリ個別の同意が取れているか
 		return resultCode == 4002;
+	}
+
+	
+	public boolean isNeedToAuthroizeAll(){ // sp モードのサイトで「位置情報を利用する」の全体の同意が取れているか
+		return resultCode == 4100;
+	}
+
+	public String getUrlForAuthorize(){
+		if( isNeedToAuthroize() ){
+			return errorMessage;
+		}
+		if( isNeedToAuthroizeAll() ){
+			return DoCoMoAPI.SETTING_SITE_URL;
+		}
+		return null;
 	}
 	
 	public String toString(){
