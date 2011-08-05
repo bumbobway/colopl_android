@@ -974,18 +974,23 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onStart() {
 		super.onStart();
-		if( shouldShowFirstLaunchDialog && getConfig().isFirstLaunchOfThisVersion() ){
-			shouldShowFirstLaunchDialog = false;
-			handler.post(new RunnableToShowInformIconChangeDialog());
-			if( getConfig().getVersionCode() == 49 ){ // 49 は「コロプラ＋」を「コロプラ」に変更した時のバージョン
-				CacheUtil.removeAllMenuCache();
-				new Thread(new Runnable() {
-					@Override
-					public void run() {
-						ImageCache imageCache = ImageLoader.getImageCache();
-						CacheUtil.removeAllWithStringPrefix(imageCache, "http");
-					}
-				}).start();
+		if( shouldShowFirstLaunchDialog ) {
+			if( getConfig().isUpdatedAndFirstLaunchOfThisVersion() ){
+				shouldShowFirstLaunchDialog = false;
+				handler.post(new RunnableToShowInformIconChangeDialog());
+				if( getConfig().getVersionCode() == 49 ){ // 49 は「コロプラ＋」を「コロプラ」に変更した時のバージョン
+					CacheUtil.removeAllMenuCache();
+					new Thread(new Runnable() {
+						@Override
+						public void run() {
+							ImageCache imageCache = ImageLoader.getImageCache();
+							CacheUtil.removeAllWithStringPrefix(imageCache, "http");
+						}
+					}).start();
+				}
+			}
+			else{
+				getConfig().updateVersionCodeOfLastLaunch();
 			}
 		}
 	}

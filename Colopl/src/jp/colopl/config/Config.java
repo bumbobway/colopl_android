@@ -238,6 +238,18 @@ public class Config {
 		return false;
 	}
 	
+	public boolean isUpdatedAndFirstLaunchOfThisVersion() {
+		int versionCode = getVersionCode();
+		int lastLaunchVersionCode = getVersionCodeOfLastLaunch();
+		if( lastLaunchVersionCode == 0 ){
+			return false;
+		}
+		if( lastLaunchVersionCode < versionCode){
+			return true;
+		}
+		return false;
+	}
+	
 	public int getVersionCodeOfLastLaunch(){
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getInt(PREF_APP_VER_OF_LAST_LAUNCH, 0);
