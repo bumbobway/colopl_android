@@ -86,8 +86,9 @@ public class Config {
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
 		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
-//		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
-//		put("termCookieName", new Object[]{SETTING_TYPE_STRING, "termCookieName"});
+		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
+		put("termCookieName", new Object[]{SETTING_TYPE_STRING, "termCookieName"});
+//		put("domain", new Object[]{SETTING_TYPE_STRING, "domain"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -148,6 +149,11 @@ public class Config {
 	public String getCookieDomain() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("cookieDomain", null);
+	}
+
+	public String getCookiePlDomain() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("domain", "pl.colopl.jp");
 	}
 	
 	public String getAppVersionCookieName() {
