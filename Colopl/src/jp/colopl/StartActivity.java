@@ -508,8 +508,9 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void clickHandlerWhenLocationRegisterUrl(){
-		if( getConfig().isAutoRegisterSettingON() 
-				&& ((ColoplApplication)getApplication()).hasSuitableLocationForAutoRegister() ){
+		if( getConfig().isAutoRegisterSettingON() && ((ColoplApplication)getApplication()).getNowAccuracy() <= LocationUtil.THRESHOLD_ACCURACY_TO_STOP ){
+//		if( getConfig().isAutoRegisterSettingON() 
+//				&& ((ColoplApplication)getApplication()).hasSuitableLocationForAutoRegister() ){
 			sendLocations(true);
 		}
 		else {

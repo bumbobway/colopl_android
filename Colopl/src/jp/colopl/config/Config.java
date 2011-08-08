@@ -33,8 +33,8 @@ public class Config {
 	// 設定情報を取得するURL
 	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
-	private static String PREF_AUTO_REGISTER_SETTING = "autoregister2"; // 自動位置登録からいっぱつ位置登録に変えたので設定キーも変えた
-//	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; 欠番
+//	private static String PREF_AUTO_REGISTER_SETTING = "autoregister2"; // 自動位置登録からいっぱつ位置登録に変えたので設定キーも変えた
+	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	private static String PREF_REFERRER_AT_INSTALLED = "pref_ref_installed";
 	
@@ -200,7 +200,7 @@ public class Config {
 	// 自動位置登録設定
 	public boolean getAutoRegisterSetting() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getBoolean(context.getString(R.string.pref_key_autoregister2), false);
+		return prefs.getBoolean(context.getString(R.string.pref_key_autoregister), false);
 	}
 	
 	public boolean isAutoRegisterSettingON() {
@@ -215,7 +215,7 @@ public class Config {
 	// 自動位置登録設定
 	public boolean setAutoRegisterSetting(boolean isAutoRegister) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		boolean result = prefs.edit().putBoolean(context.getString(R.string.pref_key_autoregister2), isAutoRegister).commit();
+		boolean result = prefs.edit().putBoolean(context.getString(R.string.pref_key_autoregister), isAutoRegister).commit();
 		return result;
 	}
 	
