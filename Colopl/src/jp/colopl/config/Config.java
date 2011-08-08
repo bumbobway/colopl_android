@@ -87,7 +87,7 @@ public class Config {
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
 		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
 		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
-		put("termCookieName", new Object[]{SETTING_TYPE_STRING, "termCookieName"});
+		put("rdmCookieName", new Object[]{SETTING_TYPE_STRING, "rdmCookieName"});
 //		put("domain", new Object[]{SETTING_TYPE_STRING, "domain"});
 	}};
 
@@ -273,7 +273,7 @@ public class Config {
 	
 	public String getPseudoTermIdCookieName(){
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("termCookieName", "cp");
+		return prefs.getString("rdmCookieName", "cp");
 	}
 
 	public String getTrackingCookieName(){
