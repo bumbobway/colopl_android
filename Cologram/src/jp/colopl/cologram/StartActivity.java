@@ -1,5 +1,8 @@
 package jp.colopl.cologram;
 
+import jp.colopl.cologram.filter.ColorDodgeFilter;
+import jp.colopl.cologram.filter.Filter;
+import jp.colopl.cologram.filter.MultipleFilter;
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -68,6 +71,9 @@ public class StartActivity extends Activity implements View.OnClickListener{
         Button buttonF1 = (Button) findViewById(R.id.button_frame1);
         buttonF1.setOnClickListener(this);        
 
+        Button buttonF2 = (Button) findViewById(R.id.button_frame2);
+        buttonF2.setOnClickListener(this);        
+
     }
 
 	@Override
@@ -115,20 +121,35 @@ public class StartActivity extends Activity implements View.OnClickListener{
 			break;
 		case R.id.button14:
 			bm = fadedColorFilter(bm);
+			break;
 		case R.id.button_frame1:
 			bm = filter1Layerd(bm);
 			break;
-	
+		case R.id.button_frame2:
+			bm = filter2Layerd(bm);
+			break;
 		}
 		
 		ImageView iv = (ImageView) findViewById(R.id.imageView1);
 		iv.setImageBitmap(bm);
 	}	
 	
+	// 乗算
 	private Bitmap filter1Layerd(Bitmap bm) {
-		// リソースから Bitmap を取得   
+		// リソースから Bitmap を取得
 		Bitmap frameBm = BitmapFactory.decodeResource(getResources(), R.drawable.frame1);  
-		      
+		return filter(bm, frameBm, new MultipleFilter());
+	}
+	
+	// 覆い焼き
+	private Bitmap filter2Layerd(Bitmap bm) {
+		// リソースから Bitmap を取得
+		Bitmap frameBm = BitmapFactory.decodeResource(getResources(), R.drawable.frame1);  
+		return filter(bm, frameBm, new ColorDodgeFilter());
+	}
+	
+	private Bitmap filter(Bitmap srcBm, Bitmap frameBm, Filter filterLogic){
+
 		// もし編集不可なら、編集可能な Bitmap を複製  
 		if (!frameBm.isMutable()) {  
 			frameBm = frameBm.copy(Bitmap.Config.ARGB_8888, true);  
@@ -140,24 +161,10 @@ public class StartActivity extends Activity implements View.OnClickListener{
 		int[] framePixels = new int[width * height];
 
 		// Bitmap から Pixel を取得  
-		bm.getPixels(srcPixels, 0, width, 0, 0, width, height);
+		srcBm.getPixels(srcPixels, 0, width, 0, 0, width, height);
 		frameBm.getPixels(framePixels, 0, width, 0, 0, width, height);
 
-		// Pixel 操作部分  
-		for (int y = 0; y < height; y++) {  
-			int offset = y * width;
-			for (int x = 0; x < width; x++) {
-				int idx = x + offset;
-				int src = srcPixels[idx];
-				int frm = framePixels[idx];
-				srcPixels[x + offset] = Color.argb(
-						Color.alpha(src),
-						Color.red(src)   * Color.red(frm) / 255,
-						Color.green(src) * Color.green(frm) / 255,
-						Color.blue(src) * Color.blue(frm) / 255
-				);  
-			}  
-		}  
+		filterLogic.filter(srcPixels, framePixels, width, height);
 
 		// Bitmap に Pixel を設定  
 		frameBm.setPixels(srcPixels, 0, width, 0, 0, width, height);
