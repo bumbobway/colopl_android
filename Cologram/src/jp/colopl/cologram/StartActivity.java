@@ -5,6 +5,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.EmbossMaskFilter;
@@ -64,6 +65,9 @@ public class StartActivity extends Activity implements View.OnClickListener{
         Button button14 = (Button) findViewById(R.id.button14);
         button14.setOnClickListener(this);        
 
+        Button buttonF1 = (Button) findViewById(R.id.button_frame1);
+        buttonF1.setOnClickListener(this);        
+
     }
 
 	@Override
@@ -111,6 +115,8 @@ public class StartActivity extends Activity implements View.OnClickListener{
 			break;
 		case R.id.button14:
 			bm = fadedColorFilter(bm);
+		case R.id.button_frame1:
+			bm = filter1Layerd(bm);
 			break;
 	
 		}
@@ -119,6 +125,45 @@ public class StartActivity extends Activity implements View.OnClickListener{
 		iv.setImageBitmap(bm);
 	}	
 	
+	private Bitmap filter1Layerd(Bitmap bm) {
+		// リソースから Bitmap を取得   
+		Bitmap frameBm = BitmapFactory.decodeResource(getResources(), R.drawable.frame1);  
+		      
+		// もし編集不可なら、編集可能な Bitmap を複製  
+		if (!frameBm.isMutable()) {  
+			frameBm = frameBm.copy(Bitmap.Config.ARGB_8888, true);  
+		}  
+		
+		int width = frameBm.getWidth();  
+		int height = frameBm.getHeight();  
+		int[] srcPixels = new int[width * height];
+		int[] framePixels = new int[width * height];
+
+		// Bitmap から Pixel を取得  
+		bm.getPixels(srcPixels, 0, width, 0, 0, width, height);
+		frameBm.getPixels(framePixels, 0, width, 0, 0, width, height);
+
+		// Pixel 操作部分  
+		for (int y = 0; y < height; y++) {  
+			int offset = y * width;
+			for (int x = 0; x < width; x++) {
+				int idx = x + offset;
+				int src = srcPixels[idx];
+				int frm = framePixels[idx];
+				srcPixels[x + offset] = Color.argb(
+						Color.alpha(src),
+						Color.red(src)   * Color.red(frm) / 255,
+						Color.green(src) * Color.green(frm) / 255,
+						Color.blue(src) * Color.blue(frm) / 255
+				);  
+			}  
+		}  
+
+		// Bitmap に Pixel を設定  
+		frameBm.setPixels(srcPixels, 0, width, 0, 0, width, height);
+		return frameBm;
+	}
+
 	public Bitmap greyScaler(Bitmap b) {    
 	     Bitmap grayscaleBitmap = Bitmap.createBitmap(b.getWidth(),
 	            b.getHeight(), Bitmap.Config.RGB_565);
