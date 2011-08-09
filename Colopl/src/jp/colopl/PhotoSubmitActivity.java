@@ -28,6 +28,7 @@ import android.view.WindowManager.LayoutParams;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.Spinner;
 
 public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickListener, PhotoUploadAsyncTaskDelegate {
 
@@ -37,7 +38,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	private ImageView imageView;
 	private Bitmap bitmap;
 	private String imageFilePath;
-	//private Spinner spinner;
+	private Spinner spinner;
 	private String mailAddress;
 	private String[] permissions = {"EVERYONE", "FRIENDS_ONLY", "NO_ONE"};
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
@@ -58,7 +59,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		imageView.setImageBitmap(bitmap);
 		caption = (EditText)findViewById(R.id.edit_text_caption);
 		comment = (EditText)findViewById(R.id.edit_text_comment);
-		//spinner = (Spinner)findViewById(R.id.photo_submit_setting);
+		spinner = (Spinner)findViewById(R.id.photo_submit_setting);
 		Button uploadButton = (Button)findViewById(R.id.button_submit);
 		uploadButton.setOnClickListener(this);
 		Button cancelButton = (Button)findViewById(R.id.button_cancel);
@@ -152,8 +153,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
 		postData.add(new BasicNameValuePair("mailAddress", mailAddress));
-		//postData.add(new BasicNameValuePair("permission", permissions[spinner.getSelectedItemPosition()]));
-		postData.add(new BasicNameValuePair("permission", permissions[0]));
+		postData.add(new BasicNameValuePair("permission", permissions[spinner.getSelectedItemPosition()]));
 		postData.add(new BasicNameValuePair("caption", caption.getText().toString()));
 		postData.add(new BasicNameValuePair("comment", comment.getText().toString()));
 		List<String> cookies = new ArrayList<String>();

@@ -2,10 +2,12 @@ package jp.colopl.util;
 
 import java.util.List;
 
+import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.libs.CdmaCellLocationRef;
 import jp.colopl.overlay.PinItemizedOverlay;
 
 import android.location.Location;
+import android.location.LocationManager;
 
 public class LocationUtil {
 	
@@ -16,6 +18,22 @@ public class LocationUtil {
 		return location != null && location.hasAccuracy() && location.getAccuracy() <= THRESHOLD_ACCURACY_TO_STOP;
 	}
 
+	public static boolean isSuitableForAutoRegister(Location location){
+		if( location == null ){
+			return false;
+		}
+		String provider = location.getProvider();
+		if( provider == null ){
+			return false;
+		}
+		if( provider.equals(LocationManager.GPS_PROVIDER)
+				|| provider.equals(CdmaCellLocationRef.PSEUDO_NAME_AS_LOCATION_PROVIDER)
+				|| provider.equals(DoCoMoAPI.PSEUDO_NAME_AS_LOCATION_PROVIDER) ) {
+			return true;
+		}
+		return false;
+	}
+	
 	// 精度が一番良い location を返す
 	public static Location getMostAccurateLocation(List<Location> locations){
 		float most = Float.MAX_VALUE;

@@ -16,10 +16,10 @@ import android.preference.PreferenceManager;
 
 public class AppConfig {
 
-	private static String JSON_APP_ID = "id";
-	private static String JSON_APP_NAME = "shortName";
-	private static String JSON_APP_URL = "url";
-	private static String JSON_APP_ICON_URL = "imageUrl";
+	private static final String JSON_APP_ID = "id";
+	private static final String JSON_APP_NAME = "shortName";
+	private static final String JSON_APP_URL = "url";
+	private static final String JSON_APP_ICON_URL = "imageUrl";
 	
 	private Context context;
 

@@ -509,6 +509,8 @@ public class StartActivity extends ColoplActivity implements
 
 	private void clickHandlerWhenLocationRegisterUrl(){
 		if( getConfig().isAutoRegisterSettingON() && ((ColoplApplication)getApplication()).getNowAccuracy() <= LocationUtil.THRESHOLD_ACCURACY_TO_STOP ){
+//		if( getConfig().isAutoRegisterSettingON() 
+//				&& ((ColoplApplication)getApplication()).hasSuitableLocationForAutoRegister() ){
 			sendLocations(true);
 		}
 		else {
@@ -973,18 +975,23 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onStart() {
 		super.onStart();
-		if( shouldShowFirstLaunchDialog && getConfig().isFirstLaunchOfThisVersion() ){
-			shouldShowFirstLaunchDialog = false;
-			handler.post(new RunnableToShowInformIconChangeDialog());
-			if( getConfig().getVersionCode() == 49 ){ // 49 は「コロプラ＋」を「コロプラ」に変更した時のバージョン
-				CacheUtil.removeAllMenuCache();
-				new Thread(new Runnable() {
-					@Override
-					public void run() {
-						ImageCache imageCache = ImageLoader.getImageCache();
-						CacheUtil.removeAllWithStringPrefix(imageCache, "http");
-					}
-				}).start();
+		if( shouldShowFirstLaunchDialog ) {
+			if( getConfig().isUpdatedAndFirstLaunchOfThisVersion() ){
+				shouldShowFirstLaunchDialog = false;
+				handler.post(new RunnableToShowInformIconChangeDialog());
+				if( getConfig().getVersionCode() == 49 ){ // 49 は「コロプラ＋」を「コロプラ」に変更した時のバージョン
+					CacheUtil.removeAllMenuCache();
+					new Thread(new Runnable() {
+						@Override
+						public void run() {
+							ImageCache imageCache = ImageLoader.getImageCache();
+							CacheUtil.removeAllWithStringPrefix(imageCache, "http");
+						}
+					}).start();
+				}
+			}
+			else{
+				getConfig().updateVersionCodeOfLastLaunch();
 			}
 		}
 	}
@@ -1416,7 +1423,11 @@ public class StartActivity extends ColoplActivity implements
 			clearNotificationView();
 			if (resultCode == RESULT_OK) {
 				setAuthenticationCookies();
-				loadUrlWithCheckRequiredVersion(webView, data.getStringExtra("url"));
+				if (data.getStringExtra("url").equals(webView.getOriginalUrl())) {
+					webView.reload();
+				} else {
+					loadUrlWithCheckRequiredVersion(webView, data.getStringExtra("url"));
+				}
 			}
 		} else if ( requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE) {
 			onActivityResultChoiceImage(requestCode, resultCode, data);
@@ -1762,7 +1773,7 @@ public class StartActivity extends ColoplActivity implements
 									? getString(R.string.cannot_access_location)
 									: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]) )
 					.setIcon(R.drawable.error_kuma)
-					.setCancelable(false)
+					.setCancelable(true)
 					.setPositiveButton(R.string.location_settings,
 							new DialogInterface.OnClickListener() {
 								@Override
@@ -1780,6 +1791,8 @@ public class StartActivity extends ColoplActivity implements
 	private void setAuthenticationCookies() {
 		setCookie(getConfig().getCookieDomain(), getConfig()
 				.getAndroidTokenCookieName(), getConfig().generateToken());
+		setCookie(getConfig().getCookiePlDomain(), getConfig().getTrackingCookieName(), getConfig().getReferrerAtInstalled());
+		setCookie(getConfig().getCookiePlDomain(), getConfig().getPseudoTermIdCookieName(), getConfig().getPseudoTermIdCookieString());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {

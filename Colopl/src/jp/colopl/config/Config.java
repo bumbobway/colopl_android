@@ -2,6 +2,7 @@ package jp.colopl.config;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URLEncoder;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -15,8 +16,13 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.preference.PreferenceManager;
+import android.provider.Settings;
+import android.telephony.TelephonyManager;
+import android.text.TextUtils;
 import android.util.Log;
 
 // 設定保持クラス
@@ -28,11 +34,10 @@ public class Config {
 	// 設定情報を取得するURL
 	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
-//	private static String PREF_AUTO_REGISTER_SETTING = "autoregister";
-//	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; 欠番
+//	private static String PREF_AUTO_REGISTER_SETTING = "autoregister2"; // 自動位置登録からいっぱつ位置登録に変えたので設定キーも変えた
+	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
-//	private static String PREF_NOTIFICATION_SETTING = "pref_notification";
-//	private static String PREF_DOCOMOCHK_ON_LAUNCH = "prefs_docomochkonlaunch";
+	private static String PREF_REFERRER_AT_INSTALLED = "pref_ref_installed";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -57,6 +62,8 @@ public class Config {
 	});
 	
 	private float devicePixcelRatio;
+	private String pseudoTermId;
+	private String pseudoTermIdCookie;
 	
 	public float getDevicePixcelRatio() {
 		return this.devicePixcelRatio;
@@ -81,6 +88,9 @@ public class Config {
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
 		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
+		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
+		put("rdmCookieName", new Object[]{SETTING_TYPE_STRING, "rdmCookieName"});
+		put("domain", new Object[]{SETTING_TYPE_STRING, "domain"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -141,6 +151,11 @@ public class Config {
 	public String getCookieDomain() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("cookieDomain", null);
+	}
+
+	public String getCookiePlDomain() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("domain", "pl.colopl.jp");
 	}
 	
 	public String getAppVersionCookieName() {
@@ -231,6 +246,18 @@ public class Config {
 		return false;
 	}
 	
+	public boolean isUpdatedAndFirstLaunchOfThisVersion() {
+		int versionCode = getVersionCode();
+		int lastLaunchVersionCode = getVersionCodeOfLastLaunch();
+		if( lastLaunchVersionCode == 0 ){
+			return false;
+		}
+		if( lastLaunchVersionCode < versionCode){
+			return true;
+		}
+		return false;
+	}
+	
 	public int getVersionCodeOfLastLaunch(){
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getInt(PREF_APP_VER_OF_LAST_LAUNCH, 0);
@@ -246,6 +273,43 @@ public class Config {
 		return 0;
 	}
 	
+	public String getPseudoTermIdCookieName(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("rdmCookieName", "cp");
+	}
+
+	public String getTrackingCookieName(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("trackingCookieName", "ct");
+	}
+
+	public String getReferrerAtInstalled(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString(PREF_REFERRER_AT_INSTALLED, "");
+	}
+
+	public boolean setReferrerAtInstalled(String referrer){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		boolean result = prefs.edit().putString(PREF_REFERRER_AT_INSTALLED, referrer).commit();
+		return result;
+	}
+	
+	public int getNumberOfLaunces(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getInt(context.getString(R.string.pref_num_of_launches), 0);
+	}
+
+	public boolean incrementNumberOfLaunches(){
+		int times = getNumberOfLaunces();
+		return setNumberOfLaunces( ++times );
+	}
+	
+	public boolean setNumberOfLaunces(int times){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		boolean result = prefs.edit().putInt(context.getString(R.string.pref_num_of_launches), times).commit();
+		return result;
+	}
+
 	public String getBaseUrl() {
 		return getUrl("baseUrl");
 	}
@@ -440,4 +504,67 @@ public class Config {
 		}
 		return versionName;
 	}
+	
+	// 疑似端末ID Mac アドレス か ANDROID_ID を MD5 化したもの
+	public String getPseudoTermId(){
+		
+		if( pseudoTermId != null ){
+			return pseudoTermId;
+		}
+		
+		WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
+		WifiInfo wifiInfo = wifiManager.getConnectionInfo();
+		String rawPseudoTermID = null;//wifiInfo.getMacAddress();
+
+		// Mac アドレスが取れなかったら ANDROID_ID をとる
+		if( TextUtils.isEmpty(rawPseudoTermID) ){
+			rawPseudoTermID = Settings.Secure.getString(context.getContentResolver(), Settings.System.ANDROID_ID);
+			if( TextUtils.isEmpty(rawPseudoTermID) ){
+				rawPseudoTermID = "";
+			}
+		}
+		
+		pseudoTermId = "";
+		if( !TextUtils.isEmpty(rawPseudoTermID) ){
+			try {
+				pseudoTermId = Crypto.encryptMD5(rawPseudoTermID);
+			} catch (Exception e) {
+				pseudoTermId = "";
+				e.printStackTrace();
+			}
+		}
+
+		return pseudoTermId;
+	}
+	
+	public String getPseudoTermIdCookieString(){
+		if( pseudoTermIdCookie != null ){
+			return pseudoTermIdCookie;
+		}
+		
+		String pseudoId = getPseudoTermId();
+		if( TextUtils.isEmpty(pseudoId) ){
+			return "";
+		}
+		try {
+			String hash = Crypto.getMD5withSalt(pseudoId, getCookieMD5Salt());
+			StringBuilder builder = new StringBuilder();
+			builder.append(getPseudoTermIdCookieName()).append("=").append(pseudoId)
+					.append("&").append(getCookieCheckSumKey()).append("=").append(hash);
+			pseudoTermIdCookie = builder.toString();
+			pseudoTermIdCookie = URLEncoder.encode(pseudoTermIdCookie, "UTF-8");
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return pseudoTermIdCookie;
+	}
+	
+	public String getCookieMD5Salt(){
+		return "hklvruo";
+	}
+
+	public String getCookieCheckSumKey(){
+		return "c";
+	}
+
 }

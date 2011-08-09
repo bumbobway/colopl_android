@@ -33,6 +33,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	private static final int MINIMUM_SPLASHTIME = 1000; // 最低ロゴ画像を表示する時間(mill sec)
 	private static final int MINIMUM_SPLASHTIME_FIRSTTIME = 2500; // 初回起動時、最低ロゴ画像を表示する時間(mill sec)
 	private boolean isFirstLaunch = true;
+	private int numOfLaunches;
 	private AnimationDrawable splashAnimation;
 	
 	@Override
@@ -42,22 +43,18 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		setContentView(R.layout.splash);
 		getApplicationContext().setUrlOfShowSPModeDialog("");
 
+		numOfLaunches = getConfig().getNumberOfLaunces();
+		getConfig().incrementNumberOfLaunches();
+
 		isFirstLaunch = getApplicationContext().isFirstLaunch();
 
 		//set splash loading animation
 		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
 		splashImageView.setBackgroundResource(getApplicationContext().isAUDevice() ? R.drawable.splash_au01 : R.drawable.splash01);
-		
-//		splashAnimation = (AnimationDrawable) getResources().getDrawable( isAUDevice() ? R.anim.splash_anim_au : R.anim.splash_anim );
-//		splashImageView.setBackgroundDrawable(splashAnimation);
-		//onCreateではhandler postしないとアニメーションがスタートしないため
-//		splashImageView.post(new Runnable() {
-//			@Override
-//			public void run() {
-//				splashAnimation.start();
-//			}
-//		});
-				
+	}
+	
+	public void onResume(){
+		super.onResume();
 		if (Config.debuggable) {
 			getConfig().getSession().signOut();
 			LayoutInflater factory = LayoutInflater.from(this);
@@ -204,8 +201,8 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		
 		ColoplApplication app = getApplicationContext();
 		Log.d("----", "isFirstLaunch() = "+ isFirstLaunch );
-		// DOCOMO 端末かつ、Wifi 接続ではない、かつ、初回起動ではない場合のみ SP モードの利用可否確認を行う
-		if( isFirstLaunch || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
+		// DOCOMO 端末かつ、Wifi 接続ではない、かつ、起動3回目以上のみ SP モードの利用可否確認を行う
+		if( numOfLaunches < 2 || ! DoCoMoAPI.isAvailableDoCoMoAPI(app) ){
 			return false;
 		}
 
