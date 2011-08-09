@@ -87,4 +87,8 @@ public class Crypto {
 		}
 		return data;
 	}
+	
+	public static String getMD5withSalt(String rawString, String salt) throws Exception {
+		return encryptMD5(rawString + salt );
+	}
 }

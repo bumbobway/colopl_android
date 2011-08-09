@@ -1792,7 +1792,7 @@ public class StartActivity extends ColoplActivity implements
 		setCookie(getConfig().getCookieDomain(), getConfig()
 				.getAndroidTokenCookieName(), getConfig().generateToken());
 		setCookie(getConfig().getCookiePlDomain(), getConfig().getTrackingCookieName(), getConfig().getReferrerAtInstalled());
-		setCookie(getConfig().getCookiePlDomain(), getConfig().getPseudoTermIdCookieName(), getConfig().getPseudoTermId());
+		setCookie(getConfig().getCookiePlDomain(), getConfig().getPseudoTermIdCookieName(), getConfig().getPseudoTermIdCookieString());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {
