@@ -25,6 +25,7 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager.LayoutParams;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -60,6 +61,11 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		caption = (EditText)findViewById(R.id.edit_text_caption);
 		comment = (EditText)findViewById(R.id.edit_text_comment);
 		spinner = (Spinner)findViewById(R.id.photo_submit_setting);
+		
+		ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, getConfig().getPhotoSubmitPermsNames());
+		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+		spinner.setAdapter(adapter);
+		
 		Button uploadButton = (Button)findViewById(R.id.button_submit);
 		uploadButton.setOnClickListener(this);
 		Button cancelButton = (Button)findViewById(R.id.button_cancel);
@@ -153,7 +159,8 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
 		postData.add(new BasicNameValuePair("mailAddress", mailAddress));
-		postData.add(new BasicNameValuePair("permission", permissions[spinner.getSelectedItemPosition()]));
+		String permission = getConfig().getPhotoSubmitPermsValues().get(spinner.getSelectedItemPosition());
+		postData.add(new BasicNameValuePair("permission", permission));
 		postData.add(new BasicNameValuePair("caption", caption.getText().toString()));
 		postData.add(new BasicNameValuePair("comment", comment.getText().toString()));
 		List<String> cookies = new ArrayList<String>();

@@ -21,14 +21,13 @@ import android.widget.TextView;
  */
 abstract class ColoplActivity extends Activity {
 	protected Handler handler = new Handler();
-	private Config config;
 	private AppConfig appConfig;
 
 	protected Dialog dialog;
 	protected TextView dialogMessage;
 	
 	protected Config getConfig() {
-		return config;
+		return ((ColoplApplication) getApplication()).getConfig();
 	}
 
 	public AppConfig getAppConfig() {
@@ -39,7 +38,6 @@ abstract class ColoplActivity extends Activity {
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		// 必ずgetApplicationContextの戻り値を渡すことメモリリークやマルチスレッド環境でのヌルポ防止のため
-		config = new Config(this.getApplicationContext());
 		appConfig = new AppConfig(this.getApplicationContext());
 	}
 

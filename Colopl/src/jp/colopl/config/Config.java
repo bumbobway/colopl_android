@@ -1,15 +1,20 @@
 package jp.colopl.config;
 
+import java.lang.reflect.Method;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLEncoder;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 import jp.colopl.R;
 import jp.colopl.util.Crypto;
 
+import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.content.Context;
@@ -64,6 +69,8 @@ public class Config {
 	private float devicePixcelRatio;
 	private String pseudoTermId;
 	private String pseudoTermIdCookie;
+	private ArrayList<String> photoSubmitPermValues;
+	private ArrayList<String> photoSubmitPermNames;
 	
 	public float getDevicePixcelRatio() {
 		return this.devicePixcelRatio;
@@ -76,6 +83,7 @@ public class Config {
 	private static final String SETTING_KEY_HAS_SETTINGS = "hasSettings";
 	private static final int SETTING_TYPE_INT = 0;
 	private static final int SETTING_TYPE_STRING = 1;
+	private static final int SETTING_TYPE_OBJECT = 2;
 	// settings 直下の設定項目
 	//   HashMap: key : SharedPreference のキー名
 	//            value[0]: 型
@@ -91,6 +99,7 @@ public class Config {
 		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
 		put("rdmCookieName", new Object[]{SETTING_TYPE_STRING, "rdmCookieName"});
 		put("domain", new Object[]{SETTING_TYPE_STRING, "domain"});
+		put("photoSubmitPerms", new Object[]{SETTING_TYPE_OBJECT, "photoSubmitPerms", "getPhotoSubmitPermsSetting"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -283,6 +292,26 @@ public class Config {
 		return prefs.getString("trackingCookieName", "ct");
 	}
 
+	public ArrayList<String> getPhotoSubmitPermsValues(){
+		if( photoSubmitPermValues == null ){
+			photoSubmitPermValues = new ArrayList<String>(); // 通常ここに来ることはない
+			photoSubmitPermValues.add("EVERYONE");
+			photoSubmitPermValues.add("FRIENDS_ONLY");
+			photoSubmitPermValues.add("NO_ONE");
+		}
+		return photoSubmitPermValues;
+	}
+
+	public ArrayList<String> getPhotoSubmitPermsNames(){
+		if( photoSubmitPermNames == null ){
+			photoSubmitPermNames = new ArrayList<String>(); // 通常ここに来ることはない
+			photoSubmitPermNames.add("公開");
+			photoSubmitPermNames.add("友達まで");
+			photoSubmitPermNames.add("非公開");
+		}
+		return photoSubmitPermNames;
+	}
+
 	public String getReferrerAtInstalled(){
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString(PREF_REFERRER_AT_INSTALLED, "");
@@ -452,11 +481,34 @@ public class Config {
 //					Log.d(TAG, keyInPref + ": " + valueStr);
 					prefs.edit().putString(keyInPref, valueStr).commit();
 				}
+				else if( type == SETTING_TYPE_OBJECT ){
+					String methodName = (String) entry.getValue()[2];
+					Method method = getClass().getMethod(methodName, new Class[]{ JSONArray.class });
+					method.invoke(this, new Object[]{ settings.getJSONArray(keyInJson) });
+				}
 			}
 		} catch (Exception e) {
 			Log.e(TAG, "setSetting: " + e);
 			throw e;
 		}
+	}
+	
+	public void getPhotoSubmitPermsSetting(JSONArray permsList) throws Exception{
+		photoSubmitPermValues = new ArrayList<String>();
+		photoSubmitPermNames = new ArrayList<String>();
+		int l = permsList.length();
+		try {
+			for(int i = 0; i < l; i++){
+				JSONArray perm = permsList.getJSONArray(i);
+				String value = perm.getString(0);
+				String name = perm.getString(1);
+				photoSubmitPermValues.add(value);
+				photoSubmitPermNames.add(name);
+			}
+		} catch (JSONException e) {
+			Log.e(TAG, "getPhotoPermsSetting: " + e);
+			throw e;
+		}  
 	}
 	
 	public String[] getLocationSettingWording(){
