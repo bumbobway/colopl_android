@@ -976,10 +976,12 @@ public class StartActivity extends ColoplActivity implements
 	protected void onStart() {
 		super.onStart();
 		if( shouldShowFirstLaunchDialog ) {
-			if( getConfig().isUpdatedAndFirstLaunchOfThisVersion() ){
+			int versionCode = getConfig().getVersionCode();
+			if( versionCode == 52 && getConfig().isFirstLaunchOfThisVersion()
+					|| versionCode != 52 && getConfig().isUpdatedAndFirstLaunchOfThisVersion() ){
 				shouldShowFirstLaunchDialog = false;
 				handler.post(new RunnableToShowInformIconChangeDialog());
-				if( getConfig().getVersionCode() == 49 ){ // 49 は「コロプラ＋」を「コロプラ」に変更した時のバージョン
+				if( versionCode == 52 ){ // 49, 52(au) は「コロプラ＋」を「コロプラ」に変更した時のバージョン
 					CacheUtil.removeAllMenuCache();
 					new Thread(new Runnable() {
 						@Override
@@ -1867,7 +1869,9 @@ public class StartActivity extends ColoplActivity implements
 		@Override
 		public void run() {
 			ColoplDialog.Builder builder = new ColoplDialog.Builder(StartActivity.this);
-			ColoplDialog dialog = builder.createInformChangeDialog();
+			ColoplDialog dialog = ( getConfig().getVersionCode() == 52)
+					? builder.createIconChangeDialog()
+					: builder.createInformChangeDialog();
 			if( dialog != null ){
 				dialog.show();
 			}
