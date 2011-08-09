@@ -88,7 +88,7 @@ public class Config {
 		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
 		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
 		put("rdmCookieName", new Object[]{SETTING_TYPE_STRING, "rdmCookieName"});
-//		put("domain", new Object[]{SETTING_TYPE_STRING, "domain"});
+		put("domain", new Object[]{SETTING_TYPE_STRING, "domain"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -514,8 +514,6 @@ public class Config {
 		WifiInfo wifiInfo = wifiManager.getConnectionInfo();
 		String rawPseudoTermID = null;//wifiInfo.getMacAddress();
 
-		Log.d("Sample", "Mac Address:"+ rawPseudoTermID);
-
 		// Mac アドレスが取れなかったら ANDROID_ID をとる
 		if( TextUtils.isEmpty(rawPseudoTermID) ){
 			rawPseudoTermID = Settings.Secure.getString(context.getContentResolver(), Settings.System.ANDROID_ID);
@@ -533,7 +531,7 @@ public class Config {
 				e.printStackTrace();
 			}
 		}
-		Log.d(TAG, "pseudoTermID = " + pseudoTermId);
+
 		return pseudoTermId;
 	}
 
