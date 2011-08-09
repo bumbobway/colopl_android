@@ -265,7 +265,6 @@ public class Config {
 	
 	public int updateVersionCodeOfLastLaunch(){
 		int versionCode = getVersionCode();
-		versionCode = 48;
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		boolean result = prefs.edit().putInt(PREF_APP_VER_OF_LAST_LAUNCH, versionCode).commit();
 		if( result ){
