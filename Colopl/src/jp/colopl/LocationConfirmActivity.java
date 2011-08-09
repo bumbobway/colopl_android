@@ -166,8 +166,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 	
 	private void startLocationReceiver() {
-		boolean started = getColoplApplication().startLocationMeasurement();
-		if (!started) {
+		int started = getColoplApplication().startLocationMeasurement();
+		if ( started == ColoplApplication.LOCATION_MEASUREMENT_NG ) {
 			String[] wording = getConfig().getLocationSettingWording();
 			new AlertDialog.Builder(LocationConfirmActivity.this)
 					.setTitle(getString(R.string.location_error_title))
