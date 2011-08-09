@@ -1,6 +1,8 @@
 package jp.colopl.libs;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.util.TreeMap;
 
 import jp.colopl.ColoplApplication;
@@ -47,7 +49,12 @@ public class ReferrerReceiver extends BroadcastReceiver {
 		}
 
 		String filteredReferrerWithHash = filteredReferrer + config.getCookieCheckSumKey() + "=" + hash;
-		
+		try {
+			filteredReferrerWithHash = URLEncoder.encode(filteredReferrerWithHash, "UTF-8");
+		} catch (UnsupportedEncodingException e) {
+			e.printStackTrace();
+			return;
+		}
 		config.setReferrerAtInstalled(filteredReferrerWithHash);
 		
 //		Log.d(TAG, String.format("referrer: %s", referrer));

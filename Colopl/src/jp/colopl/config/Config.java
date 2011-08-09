@@ -2,6 +2,7 @@ package jp.colopl.config;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URLEncoder;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -551,6 +552,7 @@ public class Config {
 			builder.append(getPseudoTermIdCookieName()).append("=").append(pseudoId)
 					.append("&").append(getCookieCheckSumKey()).append("=").append(hash);
 			pseudoTermIdCookie = builder.toString();
+			pseudoTermIdCookie = URLEncoder.encode(pseudoTermIdCookie, "UTF-8");
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
