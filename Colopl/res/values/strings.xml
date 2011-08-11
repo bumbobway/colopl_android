@@ -12,7 +12,7 @@
     <string name="network_error">ネットワークエラー</string>
     <string name="retry">もう一度</string>
     <string name="keep_on">続ける</string>
-    <string name="location_settings">設定を確認</string>
+    <string name="location_settings">設定を確認する</string>
     <string name="location_continue">このまま続ける</string>
     <string name="waiting_for_network">ネットワーク接続中...</string>
     <string name="network_error_occurred">ネットワークに接続できません。ワイヤレス設定を変更するか、電波の良い場所で再度お試し下さい。</string>
@@ -20,7 +20,7 @@
     <string name="settings_error">設定情報読み込みエラー</string>
     <string name="settings_error_occurred">設定情報の読み込みに失敗しました。お手数ですが、時間をあけて再度実行して下さい。</string>
     <string name="location_error_title">位置情報取得失敗</string>
-    <string name="location_error_more">詳細な位置情報について</string>
+    <string name="location_error_more">高精度な位置情報について</string>
     <string name="please_stand_under_the_sky">ヒント：空が見えていれば位置情報を取得しやすくなります</string>
     <string name="please_network_on">ヒント：現在地の取得設定でネットワークからの取得を有効にすると、おおまかな位置情報をすぐに取得できます</string>
     <string name="please_gps_on">ヒント：現在地の取得設定でGPSからの取得を有効にすると、位置情報を取得しやすくなります</string>
@@ -95,8 +95,8 @@
     <string name="cannot_get_location3">位置情報の取得に失敗しました。spモードの位置情報を使うとより確実に位置情報を取得できます。spモードのページで位置情報の利用に同意してください。</string>
 	<string name="cannot_access_location">現在の設定では位置情報を取得できません。設定画面で現在地情報を有効にしてください。</string>
 	<string name="cannot_access_location2" formatted="false">現在の設定では位置情報を取得できません。設定画面で「%s」と「%s」の設定を有効にしてください。</string>
-	<string name="cannot_access_location3">現在、基地局の位置情報のみ利用する設定になっています。\n　GPSとネットワークからの位置情報有効にするとより高精度の位置を取得できます。</string>
-	<string name="cannot_access_location4">現在、GPSとネットワークからの位置情報の取得設定が OFF になっています。\n　ドコモのspモードが提供する位置情報の利用設定がお済みかご確認ください。\n　GPSとネットワークからの位置情報有効にするとより高精度の位置を取得できます。</string>
+	<string name="cannot_access_location3">現在、基地局の位置情報のみ利用する設定になっています。\n 高精度の位置情報を取得するには、設定画面でGPSとネットワークからの位置情報を有効にしてください。</string>
+	<string name="cannot_access_location4">現在、GPSとネットワークからの位置情報の取得設定が OFF になっています。\n ドコモのspモードが提供する位置情報の利用設定がお済みかご確認ください。\n GPSとネットワークからの位置情報有効にすると、より高精度の位置を取得できます。</string>
 	<string name="word_setting_network1">無線ネットワークを使用</string>
 	<string name="word_setting_network2">ワイヤレスネットワーク</string>
 	<string name="word_setting_network3">ワイヤレスネットワークを使用</string>
