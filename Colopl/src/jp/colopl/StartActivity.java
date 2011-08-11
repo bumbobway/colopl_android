@@ -1764,16 +1764,34 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	private void startLocationMeasurement() {
-		boolean started = ((ColoplApplication) getApplication()).startLocationMeasurement();
-		if (!started) {
-			String[] wording = getConfig().getLocationSettingWording();
+		int started = ((ColoplApplication) getApplication()).startLocationMeasurement();
+		if ( started == ColoplApplication.LOCATION_MEASUREMENT_NG 
+				|| started == ColoplApplication.LOCATION_MEASUREMENT_ONLY_CELLLOCATION ) {
+			String message;
+			int title;
+			int neutralButtonText;
+			int iconRid;
+			if( started == ColoplApplication.LOCATION_MEASUREMENT_ONLY_CELLLOCATION ) {
+				iconRid = R.drawable.kuma;
+				title = R.string.location_error_more;
+				neutralButtonText = R.string.location_continue;
+				message = getString(R.string.cannot_access_location3);
+			}
+			else{
+				iconRid = R.drawable.error_kuma;
+				title = R.string.location_error_title;
+				neutralButtonText = R.string.cancel;
+				String[] wording = getConfig().getLocationSettingWording();
+				message = ( wording == null )
+					? getString(R.string.cannot_access_location)
+					: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]);
+			}
 			new AlertDialog.Builder(StartActivity.this)
-					.setTitle(getString(R.string.location_error_title))
-					.setMessage( wording == null
-									? getString(R.string.cannot_access_location)
-									: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]) )
-					.setIcon(R.drawable.error_kuma)
+					.setTitle(title)
+					.setMessage( message )
+					.setIcon(iconRid)
 					.setCancelable(true)
+					.setNeutralButton(neutralButtonText, null)
 					.setPositiveButton(R.string.location_settings,
 							new DialogInterface.OnClickListener() {
 								@Override
