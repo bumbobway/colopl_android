@@ -119,10 +119,15 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		List<String> providers = locationManager.getProviders(true);
 		int result = LOCATION_MEASUREMENT_NG;
 		if (!isAnyLocationProviderEnabled()) { 
-			if( !isAUDevice() ) { // AU は基地局から位置を取得できるから。
+			if( isAvailableDoCoMoAPI() ){
+				result = LOCATION_MEASUREMENT_ONLY_SPMODE;
+			}
+			else if( isAUDevice() ){
+				result = LOCATION_MEASUREMENT_ONLY_CELLLOCATION;
+			}
+			else {
 				return result;
 			}
-			result = LOCATION_MEASUREMENT_ONLY_CELLLOCATION;
 		}
 		else{
 			result = LOCATION_MEASUREMENT_OK;
@@ -405,5 +410,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	// アプリアイコンが icon_au かどうかで au one market からインストールしたアプリか判定する
 	public boolean isFromAuOneMarket() {
 		return getApplicationInfo().icon == R.drawable.icon_au;
+	}
+	
+	public boolean isAvailableDoCoMoAPI(){
+		return isCarrierDoCoMo() && isMobileConnectivity();
 	}
 }

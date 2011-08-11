@@ -739,7 +739,11 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		if( DoCoMoAPI.isAvailableDoCoMoAPI(getColoplApplication()) ){
 			final String urlForAuthorizeDoCoMoAPI = getColoplApplication().getUrlForAuthorizeDoCoMoAPI();
 			if( urlForAuthorizeDoCoMoAPI != null ){
-				text = Html.fromHtml( String.format( getString(R.string.goto_spmode_settings), urlForAuthorizeDoCoMoAPI) );
+				text = Html.fromHtml( String.format( getString(
+						urlForAuthorizeDoCoMoAPI.equals(DoCoMoAPI.SETTING_SITE_URL)
+							? R.string.goto_spmode_settings
+							: R.string.goto_spmode_settings2),
+						urlForAuthorizeDoCoMoAPI) );
 			}
 		}
 		return text;

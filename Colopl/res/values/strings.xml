@@ -95,7 +95,8 @@
     <string name="cannot_get_location3">位置情報の取得に失敗しました。spモードの位置情報を使うとより確実に位置情報を取得できます。spモードのページで位置情報の利用に同意してください。</string>
 	<string name="cannot_access_location">現在の設定では位置情報を取得できません。設定画面で現在地情報を有効にしてください。</string>
 	<string name="cannot_access_location2" formatted="false">現在の設定では位置情報を取得できません。設定画面で「%s」と「%s」の設定を有効にしてください。</string>
-	<string name="cannot_access_location3">現在、基地局の位置情報のみ利用する設定になっています。\nGPSとネットワークからの位置情報有効にするとより高精度の位置を取得できます。</string>
+	<string name="cannot_access_location3">現在、基地局の位置情報のみ利用する設定になっています。\n　GPSとネットワークからの位置情報有効にするとより高精度の位置を取得できます。</string>
+	<string name="cannot_access_location4">現在、GPSとネットワークからの位置情報の取得設定が OFF になっています。\n　ドコモのspモードが提供する位置情報の利用設定がお済みかご確認ください。\n　GPSとネットワークからの位置情報有効にするとより高精度の位置を取得できます。</string>
 	<string name="word_setting_network1">無線ネットワークを使用</string>
 	<string name="word_setting_network2">ワイヤレスネットワーク</string>
 	<string name="word_setting_network3">ワイヤレスネットワークを使用</string>
@@ -106,7 +107,8 @@
 	<string name="need_spmode_authorize_message">NTTドコモのspモードが提供する機能を利用することで、地下街や建物の中などでも位置情報を以前に比べてより取得しやすく、より早く取得できるようになりました。\nspモードのページで位置情報の利用に同意して、ぜひご利用ください。</string>
 	<string name="need_spmode_authorize_ok">spモードのサイトへ行く</string>
 	<string name="need_spmode_authorize_cancel">設定しない</string>
-	<string name="goto_spmode_settings" formatted="false">ヒント：spモードの位置情報機能を使うと、より早く位置情報を取得できます。&lt;br /&gt;\n&lt;big&gt;&lt;b&gt;&lt;a href=&quot;%s&quot;&gt;spモードのページ&lt;/a&gt;&lt;/b&gt;&lt;/big&gt;で位置情報の利用に同意してください。</string>
+	<string name="goto_spmode_settings" formatted="false">ヒント：spモードの位置情報機能を使うと、より早く位置情報を取得できます。&lt;br /&gt;\n&lt;big&gt;&lt;b&gt;&lt;a href=&quot;%s&quot;&gt;spモードのページ(ここをタッチ)&lt;/a&gt;&lt;/b&gt;&lt;/big&gt;で位置情報の利用に同意してください。</string>
+	<string name="goto_spmode_settings2" formatted="false">ヒント：spモードの位置情報機能でのコロプラの個別利用がOFFになっています。&lt;br /&gt;\n&lt;big&gt;&lt;b&gt;&lt;a href=&quot;%s&quot;&gt;spモードのページ(ここをタッチ)&lt;/a&gt;&lt;/b&gt;&lt;/big&gt;でコロプラの個別利用をONにすると、spモードの位置情報を利用できます。</string>
 
 	<string name="docomo_apion_title">基地局の位置情報を利用できます</string>
 	<string name="docomo_apion_message">位置情報の取得を一定時間行いました。spモードの位置情報を使うとより早く位置情報を取得できます。spモードのページで位置情報の利用に同意してください。</string>

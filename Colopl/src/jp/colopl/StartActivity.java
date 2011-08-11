@@ -1039,10 +1039,18 @@ public class StartActivity extends ColoplActivity implements
 		}
 		stopLocationMeasurement();
 		cancelAsyncTasks();
+		dismissDialogOnStartLocation();
+		dialogOnStartLocation = null;
 		webView.destroy();
 		webView = null;
 	}
-	
+
+	private void dismissDialogOnStartLocation(){
+		if( dialogOnStartLocation != null && dialogOnStartLocation.isShowing() ){
+			dialogOnStartLocation.dismiss();
+		}
+	}
+
 	@Override
 	public void onKeyboardShown() {
 		showFooter(false);
@@ -1763,21 +1771,15 @@ public class StartActivity extends ColoplActivity implements
 		notificationText.setTextColor(Color.LTGRAY);
 	}
 	
+	private AlertDialog dialogOnStartLocation;
 	private void startLocationMeasurement() {
 		int started = ((ColoplApplication) getApplication()).startLocationMeasurement();
-		if ( started == ColoplApplication.LOCATION_MEASUREMENT_NG 
-				|| started == ColoplApplication.LOCATION_MEASUREMENT_ONLY_CELLLOCATION ) {
+		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK ) {
 			String message;
 			int title;
 			int neutralButtonText;
 			int iconRid;
-			if( started == ColoplApplication.LOCATION_MEASUREMENT_ONLY_CELLLOCATION ) {
-				iconRid = R.drawable.kuma;
-				title = R.string.location_error_more;
-				neutralButtonText = R.string.location_continue;
-				message = getString(R.string.cannot_access_location3);
-			}
-			else{
+			if( started == ColoplApplication.LOCATION_MEASUREMENT_NG ) {
 				iconRid = R.drawable.error_kuma;
 				title = R.string.location_error_title;
 				neutralButtonText = R.string.cancel;
@@ -1786,7 +1788,27 @@ public class StartActivity extends ColoplActivity implements
 					? getString(R.string.cannot_access_location)
 					: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]);
 			}
-			new AlertDialog.Builder(StartActivity.this)
+			else{
+				iconRid = R.drawable.kuma;
+				title = R.string.location_error_more;
+				neutralButtonText = R.string.location_continue;
+				message = getString(
+						started == ColoplApplication.LOCATION_MEASUREMENT_ONLY_CELLLOCATION 
+							? R.string.cannot_access_location3
+							: R.string.cannot_access_location4 );
+			}
+
+			final Intent intent;
+			if( started == ColoplApplication.LOCATION_MEASUREMENT_ONLY_SPMODE ){
+				intent = new Intent(this, ColoplPreferenceActivity.class);
+			}
+			else{
+				intent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+			}
+			
+			dismissDialogOnStartLocation();
+			
+			dialogOnStartLocation = new AlertDialog.Builder(StartActivity.this)
 					.setTitle(title)
 					.setMessage( message )
 					.setIcon(iconRid)
@@ -1795,14 +1817,12 @@ public class StartActivity extends ColoplActivity implements
 					.setPositiveButton(R.string.location_settings,
 							new DialogInterface.OnClickListener() {
 								@Override
-								public void onClick(DialogInterface dialog,
-										int whichButton) {
-									Intent i = new Intent(
-											Settings.ACTION_LOCATION_SOURCE_SETTINGS);
-									startActivity(i);
+								public void onClick(DialogInterface dialog, int whichButton) {
+									startActivity(intent);
 									dialog.dismiss();
 								}
-							}).show();
+							}).create();
+			dialogOnStartLocation.show();
 		}
 	}
 
