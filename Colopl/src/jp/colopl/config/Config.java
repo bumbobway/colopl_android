@@ -69,8 +69,8 @@ public class Config {
 	private float devicePixcelRatio;
 	private String pseudoTermId;
 	private String pseudoTermIdCookie;
-	private ArrayList<String> photoSubmitPermValues;
-	private ArrayList<String> photoSubmitPermNames;
+	private ArrayList<String> photoPermissionValues;
+	private ArrayList<String> photoPermissionNames;
 	
 	public float getDevicePixcelRatio() {
 		return this.devicePixcelRatio;
@@ -99,7 +99,7 @@ public class Config {
 		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
 		put("rdmCookieName", new Object[]{SETTING_TYPE_STRING, "rdmCookieName"});
 		put("domain", new Object[]{SETTING_TYPE_STRING, "domain"});
-		put("photoSubmitPerms", new Object[]{SETTING_TYPE_OBJECT, "photoSubmitPerms", "getPhotoSubmitPermsSetting"});
+		put("photoPermission", new Object[]{SETTING_TYPE_OBJECT, "photoPermission", "getPhotoPermissionSetting"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -293,23 +293,23 @@ public class Config {
 	}
 
 	public ArrayList<String> getPhotoSubmitPermsValues(){
-		if( photoSubmitPermValues == null ){
-			photoSubmitPermValues = new ArrayList<String>(); // 通常ここに来ることはない
-			photoSubmitPermValues.add("EVERYONE");
-			photoSubmitPermValues.add("FRIENDS_ONLY");
-			photoSubmitPermValues.add("NO_ONE");
+		if( photoPermissionValues == null ){
+			photoPermissionValues = new ArrayList<String>(); // 通常ここに来ることはない
+			photoPermissionValues.add("EVERYONE");
+			photoPermissionValues.add("FRIENDS_ONLY");
+			photoPermissionValues.add("NO_ONE");
 		}
-		return photoSubmitPermValues;
+		return photoPermissionValues;
 	}
 
 	public ArrayList<String> getPhotoSubmitPermsNames(){
-		if( photoSubmitPermNames == null ){
-			photoSubmitPermNames = new ArrayList<String>(); // 通常ここに来ることはない
-			photoSubmitPermNames.add("公開");
-			photoSubmitPermNames.add("友達まで");
-			photoSubmitPermNames.add("非公開");
+		if( photoPermissionNames == null ){
+			photoPermissionNames = new ArrayList<String>(); // 通常ここに来ることはない
+			photoPermissionNames.add("公開");
+			photoPermissionNames.add("友達まで");
+			photoPermissionNames.add("非公開");
 		}
-		return photoSubmitPermNames;
+		return photoPermissionNames;
 	}
 
 	public String getReferrerAtInstalled(){
@@ -493,17 +493,17 @@ public class Config {
 		}
 	}
 	
-	public void getPhotoSubmitPermsSetting(JSONArray permsList) throws Exception{
-		photoSubmitPermValues = new ArrayList<String>();
-		photoSubmitPermNames = new ArrayList<String>();
+	public void getPhotoPermissionSetting(JSONArray permsList) throws Exception{
+		photoPermissionValues = new ArrayList<String>();
+		photoPermissionNames = new ArrayList<String>();
 		int l = permsList.length();
 		try {
 			for(int i = 0; i < l; i++){
-				JSONArray perm = permsList.getJSONArray(i);
-				String value = perm.getString(0);
-				String name = perm.getString(1);
-				photoSubmitPermValues.add(value);
-				photoSubmitPermNames.add(name);
+				JSONObject perm = permsList.getJSONObject(i);
+				String value = perm.getString("value");
+				String name = perm.getString("name");
+				photoPermissionValues.add(value);
+				photoPermissionNames.add(name);
 			}
 		} catch (JSONException e) {
 			Log.e(TAG, "getPhotoPermsSetting: " + e);
