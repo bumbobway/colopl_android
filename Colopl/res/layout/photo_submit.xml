@@ -44,7 +44,7 @@
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:prompt="@string/photo_submit_setting"
-				android:entries="@array/photo_submit_setting" />
+				/>
 		</LinearLayout>
 		<EditText android:id="@+id/edit_text_comment"
 			android:layout_above="@+id/perms_container"
