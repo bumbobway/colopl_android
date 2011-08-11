@@ -24,6 +24,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.provider.Settings;
 import android.text.Html;
+import android.text.Spanned;
+import android.text.method.LinkMovementMethod;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -273,6 +275,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 						
 					} else {
 						showLeftTimeForFirstLocation( timerCounter );
+						showDoCoMoSPModeSettingLink();
 						timerCounter -= MESSAGE_CHANGE_INTERVAL;
 					}
 				}
@@ -326,7 +329,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		infoMessageTextView = (TextView) findViewById(R.id.info_message);
 		
 		leftTimeView = (TextView) findViewById(R.id.show_left_time);
-
+		leftTimeView.setMovementMethod(LinkMovementMethod.getInstance());
+		
 		timer = new Timer();
 
 		// 起動元から位置情報を取得
@@ -363,9 +367,17 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			mapTopInfo.setBackgroundColor( getResources().getColor(
 					visibility == View.VISIBLE ? R.color.text_in_map_yellow : R.color.text_in_map_yellow_opaque
 				));
-			leftTimeView.setText(
-					visibility == View.VISIBLE ? "" : getString(getHintStringId())
-				);
+			CharSequence text = "";
+			if( visibility == View.VISIBLE) {
+				text = "";
+			}
+			else{
+				text = getDoCoMoSPModeSettingLink();
+				if( text == null ){
+					text = getString(getHintStringId());
+				}
+			}
+			leftTimeView.setText(text);
 		}
 		if(resetButton != null){
 			resetButton.setVisibility(visibility);
@@ -718,7 +730,26 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 
 	private void showLeftTimeForFirstLocation(int leftTime){
-		infoMessageTextView.setText( Html.fromHtml( String.format( getString(R.string.waiting_location_info), leftTime) ));
+		Spanned text = Html.fromHtml( String.format( getString(R.string.waiting_location_info), leftTime) );
+		infoMessageTextView.setText( text );
+	}
+	
+	private CharSequence getDoCoMoSPModeSettingLink(){
+		CharSequence text = null;
+		if( DoCoMoAPI.isAvailableDoCoMoAPI(getColoplApplication()) ){
+			final String urlForAuthorizeDoCoMoAPI = getColoplApplication().getUrlForAuthorizeDoCoMoAPI();
+			if( urlForAuthorizeDoCoMoAPI != null ){
+				text = Html.fromHtml( String.format( getString(R.string.goto_spmode_settings), urlForAuthorizeDoCoMoAPI) );
+			}
+		}
+		return text;
+	}
+	
+	private void showDoCoMoSPModeSettingLink(){
+		CharSequence text = getDoCoMoSPModeSettingLink();
+		if( text != null ){
+			leftTimeView.setText(text);			
+		}
 	}
 	
 	private void showGotLocationWithEnoughAccuracy(){

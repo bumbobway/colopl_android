@@ -202,10 +202,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public void receiveErrorDoCoMoLocationInfo(DoCoMoLocationInfo docomoLocationInfo) {
 		isResultInFailureDoCoMOAPI = true;
 		ResultInfo resultInfo = docomoLocationInfo.getResultInfo();
-		if( resultInfo.isNeedToAuthroize() ){
-			urlForAuthorizeDoCoMoAPI = resultInfo.getErrorMessage();
-		}
-		// isNeedToAuthorize 以外のエラーの時はなにもしない
+		urlForAuthorizeDoCoMoAPI = resultInfo.getUrlForAuthorize();
 	}
 
 	public boolean isResultInFailureDoCoMOAPI(){
