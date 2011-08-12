@@ -329,7 +329,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		infoMessageTextView = (TextView) findViewById(R.id.info_message);
 		
 		leftTimeView = (TextView) findViewById(R.id.show_left_time);
-		leftTimeView.setMovementMethod(LinkMovementMethod.getInstance());
+//		leftTimeView.setMovementMethod(LinkMovementMethod.getInstance());
 		
 		timer = new Timer();
 
@@ -364,6 +364,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		}
 		visibility = isInfoVisible ? View.VISIBLE : View.GONE;
 		if(leftTimeView != null){
+			boolean clickable = false;
 			mapTopInfo.setBackgroundColor( getResources().getColor(
 					visibility == View.VISIBLE ? R.color.text_in_map_yellow : R.color.text_in_map_yellow_opaque
 				));
@@ -376,8 +377,11 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 				if( text == null ){
 					text = getString(getHintStringId());
 				}
+				else{
+					clickable = true;
+				}
 			}
-			leftTimeView.setText(text);
+			setLeftTimeViewText(text, clickable);
 		}
 		if(resetButton != null){
 			resetButton.setVisibility(visibility);
@@ -586,6 +590,13 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		else if( v == resetButton ){
 			resetMap();
 		}
+		else if( v == leftTimeView ){
+			final String urlForAuthorizeDoCoMoAPI = getColoplApplication().getUrlForAuthorizeDoCoMoAPI();
+			if( urlForAuthorizeDoCoMoAPI != null ){
+				startActivity(new Intent( Intent.ACTION_VIEW, Uri.parse( urlForAuthorizeDoCoMoAPI ) ));
+				timeToGetLocation = TIME_TO_GET_LOCATION;
+			}
+		}
 	}
 
 	private void finishToRegisterLocation(){
@@ -707,7 +718,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 
 	private void showLeftTime(int leftTime){
-		leftTimeView.setText( Html.fromHtml( String.format( getString(R.string.show_left_time), leftTime) ));
+		setLeftTimeViewText( Html.fromHtml( String.format( getString(R.string.show_left_time), leftTime) ), false );
 	}
 	
 	private boolean hasGPSLocation(){
@@ -726,9 +737,15 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 	
 	private void showLocationTimerStop(){
-		leftTimeView.setText( getString(R.string.show_location_timer_stop) );
+		setLeftTimeViewText( getString(R.string.show_location_timer_stop), false );
 	}
 
+	private void setLeftTimeViewText(CharSequence text, boolean clickable){
+		leftTimeView.setText(text);
+		leftTimeView.setClickable(clickable);
+		leftTimeView.setOnClickListener(clickable ? this : null);
+	}
+	
 	private void showLeftTimeForFirstLocation(int leftTime){
 		Spanned text = Html.fromHtml( String.format( getString(R.string.waiting_location_info), leftTime) );
 		infoMessageTextView.setText( text );
@@ -752,12 +769,12 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private void showDoCoMoSPModeSettingLink(){
 		CharSequence text = getDoCoMoSPModeSettingLink();
 		if( text != null ){
-			leftTimeView.setText(text);			
+			setLeftTimeViewText(text, true);
 		}
 	}
 	
 	private void showGotLocationWithEnoughAccuracy(){
-		leftTimeView.setText( getString(R.string.show_got_enough_accuracy) );
+		setLeftTimeViewText( getString(R.string.show_got_enough_accuracy), false );
 		Resources res = getResources();
 		mapTopInfo.setBackgroundColor( res.getColor(R.color.text_in_map_green) );
 	}
