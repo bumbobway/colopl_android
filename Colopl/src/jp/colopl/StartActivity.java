@@ -736,7 +736,7 @@ public class StartActivity extends ColoplActivity implements
 		appPicker.setAnimation(AnimationUtils.loadAnimation(this, R.anim.menu_rightout));
 		setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 		menuGridView.hide();
-		webView.loadUrl(url);
+		loadUrlWithCheckRequiredVersion(webView, url);
 	}
 
 	
@@ -1112,9 +1112,8 @@ public class StartActivity extends ColoplActivity implements
 				if (isAppPickerVisible()) {
 					loadWithSlideAnimation(targetUrl);
 				} else {
-					webView.loadUrl(targetUrl);
+					loadUrlWithCheckRequiredVersion(webView, targetUrl);
 				}
-				loadUrlWithCheckRequiredVersion(webView, targetUrl);
 			}
 			break;
 		}
