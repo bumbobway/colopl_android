@@ -20,6 +20,14 @@ import android.widget.Button;
 import android.widget.ImageView;
 
 public class StartActivity extends Activity implements View.OnClickListener{
+	
+	private ColorMatrix greyNTSC = new ColorMatrix(new float[]{
+			0.298912f, 0.586611f, 0.114478f, 0, 0,
+			0.298912f, 0.586611f, 0.114478f, 0, 0,
+			0.298912f, 0.586611f, 0.114478f, 0, 0,
+			0, 0, 0, 1, 0
+	});
+	
     /** Called when the activity is first created. */
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -386,4 +394,35 @@ public class StartActivity extends Activity implements View.OnClickListener{
         return filteredBitmap;
 	}
 
+	public Bitmap sepiaPhotoFilter(Bitmap b, int alpha) {
+		Bitmap filteredBitmap = Bitmap.createBitmap(b.getWidth(),
+	            b.getHeight(), Bitmap.Config.ARGB_8888);
+		Canvas c = new Canvas(filteredBitmap);
+		ColorMatrix cm = new ColorMatrix(greyNTSC);
+		ColorMatrix cm1 = sepiaMatrix(alpha);
+		cm.postConcat( cm1 );
+		Paint p = new Paint(); 
+		p.setColorFilter(new ColorMatrixColorFilter(cm)); 
+		c.drawBitmap(b, 0, 0, p);
+
+		return filteredBitmap;
+    }
+	
+	// alpha 0...100
+	private ColorMatrix sepiaMatrix(int alpha){
+		int a = alpha;
+		float sepiaR = 221.f;
+		float sepiaG = 193.f;
+		float sepiaB = 84.f;
+		float r = (sepiaR - 255) * a / 255 / 100 + 1;
+		float g = (sepiaG - 255) * a / 255 / 100 + 1 ;
+		float b = (sepiaB - 255) * a / 255 / 100 + 1;
+		return new ColorMatrix(new float[]{
+			r, 0, 0, 0, 0,
+			0, g, 0, 0, 0,
+			0, 0, b, 0, 0,
+			0, 0, 0, 1, 0
+		});
+	}
+	
 }
