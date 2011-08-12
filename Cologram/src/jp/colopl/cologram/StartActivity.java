@@ -15,16 +15,27 @@ import android.graphics.EmbossMaskFilter;
 import android.graphics.LightingColorFilter;
 import android.graphics.Paint;
 import android.os.Bundle;
+import android.util.FloatMath;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 
 public class StartActivity extends Activity implements View.OnClickListener{
 	
-	private ColorMatrix greyNTSC = new ColorMatrix(new float[]{
-			0.298912f, 0.586611f, 0.114478f, 0, 0,
-			0.298912f, 0.586611f, 0.114478f, 0, 0,
-			0.298912f, 0.586611f, 0.114478f, 0, 0,
+	private final float LUMR = 0.3086f;
+	private final float LUMG = 0.6094f;
+	private final float LUMB = 0.0820f;
+
+	/*
+	private final float LUMR = 0.298912f;
+	private final float LUMG = 0.586611f;
+	private final float LUMB = 0.114478f;
+	*/
+	
+	private final ColorMatrix GREY_NTSC = new ColorMatrix(new float[]{
+			LUMR, LUMG, LUMB, 0, 0,
+			LUMR, LUMG, LUMB, 0, 0,
+			LUMR, LUMG, LUMB, 0, 0,
 			0, 0, 0, 1, 0
 	});
 	
@@ -88,17 +99,19 @@ public class StartActivity extends Activity implements View.OnClickListener{
 	public void onClick(View v) {
 		
 		Bitmap bm = BitmapFactory.decodeResource(getApplicationContext().getResources(),
-                R.drawable.tucano);
+                R.drawable.yoshioka);
 		
 		switch (v.getId()) {
 		case R.id.button2:
 			bm = greyScaler(bm);
 			break;
 		case R.id.button3:
-			bm = yellowizer(bm);
+//			bm = yellowizer(bm);
+			bm = sepiaPhotoFilter(bm);
 			break;
 		case R.id.button4:
-			bm = greenifier(bm);
+//			bm = greenifier(bm);
+			bm = sepiaColorFilter(bm);
 			break;
 		case R.id.button5:
 			bm = colorReducer(bm);
@@ -394,11 +407,40 @@ public class StartActivity extends Activity implements View.OnClickListener{
         return filteredBitmap;
 	}
 
-	public Bitmap sepiaPhotoFilter(Bitmap b, int alpha) {
+	public Bitmap sepiaPhotoFilter(Bitmap bm) {
+		Bitmap filteredBitmap = Bitmap.createBitmap(bm.getWidth(),
+	            bm.getHeight(), Bitmap.Config.ARGB_8888);
+		Canvas c = new Canvas(filteredBitmap);
+		ColorMatrix cm = new ColorMatrix(GREY_NTSC);
+		ColorMatrix cm1 = sepiaMatrix(30);
+		cm.postConcat( cm1 );
+		Paint p = new Paint(); 
+		p.setColorFilter(new ColorMatrixColorFilter(cm)); 
+		c.drawBitmap(bm, 0, 0, p);
+
+		return filteredBitmap;
+	}
+	
+	public Bitmap sepiaColorFilter(Bitmap bm) {
+		Bitmap filteredBitmap = Bitmap.createBitmap(bm.getWidth(),
+	            bm.getHeight(), Bitmap.Config.ARGB_8888);
+		Canvas c = new Canvas(filteredBitmap);
+		ColorMatrix cm = new ColorMatrix();
+		cm = adjustColor(cm, 10, 70, -35, 9);		
+		ColorMatrix cm1 = sepiaMatrix(50);
+		cm.postConcat( cm1 );
+		Paint p = new Paint(); 
+		p.setColorFilter(new ColorMatrixColorFilter(cm)); 
+		c.drawBitmap(bm, 0, 0, p);
+
+		return filteredBitmap;
+	}
+	
+	public Bitmap sepiaFilter(Bitmap b, int alpha) {
 		Bitmap filteredBitmap = Bitmap.createBitmap(b.getWidth(),
 	            b.getHeight(), Bitmap.Config.ARGB_8888);
 		Canvas c = new Canvas(filteredBitmap);
-		ColorMatrix cm = new ColorMatrix(greyNTSC);
+		ColorMatrix cm = new ColorMatrix(GREY_NTSC);
 		ColorMatrix cm1 = sepiaMatrix(alpha);
 		cm.postConcat( cm1 );
 		Paint p = new Paint(); 
@@ -408,6 +450,7 @@ public class StartActivity extends Activity implements View.OnClickListener{
 		return filteredBitmap;
     }
 	
+
 	// alpha 0...100
 	private ColorMatrix sepiaMatrix(int alpha){
 		int a = alpha;
@@ -424,5 +467,74 @@ public class StartActivity extends Activity implements View.OnClickListener{
 			0, 0, 0, 1, 0
 		});
 	}
+
 	
+	/// REF. contrast 以外は http://gskinner.com/blog/archives/2007/12/colormatrix_cla.html を参考。
+	//       contrast は http://snippets.dzone.com/posts/show/10133 を参考。
+	
+	public ColorMatrix adjustColor(ColorMatrix cm, int brightness, int contrast, int saturation, int hue) {
+		cm = adjustHue(cm, hue);
+		cm = adjustContrast(cm, contrast);
+		cm = adjustBrightness(cm, brightness);
+		cm = adjustSaturation(cm, saturation);
+		return cm;
+	}
+
+	
+	// -100 < value < 100
+	private ColorMatrix adjustBrightness(ColorMatrix cm, float value) {
+		cm.postConcat(new ColorMatrix(new float[]{
+			1,0,0,0,value,
+			0,1,0,0,value,
+			0,0,1,0,value,
+			0,0,0,1,0,
+		}));
+		return cm;
+	}
+
+	public ColorMatrix adjustContrast(ColorMatrix cm, int value) {
+		if( value < -100 || value > 100 ){
+			return cm;
+		}
+	    float scale = value/100f + 1.f;
+	    float translate = (-.5f * scale + .5f) * 255.f;
+	    float[] array = new float[] {
+	        scale, 0, 0, 0, translate,
+	        0, scale, 0, 0, translate,
+	        0, 0, scale, 0, translate,
+	        0, 0, 0, 1, 0};
+	    cm.postConcat(new ColorMatrix(array));
+	    return cm;
+	}
+	
+	// saturation -100(grey) ... 0(identical) ... 100
+	private ColorMatrix adjustSaturation(ColorMatrix cm, int saturation){
+		float s = saturation/100.f + 1;
+		ColorMatrix sm = new ColorMatrix();
+		sm.setSaturation(s);
+		cm.postConcat(sm);
+		return cm;
+	}
+	
+	// -180 < rot <= 180
+	private ColorMatrix adjustHue(ColorMatrix cm, int rot){
+		float lumR = 0.213f;
+		float lumG = 0.715f;
+		float lumB = 0.072f;
+
+		double radians = (rot * Math.PI / 180);
+
+		float cos = (float) Math.cos(radians);
+		float sin = (float) Math.sin(radians);
+
+		cm.postConcat(new ColorMatrix(new float[]{
+				lumR + cos * (1 - lumR) + sin * -lumR      , lumG + cos * -lumG      + sin * -lumG, lumB + cos * -lumB      + sin * (1 - lumB), 0, 0,
+				lumR + cos * -lumR      + sin * 0.143f      , lumG + cos * (1 - lumG) + sin * 0.140f, lumB + cos * -lumB      + sin * -0.283f    , 0, 0,
+				lumR + cos * -lumR      + sin * -(1 - lumR), lumG + cos * -lumG      + sin * lumG , lumB + cos * (1 - lumB) + sin * lumB      , 0, 0,
+				0, 0, 0, 1, 0
+		}));
+		return cm;
+
+	}
+
 }
