@@ -63,6 +63,15 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 			});
 			return coloplDialog;
 		}
+		
+		public ColoplDialog createJsAlertDialog(){
+			final ColoplDialog coloplDialog = new ColoplDialog(activity);
+			coloplDialog.setText2Gravity(Gravity.LEFT);
+			ViewStub stub = (ViewStub) coloplDialog.findViewById(R.id.stub);
+			stub.setVisibility(View.GONE);
+			return coloplDialog;
+
+		}
 	}
 	
 	public ColoplDialog(Context context) {
