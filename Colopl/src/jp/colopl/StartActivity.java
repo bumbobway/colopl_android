@@ -433,7 +433,7 @@ public class StartActivity extends ColoplActivity implements
 							if (button == null) {
 								button = new FooterButtonContainer( StartActivity.this, title, iconUrl, targetUrl);
 								button.setLayoutParams(new FrameLayout.LayoutParams(width, displayHeight));
-								button.setOnClickListener(StartActivity.this);
+								button.setOnFooterButtonClickListener(StartActivity.this);
 								layout.addView(button, i);
 							} else {
 								button.updateButton(title, iconUrl, targetUrl);
