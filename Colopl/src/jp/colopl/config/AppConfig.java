@@ -1,9 +1,13 @@
 package jp.colopl.config;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 
 import jp.colopl.ColoplApp;
+import jp.colopl.ColoplApplication;
 import jp.colopl.util.HTTP;
 
 import org.json.JSONArray;
@@ -21,6 +25,7 @@ public class AppConfig {
 	private static final String JSON_APP_URL = "url";
 	private static final String JSON_APP_ICON_URL = "imageUrl";
 	
+	private List<ColoplApp> apps;
 	private Context context;
 
 	public AppConfig(Context context) {
@@ -28,7 +33,7 @@ public class AppConfig {
 	}
 	
 	
-	public boolean updateConfig(String applicationsUrl) {
+	public synchronized boolean updateConfig(String applicationsUrl) {
 		
 		boolean updatedConfig = false;
 		String data = HTTP.get(applicationsUrl, null);
@@ -37,13 +42,17 @@ public class AppConfig {
 			updatedConfig = true; 
 			SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 			prefs.edit().putString("applicationsList", data).commit();
+			apps = null;
 		}
 		
 		return updatedConfig;
 	}
 	
-	public List<ColoplApp>getApps() {
-		List<ColoplApp> apps = null;
+	public synchronized List<ColoplApp>getApps() {
+		// List<ColoplApp> apps = null;
+		if( apps != null ){
+			return apps;
+		}
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		String data = prefs.getString("applicationsList", null);
 		try {
@@ -64,7 +73,48 @@ public class AppConfig {
 		} catch (JSONException e) {
 			e.printStackTrace();
 		}
+
+		final HashMap<Integer, Integer> sortingMap = ((ColoplApplication) context.getApplicationContext()).getConfig().getAppPickerSorting();
+		if( sortingMap.size() != 0 ){
+			Collections.sort(apps, new Comparator<ColoplApp>() {
+
+				@Override
+				public int compare(ColoplApp object1, ColoplApp object2) {
+					int idx1 = 0;
+					int idx2 = 0;
+					try{
+						int id1 = Integer.parseInt(object1.getId());
+						int id2 = Integer.parseInt(object2.getId());
+						Integer index1 = sortingMap.get(id1);
+						Integer index2 = sortingMap.get(id2);
+						if( index1 == null && index2 == null ){
+							return 0;
+						}
+						if( index1 == null ){
+							return 1;
+						}
+						if( index2 == null ){
+							return -1;
+						}
+						idx1 = index1;
+						idx2 = index2;
+					} catch (NumberFormatException ex ){
+						return 0;
+					}
+					return compareNum(idx1, idx2);
+				}
+
+				private int compareNum(int a, int b){
+					return a - b;
+				}
+			});
+		}
+		
 		return apps;
+	}
+	
+	private synchronized void invalidateAppsSorting(){
+		apps = null;
 	}
 	
 	private ColoplApp coloplAppFromJsonObject(JSONObject json) throws JSONException{
