@@ -40,6 +40,26 @@ public class LogUtil {
 		logLevel = _logLevel;
 	}
 
+	public static void v(String tag, String text){
+		logToFile(Log.VERBOSE, tag, text);
+	}
+	
+	public static void d(String tag, String text){
+		logToFile(Log.DEBUG, tag, text);
+	}
+	
+	public static void i(String tag, String text){
+		logToFile(Log.INFO, tag, text);
+	}
+	
+	public static void w(String tag, String text){
+		logToFile(Log.WARN, tag, text);
+	}
+	
+	public static void e(String tag, String text){
+		logToFile(Log.ERROR, tag, text);
+	}
+	
 	public static void logToFile(int _logLevel, String tag, String text){
 		if( ! Config.debuggable ){
 			return;
