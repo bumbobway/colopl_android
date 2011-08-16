@@ -566,7 +566,10 @@ public class Config {
 		
 		WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
 		WifiInfo wifiInfo = wifiManager.getConnectionInfo();
-		String rawPseudoTermID = null;//wifiInfo.getMacAddress();
+		String rawPseudoTermID = null;
+		if( wifiInfo != null ){
+			rawPseudoTermID = wifiInfo.getMacAddress();
+		}
 
 		// Mac アドレスが取れなかったら ANDROID_ID をとる
 		if( TextUtils.isEmpty(rawPseudoTermID) ){
