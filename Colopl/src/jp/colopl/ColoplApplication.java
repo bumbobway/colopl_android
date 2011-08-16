@@ -110,10 +110,27 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return false;
 	}
 	
-	public boolean startLocationMeasurement() {
+	public static final int LOCATION_MEASUREMENT_NG = -1;
+	public static final int LOCATION_MEASUREMENT_OK = 1;
+	public static final int LOCATION_MEASUREMENT_ONLY_CELLLOCATION = 2;
+	public static final int LOCATION_MEASUREMENT_ONLY_SPMODE = 3;
+	
+	public int startLocationMeasurement() {
 		List<String> providers = locationManager.getProviders(true);
-		if (!isAnyLocationProviderEnabled()) {
-			return false;
+		int result = LOCATION_MEASUREMENT_NG;
+		if (!isAnyLocationProviderEnabled()) { 
+			if( isAvailableDoCoMoAPI() ){
+				result = LOCATION_MEASUREMENT_ONLY_SPMODE;
+			}
+			else if( isAUDevice() ){
+				result = LOCATION_MEASUREMENT_ONLY_CELLLOCATION;
+			}
+			else {
+				return result;
+			}
+		}
+		else{
+			result = LOCATION_MEASUREMENT_OK;
 		}
 		maxAccuracy = Float.MAX_VALUE;
 		locations.clear();
@@ -125,7 +142,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 		ColoplCellLocationListener.startListenCellLocationChange(this, getColoplCellLocationListener());
 		requestDoCoMoLocationInfo();
-		return true;
+		return result;
 	}
 	
 	public void stopLocationMeasurement(boolean isReleaseWakeLock) {
@@ -170,9 +187,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	}
 
 	private DoCoMoAsyncTask docomoAsyncTask;
-	public void requestDoCoMoLocationInfo() {
+	public boolean requestDoCoMoLocationInfo() {
 		if( !DoCoMoAPI.isAvailableDoCoMoAPI(this) ){
-			return;
+			return false;
 		}
 		isResultInFailureDoCoMOAPI = false;
 		clearDoCoMoLocationInfo();
@@ -180,6 +197,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		docomoAsyncTask = new DoCoMoAsyncTask(this);
 		docomoAsyncTask.setDelegate(this);
 		docomoAsyncTask.execute();
+		return true;
 	}
 	
 	public void cleanDoCoMoAsyncTask(){
@@ -202,10 +220,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public void receiveErrorDoCoMoLocationInfo(DoCoMoLocationInfo docomoLocationInfo) {
 		isResultInFailureDoCoMOAPI = true;
 		ResultInfo resultInfo = docomoLocationInfo.getResultInfo();
-		if( resultInfo.isNeedToAuthroize() ){
-			urlForAuthorizeDoCoMoAPI = resultInfo.getErrorMessage();
-		}
-		// isNeedToAuthorize 以外のエラーの時はなにもしない
+		urlForAuthorizeDoCoMoAPI = resultInfo.getUrlForAuthorize();
 	}
 
 	public boolean isResultInFailureDoCoMOAPI(){
@@ -395,5 +410,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	// アプリアイコンが icon_au かどうかで au one market からインストールしたアプリか判定する
 	public boolean isFromAuOneMarket() {
 		return getApplicationInfo().icon == R.drawable.icon_au;
+	}
+	
+	public boolean isAvailableDoCoMoAPI(){
+		return isCarrierDoCoMo() && isMobileConnectivity();
 	}
 }

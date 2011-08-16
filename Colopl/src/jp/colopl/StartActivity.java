@@ -736,7 +736,7 @@ public class StartActivity extends ColoplActivity implements
 		appPicker.setAnimation(AnimationUtils.loadAnimation(this, R.anim.menu_rightout));
 		setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 		menuGridView.hide();
-		webView.loadUrl(url);
+		loadUrlWithCheckRequiredVersion(webView, url);
 	}
 
 	
@@ -1039,10 +1039,18 @@ public class StartActivity extends ColoplActivity implements
 		}
 		stopLocationMeasurement();
 		cancelAsyncTasks();
+		dismissDialogOnStartLocation();
+		dialogOnStartLocation = null;
 		webView.destroy();
 		webView = null;
 	}
-	
+
+	private void dismissDialogOnStartLocation(){
+		if( dialogOnStartLocation != null && dialogOnStartLocation.isShowing() ){
+			dialogOnStartLocation.dismiss();
+		}
+	}
+
 	@Override
 	public void onKeyboardShown() {
 		showFooter(false);
@@ -1104,9 +1112,8 @@ public class StartActivity extends ColoplActivity implements
 				if (isAppPickerVisible()) {
 					loadWithSlideAnimation(targetUrl);
 				} else {
-					webView.loadUrl(targetUrl);
+					loadUrlWithCheckRequiredVersion(webView, targetUrl);
 				}
-				loadUrlWithCheckRequiredVersion(webView, targetUrl);
 			}
 			break;
 		}
@@ -1763,28 +1770,58 @@ public class StartActivity extends ColoplActivity implements
 		notificationText.setTextColor(Color.LTGRAY);
 	}
 	
+	private AlertDialog dialogOnStartLocation;
 	private void startLocationMeasurement() {
-		boolean started = ((ColoplApplication) getApplication()).startLocationMeasurement();
-		if (!started) {
-			String[] wording = getConfig().getLocationSettingWording();
-			new AlertDialog.Builder(StartActivity.this)
-					.setTitle(getString(R.string.location_error_title))
-					.setMessage( wording == null
-									? getString(R.string.cannot_access_location)
-									: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]) )
-					.setIcon(R.drawable.error_kuma)
+		int started = ((ColoplApplication) getApplication()).startLocationMeasurement();
+		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK ) {
+			String message;
+			int title;
+			int neutralButtonText;
+			int iconRid;
+			if( started == ColoplApplication.LOCATION_MEASUREMENT_NG ) {
+				iconRid = R.drawable.error_kuma;
+				title = R.string.location_error_title;
+				neutralButtonText = R.string.cancel;
+				String[] wording = getConfig().getLocationSettingWording();
+				message = ( wording == null )
+					? getString(R.string.cannot_access_location)
+					: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]);
+			}
+			else{
+				iconRid = R.drawable.kuma;
+				title = R.string.location_error_more;
+				neutralButtonText = R.string.location_continue;
+				message = getString(
+						started == ColoplApplication.LOCATION_MEASUREMENT_ONLY_CELLLOCATION 
+							? R.string.cannot_access_location3
+							: R.string.cannot_access_location4 );
+			}
+
+			final Intent intent;
+			if( started == ColoplApplication.LOCATION_MEASUREMENT_ONLY_SPMODE ){
+				intent = new Intent(this, ColoplPreferenceActivity.class);
+			}
+			else{
+				intent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+			}
+			
+			dismissDialogOnStartLocation();
+			
+			dialogOnStartLocation = new AlertDialog.Builder(StartActivity.this)
+					.setTitle(title)
+					.setMessage( message )
+					.setIcon(iconRid)
 					.setCancelable(true)
+					.setNeutralButton(neutralButtonText, null)
 					.setPositiveButton(R.string.location_settings,
 							new DialogInterface.OnClickListener() {
 								@Override
-								public void onClick(DialogInterface dialog,
-										int whichButton) {
-									Intent i = new Intent(
-											Settings.ACTION_LOCATION_SOURCE_SETTINGS);
-									startActivity(i);
+								public void onClick(DialogInterface dialog, int whichButton) {
+									startActivity(intent);
 									dialog.dismiss();
 								}
-							}).show();
+							}).create();
+			dialogOnStartLocation.show();
 		}
 	}
 

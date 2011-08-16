@@ -1,15 +1,20 @@
 package jp.colopl.config;
 
+import java.lang.reflect.Method;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLEncoder;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 import jp.colopl.R;
 import jp.colopl.util.Crypto;
 
+import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import android.content.Context;
@@ -64,6 +69,8 @@ public class Config {
 	private float devicePixcelRatio;
 	private String pseudoTermId;
 	private String pseudoTermIdCookie;
+	private ArrayList<String> photoPermissionValues;
+	private ArrayList<String> photoPermissionNames;
 	
 	public float getDevicePixcelRatio() {
 		return this.devicePixcelRatio;
@@ -76,6 +83,7 @@ public class Config {
 	private static final String SETTING_KEY_HAS_SETTINGS = "hasSettings";
 	private static final int SETTING_TYPE_INT = 0;
 	private static final int SETTING_TYPE_STRING = 1;
+	private static final int SETTING_TYPE_OBJECT = 2;
 	// settings 直下の設定項目
 	//   HashMap: key : SharedPreference のキー名
 	//            value[0]: 型
@@ -91,6 +99,7 @@ public class Config {
 		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
 		put("rdmCookieName", new Object[]{SETTING_TYPE_STRING, "rdmCookieName"});
 		put("domain", new Object[]{SETTING_TYPE_STRING, "domain"});
+		put("photoPermission", new Object[]{SETTING_TYPE_OBJECT, "photoPermission", "getPhotoPermissionSetting"});
 	}};
 
 	// settings の checkinSetting 以下の設定項目
@@ -283,6 +292,26 @@ public class Config {
 		return prefs.getString("trackingCookieName", "ct");
 	}
 
+	public ArrayList<String> getPhotoSubmitPermsValues(){
+		if( photoPermissionValues == null ){
+			photoPermissionValues = new ArrayList<String>(); // 通常ここに来ることはない
+			photoPermissionValues.add("EVERYONE");
+			photoPermissionValues.add("FRIENDS_ONLY");
+			photoPermissionValues.add("NO_ONE");
+		}
+		return photoPermissionValues;
+	}
+
+	public ArrayList<String> getPhotoSubmitPermsNames(){
+		if( photoPermissionNames == null ){
+			photoPermissionNames = new ArrayList<String>(); // 通常ここに来ることはない
+			photoPermissionNames.add("公開");
+			photoPermissionNames.add("友達まで");
+			photoPermissionNames.add("非公開");
+		}
+		return photoPermissionNames;
+	}
+
 	public String getReferrerAtInstalled(){
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString(PREF_REFERRER_AT_INSTALLED, "");
@@ -452,11 +481,34 @@ public class Config {
 //					Log.d(TAG, keyInPref + ": " + valueStr);
 					prefs.edit().putString(keyInPref, valueStr).commit();
 				}
+				else if( type == SETTING_TYPE_OBJECT ){
+					String methodName = (String) entry.getValue()[2];
+					Method method = getClass().getMethod(methodName, new Class[]{ JSONArray.class });
+					method.invoke(this, new Object[]{ settings.getJSONArray(keyInJson) });
+				}
 			}
 		} catch (Exception e) {
 			Log.e(TAG, "setSetting: " + e);
 			throw e;
 		}
+	}
+	
+	public void getPhotoPermissionSetting(JSONArray permsList) throws Exception{
+		photoPermissionValues = new ArrayList<String>();
+		photoPermissionNames = new ArrayList<String>();
+		int l = permsList.length();
+		try {
+			for(int i = 0; i < l; i++){
+				JSONObject perm = permsList.getJSONObject(i);
+				String value = perm.getString("value");
+				String name = perm.getString("name");
+				photoPermissionValues.add(value);
+				photoPermissionNames.add(name);
+			}
+		} catch (JSONException e) {
+			Log.e(TAG, "getPhotoPermsSetting: " + e);
+			throw e;
+		}  
 	}
 	
 	public String[] getLocationSettingWording(){
@@ -514,7 +566,10 @@ public class Config {
 		
 		WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
 		WifiInfo wifiInfo = wifiManager.getConnectionInfo();
-		String rawPseudoTermID = null;//wifiInfo.getMacAddress();
+		String rawPseudoTermID = null;
+		if( wifiInfo != null ){
+			rawPseudoTermID = wifiInfo.getMacAddress();
+		}
 
 		// Mac アドレスが取れなかったら ANDROID_ID をとる
 		if( TextUtils.isEmpty(rawPseudoTermID) ){
