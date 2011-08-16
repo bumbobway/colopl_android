@@ -71,6 +71,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.ContextMenu;
+import android.view.ContextMenu.ContextMenuInfo;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -1911,4 +1913,41 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 	}
+	
+	private static final int CONTEXT_MENU_ID_ACCESS = 0;
+	private static final int CONTEXT_MENU_ID_SORT_APP_PICKER = 1;
+	private static final int CONTEXT_MENU_ID_NONE = 2;
+	private View contextView;
+	
+	public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
+		if( v.getClass() == FooterButtonContainer.class ){
+			FooterButtonContainer fbc = (FooterButtonContainer) v;
+			super.onCreateContextMenu(menu, v, menuInfo);
+			menu.setHeaderTitle(fbc.getTitle());
+			menu.add(0, CONTEXT_MENU_ID_ACCESS, 0, getString(R.string.access_to_app));
+			menu.add(0, CONTEXT_MENU_ID_SORT_APP_PICKER, 0, getString(R.string.sort_app_piccker));
+			menu.add(0, CONTEXT_MENU_ID_NONE, 0, getString(R.string.cancel));
+			contextView = v;
+		}
+	}
+
+	public boolean onContextItemSelected(MenuItem item) {
+		FooterButton button = ((FooterButtonContainer) contextView).getFooterButton();
+		contextView = null;
+		switch (item.getItemId()) {
+		case CONTEXT_MENU_ID_ACCESS:
+			onClick(button);
+			contextView = null;
+			return true;
+		case CONTEXT_MENU_ID_SORT_APP_PICKER:
+			Log.d(TAG, "select context menu");
+			contextView = null;
+			return true;
+		case CONTEXT_MENU_ID_NONE:
+			return true;
+		default:
+			return super.onContextItemSelected(item);
+		}
+	}
+
 }

@@ -178,4 +178,7 @@
 
 	<string name="inform_icon_change_title">アプリ名が変わりました！</string>
 	<string name="inform_icon_change_message">アプリ名とアイコンが\n次のように変わりました！\n今後ともよろしくお願いします</string>
+	
+	<string name="access_to_app">このアプリで遊ぶ</string>
+	<string name="sort_app_piccker">アイコンを並び替える</string>
 </resources>
