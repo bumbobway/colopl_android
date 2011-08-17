@@ -16,6 +16,7 @@ import org.json.JSONObject;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Parcelable;
 import android.preference.PreferenceManager;
 
 public class AppConfig {
@@ -113,7 +114,7 @@ public class AppConfig {
 		return apps;
 	}
 	
-	private synchronized void invalidateAppsSorting(){
+	public synchronized void invalidateAppsSorting(){
 		apps = null;
 	}
 	
@@ -123,5 +124,18 @@ public class AppConfig {
 		String url = json.getString(JSON_APP_URL);
 		String iconUrl = json.getString(JSON_APP_ICON_URL);
 		return new ColoplApp(id, name, url, iconUrl);
+	}
+	
+	public void updateAppSorting(Config config, ArrayList<Parcelable> newAppList){
+		HashMap<Integer, Integer> appMap = new HashMap<Integer, Integer>();
+		for( int i = 0; i < newAppList.size(); i++ ){
+			ColoplApp coloplApp = (ColoplApp) newAppList.get(i);
+			try{
+				appMap.put(Integer.parseInt(coloplApp.getId()), i);
+			} catch (NumberFormatException ex){
+			}
+		}
+		config.setAppPickerSorting(appMap);
+		invalidateAppsSorting();
 	}
 }

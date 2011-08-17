@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical"
+	android:layout_width="fill_parent"
+	android:layout_height="fill_parent"
+	android:background="@color/background">
+	<LinearLayout android:id="@+id/navigationbar" 
+    	android:layout_height="@dimen/title_bar_height" 
+    	android:orientation="horizontal" 
+    	android:layout_width="fill_parent" 
+		android:background="@drawable/header_back">
+        <TextView android:id="@+id/text_title"
+        	android:layout_width="wrap_content" 
+        	android:layout_height="fill_parent" 
+        	android:layout_weight="1" 
+        	android:text="@string/sort_app_picker_title" 
+        	android:ellipsize="end" 
+        	android:gravity="center" 
+        	android:cursorVisible="false" 
+        	android:focusable="false" 
+        	android:textStyle="bold"
+        	android:background="@drawable/header_back2" />
+        <jp.colopl.view.ImageButton
+	        android:id="@+id/button_close" 
+	       	android:layout_height="fill_parent"
+	       	android:layout_width="@dimen/title_bar_height" 
+           	android:padding="8dip"
+           	android:scaleType="centerInside"
+	       	android:src="@drawable/stop" 
+	       	android:layout_gravity="center_vertical|center_horizontal"
+	       	android:background="@drawable/navigationbar_button_background" />
+    </LinearLayout>
+	<ListView 
+	    android:layout_width="fill_parent"
+	    android:layout_height="fill_parent"
+	    android:id="@+id/android:list"
+	    android:cacheColorHint="#00000000"
+	    android:divider="#a9a9a9"
+	    android:dividerHeight="1dip" />
+	<TextView 
+	    android:layout_width="fill_parent"
+	    android:layout_height="wrap_content"
+        android:id="@+id/android:empty"
+        android:textColor="#696969"
+        android:gravity="center"
+        android:text="@string/sorting_app_empty" />
+ </LinearLayout>

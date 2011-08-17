@@ -9,6 +9,7 @@ import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 import jp.colopl.config.Config;
@@ -69,6 +70,7 @@ import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.ContextMenu;
@@ -1454,6 +1456,8 @@ public class StartActivity extends ColoplActivity implements
 			}
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_PREFERENCE) {
 			onActivityResultShowPreference(requestCode, resultCode, data);
+		} else if (requestCode == ColoplApplication.REQUEST_SORTING_APP) {
+			onActivityResultSortingApp(requestCode, resultCode, data);
 		}
 	}
 
@@ -1521,6 +1525,15 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 		uploadProfileImage(croppedImage);
+	}
+	
+	private void onActivityResultSortingApp(int requestCode, int resultCode, Intent data) {
+		if (resultCode != RESULT_OK) { 
+			return;
+		}
+		ArrayList<Parcelable> newAppList = (ArrayList<Parcelable>) data.getParcelableArrayListExtra(SortingAppActivity.KEY_APP_LIST);
+		getAppConfig().updateAppSorting(getConfig(), newAppList);
+		populateApps();
 	}
 	
 	@Override
@@ -1925,7 +1938,7 @@ public class StartActivity extends ColoplActivity implements
 			super.onCreateContextMenu(menu, v, menuInfo);
 			menu.setHeaderTitle(fbc.getTitle());
 			menu.add(0, CONTEXT_MENU_ID_ACCESS, 0, getString(R.string.access_to_app));
-			menu.add(0, CONTEXT_MENU_ID_SORT_APP_PICKER, 0, getString(R.string.sort_app_piccker));
+			menu.add(0, CONTEXT_MENU_ID_SORT_APP_PICKER, 0, getString(R.string.sort_app_picker));
 			menu.add(0, CONTEXT_MENU_ID_NONE, 0, getString(R.string.cancel));
 			contextView = v;
 		}
@@ -1940,7 +1953,9 @@ public class StartActivity extends ColoplActivity implements
 			contextView = null;
 			return true;
 		case CONTEXT_MENU_ID_SORT_APP_PICKER:
-			Log.d(TAG, "select context menu");
+			Intent intent = new Intent(this, SortingAppActivity.class);
+			intent.putParcelableArrayListExtra(SortingAppActivity.KEY_APP_LIST, (ArrayList<ColoplApp>) getAppConfig().getApps());
+			startActivityForResult(intent, ColoplApplication.REQUEST_SORTING_APP);
 			contextView = null;
 			return true;
 		case CONTEXT_MENU_ID_NONE:
