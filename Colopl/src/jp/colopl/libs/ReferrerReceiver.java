@@ -86,12 +86,12 @@ public class ReferrerReceiver extends BroadcastReceiver {
 			if( pair == null || pair.length != 2 ){
 				continue;
 			}
-			String key = pair[0];
-			if( ! key.startsWith(prefix) ){
-				continue;
+			String rawKey = pair[0];
+			String key = rawKey;
+			if( rawKey.startsWith(prefix) ){
+				key = rawKey.substring(prefix.length());
 			}
-			String keyWithOutPrefix = key.substring(prefix.length());
-			map.put(keyWithOutPrefix, pair[1]);
+			map.put(key, pair[1]);
 		}
 
 		for(String key: map.keySet()){
