@@ -1463,13 +1463,17 @@ public class StartActivity extends ColoplActivity implements
 
 	private void onActivityResultShowPreference(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			boolean changed = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_NOTIFICATION, false);
-			if (changed) {
+			boolean notificationSettingChanged = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_NOTIFICATION, false);
+			if (notificationSettingChanged) {
 				if (getConfig().acceptNotification()) {
 					startNotificationService();
 				} else {
 					stopNotificationService();
 				}
+			}
+			boolean sortingAppChanged = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_SORTINGAPP, false);
+			if( sortingAppChanged ) {
+				populateApps();
 			}
 		}
 	}

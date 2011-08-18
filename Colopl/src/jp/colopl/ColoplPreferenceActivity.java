@@ -30,12 +30,14 @@ import android.widget.Toast;
 public class ColoplPreferenceActivity extends PreferenceActivity implements ColoplDialogPreference.ColoplDialogPreferenceCallback {
 
 	public static final String EXTRA_CHANGED_NOTIFICATION = "changedNotification";
+	public static final String EXTRA_CHANGED_SORTINGAPP = "changedSotringApp";
 	
 	protected Handler handler = new Handler();
 	private Preference locationServicePref;
 	private Preference notificationPref;
 	
 	private boolean acceptNotification;
+	private boolean sortingAppChanged;
 	private ColoplDialogPreference cachePrefs;
 	private Dialog progressDialog;
 	
@@ -122,6 +124,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
 			boolean newSetting = notificationPref.getSharedPreferences().getBoolean(getString(R.string.pref_key_notification), true);
 			Intent data = new Intent();
 			data.putExtra(EXTRA_CHANGED_NOTIFICATION, !(acceptNotification == newSetting));
+			data.putExtra(EXTRA_CHANGED_SORTINGAPP, sortingAppChanged);
 			setResult(RESULT_OK, data);
 			finish();
 			return true;
@@ -211,6 +214,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
 		}
 		ArrayList<Parcelable> newAppList = (ArrayList<Parcelable>) data.getParcelableArrayListExtra(SortingAppActivity.KEY_APP_LIST);
 		getApplicationContext().getAppConfig().updateAppSorting(getApplicationContext().getConfig(), newAppList);
+		sortingAppChanged = true;
 	}
 
 	
