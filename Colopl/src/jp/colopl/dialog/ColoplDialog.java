@@ -21,6 +21,7 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 	private TextView text2View;
 	private Button positiveButton;
 	private Button negativeButton;
+	private boolean isConfirmed = false; // for Dialog of Javascript
 	
 	public static class Builder{
 		
@@ -131,6 +132,14 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 		negativeButton.setText(string);
 		negativeButton.setOnClickListener(listener);
 		negativeButton.setVisibility(View.VISIBLE);
+	}
+
+	public void setConfirmed(boolean isConfirmed) {
+		this.isConfirmed = isConfirmed;
+	}
+
+	public boolean isConfirmed(){
+		return isConfirmed;
 	}
 
 }

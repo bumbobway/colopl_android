@@ -53,18 +53,29 @@ public class ColoplWebChromeClient extends WebChromeClient {
 	    dialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
 	    	@Override
 	    	public void onClick(View v) {
-	    		result.confirm();
+	    		dialog.setConfirmed(true);
 	    		dialog.dismiss();
 	    	}
 	    });
 	    dialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
 	    	@Override
 	    	public void onCancel(DialogInterface dialog) {
-	    		result.cancel();
+	    		((ColoplDialog) dialog).setConfirmed(false);
 	    		dialog.dismiss();
-
 	    	}
 	    });
+	    dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
+			
+			@Override
+			public void onDismiss(DialogInterface dialog) {
+				if( ((ColoplDialog) dialog).isConfirmed() ){
+					result.confirm();
+				}
+				else{
+					result.cancel();
+				}
+			}
+		});
 	    dialog.show();
 	    return true;
 	}
@@ -101,25 +112,36 @@ public class ColoplWebChromeClient extends WebChromeClient {
 	    dialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
 	    	@Override
 	    	public void onClick(View v) {
-	    		result.confirm();
+	    		dialog.setConfirmed(true);
 	    		dialog.dismiss();
 	    	}
 	    });
 	    dialog.setNegativeButton(R.string.cancel, new View.OnClickListener() {
-	    	@Override
-	    	public void onClick(View v) {
-	    		result.cancel();
+			@Override
+			public void onClick(View v) {
+				dialog.setConfirmed(false);
 	    		dialog.dismiss();
-	    	}
-	    });
+			}
+		});
 	    dialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
 	    	@Override
 	    	public void onCancel(DialogInterface dialog) {
-	    		result.cancel();
+	    		((ColoplDialog) dialog).setConfirmed(false);
 	    		dialog.dismiss();
-
 	    	}
 	    });
+	    dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
+			
+			@Override
+			public void onDismiss(DialogInterface dialog) {
+				if( ((ColoplDialog) dialog).isConfirmed() ){
+					result.confirm();
+				}
+				else{
+					result.cancel();
+				}
+			}
+		});
 	    dialog.show();
 	    return true;
 	}
@@ -161,25 +183,35 @@ public class ColoplWebChromeClient extends WebChromeClient {
 	    dialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
 	    	@Override
 	    	public void onClick(View v) {
-	    		result.confirm(editText.getText().toString());
+	    		dialog.setConfirmed(true);
 	    		dialog.dismiss();
 	    	}
 	    });
 	    dialog.setNegativeButton(R.string.cancel, new View.OnClickListener() {
-	    	@Override
-	    	public void onClick(View v) {
-	    		result.cancel();
+			@Override
+			public void onClick(View v) {
+				dialog.setConfirmed(false);
 	    		dialog.dismiss();
-	    	}
-	    });
+			}
+		});
 	    dialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
 	    	@Override
 	    	public void onCancel(DialogInterface dialog) {
-	    		result.cancel();
+	    		((ColoplDialog) dialog).setConfirmed(true);
 	    		dialog.dismiss();
-
 	    	}
 	    });
+	    dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {			
+			@Override
+			public void onDismiss(DialogInterface dialog) {
+				if( ((ColoplDialog) dialog).isConfirmed() ){
+					result.confirm(editText.getText().toString());
+				}
+				else{
+					result.cancel();
+				}
+			}
+		});
 	    dialog.show();
 	    return true;
 	}

@@ -81,7 +81,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.animation.AnimationUtils;
-import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -1873,6 +1872,6 @@ public class StartActivity extends ColoplActivity implements
 				dialog.show();
 			}
 		}
-		
 	}
+	
 }
