@@ -55,12 +55,13 @@ public class SortingAppActivity extends ListActivity implements OnClickListener,
 	
 	private void confirmToFinish(){
 		SortingAppAdapter adapter = (SortingAppAdapter) getListAdapter();
-		if ( adapter.getHistorySize() != 0 ) {
+		if ( adapter.getHistorySize() == 0 ) {
 			finish();
 			return;
 		}
 		
 		new AlertDialog.Builder(this)
+		.setIcon(R.drawable.kuma)
 		.setTitle(R.string.confirm)
 		.setMessage(R.string.sorting_app_confirm_to_finish)
 		.setPositiveButton(R.string.yes, new DialogInterface.OnClickListener(){
@@ -108,6 +109,7 @@ public class SortingAppActivity extends ListActivity implements OnClickListener,
 	
 	private void showDialogToConfirm(){
 		new AlertDialog.Builder(this)
+			.setIcon(R.drawable.kuma)
 			.setTitle(R.string.confirm)
 			.setMessage(R.string.sorting_app_confirm_to_update_message)
 			.setPositiveButton(R.string.yes, new DialogInterface.OnClickListener(){

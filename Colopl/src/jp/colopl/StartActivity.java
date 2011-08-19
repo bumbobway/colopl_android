@@ -1940,7 +1940,7 @@ public class StartActivity extends ColoplActivity implements
 			FooterButtonContainer fbc = (FooterButtonContainer) v;
 			super.onCreateContextMenu(menu, v, menuInfo);
 			menu.setHeaderTitle(fbc.getTitle());
-			menu.add(0, CONTEXT_MENU_ID_ACCESS, 0, getString(R.string.access_to_app));
+//			menu.add(0, CONTEXT_MENU_ID_ACCESS, 0, getString(R.string.access_to_app));
 			menu.add(0, CONTEXT_MENU_ID_SORT_APP_PICKER, 0, getString(R.string.sort_app_picker));
 			menu.add(0, CONTEXT_MENU_ID_NONE, 0, getString(R.string.cancel));
 			contextView = v;
@@ -1951,10 +1951,10 @@ public class StartActivity extends ColoplActivity implements
 		FooterButton button = ((FooterButtonContainer) contextView).getFooterButton();
 		contextView = null;
 		switch (item.getItemId()) {
-		case CONTEXT_MENU_ID_ACCESS:
-			onClick(button);
-			contextView = null;
-			return true;
+//		case CONTEXT_MENU_ID_ACCESS:
+//			onClick(button);
+//			contextView = null;
+//			return true;
 		case CONTEXT_MENU_ID_SORT_APP_PICKER:
 			Intent intent = new Intent(this, SortingAppActivity.class);
 			intent.putParcelableArrayListExtra(SortingAppActivity.KEY_APP_LIST, (ArrayList<ColoplApp>) getAppConfig().getApps());
