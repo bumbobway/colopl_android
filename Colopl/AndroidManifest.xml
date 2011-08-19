@@ -47,7 +47,7 @@
                 <data android:scheme="colopl" android:host="colopl.jp" android:pathPrefix="/notification" />
             </intent-filter>
         </activity>
-        <activity android:name=".PhotoSubmitActivity" android:screenOrientation="portrait" />
+        <activity android:name=".PhotoSubmitActivity" android:screenOrientation="portrait" android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity android:name="jp.colopl.notification.NotificationListActivity" android:screenOrientation="portrait" android:theme="@style/ThemeTranslateDown" />
         <activity android:name=".HtmlSourceActivity" android:screenOrientation="portrait" />
         <service android:name=".NotificationService" />
