@@ -1797,7 +1797,10 @@ public class StartActivity extends ColoplActivity implements
 			int title;
 			int neutralButtonText;
 			int iconRid;
-			if( started == ColoplApplication.LOCATION_MEASUREMENT_NG ) {
+			if( started == ColoplApplication.LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK){
+				return;
+			}
+			else if( started == ColoplApplication.LOCATION_MEASUREMENT_NG ) {
 				iconRid = R.drawable.error_kuma;
 				title = R.string.location_error_title;
 				neutralButtonText = R.string.cancel;

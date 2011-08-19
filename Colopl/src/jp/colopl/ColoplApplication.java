@@ -33,6 +33,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
+import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.widget.Toast;
@@ -115,12 +116,18 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return false;
 	}
 	
+	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -1;
 	public static final int LOCATION_MEASUREMENT_NG = -1;
 	public static final int LOCATION_MEASUREMENT_OK = 1;
 	public static final int LOCATION_MEASUREMENT_ONLY_CELLLOCATION = 2;
 	public static final int LOCATION_MEASUREMENT_ONLY_SPMODE = 3;
 	
 	public int startLocationMeasurement() {
+		if( allowMockLocation() ){
+			Toast.makeText(this, R.string.mock_location_not_allowed, Toast.LENGTH_LONG).show();
+//			return LOCATION_MEASUREMENT_NG;
+			return LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK;
+		}
 		List<String> providers = locationManager.getProviders(true);
 		int result = LOCATION_MEASUREMENT_NG;
 		if (!isAnyLocationProviderEnabled()) { 
@@ -423,5 +430,14 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	
 	public boolean isAvailableDoCoMoAPI(){
 		return isCarrierDoCoMo() && isMobileConnectivity();
+	}
+	
+	/**
+	 * 疑似ロケーション許可設定が有効かどうかをboolで返す
+	 * 
+	 * @return 疑似ロケーション許可設定が有効かどうか
+	 */
+	public boolean allowMockLocation() {
+		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
 	}
 }
