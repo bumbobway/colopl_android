@@ -53,8 +53,6 @@ public class SortingAppAdapter extends ArrayAdapter<Parcelable> {
 		holder.textView.setText(item.getName());
 		ImageLoader.start(item.getIconUrl(), holder.imageView);
 		
-		Log.d(TAG, "position:" + position + "" + isEnabled(position));
-
 		convertView.setEnabled(isEnabled(position));
 		
 		return convertView;
