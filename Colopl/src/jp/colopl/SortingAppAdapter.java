@@ -55,15 +55,8 @@ public class SortingAppAdapter extends ArrayAdapter<Parcelable> {
 		
 		Log.d(TAG, "position:" + position + "" + isEnabled(position));
 
-		if( isEnabled(position) ){
-			convertView.setBackgroundDrawable( null );
-			holder.textView.setTextColor( Color.BLACK );
-		}
-		else{
-			convertView.setBackgroundResource( R.drawable.list_selector_background_pressed );
-			holder.textView.setTextColor( Color.GRAY );
-		}
-
+		convertView.setEnabled(isEnabled(position));
+		
 		return convertView;
 	}
 	

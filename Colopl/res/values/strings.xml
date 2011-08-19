@@ -183,7 +183,7 @@
 	<string name="inform_icon_change_message">アプリ名とアイコンが\n次のように変わりました！\n今後ともよろしくお願いします</string>
 	
 	<string name="access_to_app">このアプリで遊ぶ</string>
-	<string name="sort_app_picker_title">並び替え</string>
+	<string name="sort_app_picker_title">タッチで並び替え</string>
 	<string name="sort_app_picker">アイコンを並び替える</string>
 	<string name="sorting_app_empty">アプリがありません</string>
 	<string name="please_sort_apps">並べたい順にリストをタップしてください</string>
