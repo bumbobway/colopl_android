@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="18"
+   height="18"
+   id="svg2"
+   version="1.1"
+   inkscape:version="0.48.1 r9760"
+   inkscape:export-filename="/Users/tsuyuguchi/Desktop/down_triangle_h.png"
+   inkscape:export-xdpi="135"
+   inkscape:export-ydpi="135"
+   sodipodi:docname="New document 1">
+  <defs
+     id="defs4" />
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="35.333333"
+     inkscape:cx="3.990566"
+     inkscape:cy="9"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer1"
+     showgrid="false"
+     inkscape:window-width="1298"
+     inkscape:window-height="858"
+     inkscape:window-x="373"
+     inkscape:window-y="123"
+     inkscape:window-maximized="0" />
+  <metadata
+     id="metadata7">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(0,-1034.3622)">
+    <path
+       sodipodi:type="star"
+       style="fill:#0086d1;fill-opacity:1;stroke:none"
+       id="path2985"
+       sodipodi:sides="3"
+       sodipodi:cx="4.8113208"
+       sodipodi:cy="4.301887"
+       sodipodi:r1="8.490613"
+       sodipodi:r2="4.2453065"
+       sodipodi:arg1="1.5741296"
+       sodipodi:arg2="2.6213272"
+       inkscape:flatsided="false"
+       inkscape:rounded="0"
+       inkscape:randomized="0"
+       d="M 4.7830193,12.792453 1.1277225,6.4122734 -2.5275742,0.03209433 4.8254717,0.05660413 12.178517,0.08111393 8.4807682,6.4367836 z"
+       transform="matrix(1.2239826,0,0,1.4106187,3.0937068,1034.3169)"
+       inkscape:transform-center-x="-0.017320454"
+       inkscape:transform-center-y="2.9769706" />
+  </g>
+</svg>
