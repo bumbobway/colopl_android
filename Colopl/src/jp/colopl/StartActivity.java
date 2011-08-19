@@ -26,6 +26,7 @@ import jp.colopl.image.exception.ImageReadException;
 import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.FelicaLib;
 import jp.colopl.libs.felica.MobileFelicaClient;
+import jp.colopl.libs.webkit.ColoplWebChromeClient;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.notification.NotificationService;
 import jp.colopl.util.CacheUtil;
@@ -84,7 +85,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.animation.AnimationUtils;
-import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -896,7 +896,7 @@ public class StartActivity extends ColoplActivity implements
 		wb.setRenderPriority(WebSettings.RenderPriority.HIGH);
 
 		// この設定がないとJavascriptのAlertやConfirmが表示できない
-		webView.setWebChromeClient(new WebChromeClient());
+		webView.setWebChromeClient(new ColoplWebChromeClient(this));
 		
 		// initialize the droid-fu cache
 		ImageLoader.initialize(this.getApplicationContext());
@@ -1928,7 +1928,6 @@ public class StartActivity extends ColoplActivity implements
 				dialog.show();
 			}
 		}
-		
 	}
 	
 	private static final int CONTEXT_MENU_ID_ACCESS = 0;
