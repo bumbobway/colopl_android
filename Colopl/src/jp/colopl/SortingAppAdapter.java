@@ -68,18 +68,18 @@ public class SortingAppAdapter extends ArrayAdapter<Parcelable> {
 			return;
 		}
 		int lastSelect = history.remove(history.size()-1);
-		swapItem(history.size(), lastSelect, false);
+		swapItem(history.size(), lastSelect);
 	}
 
 	public void selectToSwapItem(int srcPos){
 		if( history.size() >= getCount() ){
 			return;
 		}
-		swapItem(srcPos, history.size(), true);
+		swapItem(srcPos, history.size());
 		history.add(srcPos);
 	}
 	
-	private void swapItem(int srcPos, int dstPos, boolean isForward){
+	private void swapItem(int srcPos, int dstPos){
 		ColoplApp app = getItem(srcPos);
 		remove(app);
 		insert(app, dstPos);
