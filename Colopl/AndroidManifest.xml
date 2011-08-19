@@ -10,7 +10,7 @@
 		<activity android:name=".InquiryActivity" android:screenOrientation="portrait" />
 		<activity android:name=".ColoplPreferenceActivity" android:screenOrientation="portrait" />
 		<activity android:name=".ScreenshotActivity" android:screenOrientation="portrait" />
-        <activity android:name=".SortingAppActivity" android:screenOrientation="portrait" />
+        <activity android:name=".SortingAppActivity" android:screenOrientation="portrait" android:theme="@style/ThemeTranslateDown"/>
         <activity android:name=".StartActivity" 
         		  android:configChanges="keyboardHidden|orientation"
         		  android:screenOrientation="portrait"
