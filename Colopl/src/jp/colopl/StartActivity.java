@@ -1069,7 +1069,7 @@ public class StartActivity extends ColoplActivity implements
 		
 		setAuthenticationCookies();
 
-		String mainUrl = getConfig().getUrlOfStart();
+		String mainUrl = getConfig().getUrlOfStart() + "?" + getConfig().getReferrerAtInstalled();
 		if ( getApplicationContext().isUpdateRequired() ) {
 			mainUrl = getConfig().getUrlOfUpgrade();
 		} else if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
