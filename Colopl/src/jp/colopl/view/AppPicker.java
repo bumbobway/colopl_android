@@ -8,6 +8,7 @@ import jp.colopl.ColoplApp;
 import jp.colopl.R;
 import jp.colopl.StartActivity;
 import jp.colopl.util.StringUtil;
+import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.util.AttributeSet;
@@ -58,7 +59,7 @@ public class AppPicker extends FrameLayout implements HorizontalScrollViewListen
     	setArrowView(scrollView.getScrollX());
 	}
 
-	public void populateApps(Context context, LinearLayout root, View.OnClickListener listener, List<ColoplApp> apps, String nowUrl) {
+	public void populateApps(Activity activity, LinearLayout root, View.OnClickListener listener, List<ColoplApp> apps, String nowUrl) {
 		
 		int displayWidth = root.getWidth() - scrollView.getPaddingLeft() - scrollView.getPaddingRight();
 		LinearLayout appPickerContainer = scrollView.getAppPickerContainer();
@@ -81,11 +82,21 @@ public class AppPicker extends FrameLayout implements HorizontalScrollViewListen
 			}
 				
 			if (button == null) {
-				button = new FooterButtonContainer(context, appName, appIconUrl, appTargetUrl);
+				button = new FooterButtonContainer(activity, appName, appIconUrl, appTargetUrl);
+				button.setClickable(true);
 				FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width, LayoutParams.FILL_PARENT);
 				button.setLayoutParams(lp);
 				button.setVisibility(View.VISIBLE);
-				button.setOnClickListener(listener);
+				button.setOnFooterButtonClickListener(listener);
+				activity.registerForContextMenu(button);
+				button.setOnFooterButtonLongClickListener(new View.OnLongClickListener() {
+					@Override
+					public boolean onLongClick(View v) {
+						// FooterButtonContainer の長押し(=context menu)を動作させるために、
+						// 子ビューであるところの FooterButton の long click をスルーさせる必要がある
+						return false;
+					}
+				});
 				appPickerContainer.addView(button, i);
 			}else {					
 				button = scrollView.getFooterButtonContainer(i);
@@ -103,6 +114,7 @@ public class AppPicker extends FrameLayout implements HorizontalScrollViewListen
 			} else {
 				button.setActiveAppIndicatorEnabled(false);
 			}
+
 		}
 
 		// Hide remaining app buttons

@@ -9,6 +9,7 @@ import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 import jp.colopl.config.Config;
@@ -69,8 +70,11 @@ import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.ContextMenu;
+import android.view.ContextMenu.ContextMenuInfo;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -431,7 +435,7 @@ public class StartActivity extends ColoplActivity implements
 							if (button == null) {
 								button = new FooterButtonContainer( StartActivity.this, title, iconUrl, targetUrl);
 								button.setLayoutParams(new FrameLayout.LayoutParams(width, displayHeight));
-								button.setOnClickListener(StartActivity.this);
+								button.setOnFooterButtonClickListener(StartActivity.this);
 								layout.addView(button, i);
 							} else {
 								button.updateButton(title, iconUrl, targetUrl);
@@ -1452,18 +1456,24 @@ public class StartActivity extends ColoplActivity implements
 			}
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_PREFERENCE) {
 			onActivityResultShowPreference(requestCode, resultCode, data);
+		} else if (requestCode == ColoplApplication.REQUEST_SORTING_APP) {
+			onActivityResultSortingApp(requestCode, resultCode, data);
 		}
 	}
 
 	private void onActivityResultShowPreference(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			boolean changed = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_NOTIFICATION, false);
-			if (changed) {
+			boolean notificationSettingChanged = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_NOTIFICATION, false);
+			if (notificationSettingChanged) {
 				if (getConfig().acceptNotification()) {
 					startNotificationService();
 				} else {
 					stopNotificationService();
 				}
+			}
+			boolean sortingAppChanged = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_SORTINGAPP, false);
+			if( sortingAppChanged ) {
+				populateApps();
 			}
 		}
 	}
@@ -1519,6 +1529,15 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 		uploadProfileImage(croppedImage);
+	}
+	
+	private void onActivityResultSortingApp(int requestCode, int resultCode, Intent data) {
+		if (resultCode != RESULT_OK) { 
+			return;
+		}
+		ArrayList<Parcelable> newAppList = (ArrayList<Parcelable>) data.getParcelableArrayListExtra(SortingAppActivity.KEY_APP_LIST);
+		getAppConfig().updateAppSorting(getConfig(), newAppList);
+		populateApps();
 	}
 	
 	@Override
@@ -1911,4 +1930,43 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 	}
+	
+	private static final int CONTEXT_MENU_ID_ACCESS = 0;
+	private static final int CONTEXT_MENU_ID_SORT_APP_PICKER = 1;
+	private static final int CONTEXT_MENU_ID_NONE = 2;
+	private View contextView;
+	
+	public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
+		if( v.getClass() == FooterButtonContainer.class ){
+			FooterButtonContainer fbc = (FooterButtonContainer) v;
+			super.onCreateContextMenu(menu, v, menuInfo);
+			menu.setHeaderTitle(fbc.getTitle());
+			menu.add(0, CONTEXT_MENU_ID_ACCESS, 0, getString(R.string.access_to_app));
+			menu.add(0, CONTEXT_MENU_ID_SORT_APP_PICKER, 0, getString(R.string.sort_app_picker));
+			menu.add(0, CONTEXT_MENU_ID_NONE, 0, getString(R.string.cancel));
+			contextView = v;
+		}
+	}
+
+	public boolean onContextItemSelected(MenuItem item) {
+		FooterButton button = ((FooterButtonContainer) contextView).getFooterButton();
+		contextView = null;
+		switch (item.getItemId()) {
+		case CONTEXT_MENU_ID_ACCESS:
+			onClick(button);
+			contextView = null;
+			return true;
+		case CONTEXT_MENU_ID_SORT_APP_PICKER:
+			Intent intent = new Intent(this, SortingAppActivity.class);
+			intent.putParcelableArrayListExtra(SortingAppActivity.KEY_APP_LIST, (ArrayList<ColoplApp>) getAppConfig().getApps());
+			startActivityForResult(intent, ColoplApplication.REQUEST_SORTING_APP);
+			contextView = null;
+			return true;
+		case CONTEXT_MENU_ID_NONE:
+			return true;
+		default:
+			return super.onContextItemSelected(item);
+		}
+	}
+
 }

@@ -9,6 +9,7 @@ import jp.colopl.api.docomo.DoCoMoAsyncTaskDelegate;
 import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.Feature;
 import jp.colopl.api.docomo.ResultInfo;
+import jp.colopl.config.AppConfig;
 import jp.colopl.config.Config;
 import jp.colopl.libs.ColoplCellLocationListener;
 import jp.colopl.libs.ColoplCellLocationListenerCallback;
@@ -67,12 +68,14 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final int REQUEST_CHOICE_IMAGE_FOR_SUBMIT = 6;
 	public static final int REQUEST_CAMERA_CAPTURE_FOR_SUBMIT = 7;
 	public static final int REQUEST_SHOW_PREFERENCE = 8;
+	public static final int REQUEST_SORTING_APP = 9;
 	
 	private LocationManager locationManager;
 	private WakeLock wakelock;
 	private List<Location> locations = new ArrayList<Location>();
 	private float maxAccuracy = Float.MAX_VALUE;
 	private Config config;
+	private AppConfig appConfig;
 	private String urlOfShowSPModeDialog = null;
 	private String encryptedFelicaKazasuID = null;
 	public Picture screenShot;
@@ -99,6 +102,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		config = new Config(this);
+		appConfig = new AppConfig(this);
+
 	}
 
 	public boolean releaseWakeLock(){
@@ -314,6 +319,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	
 	public Config getConfig(){
 		return config;
+	}
+	
+	public AppConfig getAppConfig(){
+		return appConfig;
 	}
 	
 	public boolean isFirstLaunch() {
