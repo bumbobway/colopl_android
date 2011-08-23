@@ -30,7 +30,7 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 		public Builder(StartActivity activity){
 			this.activity = activity;
 		}
-		
+	
 		public ColoplDialog createInformChangeDialog(){
 			final ColoplDialog coloplDialog = new ColoplDialog(activity);
 			coloplDialog.setText1(R.string.inform_change_title);
@@ -43,7 +43,21 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 			coloplDialog.setText2Gravity(Gravity.LEFT);
 			ViewStub stub = (ViewStub) coloplDialog.findViewById(R.id.stub);
 			stub.setVisibility(View.GONE);
-/*
+			coloplDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					Log.d(TAG, "click");
+					activity.getApplicationContext().getConfig().updateVersionCodeOfLastLaunch();
+					coloplDialog.dismiss();
+				}
+			});
+			return coloplDialog;
+		}
+	
+		public ColoplDialog createIconChangeDialog(){
+			final ColoplDialog coloplDialog = new ColoplDialog(activity);
+			coloplDialog.setText1(R.string.inform_icon_change_title);
+			coloplDialog.setText2(R.string.inform_icon_change_message);
 			ViewStub stub = (ViewStub) coloplDialog.findViewById(R.id.stub);
 			stub.setLayoutResource(R.layout.colopl_dialog_icon_change);
 			View inflated = stub.inflate();
@@ -53,7 +67,6 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 				ImageView image3 = (ImageView) inflated.findViewById(R.id.image3);
 				image3.setImageResource(R.drawable.icon_au);
 			}
-*/
 			coloplDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
