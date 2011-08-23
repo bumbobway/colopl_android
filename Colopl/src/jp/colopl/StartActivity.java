@@ -1092,6 +1092,7 @@ public class StartActivity extends ColoplActivity implements
 		case R.id.button_stop:
 			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			webView.stopLoading();
+			stopLocationMeasurement();
 			break;
 		case R.id.button_back:
 			if (webView.canGoBack())
