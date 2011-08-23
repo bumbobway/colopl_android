@@ -159,7 +159,7 @@ public class Config {
 	// クッキーを有効にするドメイン
 	public String getCookieDomain() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("cookieDomain", null);
+		return prefs.getString("cookieDomain", "colopl.jp");
 	}
 
 	public String getCookiePlDomain() {
