@@ -159,7 +159,7 @@ public class Config {
 	// クッキーを有効にするドメイン
 	public String getCookieDomain() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("cookieDomain", null);
+		return prefs.getString("cookieDomain", "colopl.jp");
 	}
 
 	public String getCookiePlDomain() {
@@ -564,12 +564,22 @@ public class Config {
 			return pseudoTermId;
 		}
 		
+		String rawPseudoTermID = null;
+
+		/*
+		TelephonyManager telephonyManager = (TelephonyManager)context.getSystemService(Context.TELEPHONY_SERVICE);
+		if( telephonyManager != null ){
+			rawPseudoTermID = telephonyManager.getDeviceId();
+		}
+		*/
+		
+		/*
 		WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
 		WifiInfo wifiInfo = wifiManager.getConnectionInfo();
-		String rawPseudoTermID = null;
 		if( wifiInfo != null ){
 			rawPseudoTermID = wifiInfo.getMacAddress();
 		}
+		*/
 
 		// Mac アドレスが取れなかったら ANDROID_ID をとる
 		if( TextUtils.isEmpty(rawPseudoTermID) ){
@@ -622,4 +632,67 @@ public class Config {
 		return "c";
 	}
 
+	private HashMap<Integer, Integer> appPickerSorting = null;
+	
+	public HashMap<Integer, Integer> getAppPickerSorting(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		String sortingString = prefs.getString(context.getString(R.string.pref_key_apppicker_sorting), null);
+		if( appPickerSorting == null ){
+			appPickerSorting = new HashMap<Integer, Integer>();
+		}
+		if( sortingString == null ){
+			return appPickerSorting;
+		}
+		String[] appIds = TextUtils.split(sortingString, ",");
+		if( appIds == null ){
+			return appPickerSorting;
+		}
+		for( String appIdStr : appIds) {
+			if( TextUtils.isEmpty(appIdStr) ){
+				continue;
+			}
+			String[] entry = TextUtils.split(appIdStr, ":");
+			if( entry == null || entry.length != 2 ){
+				continue;
+			}
+			try{
+				int appId = Integer.parseInt(entry[0]);
+				int index = Integer.parseInt(entry[1]);
+				if( appId < 0 ){
+					continue;
+				}
+				appPickerSorting.put(appId, index);
+			} catch (NumberFormatException ex ){
+			}
+		}
+		return appPickerSorting;
+	}
+	
+	public boolean setAppPickerSorting(HashMap<Integer, Integer> sorting){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		String sortingString = null;
+		
+		StringBuilder sb = new StringBuilder();
+		boolean firstTime = true;
+		for( Integer key : sorting.keySet() ){
+			if( firstTime ){
+				firstTime = false;
+			}
+			else{
+				sb.append(",");
+			}
+			sb.append(key).append(":").append(sorting.get(key));
+		}
+
+		sortingString = sb.toString();
+		if( sortingString == null){
+			sortingString = "";
+		}
+		
+		boolean result = prefs.edit().putString(context.getString(R.string.pref_key_apppicker_sorting), sortingString).commit();
+		if( result ){
+			appPickerSorting = sorting; // invalidate
+		}
+		return result;
+	}
 }

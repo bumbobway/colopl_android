@@ -12,6 +12,9 @@ import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
 import jp.colopl.util.ImageUtil;
+import jp.colopl.view.DetectableKeyboardEventLayout;
+import jp.colopl.view.DetectableKeyboardEventRelativeLayout;
+import jp.colopl.view.DetectableKeyboardEventRelativeLayout.KeyboardListener;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
@@ -31,7 +34,7 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Spinner;
 
-public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickListener, PhotoUploadAsyncTaskDelegate {
+public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickListener, PhotoUploadAsyncTaskDelegate, KeyboardListener {
 
 	static final String EXTRA_MAIL_ADDRESS = "mailAddress";
 	private EditText caption;
@@ -49,6 +52,10 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		super.onCreate(savedInstanceState);
 		getWindow().setSoftInputMode(LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
 		setContentView(R.layout.photo_submit);
+		
+		DetectableKeyboardEventRelativeLayout rootView = (DetectableKeyboardEventRelativeLayout)findViewById(R.id.panel_root);
+		rootView.setKeyboardListener(this);
+		
 		if (getIntent().getData() != null) {
 			imageFilePath = ImageUtil.convertToFilePath(this, getIntent().getData());
 		} else {
@@ -214,5 +221,15 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	public void photoUploadFailure() {
 		dismissProgressDialog();
 		DialogUtil.showImageUploadErrorDialog(this);
+	}
+
+	@Override
+	public void onKeyboardShown() {
+		findViewById(R.id.button_container).setVisibility(View.GONE);
+	}
+
+	@Override
+	public void onKeyboardHidden() {
+		findViewById(R.id.button_container).setVisibility(View.VISIBLE);
 	}
 }

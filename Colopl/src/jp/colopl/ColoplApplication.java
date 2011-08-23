@@ -9,6 +9,7 @@ import jp.colopl.api.docomo.DoCoMoAsyncTaskDelegate;
 import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.Feature;
 import jp.colopl.api.docomo.ResultInfo;
+import jp.colopl.config.AppConfig;
 import jp.colopl.config.Config;
 import jp.colopl.libs.ColoplCellLocationListener;
 import jp.colopl.libs.ColoplCellLocationListenerCallback;
@@ -32,6 +33,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
+import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.widget.Toast;
@@ -67,12 +69,14 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final int REQUEST_CHOICE_IMAGE_FOR_SUBMIT = 6;
 	public static final int REQUEST_CAMERA_CAPTURE_FOR_SUBMIT = 7;
 	public static final int REQUEST_SHOW_PREFERENCE = 8;
+	public static final int REQUEST_SORTING_APP = 9;
 	
 	private LocationManager locationManager;
 	private WakeLock wakelock;
 	private List<Location> locations = new ArrayList<Location>();
 	private float maxAccuracy = Float.MAX_VALUE;
 	private Config config;
+	private AppConfig appConfig;
 	private String urlOfShowSPModeDialog = null;
 	private String encryptedFelicaKazasuID = null;
 	public Picture screenShot;
@@ -99,6 +103,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		config = new Config(this);
+		appConfig = new AppConfig(this);
+
 	}
 
 	public boolean releaseWakeLock(){
@@ -110,12 +116,18 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return false;
 	}
 	
+	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -1;
 	public static final int LOCATION_MEASUREMENT_NG = -1;
 	public static final int LOCATION_MEASUREMENT_OK = 1;
 	public static final int LOCATION_MEASUREMENT_ONLY_CELLLOCATION = 2;
 	public static final int LOCATION_MEASUREMENT_ONLY_SPMODE = 3;
 	
 	public int startLocationMeasurement() {
+		if( allowMockLocation() ){
+			Toast.makeText(this, R.string.mock_location_not_allowed, Toast.LENGTH_LONG).show();
+//			return LOCATION_MEASUREMENT_NG;
+			return LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK;
+		}
 		List<String> providers = locationManager.getProviders(true);
 		int result = LOCATION_MEASUREMENT_NG;
 		if (!isAnyLocationProviderEnabled()) { 
@@ -316,6 +328,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return config;
 	}
 	
+	public AppConfig getAppConfig(){
+		return appConfig;
+	}
+	
 	public boolean isFirstLaunch() {
 		return ! getConfig().hasSettings();
 	}
@@ -414,5 +430,14 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	
 	public boolean isAvailableDoCoMoAPI(){
 		return isCarrierDoCoMo() && isMobileConnectivity();
+	}
+	
+	/**
+	 * 疑似ロケーション許可設定が有効かどうかをboolで返す
+	 * 
+	 * @return 疑似ロケーション許可設定が有効かどうか
+	 */
+	public boolean allowMockLocation() {
+		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
 	}
 }

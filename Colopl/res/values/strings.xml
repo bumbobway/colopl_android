@@ -61,6 +61,9 @@
 	<string name="prefs_docomochkonlaunch_title">起動時に確認する</string>
 	<string name="prefs_docomochkonlaunch_message">起動時に sp モード位置情報利用の同意状況を確認します。</string>
 	<string name="prefs_cache">キャッシュ</string>
+	<string name="prefs_misc">その他</string>
+	<string name="prefs_sortingapp_title">アイコンの並び替え</string>
+	<string name="prefs_sortingapp_message">画面下に表示されるアプリのアイコンを並び替えます</string>
 	<string name="prefs_cache_delete">削除する</string>
 	<string name="prefs_imagecache_title">アイコン画像キャッシュ</string>
 	<string name="prefs_imagecache_message">アイコン画像のキャッシュを削除します</string>
@@ -178,4 +181,12 @@
 
 	<string name="inform_icon_change_title">アプリ名が変わりました！</string>
 	<string name="inform_icon_change_message">アプリ名とアイコンが\n次のように変わりました！\n今後ともよろしくお願いします</string>
+	
+	<string name="access_to_app">このアプリで遊ぶ</string>
+	<string name="sort_app_picker_title">タッチで並び替え</string>
+	<string name="sort_app_picker">アイコンを並び替える</string>
+	<string name="sorting_app_empty">アプリがありません</string>
+	<string name="please_sort_apps">並べたい順にリストをタップしてください</string>
+	<string name="sorting_app_confirm_to_update_message">アイコンの表示順序はこれでいいですか？</string>
+	<string name="sorting_app_confirm_to_finish">並び替えを行わずに前の画面に戻りますか?</string>
 </resources>

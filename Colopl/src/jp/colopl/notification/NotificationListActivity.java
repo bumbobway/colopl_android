@@ -125,7 +125,9 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 		postData.add(new BasicNameValuePair("mainToken", mainToken));
 
 		String postResponse = HTTP.post(config.getUrlOfNotificationClear(), postData, cookies);
-		Log.i("Notidication Clear", postResponse);
+		if (postResponse != null) {
+			Log.i("Notification Clear", postResponse);
+		}
 	}
 	
 	private List<JSONObject> convertToList(String response) {
