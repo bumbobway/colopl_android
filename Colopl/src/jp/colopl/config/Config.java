@@ -566,10 +566,12 @@ public class Config {
 		
 		String rawPseudoTermID = null;
 
+		/*
 		TelephonyManager telephonyManager = (TelephonyManager)context.getSystemService(Context.TELEPHONY_SERVICE);
 		if( telephonyManager != null ){
 			rawPseudoTermID = telephonyManager.getDeviceId();
 		}
+		*/
 		
 		/*
 		WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
@@ -579,7 +581,6 @@ public class Config {
 		}
 		*/
 
-		/*
 		// Mac アドレスが取れなかったら ANDROID_ID をとる
 		if( TextUtils.isEmpty(rawPseudoTermID) ){
 			rawPseudoTermID = Settings.Secure.getString(context.getContentResolver(), Settings.System.ANDROID_ID);
@@ -587,7 +588,6 @@ public class Config {
 				rawPseudoTermID = "";
 			}
 		}
-		*/
 		
 		pseudoTermId = "";
 		if( !TextUtils.isEmpty(rawPseudoTermID) ){
