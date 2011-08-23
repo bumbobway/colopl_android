@@ -5,6 +5,7 @@ import jp.colopl.StartActivity;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -43,12 +44,11 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 			coloplDialog.setText2Gravity(Gravity.LEFT);
 			ViewStub stub = (ViewStub) coloplDialog.findViewById(R.id.stub);
 			stub.setVisibility(View.GONE);
-			coloplDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
+			coloplDialog.setOnDismissListener(new DialogInterface.OnDismissListener(){
 				@Override
-				public void onClick(View v) {
+				public void onDismiss(DialogInterface dialog) {
 					Log.d(TAG, "click");
 					activity.getApplicationContext().getConfig().updateVersionCodeOfLastLaunch();
-					coloplDialog.dismiss();
 				}
 			});
 			return coloplDialog;
