@@ -1812,6 +1812,12 @@ public class StartActivity extends ColoplActivity implements
 					? getString(R.string.cannot_access_location)
 					: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]);
 			}
+			else if( started == ColoplApplication.LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER ) {
+				iconRid = R.drawable.error_kuma;
+				title = R.string.location_error_title;
+				neutralButtonText = R.string.cancel;
+				message = getString(R.string.required_both_location_provider);
+			}
 			else{
 				iconRid = R.drawable.kuma;
 				title = R.string.location_error_more;

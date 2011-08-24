@@ -100,6 +100,7 @@
 	<string name="cannot_access_location2" formatted="false">現在の設定では位置情報を取得できません。設定画面で「%s」と「%s」の設定を有効にしてください。</string>
 	<string name="cannot_access_location3">現在、基地局の位置情報のみ利用する設定になっています。\n 高精度の位置情報を取得するには、設定画面でGPSとネットワークからの位置情報を有効にしてください。</string>
 	<string name="cannot_access_location4">現在、GPSとネットワークからの位置情報の取得設定が OFF になっています。\n ドコモのspモードが提供する位置情報の利用設定がお済みかご確認ください。\n GPSとネットワークからの位置情報有効にすると、より高精度の位置を取得できます。</string>
+	<string name="required_both_location_provider">現在の設定では位置情報を取得できません。設定画面でGPSとネットワーク両方の位置情報の取得設定をONにしてください。</string>
 	<string name="word_setting_network1">無線ネットワークを使用</string>
 	<string name="word_setting_network2">ワイヤレスネットワーク</string>
 	<string name="word_setting_network3">ワイヤレスネットワークを使用</string>

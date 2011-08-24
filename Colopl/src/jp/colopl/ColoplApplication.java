@@ -116,7 +116,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return false;
 	}
 	
-	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -1;
+	public static final int LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER = -3;
+	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -2;
 	public static final int LOCATION_MEASUREMENT_NG = -1;
 	public static final int LOCATION_MEASUREMENT_OK = 1;
 	public static final int LOCATION_MEASUREMENT_ONLY_CELLLOCATION = 2;
@@ -130,7 +131,15 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 		List<String> providers = locationManager.getProviders(true);
 		int result = LOCATION_MEASUREMENT_NG;
-		if (!isAnyLocationProviderEnabled()) { 
+		if (isCarrierSoftBank() ){
+			if( isBothLocationProviderEnabled() ){
+				return LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER;
+			}
+			else {
+				return LOCATION_MEASUREMENT_OK;
+			}
+		}
+		else if (!isAnyLocationProviderEnabled() ) { 
 			if( isAvailableDoCoMoAPI() ){
 				result = LOCATION_MEASUREMENT_ONLY_SPMODE;
 			}
@@ -294,6 +303,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public boolean isAnyLocationProviderEnabled() {
 		return isGPSLocationEnabled() || isNetworkLocationEnabled();
 	}
+
+	public boolean isBothLocationProviderEnabled() {
+		return isGPSLocationEnabled() && isNetworkLocationEnabled();
+	}
 	
 	public boolean isNetworkLocationEnabled(){
 		return locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
@@ -343,7 +356,16 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			return true;
 		}   
 		return false;
-	}   
+	}
+
+	// 使用中のキャリアが Softbank かどうか
+	public boolean isCarrierSoftBank() {
+		String carrierName = ((TelephonyManager)getSystemService(TELEPHONY_SERVICE)).getNetworkOperatorName();
+		if( carrierName.toUpperCase().indexOf("SOFTBANK") > 0 ){
+			return true;
+		}   
+		return false;
+	}
 
 	// モバイル接続(3G 回線かどうか) 
 	public boolean isMobileConnectivity() {
