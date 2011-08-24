@@ -236,7 +236,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 					isCellBasedProvider = true;
 				}
 				else{
-					// 同じ位置が来たのでカウント中(この時の位置情報は使わない）
+					// 同じ位置が来たのでカウント中、もしくはカウントが MAX_COUNT_SAME_LOCATION 以上だけど基地局の位置が取れていないとき (この時の位置情報は使わない）
 					Log.v(TAG, "same location count up");
 					return;
 				}
