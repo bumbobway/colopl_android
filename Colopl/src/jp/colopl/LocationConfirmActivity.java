@@ -98,7 +98,8 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {
-			Location location = intent.getParcelableExtra("location");
+			Location location = intent.getParcelableExtra(ColoplApplication.UPDATE_LOCATION_KEY_LOCATION);
+			boolean forceToUpdate = intent.getBooleanExtra(ColoplApplication.UPDATE_LOCATION_KEY_FORCE_TO_UPDATE, false);
 			Log.d("LocationConfirmActivity", "onReceive");
 			boolean isDoCoMOAPILocation = location.getProvider().equals(DoCoMoAPI.PSEUDO_NAME_AS_LOCATION_PROVIDER);
 			long threshold = isDoCoMOAPILocation ? THRESHOLD_DOCOMOAPI : THRESHOLD_DEFAULT; // ドコモAPI の位置情報の時は API の通信にかかる時間を見越して少し余裕を持たせる
@@ -110,11 +111,11 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 				Log.d("LocationConfirmActivity", "onReceive: no Accuracy");
 				return;
 			}
-			updateMap(location);
+			updateMap(location, forceToUpdate);
 		}
 	};
 	
-	private void updateMap(Location location){
+	private void updateMap(Location location, boolean forceToUpdate){
 		if( locationToRegister == null ){
 			locationToRegister = location;
 			updateLocationOnMap(locationToRegister);
@@ -124,7 +125,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			startLeftTimeCountdownTimer();
 			showLocationRegisterMessage();
 		}
-		else if( ! locationToRegister.hasAccuracy() || location.getAccuracy() < locationToRegister.getAccuracy() ){
+		else if( forceToUpdate
+				|| ! locationToRegister.hasAccuracy()
+				|| location.getAccuracy() < locationToRegister.getAccuracy() ){
+			
 			Log.d("LocationConfirmActivity", "updateMap: update location");
 			locationToRegister = location;
 			updateLocationOnMap(locationToRegister);

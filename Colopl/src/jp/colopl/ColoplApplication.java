@@ -1,6 +1,8 @@
 package jp.colopl;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 
 import jp.colopl.api.docomo.DoCoMoAPI;
@@ -26,6 +28,7 @@ import android.graphics.Picture;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.location.LocationProvider;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -35,6 +38,7 @@ import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
+import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -70,10 +74,22 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final int REQUEST_CAMERA_CAPTURE_FOR_SUBMIT = 7;
 	public static final int REQUEST_SHOW_PREFERENCE = 8;
 	public static final int REQUEST_SORTING_APP = 9;
-	
+		
+	public static final int LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER = -3;
+	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -2;
+	public static final int LOCATION_MEASUREMENT_NG = -1;
+	public static final int LOCATION_MEASUREMENT_OK = 1;
+	public static final int LOCATION_MEASUREMENT_ONLY_CELLLOCATION = 2;
+	public static final int LOCATION_MEASUREMENT_ONLY_SPMODE = 3;
+
+	public static final String UPDATE_LOCATION_KEY_LOCATION = "location";
+	public static final String UPDATE_LOCATION_KEY_FORCE_TO_UPDATE = "force";
+
+	private static final int MAX_COUNT_SAME_LOCATION = 3;
+
 	private LocationManager locationManager;
 	private WakeLock wakelock;
-	private List<Location> locations = new ArrayList<Location>();
+	private HashMap<String, Location> locations = new HashMap<String, Location>();
 	private float maxAccuracy = Float.MAX_VALUE;
 	private Config config;
 	private AppConfig appConfig;
@@ -85,7 +101,12 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private boolean isResultInFailureDoCoMOAPI;
 	private boolean isRequiredVersionDirty = false;
 	
-	public List<Location> getLocations() {
+	
+	private Location cellBasedLocation; // 基地局で取れた位置
+	private Location previousLocation;  // 前回の位置(GPS or Network)
+	private int sameLocationCount;      // 同じ位置が取れた回数
+
+	public HashMap<String, Location> getLocations() {
 		return locations;
 	}
 	
@@ -115,13 +136,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 		return false;
 	}
-	
-	public static final int LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER = -3;
-	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -2;
-	public static final int LOCATION_MEASUREMENT_NG = -1;
-	public static final int LOCATION_MEASUREMENT_OK = 1;
-	public static final int LOCATION_MEASUREMENT_ONLY_CELLLOCATION = 2;
-	public static final int LOCATION_MEASUREMENT_ONLY_SPMODE = 3;
 	
 	public int startLocationMeasurement() {
 		if( allowMockLocation() ){
@@ -155,6 +169,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 		maxAccuracy = Float.MAX_VALUE;
 		locations.clear();
+		cellBasedLocation = null;
+		sameLocationCount = 0;
+		
 		// WakeLockを有効にする
 		wakelock.acquire();
 		Log.d("ColoplApplication", "====== acquire WakeLock ======");
@@ -175,23 +192,77 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 		ColoplCellLocationListener.stopListenCellLocationChange(this, getColoplCellLocationListener());
 		cleanDoCoMoAsyncTask();
+		
+		cellBasedLocation = null;
+		sameLocationCount = 0;
 	}
 	
 	public float getNowAccuracy(){
 		return maxAccuracy;
 	}
-	
+
 	@Override
 	public void onLocationChanged(Location location) {
 
-		Log.d("ColoplApplication", "onLocationChanged = " + location.toString() );
-		boolean updateLocation = updateLocation(location);
+		Log.v("ColoplApplication", "onLocationChanged = " + location.toString() );
+
+		boolean forceToUpdate = false;
+		Location candidateLocation = location;
 		
+		String provider = location.getProvider();
+		boolean isGpsProvider = false;
+		boolean isNetworkProvider = false;
+		boolean isCellBasedProvider = false;
+		if( provider != null ){
+			isGpsProvider = provider.equals(LocationManager.GPS_PROVIDER);
+			isNetworkProvider = provider.equals(LocationManager.NETWORK_PROVIDER);
+			isCellBasedProvider = LocationUtil.isCellbasedLocation(location);
+		}
+
+		if( isCellBasedProvider ){
+			Log.v(TAG, "cell based location");
+			cellBasedLocation = location;
+		}
+		else if( isGpsProvider || isNetworkProvider ) {
+			if( previousLocation != null && LocationUtil.isSameLatLon(location, previousLocation, false) ){
+				sameLocationCount += 1;
+				if( sameLocationCount >= MAX_COUNT_SAME_LOCATION && cellBasedLocation != null ){ 
+					// 同じのが 3 回来たらきちんと取れていないと判断し、すでに基地局の位置が取れていれば、その精度によらず、基地局の位置情報を採用する
+					Log.v(TAG, "same location. Use CellBasedLocation");
+					forceToUpdate = true;
+					candidateLocation = cellBasedLocation;
+					isGpsProvider = false;
+					isNetworkProvider = false;
+					isCellBasedProvider = true;
+				}
+				else{
+					// 同じ位置が来たのでカウント中(この時の位置情報は使わない）
+					Log.v(TAG, "same location count up");
+					return;
+				}
+			}
+			else{
+				Log.v(TAG, "used to update");
+				// １個目もしくは前回と位置が違う場合は有効な位置情報
+				sameLocationCount = 0;
+				previousLocation = location;
+				
+				// GPS の位置情報はすべてに優先し、精度に関わらず必ず最新のものを使う
+				if( isGpsProvider ){
+					forceToUpdate = true;
+				}
+			}
+			
+		}
+		
+		boolean updateLocation = updateLocation(candidateLocation, forceToUpdate);
+
 		if( updateLocation ){
-			Log.d("ColoplApplication", location.toString() );
-			locations.add(location);
+			Log.v("ColoplApplication", "update!" );
+			locations.put(provider, candidateLocation);
 			Intent intent = new Intent(ACTION_CHANGED_LOCATION);
-			intent.putExtra("location", location);
+			intent.putExtra(UPDATE_LOCATION_KEY_LOCATION, candidateLocation);
+			intent.putExtra(UPDATE_LOCATION_KEY_FORCE_TO_UPDATE, forceToUpdate);
 			sendBroadcast(intent);
 		}
 	}
@@ -256,13 +327,24 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return urlForAuthorizeDoCoMoAPI;
 	}
 	
-	private boolean updateLocation(Location location){
+	/**
+	 * 渡された location の精度が startLocationMeasurement が呼ばれて以来、一番良い精度ものであれば true を返す。
+	 * ただし、 forceUpdate のときはこれまでの位置情報をすべて破棄し、かならず true を返す。
+	 * @param location
+	 * @param forceUpdate
+	 * @return
+	 */
+	private boolean updateLocation(Location location, boolean forceUpdate){
 		boolean update = false;
-		// ひとつ目の位置情報と、以降は精度が良くなったときのみ locations に入れる
-		if( locations.size() == 0 ){
+
+		// ひとつ目の位置情報もしくは forceUpdate が true のときは、location を位置登録に使う位置情報とする
+		if( forceUpdate || locations.size() == 0 ){
 			update = true;
 			if( location.hasAccuracy() ){
 				maxAccuracy = location.getAccuracy();
+			}
+			if( forceUpdate ){
+				locations.clear();
 			}
 		}
 		else if( location.hasAccuracy() ){

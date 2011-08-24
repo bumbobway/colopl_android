@@ -1329,7 +1329,7 @@ public class StartActivity extends ColoplActivity implements
 		stopLocationMeasurement();
 		showBlockingLoadingPanel(isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction, true);
 		ArrayList<Location> loc = new ArrayList<Location>();
-		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
+		HashMap<String, Location> copyLoc = new HashMap<String, Location>(getLocations());
 		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
 		final String locations = LocationUtil.getEncryptedLocations(loc);
 
@@ -1783,7 +1783,7 @@ public class StartActivity extends ColoplActivity implements
 		this.state = state;
 	}
 
-	private List<Location> getLocations() {
+	private HashMap<String, Location> getLocations() {
 		return ((ColoplApplication) getApplication()).getLocations();
 	}
 	
