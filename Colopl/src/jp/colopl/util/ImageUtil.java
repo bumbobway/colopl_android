@@ -190,7 +190,10 @@ public class ImageUtil {
 	
 	public static String convertToFilePath(Context context, Uri uri) {
 		String[] columns = { MediaStore.Images.Media.DATA };  
-        Cursor c = context.getContentResolver().query(uri, columns, null, null, null);  
+        Cursor c = context.getContentResolver().query(uri, columns, null, null, null);
+        if( c == null ){
+        	return null;
+        }
         c.moveToFirst();
         return c.getString(0);
 	}

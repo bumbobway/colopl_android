@@ -56,7 +56,15 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		DetectableKeyboardEventRelativeLayout rootView = (DetectableKeyboardEventRelativeLayout)findViewById(R.id.panel_root);
 		rootView.setKeyboardListener(this);
 		
-		imageFilePath = ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath();
+		if (getIntent().getData() != null) {
+			// 初代 Experia は getIntent().getData() は content:// が入っているので、convertToFilePath 内部の query で そこのファイルパスを取得する
+			// Experia Arc は getIntent().getData() は file://mnt/sdcard/jp.colopl/image.jpeg が入っていて
+			//   convertToFilePath 内部での query が失敗し、 Cursor が null になるので imageFilePath も null が帰る。
+			imageFilePath = ImageUtil.convertToFilePath(this, getIntent().getData());
+		}
+		if( imageFilePath == null ) {
+			imageFilePath = ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath();
+		}
 		mailAddress = getIntent().getExtras().getString(EXTRA_MAIL_ADDRESS);
 		imageView = (ImageView)findViewById(R.id.picture);
 		bitmap = getScaleImage();
