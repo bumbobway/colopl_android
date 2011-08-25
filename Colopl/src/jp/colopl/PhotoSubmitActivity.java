@@ -56,11 +56,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		DetectableKeyboardEventRelativeLayout rootView = (DetectableKeyboardEventRelativeLayout)findViewById(R.id.panel_root);
 		rootView.setKeyboardListener(this);
 		
-		if (getIntent().getData() != null) {
-			imageFilePath = ImageUtil.convertToFilePath(this, getIntent().getData());
-		} else {
-			imageFilePath = ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath();
-		}
+		imageFilePath = ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath();
 		mailAddress = getIntent().getExtras().getString(EXTRA_MAIL_ADDRESS);
 		imageView = (ImageView)findViewById(R.id.picture);
 		bitmap = getScaleImage();
