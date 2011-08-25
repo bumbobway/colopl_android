@@ -18,6 +18,7 @@ import jp.colopl.libs.ColoplCellLocationListenerCallback;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
+import jp.colopl.util.LogUtil;
 
 import android.content.Context;
 import android.content.Intent;
@@ -126,6 +127,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		config = new Config(this);
 		appConfig = new AppConfig(this);
 
+		if( Config.debuggable ){
+			LogUtil.setup(this);
+		}
 	}
 
 	public boolean releaseWakeLock(){
