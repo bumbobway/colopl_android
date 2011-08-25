@@ -9,6 +9,7 @@ import android.content.Context;
 import android.os.Environment;
 import android.text.format.DateFormat;
 import android.util.Log;
+import android.widget.Toast;
 
 import jp.colopl.config.Config;
 
@@ -16,7 +17,7 @@ import jp.colopl.config.Config;
 public class LogUtil {
 
 	private static final String TEMPORARY_LOG_FILENAME_FORMAT = "log.%s.txt";
-	private static int logLevel = Log.INFO;
+	private static int logLevel = Log.VERBOSE;
 	private static File file = null;
 	private static BufferedWriter writer = null;
 	
@@ -42,22 +43,27 @@ public class LogUtil {
 
 	public static void v(String tag, String text){
 		logToFile(Log.VERBOSE, tag, text);
+		Log.v(tag, text);
 	}
 	
 	public static void d(String tag, String text){
 		logToFile(Log.DEBUG, tag, text);
+		Log.d(tag, text);
 	}
 	
 	public static void i(String tag, String text){
 		logToFile(Log.INFO, tag, text);
+		Log.i(tag, text);
 	}
 	
 	public static void w(String tag, String text){
 		logToFile(Log.WARN, tag, text);
+		Log.w(tag, text);
 	}
 	
 	public static void e(String tag, String text){
 		logToFile(Log.ERROR, tag, text);
+		Log.e(tag, text);
 	}
 	
 	public static void logToFile(int _logLevel, String tag, String text){
@@ -130,6 +136,13 @@ public class LogUtil {
 		builder.append("[").append(level).append("][").append(tag).append("][").append(System.currentTimeMillis()).append("]")
 				.append(text);
 		return builder.toString();
+	}
+	
+	public static void showToast(Context context, String text, int duration){
+		if( ! Config.debuggable ){
+			return;
+		}
+		Toast.makeText(context, text, duration).show();
 	}
 	
 }
