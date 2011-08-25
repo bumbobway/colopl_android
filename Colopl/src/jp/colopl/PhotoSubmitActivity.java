@@ -57,8 +57,12 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		rootView.setKeyboardListener(this);
 		
 		if (getIntent().getData() != null) {
+			// 初代 Experia は getIntent().getData() は content:// が入っているので、convertToFilePath 内部の query で そこのファイルパスを取得する
+			// Experia Arc は getIntent().getData() は file://mnt/sdcard/jp.colopl/image.jpeg が入っていて
+			//   convertToFilePath 内部での query が失敗し、 Cursor が null になるので imageFilePath も null が帰る。
 			imageFilePath = ImageUtil.convertToFilePath(this, getIntent().getData());
-		} else {
+		}
+		if( imageFilePath == null ) {
 			imageFilePath = ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath();
 		}
 		mailAddress = getIntent().getExtras().getString(EXTRA_MAIL_ADDRESS);

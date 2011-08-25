@@ -144,7 +144,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public int startLocationMeasurement() {
 		if( allowMockLocation() ){
 			Toast.makeText(this, R.string.mock_location_not_allowed, Toast.LENGTH_LONG).show();
-//			return LOCATION_MEASUREMENT_NG;
+			maxAccuracy = Float.MAX_VALUE;
+			locations.clear();
 			return LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK;
 		}
 		List<String> providers = locationManager.getProviders(true);

@@ -44,6 +44,12 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 			coloplDialog.setText2Gravity(Gravity.LEFT);
 			ViewStub stub = (ViewStub) coloplDialog.findViewById(R.id.stub);
 			stub.setVisibility(View.GONE);
+			coloplDialog.setPositiveButton(R.string.ok, new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					coloplDialog.dismiss();
+				}
+			});
 			coloplDialog.setOnDismissListener(new DialogInterface.OnDismissListener(){
 				@Override
 				public void onDismiss(DialogInterface dialog) {
