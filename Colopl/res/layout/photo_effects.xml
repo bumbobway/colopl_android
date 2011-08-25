@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical"
+	android:layout_width="fill_parent"
+	android:layout_height="wrap_content"
+	android:background="@color/background"
+	android:paddingLeft="5dip"
+	android:paddingRight="5dip">
+    <ImageView android:id="@+id/picture"
+		android:layout_alignParentTop="true"
+		android:layout_above="@+id/caption"
+		android:layout_width="fill_parent"
+		android:layout_height="wrap_content"
+		android:layout_gravity="center_horizontal"
+		android:scaleType="fitCenter"
+		android:padding="10dip"
+		android:layout_marginTop="5dip"
+		android:layout_marginBottom="5dip"
+		android:background="@drawable/photo_upload_image_back" />
+    <HorizontalScrollView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/effects_scrollbar" android:layout_below="@+id/picture">
+        <LinearLayout android:id="@+id/linearLayout1" android:layout_width="fill_parent" android:layout_height="fill_parent" android:orientation="horizontal">
+            <Button android:text="Effect 1" android:id="@+id/fx1" android:layout_width="wrap_content" android:layout_height="wrap_content"></Button>
+            <Button android:text="Effect 2" android:id="@+id/fx2" android:layout_width="wrap_content" android:layout_height="wrap_content"></Button>
+            <Button android:text="Effect 3" android:id="@+id/fx3" android:layout_width="wrap_content" android:layout_height="wrap_content"></Button>
+            <Button android:text="Effect 4" android:id="@+id/fx4" android:layout_width="wrap_content" android:layout_height="wrap_content"></Button>
+            <Button android:text="Effect 5" android:id="@+id/fx5" android:layout_width="wrap_content" android:layout_height="wrap_content"></Button>
+            <Button android:text="Effect 6" android:id="@+id/fx6" android:layout_width="wrap_content" android:layout_height="wrap_content"></Button>
+            <Button android:text="Effect 7" android:id="@+id/fx7" android:layout_width="wrap_content" android:layout_height="wrap_content"></Button>
+            <Button android:text="Effect 8" android:id="@+id/fx8" android:layout_width="wrap_content" android:layout_height="wrap_content"></Button>
+            
+        </LinearLayout>
+    </HorizontalScrollView>
+	<LinearLayout
+		android:id="@+id/button_container"
+		android:layout_alignParentBottom="true"
+		android:orientation="horizontal"
+		android:layout_width="fill_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center">
+		<Button android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:text="OK" android:id="@+id/button_ok"/>
+		<Button android:id="@+id/button_cancel"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:text="Cancel" />
+	</LinearLayout>
+ </RelativeLayout>
