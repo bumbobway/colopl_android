@@ -116,7 +116,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return false;
 	}
 	
-	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -1;
+	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -2;
 	public static final int LOCATION_MEASUREMENT_NG = -1;
 	public static final int LOCATION_MEASUREMENT_OK = 1;
 	public static final int LOCATION_MEASUREMENT_ONLY_CELLLOCATION = 2;
