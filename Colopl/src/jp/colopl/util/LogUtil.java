@@ -133,7 +133,7 @@ public class LogUtil {
 			level = "VERBOSE";
 		}
 		StringBuilder builder = new StringBuilder();
-		builder.append("[").append(level).append("][").append(tag).append("][").append(System.currentTimeMillis()).append("]")
+		builder.append("[").append(level).append("][").append(tag).append("][").append(DateFormat.format("yyyy/MM/dd kk:mm:ss", System.currentTimeMillis())).append("] ")
 				.append(text);
 		return builder.toString();
 	}

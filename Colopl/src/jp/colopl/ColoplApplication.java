@@ -226,7 +226,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 
 		if( isCellBasedProvider ){
-			LogUtil.v(TAG, "cell based location");
+			LogUtil.v(TAG, "Cell based location");
 			LogUtil.showToast(this, "基地局の位置を取得しました", Toast.LENGTH_LONG);
 			cellBasedLocation = location;
 		}
@@ -235,8 +235,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 				sameLocationCount += 1;
 				if( sameLocationCount >= MAX_COUNT_SAME_LOCATION && cellBasedLocation != null ){ 
 					// 同じのが 3 回来たらきちんと取れていないと判断し、すでに基地局の位置が取れていれば、その精度によらず、基地局の位置情報を採用する
-					LogUtil.v(TAG, "same location. Use CellBasedLocation");
-					LogUtil.showToast(this, "同じ位置が3回取れたので基地局の位置を使います", Toast.LENGTH_LONG);
+					LogUtil.v(TAG, "Same location. Use CellBasedLocation");
+					LogUtil.showToast(this, "同じ位置が" + sameLocationCount + "回取れたので基地局の位置を使います", Toast.LENGTH_LONG);
 					forceToUpdate = true;
 					candidateLocation = cellBasedLocation;
 					isGpsProvider = false;
@@ -245,13 +245,13 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 				}
 				else{
 					// 同じ位置が来たのでカウント中、もしくはカウントが MAX_COUNT_SAME_LOCATION 以上だけど基地局の位置が取れていないとき (この時の位置情報は使わない）
-					LogUtil.v(TAG, "same location count up (" + sameLocationCount + ")");
+					LogUtil.v(TAG, "Same location count up (" + sameLocationCount + ")");
 					LogUtil.showToast(this, "同じ位置が取れました。" + sameLocationCount +"回目", Toast.LENGTH_SHORT);
 					return;
 				}
 			}
 			else{
-				LogUtil.v(TAG, "used to update");
+				LogUtil.v(TAG, "Used to update");
 				// １個目もしくは前回と位置が違う場合は有効な位置情報
 				sameLocationCount = 0;
 				previousLocation = location;
