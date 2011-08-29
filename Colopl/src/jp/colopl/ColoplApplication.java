@@ -359,7 +359,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 		else if( location.hasAccuracy() ){
 			float nowAccuracy = location.getAccuracy();
-			if( nowAccuracy < maxAccuracy ){
+			if( nowAccuracy <= maxAccuracy ){
 				update = true;
 				maxAccuracy = nowAccuracy;
 			}
