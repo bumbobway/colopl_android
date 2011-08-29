@@ -87,6 +87,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final String UPDATE_LOCATION_KEY_FORCE_TO_UPDATE = "force";
 
 	private static final int MAX_COUNT_SAME_LOCATION = 3;
+	private static final int MAX_COUNT_CDMA_CELL_LOCATION_RECEIVE = 3;
 
 	private LocationManager locationManager;
 	private WakeLock wakelock;
@@ -106,6 +107,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private Location cellBasedLocation; // 基地局で取れた位置
 	private Location previousLocation;  // 前回の位置(GPS or Network)
 	private int sameLocationCount;      // 同じ位置が取れた回数
+	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
 
 	public HashMap<String, Location> getLocations() {
 		return locations;
@@ -183,6 +185,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		for (String provider : providers) {
 			locationManager.requestLocationUpdates(provider, 0, 0, this);
 		}
+		receiveCdmaCellLocationCount = 0;
 		ColoplCellLocationListener.startListenCellLocationChange(this, getColoplCellLocationListener());
 		requestDoCoMoLocationInfo();
 		LogUtil.v(TAG, "----- startLocationMeasurement -----");
@@ -226,8 +229,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 
 		if( isCellBasedProvider ){
-			LogUtil.v(TAG, "Cell based location");
-			LogUtil.showToast(this, "基地局の位置を取得しました", Toast.LENGTH_LONG);
+			LogUtil.v(TAG, "Cell based location (" + receiveCdmaCellLocationCount + ")");
+			LogUtil.showToast(this, "基地局の位置を取得しました (*" + receiveCdmaCellLocationCount + "回目)", Toast.LENGTH_LONG);
 			cellBasedLocation = location;
 		}
 		else if( isGpsProvider || isNetworkProvider ) {
@@ -279,7 +282,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 
 	@Override
 	public void receiveSuccessCdmaCellLocation( ColoplCellLocationListener listener, Location location) {		
-		ColoplCellLocationListener.stopListenCellLocationChange(this, listener);
+		receiveCdmaCellLocationCount += 1;
+		if( receiveCdmaCellLocationCount > MAX_COUNT_CDMA_CELL_LOCATION_RECEIVE ){
+			ColoplCellLocationListener.stopListenCellLocationChange(this, listener);
+		}
 		onLocationChanged(location); // LocationManager から位置が取れた時と同じ処理をする。
 	}
 
