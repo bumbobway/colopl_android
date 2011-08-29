@@ -150,6 +150,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			locations.clear();
 			return LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK;
 		}
+		previousLocation = getConfig().getPreviousLocation();
+		
 		List<String> providers = locationManager.getProviders(true);
 		int result = LOCATION_MEASUREMENT_NG;
 		if (isCarrierSoftBank() ){
@@ -204,6 +206,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		
 		cellBasedLocation = null;
 		sameLocationCount = 0;
+		getConfig().setPreviousLocation(previousLocation);
+		
 	}
 	
 	public float getNowAccuracy(){
@@ -270,7 +274,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		boolean updateLocation = updateLocation(candidateLocation, forceToUpdate);
 
 		if( updateLocation ){
-			Log.v("ColoplApplication", "update!" );
 			LogUtil.v(TAG, "Update Location");
 			locations.put(provider, candidateLocation);
 			Intent intent = new Intent(ACTION_CHANGED_LOCATION);

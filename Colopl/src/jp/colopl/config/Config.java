@@ -21,6 +21,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.location.Location;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -43,6 +44,11 @@ public class Config {
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	private static String PREF_REFERRER_AT_INSTALLED = "pref_ref_installed";
+	private static String PREF_KEY_PREF_LOCATON_LATITUDE = "pref_location_lat";
+	private static String PREF_KEY_PREF_LOCATON_LONGITUDE = "pref_location_lon";
+	private static String PREF_KEY_PREF_LOCATON_PROVIDER = "pref_location_prov";
+	private static String PREF_KEY_PREF_LOCATON_ACCURACY = "pref_location_acc";
+	private static String PREF_KEY_PREF_LOCATON_TIME = "pref_location_time";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -695,4 +701,75 @@ public class Config {
 		}
 		return result;
 	}
+	
+	public boolean setPreviousLocation(Location loc){
+		if( loc == null ){
+			return false;
+		}
+		SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
+		boolean result = editor.putString(PREF_KEY_PREF_LOCATON_LATITUDE, String.valueOf(loc.getLatitude()))
+			.putString(PREF_KEY_PREF_LOCATON_LONGITUDE, String.valueOf(loc.getLongitude()))
+			.putLong(PREF_KEY_PREF_LOCATON_TIME, loc.getTime())
+			.putString(PREF_KEY_PREF_LOCATON_PROVIDER, loc.getProvider())
+			.putFloat(PREF_KEY_PREF_LOCATON_ACCURACY, loc.hasAccuracy() ? loc.getAccuracy() : -1.0f )
+			.commit();
+		return result;
+	}
+
+	public Location getPreviousLocation(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		double latitude = getPreviousLocationLatitude(prefs);
+		double longitude = getPreviousLocationLongitude(prefs);
+		long time = getPreviousLocationTime(prefs);
+		String provider = getPreviousLocationProvider(prefs);
+		float accuracy = getPreviousLocationAccuracy(prefs);
+		Location location = new Location(provider);
+		location.setLatitude(latitude);
+		location.setLongitude(longitude);
+		location.setTime(time);
+		if( accuracy > 0 ){
+			location.setAccuracy(accuracy);
+		}
+		return location;
+	}
+	
+	private double getPreviousLocationLatitude(SharedPreferences prefs){
+		String latStr = prefs.getString(PREF_KEY_PREF_LOCATON_LATITUDE, "0.0");
+		double latitude = 0.0;
+		try{
+			latitude = Double.valueOf(latStr);
+		} catch (NumberFormatException e){
+			Log.e(TAG, e.toString() );
+			Log.e(TAG, "getPreviousLocationLatitude: latStr = " + latStr);
+		}
+		return latitude;
+	}
+	
+	private double getPreviousLocationLongitude(SharedPreferences prefs){
+		String lonStr = prefs.getString(PREF_KEY_PREF_LOCATON_LONGITUDE, "0.0");
+		double longitude = 0.0;
+		try{
+			longitude = Double.valueOf(lonStr);
+		} catch (NumberFormatException e){
+			Log.e(TAG, e.toString() );
+			Log.e(TAG, "getPreviousLocationLongitude: lonStr = " + lonStr);
+		}
+		return longitude;
+	}
+
+	private long getPreviousLocationTime(SharedPreferences prefs){
+		long time = prefs.getLong(PREF_KEY_PREF_LOCATON_TIME, 0L);
+		return time;
+	}
+	
+	private String getPreviousLocationProvider(SharedPreferences prefs){
+		String provider = prefs.getString(PREF_KEY_PREF_LOCATON_PROVIDER, "");
+		return provider;
+	}
+
+	private float getPreviousLocationAccuracy(SharedPreferences prefs){
+		float accuracy = prefs.getFloat(PREF_KEY_PREF_LOCATON_ACCURACY, -1.0f);
+		return accuracy;
+	}
+
 }
