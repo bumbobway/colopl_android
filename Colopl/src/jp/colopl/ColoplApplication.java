@@ -251,7 +251,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 				}
 			}
 			else{
-				LogUtil.v(TAG, "Used to update");
+				LogUtil.v(TAG, "Available Location");
 				// １個目もしくは前回と位置が違う場合は有効な位置情報
 				sameLocationCount = 0;
 				previousLocation = location;
@@ -268,6 +268,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 
 		if( updateLocation ){
 			Log.v("ColoplApplication", "update!" );
+			LogUtil.v(TAG, "Update Location");
 			locations.put(provider, candidateLocation);
 			Intent intent = new Intent(ACTION_CHANGED_LOCATION);
 			intent.putExtra(UPDATE_LOCATION_KEY_LOCATION, candidateLocation);
