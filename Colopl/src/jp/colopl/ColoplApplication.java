@@ -229,7 +229,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 
 		if( isCellBasedProvider ){
-			LogUtil.v(TAG, "Cell based location (" + receiveCdmaCellLocationCount + ")");
+			LogUtil.v(TAG, "Cell based location (*" + receiveCdmaCellLocationCount + ")");
 			LogUtil.showToast(this, "基地局の位置を取得しました (*" + receiveCdmaCellLocationCount + "回目)", Toast.LENGTH_LONG);
 			cellBasedLocation = location;
 		}
