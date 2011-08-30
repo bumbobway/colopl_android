@@ -219,6 +219,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 
 		LogUtil.v(TAG, "onLocationChanged = " + location.toString() );
 
+		String networkLocationSource = null;
+		String networkLocationType = null;
+		
 		boolean forceToUpdate = false;
 		Location candidateLocation = location;
 		
@@ -230,6 +233,25 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			isGpsProvider = provider.equals(LocationManager.GPS_PROVIDER);
 			isNetworkProvider = provider.equals(LocationManager.NETWORK_PROVIDER);
 			isCellBasedProvider = LocationUtil.isCellbasedLocation(location);
+		}
+		
+		if( isNetworkProvider ){
+			// bundle があればそこから networkLocationSource と networkLocationType を取得する
+			Bundle bundle = location.getExtras();
+			if( bundle != null ){
+				StringBuilder builder = new StringBuilder(); // for debug log
+				for( String key : bundle.keySet() ){
+					String value = bundle.getString(key);
+					if( key.equals("networkLocationSource") ){
+						networkLocationSource = value;
+					}
+					else if( key.equals("networkLocationType") ){
+						networkLocationType = value;
+					}
+					builder.append("key = ").append(key).append(", value = ").append(value).append("   "); // for debug log
+				}
+				LogUtil.v(TAG, builder.toString());
+			}
 		}
 
 		if( isCellBasedProvider ){
@@ -259,12 +281,14 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			}
 			else{
 				LogUtil.v(TAG, "Available Location");
+				LogUtil.showToast(this, "位置を更新します。", Toast.LENGTH_SHORT);
 				// １個目もしくは前回と位置が違う場合は有効な位置情報
 				sameLocationCount = 0;
 				previousLocation = location;
 				
 				// GPS の位置情報はすべてに優先し、精度に関わらず必ず最新のものを使う
 				if( isGpsProvider ){
+					LogUtil.v(TAG, "Force To Update");
 					forceToUpdate = true;
 				}
 			}
