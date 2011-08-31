@@ -176,7 +176,7 @@ public class Config {
 	
 	public String getAppTypeCookieName() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("appTypeCookieName", "apt");
+		return prefs.getString("appTypeCookieName", "installedFrom");
 	}
 
 	public String getAppTypeCookieValue() {
