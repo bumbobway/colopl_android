@@ -88,6 +88,11 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 
 	private static final int MAX_COUNT_SAME_LOCATION = 3;
 	private static final int MAX_COUNT_CDMA_CELL_LOCATION_RECEIVE = 3;
+	
+	private static final String NW_LOCATION_SOURCE_SERVER = "server";
+	private static final String NW_LOCATION_SOURCE_CACHED = "cached";
+	private static final String NW_LOCATION_TYPE_WIFI = "wifi";
+	private static final String NW_LOCATION_TYPE_CELL = "cell";
 
 	private LocationManager locationManager;
 	private WakeLock wakelock;
@@ -104,8 +109,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private boolean isRequiredVersionDirty = false;
 	
 	
-	private Location cellBasedLocation; // 基地局で取れた位置
+	private Location latestCellBasedLocation; // 基地局で取れた位置
+	private Location latestNetworkLocation;   // 
 	private Location previousLocation;  // 前回の位置(GPS or Network)
+	private boolean isNetworkLocationChanged; // NW ロケーションで前回の位置から変わったら true
 	private int sameLocationCount;      // 同じ位置が取れた回数
 	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
 
@@ -178,7 +185,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 		maxAccuracy = Float.MAX_VALUE;
 		locations.clear();
-		cellBasedLocation = null;
+		latestCellBasedLocation = null;
+		latestNetworkLocation = null;
 		sameLocationCount = 0;
 		
 		// WakeLockを有効にする
@@ -204,7 +212,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		ColoplCellLocationListener.stopListenCellLocationChange(this, getColoplCellLocationListener());
 		cleanDoCoMoAsyncTask();
 		
-		cellBasedLocation = null;
+		latestCellBasedLocation = null;
+		latestNetworkLocation = null;
 		sameLocationCount = 0;
 		getConfig().setPreviousLocation(previousLocation);
 		
@@ -252,22 +261,23 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 				}
 				LogUtil.v(TAG, builder.toString());
 			}
+			latestNetworkLocation = location;
 		}
 
 		if( isCellBasedProvider ){
 			LogUtil.v(TAG, "Cell based location (*" + receiveCdmaCellLocationCount + ")");
 			LogUtil.showToast(this, "基地局の位置を取得しました (*" + receiveCdmaCellLocationCount + "回目)", Toast.LENGTH_LONG);
-			cellBasedLocation = location;
+			latestCellBasedLocation = location;
 		}
 		else if( isGpsProvider || isNetworkProvider ) {
 			if( previousLocation != null && LocationUtil.isSameLatLon(location, previousLocation, false) ){
 				sameLocationCount += 1;
-				if( sameLocationCount >= MAX_COUNT_SAME_LOCATION && cellBasedLocation != null ){ 
+				if( sameLocationCount >= MAX_COUNT_SAME_LOCATION && latestCellBasedLocation != null ){ 
 					// 同じのが 3 回来たらきちんと取れていないと判断し、すでに基地局の位置が取れていれば、その精度によらず、基地局の位置情報を採用する
 					LogUtil.v(TAG, "Same location. Use CellBasedLocation");
 					LogUtil.showToast(this, "同じ位置が" + sameLocationCount + "回取れたので基地局の位置を使います", Toast.LENGTH_LONG);
 					forceToUpdate = true;
-					candidateLocation = cellBasedLocation;
+					candidateLocation = latestCellBasedLocation;
 					isGpsProvider = false;
 					isNetworkProvider = false;
 					isCellBasedProvider = true;
