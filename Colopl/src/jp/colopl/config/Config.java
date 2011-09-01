@@ -702,7 +702,7 @@ public class Config {
 		return result;
 	}
 	
-	public boolean setPreviousLocation(Location loc){
+	public boolean setPreviousNWLocation(Location loc){
 		if( loc == null ){
 			return false;
 		}
