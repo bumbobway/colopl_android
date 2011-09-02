@@ -21,7 +21,7 @@ public class LogUtil {
 	private static File file = null;
 	private static BufferedWriter writer = null;
 	
-	private static boolean forceOutput = true;
+	private static boolean forceOutput = false;
 	
 	public static void setup(Context context){
 		if( !forceOutput && !Config.debuggable ){
