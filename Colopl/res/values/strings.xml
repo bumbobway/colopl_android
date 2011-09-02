@@ -6,6 +6,8 @@
     <string name="check_in">位置登録</string>
     <string name="cancel">キャンセル</string>
     <string name="reload">再読み込み</string>
+    <string name="done">完了する</string>
+    <string name="reset">元に戻す</string>
     <string name="app_name">コロプラ</string>
     <string name="app_name_old">コロプラ+</string>
     <string name="error">エラー</string>
