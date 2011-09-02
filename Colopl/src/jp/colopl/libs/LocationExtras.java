@@ -59,7 +59,7 @@ public class LocationExtras {
 			}
 		}
 		LogUtil.v(TAG, "networkLocationSource = " + (locationSourceString == null ? "" : locationSourceString)
-					+ "networkLocationType = " + (locationTypeString == null ? "" : locationTypeString) );
+					+ " networkLocationType = " + (locationTypeString == null ? "" : locationTypeString) );
 		
 		//  wifi と思われる Location に networkLocationSource=server の時に networkLocationType=wifi の
 		// 付加情報が入っていないことがあるので、その対策。 500m 以下は wifi と見なす

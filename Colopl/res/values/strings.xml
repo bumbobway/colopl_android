@@ -80,7 +80,8 @@
  	<string name="show_location_timer_stop">位置情報の取得を一定時間行いました。位置登録ボタンを押してください。</string>
 	<string name="show_got_enough_accuracy">高精度な位置情報を取得できたので取得処理を完了しました。</string>
 	<string name="message_to_register_location" formatted="false">現在、&lt;big&gt;&lt;b&gt;位置の確認をスキップ%s&lt;/b&gt;&lt;/big&gt;設定になっています。表示中のピンの位置でよろしければ取得中でも「位置登録」ボタンで位置登録できます。</string>
-	<string name="message_to_set_on_wifi">Wifi をオンにすると、より正確な位置情報を取得することができます。Wifiに接続していなくても大丈夫です。</string>
+	<string name="message_to_set_on_wifi"  formatted="false">&lt;big&gt;&lt;b&gt;Wi-Fiの設定&lt;/b&gt;&lt;/big&gt;を&lt;big&gt;&lt;b&gt;オン&lt;/b&gt;&lt;/big&gt;にすると、より正確な位置情報を取得することができます。アクセスポイントに接続していなくても大丈夫です。</string>
+	<string name="wifi_setting_regex_pattern">Wi-Fiの設定</string>
 	<string name="dialog_title_location_retry">位置登録について</string>
 	<string name="dialog_message_location_retry">位置情報を再取得するには「もう一度」をタッチしてください</string>
 	<string name="inquiry_body_template">お問い合わせ内容:\n\n--- ※以下は消さないでください ---\n</string>

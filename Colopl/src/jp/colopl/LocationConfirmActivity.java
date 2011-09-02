@@ -2,10 +2,13 @@ package jp.colopl;
 
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import jp.colopl.R;
 import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.config.Config;
+import jp.colopl.libs.CSpan;
 import jp.colopl.overlay.PinItemizedOverlay;
 import jp.colopl.util.LocationUtil;
 
@@ -25,12 +28,12 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.provider.Settings;
 import android.text.Html;
+import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.View.OnClickListener;
 import android.view.ViewStub;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -45,7 +48,7 @@ import com.google.android.maps.MapController;
 import com.google.android.maps.MapView;
 import com.google.android.maps.MyLocationOverlay;
 
-public class LocationConfirmActivity extends MapActivity implements OnClickListener {
+public class LocationConfirmActivity extends MapActivity implements View.OnClickListener, CSpan.OnClickListener {
 	
 	private static final String TAG = "LocationConfirmActivity";
 	
@@ -91,6 +94,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	private TextView infoMessageTextView;
 	
 	private AlertDialog dialogToBack;
+	private CSpan mClickableSpan;
 		
 	protected Config getConfig() {
 		return config;
@@ -339,6 +343,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 		waitingIcon = (ImageView) findViewById(R.id.waiting_icon);
 		waitingIconFrame = (LinearLayout) findViewById(R.id.waiting_icon_frame);
 		infoMessageTextView = (TextView) findViewById(R.id.info_message);
+		infoMessageTextView.setMovementMethod(LinkMovementMethod.getInstance());
 		
 		leftTimeView = (TextView) findViewById(R.id.show_left_time);
 //		leftTimeView.setMovementMethod(LinkMovementMethod.getInstance());
@@ -482,6 +487,7 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 				startLocationReceiver();
 			}
 		}
+		showLocationRegisterMessage();
 
 	}
 
@@ -500,6 +506,10 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 			if( overlay != null ){
 				overlay.disableMyLocation();
 			}
+		}
+		if( mClickableSpan != null ){
+			mClickableSpan.setOnClickListener(null);
+			mClickableSpan = null;
 		}
 	}
 
@@ -793,15 +803,33 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	
 	private void showLocationRegisterMessage(){
 		WifiManager wm = (WifiManager)getSystemService(WIFI_SERVICE);
-		CharSequence text;
-//		if( getColoplApplication().isCarrierSoftBank() && wm != null && !wm.isWifiEnabled() ){
-		if( true ) {
-			text = getString(R.string.message_to_set_on_wifi);
+		CharSequence message;
+		if( getColoplApplication().isCarrierSoftBank() && wm != null && !wm.isWifiEnabled() ){
+			String text = getString(R.string.message_to_set_on_wifi);
+			Spanned spanned = Html.fromHtml(text);
+			SpannableString spannable = new SpannableString(spanned);
+			String text2 = infoMessageTextView.getText().toString();
+
+			Pattern patternId = Pattern.compile(getString(R.string.wifi_setting_regex_pattern));
+			Matcher matcherId = patternId.matcher(spanned);
+			
+			if( mClickableSpan == null ){
+				mClickableSpan = new CSpan(CSpan.TYPE_WIFI_SETTING);
+				mClickableSpan.setOnClickListener(this);
+			}
+			while(matcherId.find()){
+				spannable.setSpan(mClickableSpan, matcherId.start(0), matcherId.end(0), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+			}
+
+			message = spannable;
+
 		}
 		else{
-			text = Html.fromHtml( String.format( getString(R.string.message_to_register_location), config.isAutoRegisterSettingON() ? "する" : "しない" ) );
+			message = Html.fromHtml( String.format( getString(R.string.message_to_register_location), config.isAutoRegisterSettingON() ? "する" : "しない" ) );
 		}
-		infoMessageTextView.setText(text);
+
+		infoMessageTextView.setText(message);
+
 	}
 
 	private void clearDoCoMoLocationInfo(){
@@ -844,5 +872,14 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 
 	private ColoplApplication getColoplApplication(){
 		return (ColoplApplication) super.getApplication();
+	}
+
+
+	@Override
+	public void onClick(View v, int type) {
+		if( v != infoMessageTextView || type != CSpan.TYPE_WIFI_SETTING ){
+			return;
+		}
+		startActivity(new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS));
 	}
 }
