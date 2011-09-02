@@ -21,8 +21,10 @@ public class LogUtil {
 	private static File file = null;
 	private static BufferedWriter writer = null;
 	
+	private static boolean forceOutput = true;
+	
 	public static void setup(Context context){
-		if( ! Config.debuggable ){
+		if( !forceOutput && !Config.debuggable ){
 			return;
 		}
 		file = getLogFile(context);
@@ -62,7 +64,7 @@ public class LogUtil {
 	}
 	
 	public static void logToFile(int _logLevel, String tag, String text){
-		if( ! Config.debuggable ){
+		if( !forceOutput && !Config.debuggable ){
 			return;
 		}
 		if( _logLevel < logLevel ){
@@ -84,7 +86,7 @@ public class LogUtil {
 	}
 	
 	public static void flush(){
-		if( ! Config.debuggable ){
+		if( !forceOutput && !Config.debuggable ){
 			return;
 		}
 		BufferedWriter buf = getWriter();
@@ -135,7 +137,7 @@ public class LogUtil {
 	}
 	
 	public static void showToast(Context context, String text, int duration){
-		if( ! Config.debuggable ){
+		if( !forceOutput && !Config.debuggable ){
 			return;
 		}
 		Toast.makeText(context, text, duration).show();

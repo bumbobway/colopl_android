@@ -135,9 +135,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		config = new Config(this);
 		appConfig = new AppConfig(this);
 
-		if( Config.debuggable ){
-			LogUtil.setup(this);
-		}
+		LogUtil.setup(this);
 	}
 
 	public boolean releaseWakeLock(){
@@ -262,6 +260,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 					LogUtil.v(TAG, "First Cached/Cell Location. set Accuracyt to " + ACCURACY_FOR_FIRST_CACHED_CELL_LOCATION );
 				}
 				LogUtil.v(TAG, "First Network Location");
+				LogUtil.showToast(this, "１つ目の cached/wifi は採用しません", Toast.LENGTH_SHORT);
 				firstNetworkLocation = location; // 1 発目の nw location を保持
 			}
 		}
