@@ -133,7 +133,7 @@ public class Config {
 	
 	private Session session;
 
-	private String plTopPath = null;
+	private String plStartPath = null;
 	
 	public Config(Context context) {
 		this.context = context;
@@ -523,18 +523,18 @@ public class Config {
 		return wordings;
 	}
 
-	public String getPathOfPlTop() {
-		if( plTopPath == null ){
-			String url = getUrlOfPlTop();
+	public String getPathOfPlStart() {
+		if( plStartPath == null ){
+			String url = getUrlOfStart();
 			try {
 				URI uri = new URI(url);
-				plTopPath = uri.getPath();
+				plStartPath = uri.getPath();
 			} catch (URISyntaxException e) {
 				Log.e("Config", "failed to new URI object. url = " + url + ", Exception = " + e.toString());
 				return null;
 			}
 		}
-		return plTopPath;
+		return plStartPath;
 	}
 	
 	public int getVersionCode(){
