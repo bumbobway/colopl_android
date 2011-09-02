@@ -103,7 +103,7 @@ public class Config {
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
 		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
-		put("appTypeCookieName", new Object[]{SETTING_TYPE_STRING, "appTypeCookieName"});
+//		put("appTypeCookieName", new Object[]{SETTING_TYPE_STRING, "appTypeCookieName"});
 		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
 		put("rdmCookieName", new Object[]{SETTING_TYPE_STRING, "rdmCookieName"});
 		put("domain", new Object[]{SETTING_TYPE_STRING, "domain"});
