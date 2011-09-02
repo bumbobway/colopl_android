@@ -43,27 +43,22 @@ public class LogUtil {
 
 	public static void v(String tag, String text){
 		logToFile(Log.VERBOSE, tag, text);
-		Log.v(tag, text);
 	}
 	
 	public static void d(String tag, String text){
 		logToFile(Log.DEBUG, tag, text);
-		Log.d(tag, text);
 	}
 	
 	public static void i(String tag, String text){
 		logToFile(Log.INFO, tag, text);
-		Log.i(tag, text);
 	}
 	
 	public static void w(String tag, String text){
 		logToFile(Log.WARN, tag, text);
-		Log.w(tag, text);
 	}
 	
 	public static void e(String tag, String text){
 		logToFile(Log.ERROR, tag, text);
-		Log.e(tag, text);
 	}
 	
 	public static void logToFile(int _logLevel, String tag, String text){
@@ -73,6 +68,7 @@ public class LogUtil {
 		if( _logLevel < logLevel ){
 			return;
 		}
+		Log.println(_logLevel, tag, text);
 		try{
 			BufferedWriter buf = getWriter();
 			if( buf == null){
