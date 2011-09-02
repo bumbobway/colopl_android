@@ -20,6 +20,7 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.location.LocationManager;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.provider.Settings;
@@ -791,9 +792,16 @@ public class LocationConfirmActivity extends MapActivity implements OnClickListe
 	}
 	
 	private void showLocationRegisterMessage(){
-		infoMessageTextView.setText(
-				Html.fromHtml( String.format( getString(R.string.message_to_register_location), config.isAutoRegisterSettingON() ? "する" : "しない" ) )
-			);		
+		WifiManager wm = (WifiManager)getSystemService(WIFI_SERVICE);
+		CharSequence text;
+//		if( getColoplApplication().isCarrierSoftBank() && wm != null && !wm.isWifiEnabled() ){
+		if( true ) {
+			text = getString(R.string.message_to_set_on_wifi);
+		}
+		else{
+			text = Html.fromHtml( String.format( getString(R.string.message_to_register_location), config.isAutoRegisterSettingON() ? "する" : "しない" ) );
+		}
+		infoMessageTextView.setText(text);
 	}
 
 	private void clearDoCoMoLocationInfo(){
