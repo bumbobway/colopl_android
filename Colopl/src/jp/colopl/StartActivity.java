@@ -543,6 +543,7 @@ public class StartActivity extends ColoplActivity implements
 
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
+//			Log.e(TAG, "shouldOverrideUrlLoading: url = " + url);
 			if (!StringUtil.isSameHost(wv.getUrl(), url)) {
 				setBottomBarState(BottomBarState.GONE);
 			}
@@ -550,14 +551,6 @@ public class StartActivity extends ColoplActivity implements
 			if ( getApplicationContext().isUpdateRequired() ) {
 				if( ! StringUtil.isMarketUrl(url) ){ // アップデートを誘導するために、マーケットへの遷移は有効にしておく
 					loadUpdatePage(wv);
-					return true;
-				}
-			}
-			if (url.startsWith(getConfig().getUrlOfPlTop())) { // "http://pl.colopl.jp/c/c/" で *始まる* url の場合
-				// url が "http://pl.colopl.jp/c/c/" かつ a, c, p パラメータがない場合は felica かざすフォルダの パラメータ付きの url へ移動する
-				String urlWithFelicaParam = getFelicaNewComerUrl(url); 
-				if( urlWithFelicaParam != null ){
-					wv.loadUrl(urlWithFelicaParam);
 					return true;
 				}
 			}
@@ -688,8 +681,8 @@ public class StartActivity extends ColoplActivity implements
 		private String getFelicaNewComerUrl(String url){
 			String path = null;
 			List<NameValuePair> params = null;
-			String plTopUrl = getConfig().getUrlOfPlTop();
-			String plTopPath = getConfig().getPathOfPlTop();
+			String plStartUrl = getConfig().getUrlOfStart();
+			String plStartPath = getConfig().getPathOfPlStart();
 			try {
 				URI uri = new URI(url);
 				path = uri.getPath();
@@ -703,7 +696,7 @@ public class StartActivity extends ColoplActivity implements
 				Log.i(TAG, "failed to parse. url = " + url);
 				return null;
 			}
-			if( path != null && plTopPath != null && path.equals(plTopPath) ){
+			if( path != null && plStartPath != null && path.equals(plStartPath) ){
 				boolean hasAdParam = false;
 				ArrayList<BasicNameValuePair> newNvpList = new ArrayList<BasicNameValuePair>();
 				if( params != null ){
@@ -718,14 +711,14 @@ public class StartActivity extends ColoplActivity implements
 					}
 				}
 				if( ! hasAdParam ){
-					// TODO: felica チップから ID を読み取る 
+					// felica チップから ID を読み取る 
 					String encryptedFelicaKazasuID = getApplicationContext().getEncryptedFelicaKazasuID();
 					if( encryptedFelicaKazasuID != null ){ // encryptedFelicaKazasuID が正しく値が取れたときのみパラメータを付与する。
 						// encryptedFelicaKazasuID が null の時は felica 非対応、felica read エラー、かざすフォルダのエリア情報がない場合、など。
 						newNvpList.add(new BasicNameValuePair("c", getConfig().getFelicaAllianceCode() ));
 						newNvpList.add(new BasicNameValuePair("a", encryptedFelicaKazasuID));
 						String newQueryString = URLEncodedUtils.format(newNvpList, "UTF-8");
-						String newUrl = plTopUrl + "?" + newQueryString;
+						String newUrl = plStartUrl + "?" + newQueryString;
 						return newUrl;
 					}
 				}
@@ -1086,11 +1079,20 @@ public class StartActivity extends ColoplActivity implements
 		setAuthenticationCookies();
 
 		String mainUrl = getConfig().getUrlOfStart() + "?" + getConfig().getReferrerAtInstalled();
+		
+		// url が "http://pl.colopl.jp/c/c/smartphone/mediate" かつ a, c, p パラメータがない場合は felica かざすフォルダの パラメータ付きの url へ移動する
+		//  広告などを踏んでインストールした場合はすでに a, c, p のいずれかまたはすべてがすでに付いているのでその場合は urlWithFelicaParam は null が返る。 
+		String urlWithFelicaParam = getFelicaNewComerUrl(mainUrl); 
+		if( urlWithFelicaParam != null ){
+			mainUrl = urlWithFelicaParam;
+		}
+		
 		if ( getApplicationContext().isUpdateRequired() ) {
 			mainUrl = getConfig().getUrlOfUpgrade();
 		} else if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
 			mainUrl = getIntent().getDataString();
 		}
+//		Log.e(TAG, "loadUrlInLaunch = " + mainUrl);
 		webView.loadUrl(mainUrl);
 	}
 
