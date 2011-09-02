@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
+import jp.colopl.ColoplApplication;
 import jp.colopl.R;
 import jp.colopl.util.Crypto;
 
@@ -102,6 +103,7 @@ public class Config {
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
 		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
+		put("appTypeCookieName", new Object[]{SETTING_TYPE_STRING, "appTypeCookieName"});
 		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
 		put("rdmCookieName", new Object[]{SETTING_TYPE_STRING, "rdmCookieName"});
 		put("domain", new Object[]{SETTING_TYPE_STRING, "domain"});
@@ -176,6 +178,15 @@ public class Config {
 	public String getAppVersionCookieName() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("appVersionCookieName", "apv");
+	}
+	
+	public String getAppTypeCookieName() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("appTypeCookieName", "installedFrom");
+	}
+
+	public String getAppTypeCookieValue() {
+		return ((ColoplApplication) context.getApplicationContext()).isFromAuOneMarket() ? "auone" : "google";
 	}
 	
 	// 位置登録のタイムアウト時間
