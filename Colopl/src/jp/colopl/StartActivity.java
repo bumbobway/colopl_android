@@ -157,6 +157,8 @@ public class StartActivity extends ColoplActivity implements
 	
 	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
+	private final long MIN_INTERVAL_FOR_CLEAR_WEBVIEW_CACHE = 3 * 60 * 1000; // 3 分に1回 WebView キャッシュをクリアする
+	private long lastClearTimeMillisClearWebViewCache = 0L; // 最後に webview のキャッシュをクリアした時間
 	private FelicaLib felicaLibPush;    // push で友達招待用の felicaLib
 	private FelicaLib felicaLibKazasu; // かざすフォルダ情報を読む時の felicaLib
 	private PhotoCropAsyncTask photoCropAsyncTask;
@@ -640,6 +642,9 @@ public class StartActivity extends ColoplActivity implements
 				reloadButton.setEnabled(false);
 				backButton.setEnabled(false);
 			}
+			
+			clearWebViewCacheIfTimePassed();
+
 		}
 		
 		@Override
@@ -798,6 +803,14 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
+	private void clearWebViewCacheIfTimePassed(){
+		long now = System.currentTimeMillis();
+		if( now - lastClearTimeMillisClearWebViewCache > MIN_INTERVAL_FOR_CLEAR_WEBVIEW_CACHE ){
+			webView.clearCache(true);
+			lastClearTimeMillisClearWebViewCache = now;
+		}
+	}
+	
 	private void cancelLoadApplicationsTask() {
 		if (loadApplicationsTask != null) {
 			loadApplicationsTask.cancel(true);
@@ -864,6 +877,7 @@ public class StartActivity extends ColoplActivity implements
 		notificationButton.setOnClickListener(this);
 		
 		webView = (WebView) findViewById(R.id.webview);
+		webView.clearCache(true);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
