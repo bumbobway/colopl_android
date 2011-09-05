@@ -70,6 +70,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final int REQUEST_CAMERA_CAPTURE_FOR_SUBMIT = 7;
 	public static final int REQUEST_SHOW_PREFERENCE = 8;
 	public static final int REQUEST_SORTING_APP = 9;
+	public static final int REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT = 10;
 	
 	private LocationManager locationManager;
 	private WakeLock wakelock;

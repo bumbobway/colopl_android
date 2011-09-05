@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical"
+	android:layout_width="fill_parent"
+	android:layout_height="fill_parent"
+	android:background="@color/background">
+	<LinearLayout android:id="@+id/navigationbar" 
+    	android:layout_height="@dimen/title_bar_height" 
+    	android:orientation="horizontal" 
+    	android:layout_width="fill_parent" 
+		android:background="@drawable/header_back">
+        <Button
+	        android:id="@+id/button_left" 
+	       	android:layout_height="fill_parent"
+	       	android:layout_width="wrap_content" 
+	       	android:minWidth="72dip"
+           	android:padding="8dip"
+           	android:scaleType="centerInside"
+           	android:textColor="#fff"
+			android:textStyle="bold"
+			android:shadowDy="-1.0"
+			android:shadowRadius="1.0"
+ 			android:shadowColor="#666666"
+			android:text="@string/back"
+	       	android:layout_gravity="center_vertical|center_horizontal"
+	       	android:background="@drawable/title_btn_silver" />
+        <TextView android:id="@+id/text_title"
+        	android:layout_width="wrap_content" 
+        	android:layout_height="fill_parent" 
+        	android:layout_weight="1" 
+        	android:text="@string/photo_submit_screen_title" 
+        	android:ellipsize="end" 
+        	android:gravity="center" 
+        	android:cursorVisible="false" 
+        	android:focusable="false" 
+        	android:textStyle="bold"
+        	android:background="@drawable/header_back" />
+        <Button
+	        android:id="@+id/button_right" 
+	       	android:layout_height="fill_parent"
+	       	android:layout_width="wrap_content" 
+	       	android:minWidth="72dip"
+           	android:padding="8dip"
+           	android:scaleType="centerInside"
+           	android:textColor="#fff"
+			android:textStyle="bold"
+			android:shadowDy="-1.0"
+			android:shadowRadius="1.0"
+ 			android:shadowColor="#000000"
+			android:text="@string/submit_photo"
+	       	android:layout_gravity="center_vertical|center_horizontal"
+	       	android:background="@drawable/title_btn_orange" />
+    </LinearLayout>
+	<ScrollView
+	    android:layout_width="fill_parent"
+	    android:layout_height="wrap_content"
+	    android:fillViewport="true"
+	    >
+	</ScrollView>
+ </LinearLayout>

@@ -3,6 +3,9 @@
 	<string name="yes">はい</string>
 	<string name="no">いいえ</string>
     <string name="ok">OK</string>
+    <string name="back">戻る</string>
+    <string name="next">次へ</string>
+    <string name="submit_photo"></string>
     <string name="check_in">位置登録</string>
     <string name="cancel">キャンセル</string>
     <string name="reload">再読み込み</string>
@@ -174,7 +177,7 @@
 	<string name="felica_dialog_open_error2">FeliCaでURLを送信するのに失敗しました。お使いの端末がおサイフケータイ対応端末であることをご確認の上、もう一度おねがいします。</string>
 	
 	<string name="photo_submit_setting">公開設定</string>
-	
+	<string name="photo_submit_screen_title">コロプラ写真投稿</string>
 	<string name="photo_title">タイトル</string>
 	<string name="photo_comment">コメント</string>
 	<string name="upload_profile_image">写真を投稿中...</string>
