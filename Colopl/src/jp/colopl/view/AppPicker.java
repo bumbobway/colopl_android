@@ -87,7 +87,7 @@ public class AppPicker extends FrameLayout implements HorizontalScrollViewListen
 				button.setVisibility(View.VISIBLE);
 				button.setOnClickListener(listener);
 				appPickerContainer.addView(button, i);
-			}else {					
+			} else {					
 				button = scrollView.getFooterButtonContainer(i);
 				button.updateButton(appName, appIconUrl, appTargetUrl);
 				ViewGroup.LayoutParams params = button.getLayoutParams();

@@ -13,18 +13,20 @@ import java.lang.reflect.Method;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.res.Resources;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Bitmap.CompressFormat;
+import android.graphics.drawable.NinePatchDrawable;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
+import android.graphics.NinePatch;
 import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.MediaStore.Audio.Media;
 import android.provider.MediaStore.Images;
 import android.text.format.DateFormat;
-import android.util.Log;
 
 public class ImageUtil {
 	
@@ -33,6 +35,43 @@ public class ImageUtil {
 	public static final int THUMBNAIL_MAX_SIZE = 480;
 	public static final int CROP_MAX_SIZE = 320;
 	public static final int OUTPUT_QUALITY = 90;
+
+	public static NinePatchDrawable getNinePatchDrawable(Resources res, int resId) {
+        Bitmap bitmap = getBitmapUnscaled(res, resId);
+        NinePatch np = new NinePatch(bitmap, bitmap.getNinePatchChunk(), null);
+        return new NinePatchDrawable(res, np);
+    }
+	
+	public static Bitmap getBitmapUnscaled(Resources res, int resId) {
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inDensity = opts.inTargetDensity = res.getDisplayMetrics().densityDpi;
+        Bitmap bitmap = BitmapFactory.decodeResource(res, resId, opts);
+        return bitmap;
+    }
+    
+	public static Bitmap getScaledBitmapFromResource(Resources res, int resId, int newWidth, int newHeight) {
+		return getResizedBitmap(BitmapFactory.decodeResource(res, resId), newWidth, newHeight);
+    }
+    
+	public static Bitmap getResizedBitmap(Bitmap bm, int newWidth, int newHeight) {
+
+		int width = bm.getWidth();
+		int height = bm.getHeight();
+
+		float scaleWidth = ((float) newWidth) / width;
+		float scaleHeight = ((float) newHeight) / height;
+
+		// create a matrix for the manipulation
+		Matrix matrix = new Matrix();
+		
+		// resize the bit map
+		matrix.postScale(scaleWidth, scaleHeight);
+
+		// recreate the new Bitmap
+		Bitmap resizedBitmap = Bitmap.createBitmap(bm, 0, 0, width, height, matrix, false);
+
+		return resizedBitmap;
+	}
 	
 	public static void saveDataToExternalContent(Context context, byte[] data, String name)
 			throws Exception {
