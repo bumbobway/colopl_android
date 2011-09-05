@@ -1,0 +1,64 @@
+package jp.colopl;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.view.View.OnClickListener;
+import android.view.Window;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
+
+public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListener {
+
+	public static final String EXTRA_KEY_CAPTION = "caption";
+	public static final String EXTRA_KEY_COMMENT = "comment";
+	public static final String EXTRA_KEY_PERMISSION = "permission";
+
+	private Spinner spinner;
+	
+	@Override
+	public void onCreate(Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
+		setContentView(R.layout.photo_submit2);
+
+		Button backButton = (Button) findViewById(R.id.button_left);
+		backButton.setOnClickListener(this);
+
+		Button submitButton = (Button) findViewById(R.id.button_right);
+		submitButton.setOnClickListener(this);
+	
+		ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, getConfig().getPhotoSubmitPermsNames());
+		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+		spinner = (Spinner)findViewById(R.id.photo_submit_setting);
+		spinner.setAdapter(adapter);
+	}
+
+	@Override
+	public void onClick(View v) {
+		int id = v.getId();
+		if( id == R.id.button_left ){
+			setResult(RESULT_CANCELED);
+			finish();
+		}
+		else if( id == R.id.button_right ){
+			setResultForSubmit();
+			finish();
+		}
+	}
+
+	private void setResultForSubmit(){
+		Intent data = new Intent();
+		
+		String caption = ((EditText) findViewById(R.id.edit_text_caption)).getText().toString();
+		String comment = ((EditText) findViewById(R.id.edit_text_comment)).getText().toString();
+		String permission = getConfig().getPhotoSubmitPermsValues().get(spinner.getSelectedItemPosition());
+		data.putExtra(EXTRA_KEY_CAPTION, caption);
+		data.putExtra(EXTRA_KEY_COMMENT, comment);
+		data.putExtra(EXTRA_KEY_PERMISSION, permission);
+		
+		setResult(RESULT_OK, data);
+	}
+}

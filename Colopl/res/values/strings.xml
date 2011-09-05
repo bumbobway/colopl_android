@@ -5,10 +5,14 @@
     <string name="ok">OK</string>
     <string name="back">戻る</string>
     <string name="next">次へ</string>
-    <string name="submit_photo"></string>
+    <string name="submit_photo">投稿</string>
     <string name="check_in">位置登録</string>
     <string name="cancel">キャンセル</string>
     <string name="reload">再読み込み</string>
+    <string name="title">タイトル</string>
+	<string name="description">説明</string>
+	<string name="area">エリア</string>
+	<string name="acl">acl</string>
     <string name="app_name">コロプラ</string>
     <string name="app_name_old">コロプラ+</string>
     <string name="error">エラー</string>
@@ -192,4 +196,7 @@
 	<string name="please_sort_apps">並べたい順にリストをタップしてください</string>
 	<string name="sorting_app_confirm_to_update_message">アイコンの表示順序はこれでいいですか？</string>
 	<string name="sorting_app_confirm_to_finish">並び替えを行わずに前の画面に戻りますか?</string>
+	
+	<string name="please_input_photo_attribute">フォト情報を入力しよう</string>
+	<string name="changeable_later_except_area_info">※エリア以外の情報は後から変更することができます。</string>
 </resources>
