@@ -10,18 +10,22 @@ import org.apache.http.NameValuePair;
 import org.json.JSONObject;
 
 import android.content.Context;
+import android.util.Log;
 import android.widget.ProgressBar;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
 
 public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void> implements HttpMultipartRequest.ProgressCallback{
 	
+	private static final String TAG = "PhotoUploadAsyncTask";
+	private static final String JSON_KEY_PHOTO_URL = "photoUrl";
 	private String mPostUrl;
 	private File mImageFile;
 	private List<NameValuePair> mPostData;
 	private List<String> mCookies;
 	private PhotoUploadAsyncTaskDelegate mDelegate;
 	private ProgressBar mDeterminateProgressBar;
+	private String mPhotoUrl;
 	
 	public PhotoUploadAsyncTask(Context appContext, String postUrl, File file, List<NameValuePair> postData, List<String> cookies) {
 		super(appContext);
@@ -33,12 +37,16 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void> impl
 
 	@Override
 	protected Void doCheckedInBackground(Context context, Void... params) throws Exception {
+		mPhotoUrl = null;
 		String res = HTTP.postMultipart(mPostUrl, mPostData, mCookies, mImageFile, this);
 		if (res != null) {
 			JSONObject json = new JSONObject(res);
 			int code = json.getJSONObject("status").getInt("code");
 			if (code != 100) {
 				throw new Exception();
+			}
+			if( json.has(JSON_KEY_PHOTO_URL) ){
+				mPhotoUrl = json.getString("photoUrl");
 			}
 		} else {
 			throw new Exception();
@@ -48,6 +56,7 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void> impl
 
 	@Override
 	protected void handleError(Context context, Exception error) {
+		Log.e(TAG, error.toString());
 		mDelegate.photoUploadFailure();
 		mDeterminateProgressBar = null; 
 	}
@@ -55,7 +64,7 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void> impl
 	@Override
 	protected void after(Context context, Void result) {
 		if (mDelegate != null) {
-			mDelegate.photoUploadSuccess();
+			mDelegate.photoUploadSuccess(mPhotoUrl);
 		}
 		mDeterminateProgressBar = null; 
 	}

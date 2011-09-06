@@ -1,13 +1,22 @@
 package jp.colopl.dialog;
 
+import android.content.Context;
+import android.content.DialogInterface;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewStub;
 import jp.colopl.PhotoSubmit1Activity;
 import jp.colopl.R;
 
-public class PhotoSubmitAfterDialog{
+public class PhotoSubmitAfterDialog extends ColoplDialog{
+
+	private boolean mPressedOkButton;
 	
+	public PhotoSubmitAfterDialog(Context context, boolean isVerticalButton) {
+		super(context, isVerticalButton);
+	}
+
 	public interface OnClickListener{
 		public void onOkButtonClick(ColoplDialog dialog, String photoUrl);
 		public void onCancelButtonClick(ColoplDialog dialog);
@@ -25,32 +34,41 @@ public class PhotoSubmitAfterDialog{
 		}
 		
 		public ColoplDialog create(){
-			final ColoplDialog coloplDialog = new ColoplDialog(mActivity, true);
-			coloplDialog.setText1(R.string.photo_submit_success);
-			ViewStub stub = (ViewStub) coloplDialog.findViewById(R.id.stub);
+			final PhotoSubmitAfterDialog photoSubmitAfterDialog = new PhotoSubmitAfterDialog(mActivity, true);
+			photoSubmitAfterDialog.setText1(R.string.photo_submit_success);
+			ViewStub stub = (ViewStub) photoSubmitAfterDialog.findViewById(R.id.stub);
 			stub.setLayoutResource(R.layout.colopl_dialog_photoupload_after);
 			stub.inflate();
 			if( !TextUtils.isEmpty(mPhotoUrl) ){
-				coloplDialog.setPositiveButton(R.string.photo_submit_dialog_ok, new View.OnClickListener() {
+				photoSubmitAfterDialog.setPositiveButton(R.string.photo_submit_dialog_ok, new View.OnClickListener() {
 					@Override
 					public void onClick(View v) {
-						coloplDialog.dismiss();
-						if( mListener != null ){
-							mListener.onOkButtonClick(coloplDialog, mPhotoUrl);
-						}
+						photoSubmitAfterDialog.mPressedOkButton = true;
+						photoSubmitAfterDialog.dismiss();
 					}
 				});
 			}
-			coloplDialog.setNegativeButton(R.string.close, new View.OnClickListener() {
+			photoSubmitAfterDialog.setNegativeButton(R.string.close, new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
-					coloplDialog.dismiss();
+					photoSubmitAfterDialog.mPressedOkButton = false;
+					photoSubmitAfterDialog.dismiss();
+				}
+			});
+			photoSubmitAfterDialog.setOnDismissListener(new DialogInterface.OnDismissListener(){
+				@Override
+				public void onDismiss(DialogInterface dialog) {
 					if( mListener != null ){
-						mListener.onCancelButtonClick(coloplDialog);
+						if( photoSubmitAfterDialog.mPressedOkButton ){
+							mListener.onOkButtonClick(photoSubmitAfterDialog, mPhotoUrl);
+						}
+						else{
+							mListener.onCancelButtonClick(photoSubmitAfterDialog);
+						}
 					}
 				}
 			});
-			return coloplDialog;
+			return photoSubmitAfterDialog;
 		}
 	}
 }

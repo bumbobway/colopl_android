@@ -216,7 +216,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 	}
 	
 	@Override
-	public void photoUploadSuccess() {
+	public void photoUploadSuccess(String photoUrl) {
 		dismissProgressDialog();
 		finish();
 	}

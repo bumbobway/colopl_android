@@ -1459,7 +1459,8 @@ public class StartActivity extends ColoplActivity implements
 				if (data != null) {
 					i.setData(data.getData());
 				}
-				i.putExtra(PhotoSubmitActivity.EXTRA_MAIL_ADDRESS, mailToPhotoSubmit);
+				i.putExtra(PhotoSubmit1Activity.EXTRA_MAIL_ADDRESS, mailToPhotoSubmit);
+				i.putExtra(PhotoSubmit1Activity.EXTRA_ORIG_REQ_CODE, requestCode);
 				startActivityForResult(i, ColoplApplication.REQUEST_PHOTO_SUBMIT);
 			}
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_PREFERENCE) {
@@ -1478,9 +1479,13 @@ public class StartActivity extends ColoplActivity implements
 				reason = data.getIntExtra(PhotoSubmit1Activity.EXTRA_CANCEL_REASON, PhotoSubmit1Activity.CANCEL_FOR_BACK);
 			}
 			if( reason == PhotoSubmit1Activity.CANCEL_FOR_AGAIN ){
-				Intent intent = new Intent(Intent.ACTION_PICK); // アクションとしてピックを指定する
-				intent.setType("image/*"); // タイプとしてimageを指定、要するに画像をピックするインテントを作成
-				startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE_FOR_SUBMIT); // アクティビティのスタート
+				int origReqCode = data.getIntExtra(PhotoSubmit1Activity.EXTRA_ORIG_REQ_CODE, ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT);
+				if( origReqCode == ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT ){
+					PhotoSubmitPickerDialogBuilder.startActivityForCameraCaptureForSubmit(this);
+				}
+				else{
+					PhotoSubmitPickerDialogBuilder.startActivityForChoiceImageForSubmit(this);
+				}
 			}
 		}
 		else if( resultCode == RESULT_OK ){
@@ -1574,7 +1579,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	@Override
-	public void photoUploadSuccess() {
+	public void photoUploadSuccess(String photoUrl) {
 		dismissProgressDialog();
 		webView.reload();
 	}

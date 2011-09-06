@@ -25,6 +25,7 @@ import android.net.MailTo;
 import android.net.ParseException;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.Window;
@@ -34,10 +35,11 @@ import android.widget.ImageView;
 
 public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, PhotoUploadAsyncTaskDelegate, PhotoSubmitAfterDialog.OnClickListener {
 
-	static final String TAG = "PhotoSubmit1Activity";
-	static final String EXTRA_MAIL_ADDRESS = "mailAddress";
-	static final String EXTRA_PHOTO_URL = "photoUrl";
-	static final String EXTRA_CANCEL_REASON = "reason";
+	public static final String TAG = "PhotoSubmit1Activity";
+	public static final String EXTRA_MAIL_ADDRESS = "mailAddress";
+	public static final String EXTRA_PHOTO_URL = "photoUrl";
+	public static final String EXTRA_CANCEL_REASON = "reason";
+	public static final String EXTRA_ORIG_REQ_CODE = "orgreqcode";
 	
 	static final int CANCEL_FOR_AGAIN = 0;
 	static final int CANCEL_FOR_BACK = 1;
@@ -53,7 +55,9 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private String mPermission;
 	private String mAreaName;
 	private String mPhotoUrl;
+	private boolean mSuccessDialogDismissed;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
+	private int mOriginalRequestCode;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -70,6 +74,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		if( imageFilePath == null ) {
 			imageFilePath = ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath();
 		}
+
+		mOriginalRequestCode = getIntent().getExtras().getInt(EXTRA_ORIG_REQ_CODE, ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT);
 
 		mailAddress = getIntent().getExtras().getString(EXTRA_MAIL_ADDRESS);
 		if( ! parseMailAddress(mailAddress) ){
@@ -88,6 +94,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		nextButton.setOnClickListener(this);
 		
 		mFlagToSubmit = false;
+		mSuccessDialogDismissed = false;
 		mCaption = null;
 		mComment = null;
 		mPermission = null;
@@ -121,6 +128,17 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	}
 
 	@Override
+	public void onWindowFocusChanged (boolean hasFocus){
+		super.onWindowFocusChanged(hasFocus);
+		if( hasFocus ) {
+			if( mSuccessDialogDismissed ){
+				mSuccessDialogDismissed = false;
+				setPhotoUrlResultAndFinish(mPhotoUrl);
+			}
+		}
+	}
+	
+	@Override
 	protected void onStop() {
 		super.onStop();
 		if (photoUploadAsyncTask != null) photoUploadAsyncTask.cancel(true);
@@ -143,6 +161,15 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_AREANAME, mAreaName);
 			startActivityForResult(intent, ColoplApplication.REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT);
 		}	
+	}
+
+	@Override
+	public boolean onKeyDown(int keyCode, KeyEvent event) {
+		if (keyCode == KeyEvent.KEYCODE_BACK) { // H/W 戻るボタンはキャンセル扱い
+			setCancelResultAndFinish(CANCEL_FOR_AGAIN);
+			return true;
+		}
+		return super.onKeyDown(keyCode, event);
 	}
 
 	@Override
@@ -256,9 +283,11 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 
 
 	@Override
-	public void photoUploadSuccess() {
+	public void photoUploadSuccess(String photoUrl) {
 		dismissProgressDialog();
-		showSuccessDialog();
+		mPhotoUrl = null;
+		mSuccessDialogDismissed = false;
+		showSuccessDialog(photoUrl);
 	}
 
 	@Override
@@ -267,18 +296,19 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		DialogUtil.showImageUploadErrorDialog(this);
 	}
 	
-	private void showSuccessDialog() {
-		new PhotoSubmitAfterDialog.Builder(this, this, mPhotoUrl).create().show();
+	private void showSuccessDialog(String photoUrl) {
+		new PhotoSubmitAfterDialog.Builder(this, this, photoUrl).create().show();
 	}
 
 	@Override
 	public void onOkButtonClick(ColoplDialog dialog, String photoUrl) {
-		setPhotoUrlResultAndFinish(photoUrl);
+		mPhotoUrl = photoUrl;
+		mSuccessDialogDismissed = true;
 	}
 
 	@Override
 	public void onCancelButtonClick(ColoplDialog dialog) {
-		setPhotoUrlResultAndFinish(null);		
+		mSuccessDialogDismissed = true;
 	}
 
 	public void setPhotoUrlResultAndFinish(String photoUrl) {
@@ -291,6 +321,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private void setCancelResultAndFinish(int reason) {
 		Intent intent = new Intent();
 		intent.putExtra(EXTRA_CANCEL_REASON, reason);
+		intent.putExtra(EXTRA_ORIG_REQ_CODE, mOriginalRequestCode);
 		setResult(RESULT_CANCELED, intent);
 		finish();
 	}
