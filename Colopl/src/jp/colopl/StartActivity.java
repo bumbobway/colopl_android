@@ -543,7 +543,7 @@ public class StartActivity extends ColoplActivity implements
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
 //			Log.e(TAG, "shouldOverrideUrlLoading: url = " + url);
-			if (!StringUtil.isSameHost(wv.getUrl(), url)) {
+			if ( url.startsWith("http") && !StringUtil.isSameHost(wv.getUrl(), url) ) {
 				setBottomBarState(BottomBarState.GONE);
 			}
 			setAuthenticationCookies();
