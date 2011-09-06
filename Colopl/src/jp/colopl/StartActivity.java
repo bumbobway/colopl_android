@@ -73,6 +73,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.ContextMenu.ContextMenuInfo;
@@ -591,7 +592,7 @@ public class StartActivity extends ColoplActivity implements
 				startActivity(intent);
 				return true;
 			} else if (url.startsWith("mailto:") && url.matches(getConfig().getMailToPhotoSubmit())) {
-				mailToPhotoSubmit = url.replace("mailto:", "");
+				mailToPhotoSubmit = url;
 				(new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this).show();
 				return true;
 			} else {
@@ -1180,7 +1181,9 @@ public class StartActivity extends ColoplActivity implements
 			startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")));
 			return true;
 		case MENU_ID_INQUIRY:
-			startActivity(new Intent(this, InquiryActivity.class));
+//			startActivity(new Intent(this, InquiryActivity.class));
+			mailToPhotoSubmit = "mailto:mtsuyugu@gmail.com";
+			(new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this).show();
 			return true;
 		case MENU_ID_APP_END:
 			finish();
@@ -1452,17 +1455,42 @@ public class StartActivity extends ColoplActivity implements
 		} else if (requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE_FOR_SUBMIT
 				|| requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT) {
 			if (resultCode == RESULT_OK) {
-				Intent i = new Intent(this, PhotoSubmitActivity.class);
+				Intent i = new Intent(this, PhotoSubmit1Activity.class);
 				if (data != null) {
 					i.setData(data.getData());
 				}
 				i.putExtra(PhotoSubmitActivity.EXTRA_MAIL_ADDRESS, mailToPhotoSubmit);
-				startActivity(i);
+				startActivityForResult(i, ColoplApplication.REQUEST_PHOTO_SUBMIT);
 			}
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_PREFERENCE) {
 			onActivityResultShowPreference(requestCode, resultCode, data);
 		} else if (requestCode == ColoplApplication.REQUEST_SORTING_APP) {
 			onActivityResultSortingApp(requestCode, resultCode, data);
+		} else if (requestCode == ColoplApplication.REQUEST_PHOTO_SUBMIT) {
+			onActivityResultPhotoSubmit(requestCode, resultCode, data);
+		}
+	}
+
+	private void onActivityResultPhotoSubmit(int requestCode, int resultCode, Intent data) {
+		if( resultCode == RESULT_CANCELED ){
+			int reason = PhotoSubmit1Activity.CANCEL_FOR_BACK;
+			if( data != null ){
+				data.getIntExtra(PhotoSubmit1Activity.EXTRA_CANCEL_REASON, PhotoSubmit1Activity.CANCEL_FOR_BACK);
+			}
+			if( reason == PhotoSubmit1Activity.CANCEL_FOR_AGAIN ){
+				Intent intent = new Intent(Intent.ACTION_PICK); // アクションとしてピックを指定する
+				intent.setType("image/*"); // タイプとしてimageを指定、要するに画像をピックするインテントを作成
+				startActivityForResult(intent, ColoplApplication.REQUEST_CHOICE_IMAGE_FOR_SUBMIT); // アクティビティのスタート
+			}
+		}
+		else if( resultCode == RESULT_OK ){
+			String photoUrl = null;
+			if( data != null ){
+				photoUrl = data.getStringExtra(PhotoSubmit1Activity.EXTRA_PHOTO_URL);
+			}
+			if( !TextUtils.isEmpty(photoUrl) ){
+				webView.loadUrl(photoUrl);
+			}
 		}
 	}
 

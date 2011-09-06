@@ -10,6 +10,8 @@ import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 
 import jp.colopl.config.Config;
+import jp.colopl.dialog.ColoplDialog;
+import jp.colopl.dialog.PhotoSubmitAfterDialog;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.util.Crypto;
@@ -19,7 +21,10 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
+import android.net.MailTo;
+import android.net.ParseException;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.Window;
@@ -27,9 +32,15 @@ import android.view.WindowManager.LayoutParams;
 import android.widget.Button;
 import android.widget.ImageView;
 
-public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, PhotoUploadAsyncTaskDelegate {
+public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, PhotoUploadAsyncTaskDelegate, PhotoSubmitAfterDialog.OnClickListener {
 
+	static final String TAG = "PhotoSubmit1Activity";
 	static final String EXTRA_MAIL_ADDRESS = "mailAddress";
+	static final String EXTRA_PHOTO_URL = "photoUrl";
+	static final String EXTRA_CANCEL_REASON = "reason";
+	
+	static final int CANCEL_FOR_AGAIN = 0;
+	static final int CANCEL_FOR_BACK = 1;
 
 	private String imageFilePath;
 	private String mailAddress;
@@ -40,6 +51,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private String mCaption;
 	private String mComment;
 	private String mPermission;
+	private String mAreaName;
+	private String mPhotoUrl;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 	
 	@Override
@@ -57,7 +70,13 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		if( imageFilePath == null ) {
 			imageFilePath = ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath();
 		}
+
 		mailAddress = getIntent().getExtras().getString(EXTRA_MAIL_ADDRESS);
+		if( ! parseMailAddress(mailAddress) ){
+			mailAddress = ""; // 空文字にして投稿時にエラーにさせる
+			mAreaName = null;
+		}
+		
 		imageView = (ImageView)findViewById(R.id.picture);
 		bitmap = getScaleImage();
 		imageView.setImageBitmap(bitmap);
@@ -72,6 +91,21 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		mCaption = null;
 		mComment = null;
 		mPermission = null;
+	}
+
+	private boolean parseMailAddress(String mailaddr) {
+		MailTo mailToObj = null;
+		try {
+			mailToObj = MailTo.parse(mailaddr);
+		} catch (ParseException e){
+			Log.e(TAG, e.toString());
+			return false;
+		}
+		if( mailToObj == null ){ // just to be safe
+			return false;
+		}
+		mAreaName = mailToObj.getHeaders().get("areaname"); // MailTo オブジェクトの内部でパラメターアは小文字化されます
+		return true;
 	}
 
 	@Override
@@ -102,14 +136,14 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	public void onClick(View v) {
 		int id = v.getId();
 		if( id == R.id.button_left ){
-			finish();
+			setCancelResultAndFinish(CANCEL_FOR_AGAIN);
 		}
 		else if ( id == R.id.button_right ){
 			Intent intent = new Intent(this, PhotoSubmit2Activity.class );
 			startActivityForResult(intent, ColoplApplication.REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT);
 		}	
 	}
-	
+
 	@Override
 	protected void onActivityResult(int requestCode, int resultCode, Intent data){
 		if( resultCode != RESULT_OK ){
@@ -197,7 +231,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private void uploadImage(File file, String caption, String comment, String permission) {
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("mainToken", getConfig().getSession().getSid()));
-		postData.add(new BasicNameValuePair("mailAddress", mailAddress));
+		postData.add(new BasicNameValuePair("mailAddress", mailAddress.replace("mailto:", "")));
 		postData.add(new BasicNameValuePair("permission", permission));
 		postData.add(new BasicNameValuePair("caption", caption));
 		postData.add(new BasicNameValuePair("comment", comment));
@@ -215,6 +249,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
 		}
 		
+		showSuccessDialog();
 //		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoPost(), postData, cookies, file);
 	}
 
@@ -222,7 +257,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	@Override
 	public void photoUploadSuccess() {
 		dismissProgressDialog();
-		finish();
+		showSuccessDialog();
 	}
 
 	@Override
@@ -231,5 +266,33 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		DialogUtil.showImageUploadErrorDialog(this);
 	}
 	
+	private void showSuccessDialog() {
+		new PhotoSubmitAfterDialog.Builder(this, this, mPhotoUrl).create().show();
+	}
+
+	@Override
+	public void onOkButtonClick(ColoplDialog dialog, String photoUrl) {
+		setPhotoUrlResultAndFinish(photoUrl);
+	}
+
+	@Override
+	public void onCancelButtonClick(ColoplDialog dialog) {
+		setPhotoUrlResultAndFinish(null);		
+	}
+
+	public void setPhotoUrlResultAndFinish(String photoUrl) {
+		Intent intent = new Intent();
+		intent.putExtra(EXTRA_PHOTO_URL, photoUrl);
+		setResult(RESULT_OK, intent);
+		finish();
+	}
+	
+	private void setCancelResultAndFinish(int reason) {
+		Intent intent = new Intent();
+		intent.putExtra(EXTRA_CANCEL_REASON, reason);
+		setResult(RESULT_CANCELED);
+		finish();
+	}
+
 
 }

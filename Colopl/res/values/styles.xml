@@ -39,14 +39,22 @@
     </style>
     
     <style name="felica_dialog_button">
-    	<item name="android:layout_width">1px</item>
-		<item name="android:layout_height">wrap_content</item>
-		<item name="android:layout_weight">1</item>
 		<item name="android:textSize">18dp</item>
 		<item name="android:shadowDy">-1.0</item>
 		<item name="android:shadowRadius">1.0</item>
     </style>
     
+    <style name="felica_dialog_horizontal_button" parent="@style/felica_dialog_button">
+    	<item name="android:layout_width">1px</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+    </style>
+
+    <style name="felica_dialog_vertical_button" parent="@style/felica_dialog_button">
+    	<item name="android:layout_width">fill_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+    </style>
+  	
   	<style name="progressMessage">
 		<item name="android:textColor">#ffffff</item>
 		<item name="android:textStyle">bold</item>

@@ -15,6 +15,7 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 	public static final String EXTRA_KEY_CAPTION = "caption";
 	public static final String EXTRA_KEY_COMMENT = "comment";
 	public static final String EXTRA_KEY_PERMISSION = "permission";
+	public static final String EXTRA_KEY_AREANAME = "areaname";
 
 	private Spinner spinner;
 	

@@ -95,6 +95,7 @@
 						android:maxLength="200"
 						/>
 			    <LinearLayout
+			    	android:id="@+id/areaNameGroup"
 			    	android:layout_width="fill_parent"
 			    	android:layout_height="wrap_content"
 			    	android:gravity="center_vertical"
@@ -107,7 +108,7 @@
 			    		/>
 			    	<TextView
 			    		style="@style/PhotoInfoValue"
-			    		android:text="渋谷区"
+			    		android:text=""
 			    		/>
 			    </LinearLayout>
 			    <LinearLayout
