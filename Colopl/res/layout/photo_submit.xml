@@ -59,7 +59,6 @@
 			android:hint="@string/photo_title"
 			android:inputType="text"
 			android:maxLength="20" />
-
 		<LinearLayout
 			android:id="@+id/caption"
 			android:layout_above="@+id/edit_text_caption"
@@ -77,9 +76,20 @@
 				android:textColor="#333"
 				android:text="タイトル/コメントを入力" />
 		</LinearLayout>
+		<jp.colopl.view.ObservableHorizontalScrollView android:layout_height="wrap_content" 
+			android:layout_width="fill_parent" 
+			android:fadingEdge="none" 
+			android:id="@+id/effects_picker_hscroll" 
+			android:layout_above="@+id/caption">
+			<LinearLayout android:id="@+id/effectsLayout"
+				android:layout_width="wrap_content"
+				android:layout_height="fill_parent"
+				android:layout_weight="1"/>
+		</jp.colopl.view.ObservableHorizontalScrollView>
+		
 		<ImageView android:id="@+id/picture"
 			android:layout_alignParentTop="true"
-			android:layout_above="@+id/caption"
+			android:layout_above="@+id/effects_picker_hscroll"
 			android:layout_width="fill_parent"
 			android:layout_height="wrap_content"
 			android:layout_gravity="center_horizontal"

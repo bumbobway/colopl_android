@@ -178,4 +178,20 @@
 
 	<string name="inform_icon_change_title">アプリ名が変わりました！</string>
 	<string name="inform_icon_change_message">アプリ名とアイコンが\n次のように変わりました！\n今後ともよろしくお願いします</string>
+	
+	<string name="filter_original">Original</string>
+	<string name="filter_black_and_white">B/W</string>
+	<string name="filter_cold">Cold</string>
+	<string name="filter_dark">Dark</string>
+	<string name="filter_dark_pink">Dark Pink</string>
+	<string name="filter_golden">Golden</string>
+	<string name="filter_green">Green</string>
+	<string name="filter_grey">Grey</string>
+	<string name="filter_inverted">Inverted</string>
+	<string name="filter_neon">Neon</string>
+	<string name="filter_reduced">Reduced</string>
+	<string name="filter_sepia">Sepia</string>
+	<string name="filter_sepia2">Sepia 2</string>
+	<string name="filter_wood">Woody</string>
+	<string name="filter_yellow">Yello</string>
 </resources>
