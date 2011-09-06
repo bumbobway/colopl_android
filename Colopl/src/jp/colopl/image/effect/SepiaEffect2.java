@@ -25,11 +25,11 @@ public class SepiaEffect2 extends BaseFilterEffect {
 		Canvas c = new Canvas(filteredBitmap);
 		Paint p = new Paint();
 		c.drawBitmap(b, 0, 0, p);
-
-		Bitmap filterColor = ImageUtil.getScaledBitmapFromResource(getResources(), R.drawable.oldphotofilter1_alpha, width, height);
-		c.drawBitmap(filterColor, 0, 0, null);
 		
-		filterColor = ImageUtil.getScaledBitmapFromResource(getResources(), R.drawable.effect_sepia_color50, width, height);		
+		Bitmap filterColor = ImageUtil.getScaledBitmapFromResource(getResources(), R.drawable.effect_sepia_color50, width, height);
+		
+		filterColor = ImageUtil.getScaledBitmapFromResource(getResources(), R.drawable.oldphotofilter1_alpha, width, height);
+		c.drawBitmap(filterColor, 0, 0, null);
 		
 		c.drawBitmap(filterColor, 0, 0, null);
 

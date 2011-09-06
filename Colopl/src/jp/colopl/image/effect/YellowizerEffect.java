@@ -14,25 +14,28 @@ public class YellowizerEffect extends BaseFilterEffect {
 	public YellowizerEffect(Resources res) {
 		super(res);
 	}
-	
+
 	@Override
 	public String getName() {
 		return getResources().getString(R.string.filter_yellow);
 	}
 
 	@Override
-	public Bitmap draw(Bitmap b) {    
-		Bitmap filteredBitmap = Bitmap.createBitmap(b.getWidth(),
-            b.getHeight(), Bitmap.Config.RGB_565);
-     		Canvas c = new Canvas(filteredBitmap);
-     		Paint p = new Paint();
-     		LightingColorFilter filter = new LightingColorFilter(0xFFFF00, 10);
-     		p.setColorFilter(filter);
-     		c.drawBitmap(b, 0, 0, p);
-     
-     		NinePatchDrawable npd = ImageUtil.getNinePatchDrawable(getResources(), R.drawable.photo_effects_filter1);
-     		npd.setBounds(new Rect(0, 0, filteredBitmap.getWidth(), filteredBitmap.getHeight()));
-     		npd.draw(c);
-     		return filteredBitmap;
+	public Bitmap draw(Bitmap b) {
+		int height = b.getHeight();
+		int width = b.getWidth();
+		Bitmap filteredBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565);
+		Canvas c = new Canvas(filteredBitmap);
+		Paint p = new Paint();
+		LightingColorFilter filter = new LightingColorFilter(0xFFFF00, 10);
+		p.setColorFilter(filter);
+		c.drawBitmap(b, 0, 0, p);
+
+		Bitmap filterColor = ImageUtil
+				.getScaledBitmapFromResource(getResources(),
+						R.drawable.oldphotofilter3_alpha, width, height);
+		c.drawBitmap(filterColor, 0, 0, null);
+
+		return filteredBitmap;
 	}
 }

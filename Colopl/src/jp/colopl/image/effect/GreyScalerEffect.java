@@ -8,8 +8,6 @@ import android.graphics.Canvas;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
-import android.graphics.Rect;
-import android.graphics.drawable.NinePatchDrawable;
 
 public class GreyScalerEffect extends BaseFilterEffect {
 	
@@ -24,8 +22,10 @@ public class GreyScalerEffect extends BaseFilterEffect {
 
 	@Override
 	public Bitmap draw(Bitmap b) {    
-	     Bitmap grayscaleBitmap = Bitmap.createBitmap(b.getWidth(),
-	            b.getHeight(), Bitmap.Config.RGB_565);
+	    int width = b.getWidth();
+		int height = b.getHeight();
+		Bitmap grayscaleBitmap = Bitmap.createBitmap(width,
+	            height, Bitmap.Config.RGB_565);
 	     Canvas c = new Canvas(grayscaleBitmap);
 	     Paint p = new Paint();
 	     ColorMatrix cm = new ColorMatrix();
@@ -34,9 +34,8 @@ public class GreyScalerEffect extends BaseFilterEffect {
 	     p.setColorFilter(filter);
 	     c.drawBitmap(b, 0, 0, p);
 	     
-	     NinePatchDrawable npd = ImageUtil.getNinePatchDrawable(getResources(), R.drawable.photo_effects_filter1);
-	     npd.setBounds(new Rect(0, 0, grayscaleBitmap.getWidth(), grayscaleBitmap.getHeight()));
-	     npd.draw(c);
+	     Bitmap filterColor = ImageUtil.getScaledBitmapFromResource(getResources(), R.drawable.oldphotofilter3_alpha, width, height);
+	     c.drawBitmap(filterColor, 0, 0, null);
 	     
 	     return grayscaleBitmap;
 	}
