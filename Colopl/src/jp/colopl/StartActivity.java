@@ -1475,7 +1475,7 @@ public class StartActivity extends ColoplActivity implements
 		if( resultCode == RESULT_CANCELED ){
 			int reason = PhotoSubmit1Activity.CANCEL_FOR_BACK;
 			if( data != null ){
-				data.getIntExtra(PhotoSubmit1Activity.EXTRA_CANCEL_REASON, PhotoSubmit1Activity.CANCEL_FOR_BACK);
+				reason = data.getIntExtra(PhotoSubmit1Activity.EXTRA_CANCEL_REASON, PhotoSubmit1Activity.CANCEL_FOR_BACK);
 			}
 			if( reason == PhotoSubmit1Activity.CANCEL_FOR_AGAIN ){
 				Intent intent = new Intent(Intent.ACTION_PICK); // アクションとしてピックを指定する

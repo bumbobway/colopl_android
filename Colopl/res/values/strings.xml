@@ -12,7 +12,7 @@
     <string name="reload">再読み込み</string>
     <string name="title">タイトル</string>
 	<string name="description">説明</string>
-	<string name="area">エリア</string>
+	<string name="area_name">エリア名</string>
 	<string name="acl">acl</string>
     <string name="app_name">コロプラ</string>
     <string name="app_name_old">コロプラ+</string>

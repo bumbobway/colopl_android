@@ -140,6 +140,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 		else if ( id == R.id.button_right ){
 			Intent intent = new Intent(this, PhotoSubmit2Activity.class );
+			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_AREANAME, mAreaName);
 			startActivityForResult(intent, ColoplApplication.REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT);
 		}	
 	}
@@ -290,7 +291,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private void setCancelResultAndFinish(int reason) {
 		Intent intent = new Intent();
 		intent.putExtra(EXTRA_CANCEL_REASON, reason);
-		setResult(RESULT_CANCELED);
+		setResult(RESULT_CANCELED, intent);
 		finish();
 	}
 

@@ -4,11 +4,13 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.TextView;
 
 public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListener {
 
@@ -30,7 +32,15 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 
 		Button submitButton = (Button) findViewById(R.id.button_right);
 		submitButton.setOnClickListener(this);
-	
+		
+		String areaName = getIntent().getExtras().getString(EXTRA_KEY_AREANAME);
+		if( areaName == null ){
+			((ViewGroup) findViewById(R.id.area_name_group)).setVisibility(View.GONE);
+		}
+		else{
+			((TextView) findViewById(R.id.area_name)).setText(areaName);
+		}
+		
 		ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, getConfig().getPhotoSubmitPermsNames());
 		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		spinner = (Spinner)findViewById(R.id.photo_submit_setting);
