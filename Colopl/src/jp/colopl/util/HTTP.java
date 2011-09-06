@@ -172,8 +172,8 @@ public class HTTP {
 	 * @param imagePath
 	 * @return レスポンス文字列、失敗したらnull
 	 */
-	public static String postMultipart(String url, List<NameValuePair> postData, List<String> cookies, String imagePath) {
-		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, imagePath, getUserAgent());
+	public static String postMultipart(String url, List<NameValuePair> postData, List<String> cookies, String imagePath, HttpMultipartRequest.ProgressCallback callback) {
+		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, imagePath, getUserAgent(), callback);
 		request.setConnectionTimeout(CONNECT_TIMEOUT_FOR_UPLOAD);
 		request.setReadingTimeout(READ_TIMEOUT_FOR_UPLOAD);
 		return request.send();
@@ -188,8 +188,8 @@ public class HTTP {
 	 * @param file
 	 * @return レスポンス文字列、失敗したらnull
 	 */
-	public static String postMultipart(String url, List<NameValuePair> postData, List<String> cookies, File file) {
-		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, file, getUserAgent());
+	public static String postMultipart(String url, List<NameValuePair> postData, List<String> cookies, File file, HttpMultipartRequest.ProgressCallback callback) {
+		HttpMultipartRequest request = new HttpMultipartRequest(url, postData, cookies, file, getUserAgent(), callback);
 		request.setConnectionTimeout(CONNECT_TIMEOUT_FOR_UPLOAD);
 		request.setReadingTimeout(READ_TIMEOUT_FOR_UPLOAD);
 		return request.send();

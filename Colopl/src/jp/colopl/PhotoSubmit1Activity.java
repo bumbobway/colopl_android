@@ -219,12 +219,13 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			DialogUtil.showImageReadErrorDialog(this);
 			return null;
 		}
-		showProgressDialog("画像送信中です...");
+		showDeterminateProgressDialog("画像送信中です...");
 		return file;
 	}
 
 	private void startPhotoUploadAsyncTask(String postUrl, List<NameValuePair> postData,  List<String> cookies, File croppedImage) {
 		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImage, postData, cookies);
+		photoUploadAsyncTask.setProgressBar( getDeterminateProgressBar() );
 		photoUploadAsyncTask.setDelegate(this);
 		photoUploadAsyncTask.execute((Void[])null);
 	}
@@ -250,8 +251,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
 		}
 		
-		showSuccessDialog();
-//		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoPost(), postData, cookies, file);
+		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoPost(), postData, cookies, file);
 	}
 
 
