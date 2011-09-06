@@ -113,7 +113,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		super.onStart();
 		if( mFlagToSubmit == true ){
 			mFlagToSubmit = false;
-			File file = prepateToUpload();
+			File file = prepareToUpload();
 			if( file != null ){
 				uploadImage(file, mCaption, mComment, mPermission);
 			}
@@ -199,7 +199,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		return rotatedImage;
 	}
 
-	private File prepateToUpload(){
+	private File prepareToUpload(){
 		// フィルのコピー
 		File file = ImageUtil.getTempFile(this);
 		FileOutputStream out = null;
