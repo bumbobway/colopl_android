@@ -113,6 +113,12 @@ public class CdmaCellLocationRef{
 		 */
 		double degLatitude = (float) latitude / 3600 / 4;
 		double degLongitude = (float) longitude / 3600 / 4;
+		
+		// (+/-0, +/-0) is not a valid location (in the Indian ocean)
+		if (Math.abs(degLatitude) < 0.1 || Math.abs(degLongitude) < 0.1) {
+			return null;
+		}
+		
 		long time = new Date().getTime();
 		Location result = new Location(PSEUDO_NAME_AS_LOCATION_PROVIDER);
 		result.setLatitude(degLatitude);

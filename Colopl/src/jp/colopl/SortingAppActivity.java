@@ -15,6 +15,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.View.OnClickListener;
 import android.widget.AdapterView;
+import android.widget.Button;
 import android.widget.AdapterView.OnItemClickListener;
 import android.widget.Toast;
 
@@ -44,6 +45,11 @@ public class SortingAppActivity extends ListActivity implements OnClickListener,
 		ImageButton closeButton = (ImageButton)findViewById(R.id.button_close);
 		closeButton.setOnClickListener(this);
 
+		Button cancelButton = (Button) findViewById(R.id.button_cancel);
+		cancelButton.setOnClickListener(this);
+		
+		Button doneButton = (Button) findViewById(R.id.button_done);
+		doneButton.setOnClickListener(this);
 		
 		Toast.makeText(this, getString(R.string.please_sort_apps), Toast.LENGTH_LONG);
 		
@@ -54,6 +60,20 @@ public class SortingAppActivity extends ListActivity implements OnClickListener,
 		int id = v.getId();
 		if( id == R.id.button_close ){
 			confirmToFinish();
+		}
+		else if( id == R.id.button_cancel ){
+			SortingAppAdapter adapter = (SortingAppAdapter) getListAdapter();
+			int historySize = adapter.getHistorySize();
+			if( historySize == 0 ){
+				finish();
+			}
+			else{
+				adapter.resetSort();
+				setButtonCancelText(0);
+			}
+		}
+		else if( id == R.id.button_done ){
+			showDialogToConfirm();
 		}
 	}
 	
@@ -86,17 +106,21 @@ public class SortingAppActivity extends ListActivity implements OnClickListener,
 		finish();
 	}
 
+	public void undoAppSortOrFinish(){
+		// 戻るボタン押下時
+		SortingAppAdapter adapter = (SortingAppAdapter) getListAdapter();
+		if ( adapter.getHistorySize() != 0 ) {
+			((SortingAppAdapter) getListAdapter()).undoAppSelection();
+		} else {
+			this.finish();
+		}		
+	}
+	
 	// キー押下時
 	@Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
 		if (keyCode == KeyEvent.KEYCODE_BACK) {
-			// 戻るボタン押下時
-			SortingAppAdapter adapter = (SortingAppAdapter) getListAdapter();
-			if ( adapter.getHistorySize() != 0 ) {
-				((SortingAppAdapter) getListAdapter()).undoAppSelection();
-			} else {
-				this.finish();
-			}
+			undoAppSortOrFinish();
 			return true;
 		}
 		return super.onKeyDown(keyCode, event);
@@ -106,9 +130,16 @@ public class SortingAppActivity extends ListActivity implements OnClickListener,
 	public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
 		SortingAppAdapter adapter = (SortingAppAdapter) getListAdapter();
 		adapter.selectToSwapItem(position);
-		if( adapter.getHistorySize() == adapter.getCount() ){
+		int historySize = adapter.getHistorySize();
+		if( historySize == adapter.getCount() ){
 			showDialogToConfirm();
 		}
+		setButtonCancelText(historySize);
+	}
+	
+	private void setButtonCancelText(int historySize){
+		Button cancelButton = (Button)findViewById(R.id.button_cancel);
+		cancelButton.setText( historySize == 0 ? R.string.cancel : R.string.reset );
 	}
 	
 	private void showDialogToConfirm(){

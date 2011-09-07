@@ -1,5 +1,6 @@
 package jp.colopl.util;
 
+import java.util.HashMap;
 import java.util.List;
 
 import jp.colopl.api.docomo.DoCoMoAPI;
@@ -35,10 +36,10 @@ public class LocationUtil {
 	}
 	
 	// 精度が一番良い location を返す
-	public static Location getMostAccurateLocation(List<Location> locations){
+	public static Location getMostAccurateLocation(HashMap<String, Location> locations){
 		float most = Float.MAX_VALUE;
 		Location result = null;
-		for (Location loc : locations) {
+		for (Location loc : locations.values() ) {
 			if( result == null ){ // ひとつ目のデータはキープ
 				result = loc;
 				continue;
@@ -104,4 +105,86 @@ public class LocationUtil {
 		}
 		return accuracy;
 	}
+	
+	/**
+	 * プロバイダが GPS だったら true を返す
+	 * @param location
+	 * @return
+	 */
+	public static boolean isGpsProvider(Location location) {
+		String provider = location.getProvider();
+		if( provider == null ){
+			return false;
+		}
+		if( provider.equals(LocationManager.GPS_PROVIDER) ) {
+			return true;
+		}
+		return false;
+	}
+	
+	/**
+	 * 基地局ベースの位置情報であれば true を返す
+	 * @param location
+	 * @return provider が DoCoMoAPI.PSEUDO_NAME_AS_LOCATION_PROVIDER か CdmaCellLocationRef.PSEUDO_NAME_AS_LOCATION_PROVIDER のときに true
+	 */
+	public static boolean isCellbasedLocation(Location location) {
+		String provider = location.getProvider();
+		if( provider == null ){
+			return false;
+		}
+		if( provider.equals(DoCoMoAPI.PSEUDO_NAME_AS_LOCATION_PROVIDER) || provider.equals(CdmaCellLocationRef.PSEUDO_NAME_AS_LOCATION_PROVIDER) ){
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * @param location
+	 * @return プロバイダが GPS かネットワークの時は true
+	 */
+	public static boolean isLocationProviderIsGpsOrNetwork(Location location) {
+		String provider = location.getProvider();
+		if( provider == null ){
+			return false;
+		}
+		if( provider.equals(LocationManager.GPS_PROVIDER) || provider.equals(LocationManager.NETWORK_PROVIDER) ){
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * 時刻によらず２つの位置情報の緯度と経度（と精度）がすべて同じ値かどうか
+	 * @param locA
+	 * @param locB
+	 * @param checkAccuracy 精度も一致する必要があれば true
+	 * @return 緯度と経度の両方ともに同じ値であれば true, ただし checkAccuracy が true のときは精度も同じ値であることが必要。
+	 */
+	public static boolean isSameLatLon(Location locA, Location locB, boolean checkAccuracy) {
+		if( locA == null || locB == null ){
+			return false;
+		}
+		double latA = locA.getLatitude();
+		double latB = locB.getLatitude();
+		if( latA != latB ){
+			return false;
+		}
+		double lonA = locA.getLongitude();
+		double lonB = locB.getLongitude();
+		if( lonA != lonB ){
+			return false;
+		}
+		if( checkAccuracy ){
+			if( ! locA.hasAccuracy() || ! locB.hasAccuracy() ){
+				return false;
+			}
+			double accA = locA.getAccuracy();
+			double accB = locB.getAccuracy();
+			if( accA != accB ){
+				return false;
+			}
+		}
+		return true;
+	}
+	
 }
