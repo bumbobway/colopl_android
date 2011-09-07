@@ -3,6 +3,8 @@ package jp.colopl;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +26,7 @@ import android.graphics.Matrix;
 import android.net.MailTo;
 import android.net.ParseException;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -54,6 +57,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private String mComment;
 	private String mPermission;
 	private String mAreaName;
+	private String mPhotoUrlBase;
 	private String mPhotoUrl;
 	private boolean mSuccessDialogDismissed;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
@@ -81,6 +85,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		if( ! parseMailAddress(mailAddress) ){
 			mailAddress = ""; // 空文字にして投稿時にエラーにさせる
 			mAreaName = null;
+			mPhotoUrl = null;
+			mPhotoUrlBase = null;
 		}
 		
 		imageView = (ImageView)findViewById(R.id.picture);
@@ -112,6 +118,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			return false;
 		}
 		mAreaName = mailToObj.getHeaders().get("areaname"); // MailTo オブジェクトの内部でパラメターアは小文字化されます
+		mPhotoUrlBase = mailToObj.getHeaders().get("photourl");
 		return true;
 	}
 
@@ -283,11 +290,41 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 
 
 	@Override
-	public void photoUploadSuccess(String photoUrl) {
+	public void photoUploadSuccess(String activityId) {
 		dismissProgressDialog();
-		mPhotoUrl = null;
 		mSuccessDialogDismissed = false;
-		showSuccessDialog(photoUrl);
+		
+		mPhotoUrl = null;
+		if( ! TextUtils.isEmpty(mPhotoUrlBase) && ! TextUtils.isEmpty(activityId) ){
+			// 遷移先 URL がある場合
+			mPhotoUrl = generatePhotoUrl(mPhotoUrlBase, activityId);
+		}
+
+		if( mPhotoUrl == null ){
+			// 遷移先 URL がない場合は元の画面に戻る
+			setCancelResultAndFinish(CANCEL_FOR_BACK);			
+		}
+		else{
+			showSuccessDialog(mPhotoUrl);
+		}
+	}
+
+	private String generatePhotoUrl(String photoUrlBase, String activityId) {
+		if( TextUtils.isEmpty(photoUrlBase) || activityId == null ){
+			return null;
+		}
+		String encodedActivityId = null;
+		try {
+			encodedActivityId = URLEncoder.encode(activityId, "utf-8");
+		} catch (UnsupportedEncodingException e) {
+			Log.e(TAG, e.toString());
+			return null;
+		}
+		StringBuilder sb = new StringBuilder(photoUrlBase);
+		sb.append( (photoUrlBase.indexOf("?") == -1) ? "?" : "&" )
+			.append("activityId=")
+			.append(encodedActivityId);		
+		return sb.toString();
 	}
 
 	@Override
@@ -302,7 +339,6 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 
 	@Override
 	public void onOkButtonClick(ColoplDialog dialog, String photoUrl) {
-		mPhotoUrl = photoUrl;
 		mSuccessDialogDismissed = true;
 	}
 

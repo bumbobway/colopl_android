@@ -18,14 +18,14 @@ import com.github.droidfu.concurrent.BetterAsyncTask;
 public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void> implements HttpMultipartRequest.ProgressCallback{
 	
 	private static final String TAG = "PhotoUploadAsyncTask";
-	private static final String JSON_KEY_PHOTO_URL = "photoUrl";
+	private static final String JSON_KEY_ACTIVITY_ID = "activityId";
 	private String mPostUrl;
 	private File mImageFile;
 	private List<NameValuePair> mPostData;
 	private List<String> mCookies;
 	private PhotoUploadAsyncTaskDelegate mDelegate;
 	private ProgressBar mDeterminateProgressBar;
-	private String mPhotoUrl;
+	private String mActivityId;
 	
 	public PhotoUploadAsyncTask(Context appContext, String postUrl, File file, List<NameValuePair> postData, List<String> cookies) {
 		super(appContext);
@@ -37,7 +37,7 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void> impl
 
 	@Override
 	protected Void doCheckedInBackground(Context context, Void... params) throws Exception {
-		mPhotoUrl = null;
+		mActivityId = null;
 		String res = HTTP.postMultipart(mPostUrl, mPostData, mCookies, mImageFile, this);
 		if (res != null) {
 			JSONObject json = new JSONObject(res);
@@ -45,8 +45,8 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void> impl
 			if (code != 100) {
 				throw new Exception();
 			}
-			if( json.has(JSON_KEY_PHOTO_URL) ){
-				mPhotoUrl = json.getString("photoUrl");
+			if( json.has(JSON_KEY_ACTIVITY_ID) ){
+				mActivityId = json.getString(JSON_KEY_ACTIVITY_ID);
 			}
 		} else {
 			throw new Exception();
@@ -64,7 +64,7 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void> impl
 	@Override
 	protected void after(Context context, Void result) {
 		if (mDelegate != null) {
-			mDelegate.photoUploadSuccess(mPhotoUrl);
+			mDelegate.photoUploadSuccess(mActivityId);
 		}
 		mDeterminateProgressBar = null; 
 	}
