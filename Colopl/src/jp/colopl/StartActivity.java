@@ -583,8 +583,7 @@ public class StartActivity extends ColoplActivity implements
 				return true;
 			}
 			// httpとhttps,javascript
-			if ((url.startsWith("http") || url.startsWith("javascript:"))
-					&& !url.contains("youtube.com")) {
+			if ((url.startsWith("http") && !url.contains("youtube.com")) || url.startsWith("javascript:")) {
 				return false;
 			}
 			// 電話番号
