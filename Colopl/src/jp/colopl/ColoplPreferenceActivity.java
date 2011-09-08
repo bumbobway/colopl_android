@@ -1,11 +1,14 @@
 package jp.colopl;
 
+import java.util.ArrayList;
+
 import com.github.droidfu.cachefu.ImageCache;
 import com.github.droidfu.imageloader.ImageLoader;
 
 import jp.colopl.api.docomo.DoCoMoAPI;
 
-import jp.colopl.prefs.IconCacheDialogPreference;
+import jp.colopl.prefs.ColoplDialogPreference;
+import jp.colopl.prefs.ColoplDialogPreference.ColoplDialogPreferenceCallback;
 import jp.colopl.util.CacheUtil;
 import android.app.Dialog;
 
@@ -13,6 +16,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Parcelable;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceCategory;
@@ -23,16 +27,18 @@ import android.view.KeyEvent;
 import android.widget.TextView;
 import android.widget.Toast;
 
-public class ColoplPreferenceActivity extends PreferenceActivity implements IconCacheDialogPreference.IconCacheDialogPreferenceCallback {
+public class ColoplPreferenceActivity extends PreferenceActivity implements ColoplDialogPreference.ColoplDialogPreferenceCallback {
 
 	public static final String EXTRA_CHANGED_NOTIFICATION = "changedNotification";
+	public static final String EXTRA_CHANGED_SORTINGAPP = "changedSotringApp";
 	
 	protected Handler handler = new Handler();
 	private Preference locationServicePref;
 	private Preference notificationPref;
 	
 	private boolean acceptNotification;
-	private IconCacheDialogPreference cachePrefs;
+	private boolean sortingAppChanged;
+	private ColoplDialogPreference cachePrefs;
 	private Dialog progressDialog;
 	
     @Override
@@ -75,12 +81,23 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
         		}
         	});
         }
+
+        Preference sortingApp = findPreference(getString(R.string.pref_key_sortingapp));
+        sortingApp.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener(){
+    		@Override
+    		public boolean onPreferenceClick(Preference preference) {
+    			Intent intent = new Intent(ColoplPreferenceActivity.this, SortingAppActivity.class);
+    			intent.putParcelableArrayListExtra(SortingAppActivity.KEY_APP_LIST, (ArrayList<ColoplApp>) getApplicationContext().getAppConfig().getApps());
+    			startActivityForResult(intent, ColoplApplication.REQUEST_SORTING_APP);
+    			return true;
+    		}
+    	});
         
         String prefKeyNotification = getString(R.string.pref_key_notification);
         notificationPref = findPreference(prefKeyNotification);
         acceptNotification = notificationPref.getSharedPreferences().getBoolean(prefKeyNotification, true);
         
-        cachePrefs = (IconCacheDialogPreference) findPreference(getString(R.string.pref_key_iconcache));
+        cachePrefs = (ColoplDialogPreference) findPreference(getString(R.string.pref_key_iconcache));
         cachePrefs.setCallback(this);
         
     }
@@ -107,6 +124,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
 			boolean newSetting = notificationPref.getSharedPreferences().getBoolean(getString(R.string.pref_key_notification), true);
 			Intent data = new Intent();
 			data.putExtra(EXTRA_CHANGED_NOTIFICATION, !(acceptNotification == newSetting));
+			data.putExtra(EXTRA_CHANGED_SORTINGAPP, sortingAppChanged);
 			setResult(RESULT_OK, data);
 			finish();
 			return true;
@@ -115,7 +133,14 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
 	}
     
 	@Override
-	public void onClickPositiveButton(IconCacheDialogPreference preference) {
+	public void onClickPositiveButton(String prefKey, ColoplDialogPreference preference) {
+		
+		if( getString(R.string.pref_key_iconcache).equals(prefKey) ) {
+			onClickIconCachePositiveButton();
+		}
+	}
+	
+	private void onClickIconCachePositiveButton(){
 		new Thread(new Runnable(){
 
 			@Override
@@ -170,5 +195,27 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Icon
 			}
 		});
 	}
+	
+	@Override 
+	public ColoplApplication getApplicationContext(){
+		return (ColoplApplication) super.getApplicationContext();
+	}
+
+	@Override
+	protected void onActivityResult (int requestCode, int resultCode, Intent data) {
+		if (requestCode == ColoplApplication.REQUEST_SORTING_APP) {
+			onActivityResultSortingApp(requestCode, resultCode, data);
+		}
+	}
+
+	private void onActivityResultSortingApp(int requestCode, int resultCode, Intent data) {
+		if (resultCode != RESULT_OK) { 
+			return;
+		}
+		ArrayList<Parcelable> newAppList = (ArrayList<Parcelable>) data.getParcelableArrayListExtra(SortingAppActivity.KEY_APP_LIST);
+		getApplicationContext().getAppConfig().updateAppSorting(getApplicationContext().getConfig(), newAppList);
+		sortingAppChanged = true;
+	}
+
 	
 }

@@ -54,8 +54,13 @@
 			/>
 	</PreferenceCategory>
     <PreferenceCategory
-		android:title="@string/prefs_cache">
-        <jp.colopl.prefs.IconCacheDialogPreference
+		android:title="@string/prefs_misc">
+        <PreferenceScreen
+        	android:key="@string/pref_key_sortingapp"
+			android:title="@string/prefs_sortingapp_title"
+			android:summary="@string/prefs_sortingapp_message"
+			/>
+        <jp.colopl.prefs.ColoplDialogPreference
         	android:key="@string/pref_key_iconcache"
         	android:dialogIcon="@drawable/kuma"
         	android:dialogTitle="@string/confirm"
@@ -65,7 +70,7 @@
 			android:title="@string/prefs_imagecache_title"
 			android:summary="@string/prefs_imagecache_message"
 			>
-		</jp.colopl.prefs.IconCacheDialogPreference>
+		</jp.colopl.prefs.ColoplDialogPreference>
     </PreferenceCategory>
 
     

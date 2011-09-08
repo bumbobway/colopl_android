@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
+import jp.colopl.ColoplApplication;
 import jp.colopl.R;
 import jp.colopl.util.Crypto;
 
@@ -21,6 +22,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.location.Location;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -43,6 +45,11 @@ public class Config {
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	private static String PREF_REFERRER_AT_INSTALLED = "pref_ref_installed";
+	private static String PREF_KEY_PREF_LOCATON_LATITUDE = "pref_location_lat";
+	private static String PREF_KEY_PREF_LOCATON_LONGITUDE = "pref_location_lon";
+	private static String PREF_KEY_PREF_LOCATON_PROVIDER = "pref_location_prov";
+	private static String PREF_KEY_PREF_LOCATON_ACCURACY = "pref_location_acc";
+	private static String PREF_KEY_PREF_LOCATON_TIME = "pref_location_time";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -96,6 +103,7 @@ public class Config {
 		put("maxImageSize", new Object[]{SETTING_TYPE_INT, "maxImageSize"});
 		put("mailToPhotoSubmit", new Object[]{SETTING_TYPE_STRING, "mailToPhotoSubmit"});
 		put("appVersionCookieName", new Object[]{SETTING_TYPE_STRING, "appVersionCookieName"});
+//		put("appTypeCookieName", new Object[]{SETTING_TYPE_STRING, "appTypeCookieName"});
 		put("trackingCookieName", new Object[]{SETTING_TYPE_STRING, "trackingCookieName"});
 		put("rdmCookieName", new Object[]{SETTING_TYPE_STRING, "rdmCookieName"});
 		put("domain", new Object[]{SETTING_TYPE_STRING, "domain"});
@@ -133,7 +141,7 @@ public class Config {
 	
 	private Session session;
 
-	private String plTopPath = null;
+	private String plStartPath = null;
 	
 	public Config(Context context) {
 		this.context = context;
@@ -159,7 +167,7 @@ public class Config {
 	// クッキーを有効にするドメイン
 	public String getCookieDomain() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return prefs.getString("cookieDomain", null);
+		return prefs.getString("cookieDomain", "colopl.jp");
 	}
 
 	public String getCookiePlDomain() {
@@ -170,6 +178,15 @@ public class Config {
 	public String getAppVersionCookieName() {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 		return prefs.getString("appVersionCookieName", "apv");
+	}
+	
+	public String getAppTypeCookieName() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString("appTypeCookieName", "installedFrom");
+	}
+
+	public String getAppTypeCookieValue() {
+		return ((ColoplApplication) context.getApplicationContext()).isFromAuOneMarket() ? "auone" : "google";
 	}
 	
 	// 位置登録のタイムアウト時間
@@ -523,18 +540,18 @@ public class Config {
 		return wordings;
 	}
 
-	public String getPathOfPlTop() {
-		if( plTopPath == null ){
-			String url = getUrlOfPlTop();
+	public String getPathOfPlStart() {
+		if( plStartPath == null ){
+			String url = getUrlOfStart();
 			try {
 				URI uri = new URI(url);
-				plTopPath = uri.getPath();
+				plStartPath = uri.getPath();
 			} catch (URISyntaxException e) {
 				Log.e("Config", "failed to new URI object. url = " + url + ", Exception = " + e.toString());
 				return null;
 			}
 		}
-		return plTopPath;
+		return plStartPath;
 	}
 	
 	public int getVersionCode(){
@@ -564,12 +581,22 @@ public class Config {
 			return pseudoTermId;
 		}
 		
+		String rawPseudoTermID = null;
+
+		/*
+		TelephonyManager telephonyManager = (TelephonyManager)context.getSystemService(Context.TELEPHONY_SERVICE);
+		if( telephonyManager != null ){
+			rawPseudoTermID = telephonyManager.getDeviceId();
+		}
+		*/
+		
+		/*
 		WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
 		WifiInfo wifiInfo = wifiManager.getConnectionInfo();
-		String rawPseudoTermID = null;
 		if( wifiInfo != null ){
 			rawPseudoTermID = wifiInfo.getMacAddress();
 		}
+		*/
 
 		// Mac アドレスが取れなかったら ANDROID_ID をとる
 		if( TextUtils.isEmpty(rawPseudoTermID) ){
@@ -620,6 +647,140 @@ public class Config {
 
 	public String getCookieCheckSumKey(){
 		return "c";
+	}
+
+	private HashMap<Integer, Integer> appPickerSorting = null;
+	
+	public HashMap<Integer, Integer> getAppPickerSorting(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		String sortingString = prefs.getString(context.getString(R.string.pref_key_apppicker_sorting), null);
+		if( appPickerSorting == null ){
+			appPickerSorting = new HashMap<Integer, Integer>();
+		}
+		if( sortingString == null ){
+			return appPickerSorting;
+		}
+		String[] appIds = TextUtils.split(sortingString, ",");
+		if( appIds == null ){
+			return appPickerSorting;
+		}
+		for( String appIdStr : appIds) {
+			if( TextUtils.isEmpty(appIdStr) ){
+				continue;
+			}
+			String[] entry = TextUtils.split(appIdStr, ":");
+			if( entry == null || entry.length != 2 ){
+				continue;
+			}
+			try{
+				int appId = Integer.parseInt(entry[0]);
+				int index = Integer.parseInt(entry[1]);
+				if( appId < 0 ){
+					continue;
+				}
+				appPickerSorting.put(appId, index);
+			} catch (NumberFormatException ex ){
+			}
+		}
+		return appPickerSorting;
+	}
+	
+	public boolean setAppPickerSorting(HashMap<Integer, Integer> sorting){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		String sortingString = null;
+		
+		StringBuilder sb = new StringBuilder();
+		boolean firstTime = true;
+		for( Integer key : sorting.keySet() ){
+			if( firstTime ){
+				firstTime = false;
+			}
+			else{
+				sb.append(",");
+			}
+			sb.append(key).append(":").append(sorting.get(key));
+		}
+
+		sortingString = sb.toString();
+		if( sortingString == null){
+			sortingString = "";
+		}
+		
+		boolean result = prefs.edit().putString(context.getString(R.string.pref_key_apppicker_sorting), sortingString).commit();
+		if( result ){
+			appPickerSorting = sorting; // invalidate
+		}
+		return result;
+	}
+	
+	public boolean setPreviousNWLocation(Location loc){
+		if( loc == null ){
+			return false;
+		}
+		SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
+		boolean result = editor.putString(PREF_KEY_PREF_LOCATON_LATITUDE, String.valueOf(loc.getLatitude()))
+			.putString(PREF_KEY_PREF_LOCATON_LONGITUDE, String.valueOf(loc.getLongitude()))
+			.putLong(PREF_KEY_PREF_LOCATON_TIME, loc.getTime())
+			.putString(PREF_KEY_PREF_LOCATON_PROVIDER, loc.getProvider())
+			.putFloat(PREF_KEY_PREF_LOCATON_ACCURACY, loc.hasAccuracy() ? loc.getAccuracy() : -1.0f )
+			.commit();
+		return result;
+	}
+
+	public Location getPreviousLocation(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		double latitude = getPreviousLocationLatitude(prefs);
+		double longitude = getPreviousLocationLongitude(prefs);
+		long time = getPreviousLocationTime(prefs);
+		String provider = getPreviousLocationProvider(prefs);
+		float accuracy = getPreviousLocationAccuracy(prefs);
+		Location location = new Location(provider);
+		location.setLatitude(latitude);
+		location.setLongitude(longitude);
+		location.setTime(time);
+		if( accuracy > 0 ){
+			location.setAccuracy(accuracy);
+		}
+		return location;
+	}
+	
+	private double getPreviousLocationLatitude(SharedPreferences prefs){
+		String latStr = prefs.getString(PREF_KEY_PREF_LOCATON_LATITUDE, "0.0");
+		double latitude = 0.0;
+		try{
+			latitude = Double.valueOf(latStr);
+		} catch (NumberFormatException e){
+			Log.e(TAG, e.toString() );
+			Log.e(TAG, "getPreviousLocationLatitude: latStr = " + latStr);
+		}
+		return latitude;
+	}
+	
+	private double getPreviousLocationLongitude(SharedPreferences prefs){
+		String lonStr = prefs.getString(PREF_KEY_PREF_LOCATON_LONGITUDE, "0.0");
+		double longitude = 0.0;
+		try{
+			longitude = Double.valueOf(lonStr);
+		} catch (NumberFormatException e){
+			Log.e(TAG, e.toString() );
+			Log.e(TAG, "getPreviousLocationLongitude: lonStr = " + lonStr);
+		}
+		return longitude;
+	}
+
+	private long getPreviousLocationTime(SharedPreferences prefs){
+		long time = prefs.getLong(PREF_KEY_PREF_LOCATON_TIME, 0L);
+		return time;
+	}
+	
+	private String getPreviousLocationProvider(SharedPreferences prefs){
+		String provider = prefs.getString(PREF_KEY_PREF_LOCATON_PROVIDER, "");
+		return provider;
+	}
+
+	private float getPreviousLocationAccuracy(SharedPreferences prefs){
+		float accuracy = prefs.getFloat(PREF_KEY_PREF_LOCATON_ACCURACY, -1.0f);
+		return accuracy;
 	}
 
 }
