@@ -10,6 +10,7 @@ import jp.colopl.config.Config;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.effect.*;
+import jp.colopl.image.exception.ImageResizeException;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
 import jp.colopl.util.ImageUtil;
@@ -113,9 +114,13 @@ public class PhotoSubmitActivity extends ColoplActivity implements
 		LinearLayout layout = (LinearLayout) findViewById(R.id.effectsLayout);
 		for (Filter f : filterOps) {
 			Bitmap after = f.drawFilter(bitmap);
-			Bitmap thumb = ImageUtil
-					.resizeBitmapByEdge(after, PREVIEW_MAX_EDGE);
-			addEffectsButton(layout, thumb, f.getDisplayName(), filterId++);
+			Bitmap thumb;
+			try {
+				thumb = ImageUtil.getSquareBitmap(after, PREVIEW_MAX_EDGE);
+				addEffectsButton(layout, thumb, f.getDisplayName(), filterId++);
+			} catch (ImageResizeException e) {
+
+			}
 		}
 	}
 
