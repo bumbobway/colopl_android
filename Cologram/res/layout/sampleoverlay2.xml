@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="fill_parent"
+  android:layout_height="fill_parent">
+    <ImageView android:id="@+id/imageView1" android:layout_width="wrap_content" android:layout_height="fill_parent" android:src="@drawable/neko"></ImageView>
+    <ImageView android:id="@+id/imageView2" android:src="@drawable/oldfilter1_9patch" android:layout_height="fill_parent" android:layout_width="wrap_content"></ImageView>
+</FrameLayout>

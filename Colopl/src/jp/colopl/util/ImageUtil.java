@@ -10,6 +10,8 @@ import java.io.OutputStream;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
+import jp.colopl.image.exception.ImageResizeException;
+
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -188,6 +190,30 @@ public class ImageUtil {
 		return uri;
 	}
 	
+	public static Bitmap getSquareBitmap(Bitmap bm, int maxEdge) throws ImageResizeException {
+
+		int startX, startY;
+		int width = bm.getWidth();
+		int height = bm.getHeight();
+		
+		int cropAmount = Math.abs(width - height);
+		if (width > height) {
+			startX = cropAmount / 2;
+			startY = 0;
+		} else {
+			startX = 0;
+			startY = cropAmount / 2;
+		}
+		
+		int squareEdge = Math.min(Math.min(width, height), ImageUtil.THUMBNAIL_MAX_SIZE);
+		if (startX + squareEdge > bm.getWidth()) {
+			throw new ImageResizeException();
+		} else if (startY + squareEdge > bm.getHeight()) {
+			throw new ImageResizeException();
+		}			
+		
+		return Bitmap.createBitmap(bm, startX, startY, squareEdge, squareEdge);
+	}
 
 	public static Bitmap resizeBitmapByEdge(Bitmap bm, int maxEdge) {
 		
