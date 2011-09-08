@@ -63,12 +63,22 @@ public class SortingAppAdapter extends ArrayAdapter<Parcelable> {
 		return (ColoplApp) super.getItem(position);
 	}
 
-	public void undoAppSelection(){
+	public void resetSort(){
+		while(undoAppSelection(false)){}
+		notifyDataSetChanged();
+	}
+	
+	public boolean undoAppSelection(){
+		return undoAppSelection(true);
+	}
+	
+	public boolean undoAppSelection(boolean notify){
 		if( history.size() == 0 ){
-			return;
+			return false;
 		}
 		int lastSelect = history.remove(history.size()-1);
-		swapItem(history.size(), lastSelect);
+		swapItem(history.size(), lastSelect, notify);
+		return true;
 	}
 
 	public void selectToSwapItem(int srcPos){
@@ -80,10 +90,16 @@ public class SortingAppAdapter extends ArrayAdapter<Parcelable> {
 	}
 	
 	private void swapItem(int srcPos, int dstPos){
+		swapItem(srcPos, dstPos, true);
+	}
+	
+	private void swapItem(int srcPos, int dstPos, boolean notify){
 		ColoplApp app = getItem(srcPos);
 		remove(app);
 		insert(app, dstPos);
-		notifyDataSetChanged();
+		if( notify ){
+			notifyDataSetChanged();
+		}
 	}
 	
 	@Override

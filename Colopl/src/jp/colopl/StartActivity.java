@@ -158,6 +158,8 @@ public class StartActivity extends ColoplActivity implements
 	
 	private final long MIN_INTERVAL_FOR_GET_APPINFO = 10 * 60 * 1000;  // 10min の msec 表現. 10分置きにアプリ一覧を取得する
 	private long lastLoadTimeMillisGetAppInfo = 0L;  // 最後にアプリ一覧を取得した時間
+	private final long MIN_INTERVAL_FOR_CLEAR_WEBVIEW_CACHE = 3 * 60 * 1000; // 3 分に1回 WebView キャッシュをクリアする
+	private long lastClearTimeMillisClearWebViewCache = 0L; // 最後に webview のキャッシュをクリアした時間
 	private FelicaLib felicaLibPush;    // push で友達招待用の felicaLib
 	private FelicaLib felicaLibKazasu; // かざすフォルダ情報を読む時の felicaLib
 	private PhotoCropAsyncTask photoCropAsyncTask;
@@ -634,6 +636,9 @@ public class StartActivity extends ColoplActivity implements
 				reloadButton.setEnabled(false);
 				backButton.setEnabled(false);
 			}
+			
+			clearWebViewCacheIfTimePassed();
+
 		}
 		
 		@Override
@@ -792,6 +797,14 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
+	private void clearWebViewCacheIfTimePassed(){
+		long now = System.currentTimeMillis();
+		if( now - lastClearTimeMillisClearWebViewCache > MIN_INTERVAL_FOR_CLEAR_WEBVIEW_CACHE ){
+			webView.clearCache(true);
+			lastClearTimeMillisClearWebViewCache = now;
+		}
+	}
+	
 	private void cancelLoadApplicationsTask() {
 		if (loadApplicationsTask != null) {
 			loadApplicationsTask.cancel(true);
@@ -858,6 +871,7 @@ public class StartActivity extends ColoplActivity implements
 		notificationButton.setOnClickListener(this);
 		
 		webView = (WebView) findViewById(R.id.webview);
+		webView.clearCache(true);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
@@ -1334,7 +1348,7 @@ public class StartActivity extends ColoplActivity implements
 		stopLocationMeasurement();
 		showBlockingLoadingPanel(isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction, true);
 		ArrayList<Location> loc = new ArrayList<Location>();
-		ArrayList<Location> copyLoc = new ArrayList<Location>(getLocations());
+		HashMap<String, Location> copyLoc = new HashMap<String, Location>(getLocations());
 		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
 		final String locations = LocationUtil.getEncryptedLocations(loc);
 
@@ -1398,6 +1412,7 @@ public class StartActivity extends ColoplActivity implements
 		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
 		cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
 		cookies.add(getConfig().getAppVersionCookieName() + "=" + getConfig().getVersionCode());
+		cookies.add(getConfig().getAppTypeCookieName() + "=" + getConfig().getAppTypeCookieValue());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {
@@ -1818,7 +1833,7 @@ public class StartActivity extends ColoplActivity implements
 		this.state = state;
 	}
 
-	private List<Location> getLocations() {
+	private HashMap<String, Location> getLocations() {
 		return ((ColoplApplication) getApplication()).getLocations();
 	}
 	
@@ -1846,6 +1861,12 @@ public class StartActivity extends ColoplActivity implements
 				message = ( wording == null )
 					? getString(R.string.cannot_access_location)
 					: String.format(getString(R.string.cannot_access_location2), wording[0], wording[1]);
+			}
+			else if( started == ColoplApplication.LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER ) {
+				iconRid = R.drawable.error_kuma;
+				title = R.string.location_error_title;
+				neutralButtonText = R.string.cancel;
+				message = getString(R.string.required_both_location_provider);
 			}
 			else{
 				iconRid = R.drawable.kuma;
