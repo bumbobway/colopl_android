@@ -30,6 +30,7 @@
 				android:layout_gravity="center_horizontal"
 				android:paddingBottom="3dip"
 				android:textColor="#bebebe"
+				android:textColorLink="#E8822A"
 				android:text=""
 				/>
 			<LinearLayout

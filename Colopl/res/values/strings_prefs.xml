@@ -8,9 +8,11 @@
 	 -->
 	<string name="pref_key_notification">pref_notification</string>
 	<string name="pref_key_iconcache">pref_iconcache</string>
+	<string name="pref_key_sortingapp">pref_sortingapp</string>
 	<string name="prefs_category_docomospmode_category">prefs_docomospmode_category</string>
 	<string name="pref_key_docomochkonlaunch">prefs_docomochkonlaunch</string>
 	<string name="pref_key_docomospmode">prefs_docomospmode</string>
 	<string name="pref_key_docomospmode2">prefs_docomospmode2</string>
 	<string name="pref_num_of_launches">pref_num_launches</string>
+	<string name="pref_key_apppicker_sorting">pref_apppicker_sorting</string>
 </resources>

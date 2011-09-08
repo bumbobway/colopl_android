@@ -16,6 +16,9 @@ import jp.colopl.util.DialogUtil;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.view.EffectButton;
 import jp.colopl.view.EffectButtonContainer;
+import jp.colopl.view.DetectableKeyboardEventLayout;
+import jp.colopl.view.DetectableKeyboardEventRelativeLayout;
+import jp.colopl.view.DetectableKeyboardEventRelativeLayout.KeyboardListener;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
@@ -39,8 +42,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 
-public class PhotoSubmitActivity extends ColoplActivity implements
-		View.OnClickListener, PhotoUploadAsyncTaskDelegate {
+public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickListener, PhotoUploadAsyncTaskDelegate, KeyboardListener {
 
 	static final String EXTRA_MAIL_ADDRESS = "mailAddress";
 	private EditText caption;
@@ -66,12 +68,18 @@ public class PhotoSubmitActivity extends ColoplActivity implements
 		getWindow().setSoftInputMode(
 				LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
 		setContentView(R.layout.photo_submit);
+		
+		DetectableKeyboardEventRelativeLayout rootView = (DetectableKeyboardEventRelativeLayout)findViewById(R.id.panel_root);
+		rootView.setKeyboardListener(this);
+		
 		if (getIntent().getData() != null) {
-			imageFilePath = ImageUtil.convertToFilePath(this, getIntent()
-					.getData());
-		} else {
-			imageFilePath = ImageUtil.getTempFile(this.getApplicationContext())
-					.getAbsolutePath();
+			// 初代 Experia は getIntent().getData() は content:// が入っているので、convertToFilePath 内部の query で そこのファイルパスを取得する
+			// Experia Arc は getIntent().getData() は file://mnt/sdcard/jp.colopl/image.jpeg が入っていて
+			//   convertToFilePath 内部での query が失敗し、 Cursor が null になるので imageFilePath も null が帰る。
+			imageFilePath = ImageUtil.convertToFilePath(this, getIntent().getData());
+		}
+		if( imageFilePath == null ) {
+			imageFilePath = ImageUtil.getTempFile(this.getApplicationContext()).getAbsolutePath();
 		}
 		mailAddress = getIntent().getExtras().getString(EXTRA_MAIL_ADDRESS);
 		imageView = (ImageView) findViewById(R.id.picture);
@@ -247,10 +255,9 @@ public class PhotoSubmitActivity extends ColoplActivity implements
 		postData.add(new BasicNameValuePair("comment", comment.getText()
 				.toString()));
 		List<String> cookies = new ArrayList<String>();
-		cookies.add(getConfig().getAndroidTokenCookieName() + "="
-				+ getConfig().generateToken());
-		cookies.add(getConfig().getAppVersionCookieName() + "="
-				+ getConfig().getVersionCode());
+		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+		cookies.add(getConfig().getAppVersionCookieName() + "=" + getConfig().getVersionCode());
+		cookies.add(getConfig().getAppTypeCookieName() + "=" + getConfig().getAppTypeCookieValue());
 		if (Config.debuggable) {
 			long currentTime = System.currentTimeMillis();
 			try {
@@ -303,8 +310,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements
 		DialogUtil.showImageUploadErrorDialog(this);
 	}
 
-	private void addEffectsButton(LinearLayout layout, Bitmap b, String name,
-			int id) {
+	private void addEffectsButton(LinearLayout layout, Bitmap b, String name, int id) {
 		EffectButtonContainer button = new EffectButtonContainer(
 				PhotoSubmitActivity.this, name, b, id);
 		int width = b.getWidth();
@@ -313,5 +319,15 @@ public class PhotoSubmitActivity extends ColoplActivity implements
 		button.setPadding(2, 2, 2, 10);
 		button.setOnClickListener(PhotoSubmitActivity.this);
 		layout.addView(button);
+	}
+
+	@Override
+	public void onKeyboardShown() {
+		findViewById(R.id.button_container).setVisibility(View.GONE);
+	}
+
+	@Override
+	public void onKeyboardHidden() {
+		findViewById(R.id.button_container).setVisibility(View.VISIBLE);
 	}
 }

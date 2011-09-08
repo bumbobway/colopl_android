@@ -17,6 +17,7 @@ public class FooterButtonContainer extends FrameLayout {
 	private FooterButton button;
 	private ImageView indicator;
 	private View childView;
+	private String title;
 	
 	public FooterButtonContainer(Context context) {
 		super(context);
@@ -25,6 +26,7 @@ public class FooterButtonContainer extends FrameLayout {
 	public FooterButtonContainer(Context context, String title, String iconUrl, String targetUrl) {
 		this(context);
 		this.targetUrl = targetUrl;
+		this.title = title;
 		childView = inflater.inflate(R.layout.footer_button, null);
 		indicator = (ImageView)childView.findViewById(R.id.activeapp_indicator);
 		TextView tv = (TextView)childView.findViewById(R.id.footerbutton_title);
@@ -42,6 +44,14 @@ public class FooterButtonContainer extends FrameLayout {
 		return targetUrl;
 	}
 	
+	public String getTitle() {
+		return title;
+	}
+
+	public FooterButton getFooterButton() {
+		return button;
+	}
+	
 	public void updateButton(String title, String iconUrl, String targetUrl) {
 		TextView tv = (TextView)childView.findViewById(R.id.footerbutton_title);
 		tv.setText(title);
@@ -51,11 +61,14 @@ public class FooterButtonContainer extends FrameLayout {
 		button.setTargetUrl(targetUrl);		
 	}
 	
-	@Override
-	public void setOnClickListener(OnClickListener l) {
+	public void setOnFooterButtonClickListener(OnClickListener l) {
 		button.setOnClickListener(l);
 	}
-	
+
+	public void setOnFooterButtonLongClickListener(OnLongClickListener l) {
+		button.setOnLongClickListener(l);
+	}
+
 	public void setActiveAppIndicatorEnabled(boolean enable){
 		indicator.setVisibility( enable ? VISIBLE : INVISIBLE);
 	}
