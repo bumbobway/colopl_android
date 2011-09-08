@@ -588,20 +588,8 @@ public class StartActivity extends ColoplActivity implements
 				return false;
 			}
 			// 電話番号
-			if (url.startsWith("tel:")) {
-				Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse(url));
-				startActivity(intent);
-				return true;
-			} else if (url.startsWith("mailto:") && url.matches(getConfig().getMailToPhotoSubmit())) {
-				mailToPhotoSubmit = url.replace("mailto:", "");
-				(new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this).show();
-				return true;
-			} else {
-				// mail:とかmarket:その他インテント
-				Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-				startActivity(intent);
-				return true;
-			}
+			boolean result = StartActivity.this.onClickOtherSchemeLink(webView, url);
+			return result;
 		}		
 		
 		@Override
@@ -641,8 +629,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 		@Override
-		public void onReceivedError(WebView view, int errorCode,
-				String description, String failingUrl) {
+		public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
 			super.onReceivedError(view, errorCode, description, failingUrl);
 			if (errorCode == -2 || errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
@@ -675,7 +662,23 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
-		
+	public boolean onClickOtherSchemeLink(WebView wv, String url){
+		if (url.startsWith("tel:")) {
+			Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse(url));
+			startActivity(intent);
+			return true;
+		} else if (url.startsWith("mailto:") && url.matches(getConfig().getMailToPhotoSubmit())) {
+			mailToPhotoSubmit = url.replace("mailto:", "");
+			(new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this).show();
+			return true;
+		} else {
+			// mailto:とかmarket:その他インテント
+			Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+			startActivity(intent);
+			return true;
+		}
+	}
+
 		// url が pl のトップ(ドーム一覧) の場合、かざすフォルダIDのパラメータを付与した URL を返す。
 		// かざすフォルダのID がない場合は null を返す
 		private String getFelicaNewComerUrl(String url){
@@ -1135,7 +1138,12 @@ public class StartActivity extends ColoplActivity implements
 				if (isAppPickerVisible()) {
 					loadWithSlideAnimation(targetUrl);
 				} else {
-					loadUrlWithCheckRequiredVersion(webView, targetUrl);
+					if( targetUrl.startsWith("mailto:") ){
+						onClickOtherSchemeLink(webView, targetUrl);
+					}
+					else {
+						loadUrlWithCheckRequiredVersion(webView, targetUrl);
+					}
 				}
 			}
 			break;
