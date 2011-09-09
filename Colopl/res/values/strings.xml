@@ -198,4 +198,5 @@
 	<string name="please_sort_apps">並べたい順にリストをタップしてください</string>
 	<string name="sorting_app_confirm_to_update_message">アイコンの表示順序はこれでいいですか？</string>
 	<string name="sorting_app_confirm_to_finish">並び替えを行わずに前の画面に戻りますか?</string>
+	<string name="create_short_cut">ショートカットを作成</string>
 </resources>
