@@ -830,6 +830,8 @@ public class StartActivity extends ColoplActivity implements
 		DetectableKeyboardEventLayout rootView = (DetectableKeyboardEventLayout)findViewById(R.id.panel_root);
 		rootView.setKeyboardListener(this);
 		
+		bottomBarState = BottomBarState.GONE;
+		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
 		backButton.setOnClickListener(this);
@@ -1069,11 +1071,12 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	public void onKeyboardShown() {
 		showFooter(false);
+		showAppPicker(false);
 	}
 
 	@Override
 	public void onKeyboardHidden() {
-		showFooter(true);
+		setBottomBarState(bottomBarState);
 	}
 
 	private void loadUrlInLaunch() {
