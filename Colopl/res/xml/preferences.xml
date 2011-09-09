@@ -61,6 +61,17 @@
 			android:summary="@string/prefs_sortingapp_message"
 			/>
         <jp.colopl.prefs.ColoplDialogPreference
+        	android:key="@string/pref_key_create_shortcut"
+        	android:dialogIcon="@drawable/kuma"
+        	android:dialogTitle="@string/confirm"
+        	android:dialogMessage="@string/prefs_create_shortcut_dialog_message"
+        	android:positiveButtonText="@string/create"
+        	android:negativeButtonText="@string/cancel"
+			android:title="@string/prefs_create_shortcut_title"
+			android:summary="@string/prefs_create_shortcut_message"
+			>
+		</jp.colopl.prefs.ColoplDialogPreference>
+        <jp.colopl.prefs.ColoplDialogPreference
         	android:key="@string/pref_key_iconcache"
         	android:dialogIcon="@drawable/kuma"
         	android:dialogTitle="@string/confirm"

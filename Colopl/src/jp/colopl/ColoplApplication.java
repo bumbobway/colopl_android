@@ -21,6 +21,7 @@ import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.LogUtil;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -134,7 +135,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		config = new Config(this);
 		appConfig = new AppConfig(this);
-
+		
 		LogUtil.setup(this);
 	}
 
@@ -612,10 +613,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return carrier.equalsIgnoreCase("KDDI");
 	}
 	
-	// アプリアイコンが icon_au かどうかで au one market からインストールしたアプリか判定する
-	public boolean isFromAuOneMarket() {
-		return getApplicationInfo().icon == R.drawable.icon_au;
-	}
 	
 	public boolean isAvailableDoCoMoAPI(){
 		return isCarrierDoCoMo() && isMobileConnectivity();
