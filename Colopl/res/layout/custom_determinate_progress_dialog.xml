@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:colopl="http://schemas.android.com/apk/res/jp.colopl"
+    android:id="@+id/rootProgressDialog" 
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content"
+    android:padding="3dip"
+    android:orientation="vertical"
+    android:layout_gravity="center">
+<TextView android:id="@+id/progressDialogMessage" 
+    android:layout_marginBottom="8dip"
+    android:layout_gravity="center"
+    android:layout_width="wrap_content" 
+    android:layout_height="wrap_content"
+    android:text="aaaaa"
+    android:paddingLeft="20dp"
+    android:paddingRight="20dp"
+    style="@style/progressMessage" />
+<ProgressBar android:id="@+id/progressDialogAnimationImage" 
+    android:layout_height="wrap_content"
+    android:layout_width="fill_parent"
+    android:indeterminate="false"
+    android:max="100"
+    style="?android:attr/progressBarStyleHorizontal"
+    />
+</LinearLayout>

@@ -65,7 +65,7 @@
   	>
   	<Button
   		android:id="@+id/button_ok"
-  		style="@style/felica_dialog_button"
+  		style="@style/felica_dialog_horizontal_button"
 		android:textColor="#fff"
 		android:shadowColor="#000"
 		android:layout_marginRight="5dp"
@@ -75,7 +75,7 @@
   		/>
   	<Button
   		android:id="@+id/button_cancel"
-  		style="@style/felica_dialog_button"
+  		style="@style/felica_dialog_horizontal_button"
 		android:textColor="#000"
 		android:shadowColor="#aaa"
   		android:layout_marginLeft="5dp"

@@ -92,11 +92,17 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 			return coloplDialog;
 
 		}
+		
+
 	}
 	
 	public ColoplDialog(Context context) {
+		this(context, false);
+	}
+	
+	public ColoplDialog(Context context, boolean isVerticalButton ){
 		super(context, R.style.Theme_FelicaDialog);
-		setContentView(R.layout.colopl_dialog);
+		setContentView(isVerticalButton ? R.layout.colopl_dialog_vertical_button : R.layout.colopl_dialog);
 		text1View = (TextView) findViewById(R.id.text1);
 		text2View = (TextView) findViewById(R.id.text2);
 		positiveButton = (Button) findViewById(R.id.button_ok);
@@ -104,6 +110,7 @@ public class ColoplDialog extends Dialog implements View.OnClickListener {
 		((Button) findViewById(R.id.button_close)).setOnClickListener(this);
 	}
 
+	
 	public void setText2Gravity(int gravity) {
 		text2View.setGravity(gravity);
 	}

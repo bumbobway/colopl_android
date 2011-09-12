@@ -73,6 +73,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.ContextMenu;
 import android.view.ContextMenu.ContextMenuInfo;
@@ -544,7 +545,7 @@ public class StartActivity extends ColoplActivity implements
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
 //			Log.e(TAG, "shouldOverrideUrlLoading: url = " + url);
-			if (!StringUtil.isSameHost(wv.getUrl(), url)) {
+			if ( url.startsWith("http") && !StringUtil.isSameHost(wv.getUrl(), url) ) {
 				setBottomBarState(BottomBarState.GONE);
 			}
 			setAuthenticationCookies();
@@ -586,7 +587,6 @@ public class StartActivity extends ColoplActivity implements
 			if ((url.startsWith("http") && !url.contains("youtube.com")) || url.startsWith("javascript:")) {
 				return false;
 			}
-			// 電話番号
 			boolean result = StartActivity.this.onClickOtherSchemeLink(webView, url);
 			return result;
 		}		
@@ -663,11 +663,12 @@ public class StartActivity extends ColoplActivity implements
 	
 	public boolean onClickOtherSchemeLink(WebView wv, String url){
 		if (url.startsWith("tel:")) {
+			// 電話番号
 			Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse(url));
 			startActivity(intent);
 			return true;
 		} else if (url.startsWith("mailto:") && url.matches(getConfig().getMailToPhotoSubmit())) {
-			mailToPhotoSubmit = url.replace("mailto:", "");
+			mailToPhotoSubmit = url;
 			(new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this).show();
 			return true;
 		} else {
@@ -1204,7 +1205,9 @@ public class StartActivity extends ColoplActivity implements
 			startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")));
 			return true;
 		case MENU_ID_INQUIRY:
-			startActivity(new Intent(this, InquiryActivity.class));
+//			startActivity(new Intent(this, InquiryActivity.class));
+			mailToPhotoSubmit = "mailto:mtsuyugu@gmail.com";
+			(new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this).show();
 			return true;
 		case MENU_ID_APP_END:
 			finish();
@@ -1477,17 +1480,47 @@ public class StartActivity extends ColoplActivity implements
 		} else if (requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE_FOR_SUBMIT
 				|| requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT) {
 			if (resultCode == RESULT_OK) {
-				Intent i = new Intent(this, PhotoSubmitActivity.class);
+				Intent i = new Intent(this, PhotoSubmit1Activity.class);
 				if (data != null) {
 					i.setData(data.getData());
 				}
-				i.putExtra(PhotoSubmitActivity.EXTRA_MAIL_ADDRESS, mailToPhotoSubmit);
-				startActivity(i);
+				i.putExtra(PhotoSubmit1Activity.EXTRA_MAIL_ADDRESS, mailToPhotoSubmit);
+				i.putExtra(PhotoSubmit1Activity.EXTRA_ORIG_REQ_CODE, requestCode);
+				startActivityForResult(i, ColoplApplication.REQUEST_PHOTO_SUBMIT);
 			}
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_PREFERENCE) {
 			onActivityResultShowPreference(requestCode, resultCode, data);
 		} else if (requestCode == ColoplApplication.REQUEST_SORTING_APP) {
 			onActivityResultSortingApp(requestCode, resultCode, data);
+		} else if (requestCode == ColoplApplication.REQUEST_PHOTO_SUBMIT) {
+			onActivityResultPhotoSubmit(requestCode, resultCode, data);
+		}
+	}
+
+	private void onActivityResultPhotoSubmit(int requestCode, int resultCode, Intent data) {
+		if( resultCode == RESULT_CANCELED ){
+			int reason = PhotoSubmit1Activity.CANCEL_FOR_BACK;
+			if( data != null ){
+				reason = data.getIntExtra(PhotoSubmit1Activity.EXTRA_CANCEL_REASON, PhotoSubmit1Activity.CANCEL_FOR_BACK);
+			}
+			if( reason == PhotoSubmit1Activity.CANCEL_FOR_AGAIN ){
+				int origReqCode = data.getIntExtra(PhotoSubmit1Activity.EXTRA_ORIG_REQ_CODE, ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT);
+				if( origReqCode == ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT ){
+					PhotoSubmitPickerDialogBuilder.startActivityForCameraCaptureForSubmit(this);
+				}
+				else{
+					PhotoSubmitPickerDialogBuilder.startActivityForChoiceImageForSubmit(this);
+				}
+			}
+		}
+		else if( resultCode == RESULT_OK ){
+			String photoUrl = null;
+			if( data != null ){
+				photoUrl = data.getStringExtra(PhotoSubmit1Activity.EXTRA_PHOTO_URL);
+			}
+			if( !TextUtils.isEmpty(photoUrl) ){
+				webView.loadUrl(photoUrl);
+			}
 		}
 	}
 
@@ -1571,7 +1604,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	@Override
-	public void photoUploadSuccess() {
+	public void photoUploadSuccess(String photoUrl) {
 		dismissProgressDialog();
 		webView.reload();
 	}
