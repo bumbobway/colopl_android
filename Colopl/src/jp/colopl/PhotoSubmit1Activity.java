@@ -4,8 +4,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,20 +17,7 @@ import jp.colopl.dialog.PhotoSubmitAfterDialog;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.effect.BaseFilterEffect;
-import jp.colopl.image.effect.ColdEffect;
-import jp.colopl.image.effect.DarkEffect;
-import jp.colopl.image.effect.DarkPinkEffect;
 import jp.colopl.image.effect.Filter;
-import jp.colopl.image.effect.GoldenEffect;
-import jp.colopl.image.effect.GreenEffect;
-import jp.colopl.image.effect.GreyScalerEffect;
-import jp.colopl.image.effect.InvertedEffect;
-import jp.colopl.image.effect.NeonEffect;
-import jp.colopl.image.effect.NoEffect;
-import jp.colopl.image.effect.SepiaEffect;
-import jp.colopl.image.effect.SepiaEffect2;
-import jp.colopl.image.effect.WoodEffect;
-import jp.colopl.image.effect.YellowizerEffect;
 import jp.colopl.image.exception.ImageResizeException;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
@@ -40,7 +25,6 @@ import jp.colopl.util.ImageUtil;
 import jp.colopl.view.EffectButton;
 import jp.colopl.view.EffectButtonContainer;
 import android.content.Intent;
-import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
@@ -89,7 +73,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	int selectedFilter = 0;
 
 	private final int BASE_FILTER_ID = 0x0000C010; // 　コロ :)
-	private final int PREVIEW_MAX_EDGE = 128;
+	private final int PREVIEW_MAX_EDGE = 210;
 
 	private List<Filter> mFilterOps;
 	
@@ -193,15 +177,19 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		// TODO create asynctask here to create the button effects
 		int filterId = BASE_FILTER_ID;
 		LinearLayout layout = (LinearLayout) findViewById(R.id.effectsLayout);
+		Bitmap thumb = null;
+		try {
+			thumb = ImageUtil.getSquareImage(orgBitmap, PREVIEW_MAX_EDGE);
+		} catch (ImageResizeException e) {
+			Log.e(TAG, e.toString() );
+		}
+		if( thumb == null ){
+			return;
+		}
+		
 		for (Filter f : mFilterOps) {
-			Bitmap after = f.drawFilter(orgBitmap);
-			Bitmap thumb;
-			try {
-				thumb = ImageUtil.getSquareImage(after, PREVIEW_MAX_EDGE);
-				addEffectsButton(layout, thumb, f.getDisplayName(), filterId++);
-			} catch (ImageResizeException e) {
-
-			}
+			Bitmap after = f.drawFilter(thumb);
+			addEffectsButton(layout, after, f.getDisplayName(), filterId++);
 		}
 	}
 

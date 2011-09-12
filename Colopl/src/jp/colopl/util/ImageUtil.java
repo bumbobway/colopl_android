@@ -227,7 +227,7 @@ public class ImageUtil {
 		
 		// cut off longer edges
 		Bitmap squareImage = Bitmap.createBitmap(resizedImage, startX, startY, squareEdge, squareEdge);
-		resizedImage.recycle();
+//		resizedImage.recycle();
 		return squareImage;
 	}
 
