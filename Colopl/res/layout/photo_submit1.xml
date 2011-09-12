@@ -58,6 +58,7 @@
 			android:fadingEdge="none" 
 			android:id="@+id/effects_picker_hscroll"
 			android:layout_alignParentBottom="true"
+			android:background="#5d5d5d"
 			>
 			<LinearLayout android:id="@+id/effectsLayout"
 				android:layout_width="wrap_content"

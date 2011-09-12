@@ -11,9 +11,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 public class EffectButtonContainer extends FrameLayout {
-	private LayoutInflater inflater = (LayoutInflater)getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-	private EffectButton button;
-	private View childView;
+	private EffectButton mButton;
 	
 	public EffectButtonContainer(Context context) {
 		super(context);
@@ -21,20 +19,20 @@ public class EffectButtonContainer extends FrameLayout {
 	
 	public EffectButtonContainer(Context context, String title, Bitmap bm, int effectId) {
 		this(context);
-		childView = inflater.inflate(R.layout.effect_button, null);
+		LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+		View childView = inflater.inflate(R.layout.effect_button, this);
 		TextView tv = (TextView)childView.findViewById(R.id.effect_button_title);
 		tv.setText(title);
-		button = (EffectButton)childView.findViewById(R.id.effect_button);
-		button.setBackgroundDrawable(new BitmapDrawable(bm));
-		button.setEffectId(effectId);
-		setPadding(2, 2, 2, 13);
-		addView(childView);
+		mButton = (EffectButton)childView.findViewById(R.id.effect_button);
+		mButton.setBackgroundDrawable(new BitmapDrawable(bm));
+		mButton.setEffectId(effectId);
+		setPadding(4, 4, 4, 13);
 	}
 
 	
 	@Override
 	public void setOnClickListener(OnClickListener l) {
-		button.setOnClickListener(l);
+		mButton.setOnClickListener(l);
 	}
 	
 	
