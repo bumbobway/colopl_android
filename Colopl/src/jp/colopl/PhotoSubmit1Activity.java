@@ -35,6 +35,7 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -73,7 +74,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	int selectedFilter = 0;
 
 	private final int BASE_FILTER_ID = 0x0000C010; // 　コロ :)
-	private final int PREVIEW_MAX_EDGE = 210;
+	private final int PREVIEW_MAX_EDGE = 180;
 
 	private List<Filter> mFilterOps;
 	
@@ -393,8 +394,9 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 
 	private void addEffectsButton(LinearLayout layout, Bitmap b, String name, int id) {
 		EffectButtonContainer button = new EffectButtonContainer(PhotoSubmit1Activity.this, name, b, id);
-		int width = b.getWidth();
-		button.setLayoutParams(new FrameLayout.LayoutParams(width, b.getHeight()));
+		ViewGroup rootView = (ViewGroup) findViewById(R.id.root_view);
+		int buttonHeight = rootView.getHeight() / 7;
+		button.setLayoutParams(new FrameLayout.LayoutParams(buttonHeight, buttonHeight));
 		button.setOnClickListener(PhotoSubmit1Activity.this);
 		layout.addView(button);
 	}
