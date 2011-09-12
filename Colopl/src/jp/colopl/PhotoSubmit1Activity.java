@@ -62,6 +62,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private boolean mSuccessDialogDismissed;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 	private int mOriginalRequestCode;
+	private boolean mDoScaleFlag;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -90,9 +91,6 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 		
 		imageView = (ImageView)findViewById(R.id.picture);
-		bitmap = getScaleImage();
-		imageView.setImageBitmap(bitmap);
-		
 		Button backButton = (Button) findViewById(R.id.button_left);
 		backButton.setOnClickListener(this);
 
@@ -104,12 +102,14 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		mCaption = null;
 		mComment = null;
 		mPermission = null;
+		
+		mDoScaleFlag = true;
 	}
 
 	private boolean parseMailAddress(String mailaddr) {
-		MailTo mailToObj = null;
+		jp.colopl.util.MailTo mailToObj = null;
 		try {
-			mailToObj = MailTo.parse(mailaddr);
+			mailToObj = jp.colopl.util.MailTo.parse(mailaddr);
 		} catch (ParseException e){
 			Log.e(TAG, e.toString());
 			return false;
@@ -118,7 +118,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			return false;
 		}
 		mAreaName = mailToObj.getHeaders().get("areaname"); // MailTo オブジェクトの内部でパラメターアは小文字化されます
-		mPhotoUrlBase = mailToObj.getHeaders().get("photourl");
+		mPhotoUrlBase = mailToObj.getHeaders().get("returnurl");
 		return true;
 	}
 
@@ -141,6 +141,11 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			if( mSuccessDialogDismissed ){
 				mSuccessDialogDismissed = false;
 				setPhotoUrlResultAndFinish(mPhotoUrl);
+			}
+			if( mDoScaleFlag ){
+				mDoScaleFlag = false;
+				bitmap = getScaleImage();
+				imageView.setImageBitmap(bitmap);
 			}
 		}
 	}
@@ -204,15 +209,16 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 		mFlagToSubmit = true;
 	}
-	
-	
+		
 	private Bitmap getScaleImage() {
 		BitmapFactory.Options opts = new BitmapFactory.Options();
 		// ファイルを読み込まない
 		opts.inJustDecodeBounds = true;
 		BitmapFactory.decodeFile(imageFilePath, opts);
-		int scaleW = opts.outWidth / 320 + 1;
-		int scaleH = opts.outHeight / 480 + 1;
+		int viewW = imageView.getWidth();
+		int viewH = imageView.getHeight();
+		int scaleW = opts.outWidth / viewW + 1;
+		int scaleH = opts.outHeight / viewH + 1;
 		int scale = Math.max(scaleW, scaleH);
 		// ファイルを読み込む
 		opts.inJustDecodeBounds = false;
