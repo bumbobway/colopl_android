@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +18,7 @@ import jp.colopl.dialog.ColoplDialog;
 import jp.colopl.dialog.PhotoSubmitAfterDialog;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
+import jp.colopl.image.effect.BaseFilterEffect;
 import jp.colopl.image.effect.ColdEffect;
 import jp.colopl.image.effect.DarkEffect;
 import jp.colopl.image.effect.DarkPinkEffect;
@@ -41,7 +44,6 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
-import android.net.MailTo;
 import android.net.ParseException;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -50,7 +52,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.Window;
-import android.view.WindowManager.LayoutParams;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -90,7 +91,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private final int BASE_FILTER_ID = 0x0000C010; // 　コロ :)
 	private final int PREVIEW_MAX_EDGE = 128;
 
-	private List<Filter> filterOps = new ArrayList<Filter>();
+	private List<Filter> mFilterOps;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -138,23 +139,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	}
 
 	private void initFilterOps(){
-		
-		Resources res = getResources();
-
-		filterOps.add(new Filter(new NoEffect(res)));
-		filterOps.add(new Filter(new SepiaEffect(res)));
-		filterOps.add(new Filter(new SepiaEffect2(res)));
-		filterOps.add(new Filter(new ColdEffect(res)));
-		filterOps.add(new Filter(new DarkEffect(res)));
-		filterOps.add(new Filter(new DarkPinkEffect(res)));
-		filterOps.add(new Filter(new GoldenEffect(res)));
-		filterOps.add(new Filter(new GreenEffect(res)));
-		filterOps.add(new Filter(new GreyScalerEffect(res)));
-		filterOps.add(new Filter(new InvertedEffect(res)));
-		filterOps.add(new Filter(new NeonEffect(res)));
-		filterOps.add(new Filter(new WoodEffect(res)));
-		filterOps.add(new Filter(new YellowizerEffect(res)));
-
+		Class<? extends BaseFilterEffect>[] effectClassList = BaseFilterEffect.getFilterClassList();
+		mFilterOps = Filter.getFilterOps( effectClassList, getResources() );
 	}
 
 	private boolean parseMailAddress(String mailaddr) {
@@ -207,7 +193,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		// TODO create asynctask here to create the button effects
 		int filterId = BASE_FILTER_ID;
 		LinearLayout layout = (LinearLayout) findViewById(R.id.effectsLayout);
-		for (Filter f : filterOps) {
+		for (Filter f : mFilterOps) {
 			Bitmap after = f.drawFilter(orgBitmap);
 			Bitmap thumb;
 			try {
@@ -243,7 +229,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			startActivityForResult(intent, ColoplApplication.REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT);
 		} else if (v.getClass().equals(EffectButton.class)) {
 			selectedFilter = ((EffectButton) v).getEffectId() - BASE_FILTER_ID;
-			filteredBitmap = filterOps.get(selectedFilter).mEffect.draw(orgBitmap);
+			filteredBitmap = mFilterOps.get(selectedFilter).mEffect.draw(orgBitmap);
 			imageView.setImageBitmap(filteredBitmap);
 		}
 
