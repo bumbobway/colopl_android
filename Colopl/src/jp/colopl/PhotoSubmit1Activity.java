@@ -395,7 +395,6 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		EffectButtonContainer button = new EffectButtonContainer(PhotoSubmit1Activity.this, name, b, id);
 		int width = b.getWidth();
 		button.setLayoutParams(new FrameLayout.LayoutParams(width, b.getHeight()));
-		button.setPadding(2, 2, 2, 10);
 		button.setOnClickListener(PhotoSubmit1Activity.this);
 		layout.addView(button);
 	}

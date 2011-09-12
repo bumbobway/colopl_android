@@ -2,9 +2,10 @@ package jp.colopl.view;
 
 import android.content.Context;
 import android.util.AttributeSet;
+import android.widget.Button;
 import android.widget.ImageButton;
 
-public class EffectButton extends ImageButton {
+public class EffectButton extends Button {
 	
 	public int effectId = 0;
 	

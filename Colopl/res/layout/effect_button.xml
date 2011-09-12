@@ -8,16 +8,8 @@
 	<jp.colopl.view.EffectButton  
 		android:id="@+id/effect_button"  
 		android:layout_width="fill_parent"  
-		android:layout_height="fill_parent" 
+		android:layout_height="fill_parent"
 		android:paddingTop="10dip"/>  
-	<ImageView 
-		android:id="@+id/active_effect_indicator"
-		android:src="@drawable/selection"
-		android:layout_width="wrap_content"  
-		android:layout_height="wrap_content" 
-		android:layout_gravity="top|center_horizontal"
-		android:visibility="invisible"
-		/>
 	<TextView   
 		android:id="@+id/effect_button_title"  
 		android:layout_width="wrap_content"  
