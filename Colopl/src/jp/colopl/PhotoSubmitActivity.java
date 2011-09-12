@@ -16,7 +16,6 @@ import jp.colopl.util.DialogUtil;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.view.EffectButton;
 import jp.colopl.view.EffectButtonContainer;
-import jp.colopl.view.DetectableKeyboardEventLayout;
 import jp.colopl.view.DetectableKeyboardEventRelativeLayout;
 import jp.colopl.view.DetectableKeyboardEventRelativeLayout.KeyboardListener;
 
@@ -124,7 +123,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 			Bitmap after = f.drawFilter(bitmap);
 			Bitmap thumb;
 			try {
-				thumb = ImageUtil.getSquareBitmap(after, PREVIEW_MAX_EDGE);
+				thumb = ImageUtil.getSquareImage(after, PREVIEW_MAX_EDGE);
 				addEffectsButton(layout, thumb, f.getDisplayName(), filterId++);
 			} catch (ImageResizeException e) {
 
@@ -171,8 +170,7 @@ public class PhotoSubmitActivity extends ColoplActivity implements View.OnClickL
 		FileOutputStream out = null;
 		try {
 			out = new FileOutputStream(file.getAbsolutePath());
-			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG,
-					100, out);
+			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
 			if (!compressed) {
 				DialogUtil.showImageResizeErrorDialog(this);
 				return;

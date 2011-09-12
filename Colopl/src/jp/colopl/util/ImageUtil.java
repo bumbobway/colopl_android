@@ -190,14 +190,21 @@ public class ImageUtil {
 		return uri;
 	}
 	
-	public static Bitmap getSquareBitmap(Bitmap bm, int maxEdge) throws ImageResizeException {
+	public static Bitmap getSquareImage(Bitmap bm, int maxEdge) throws ImageResizeException {
 
-		int startX, startY;
-		int width = bm.getWidth();
-		int height = bm.getHeight();
+		Bitmap resizedImage = null;
+
+		if (bm.getWidth() > maxEdge && bm.getHeight() > maxEdge) { 
+			resizedImage = ImageUtil.resizeBitmapByEdge(bm, maxEdge);
+		} else {
+			resizedImage = bm;
+		}
 		
-		int cropAmount = Math.abs(width - height);
-		if (width > height) {
+		int newWidth = resizedImage.getWidth();
+		int newHeight = resizedImage.getHeight();
+		int cropAmount = Math.abs(newWidth - newHeight);
+		int startX, startY;
+		if (newWidth > newHeight) {
 			startX = cropAmount / 2;
 			startY = 0;
 		} else {
@@ -205,14 +212,23 @@ public class ImageUtil {
 			startY = cropAmount / 2;
 		}
 		
-		int squareEdge = Math.min(Math.min(width, height), ImageUtil.THUMBNAIL_MAX_SIZE);
-		if (startX + squareEdge > bm.getWidth()) {
+		// 端を確認するため
+		int squareEdge = Math.min(Math.min(newWidth, newHeight), maxEdge);
+		if (startX + squareEdge > resizedImage.getWidth()) {
 			throw new ImageResizeException();
-		} else if (startY + squareEdge > bm.getHeight()) {
+		} else if (startY + squareEdge > resizedImage.getHeight()) {
 			throw new ImageResizeException();
-		}			
+		}
 		
-		return Bitmap.createBitmap(bm, startX, startY, squareEdge, squareEdge);
+		// If both edges are the same size, then we're already done!
+		if (newWidth == newHeight) {
+			return resizedImage;
+		}
+		
+		// cut off longer edges
+		Bitmap squareImage = Bitmap.createBitmap(resizedImage, startX, startY, squareEdge, squareEdge);
+		resizedImage.recycle();
+		return squareImage;
 	}
 
 	public static Bitmap resizeBitmapByEdge(Bitmap bm, int maxEdge) {
