@@ -87,4 +87,8 @@ public abstract class AbstractImagePickerDialogBuilder {
 	protected Context getApplicationContext() {
 		return activity.getApplicationContext();
 	}
+	
+	protected Activity getActivity() {
+		return activity;
+	}
 }
