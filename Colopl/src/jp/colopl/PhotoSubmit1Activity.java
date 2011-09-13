@@ -402,7 +402,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private void addEffectsButton(Bitmap b, String name) {
 		EffectButtonContainer button = new EffectButtonContainer(PhotoSubmit1Activity.this, name, b, generatedFilterId);
 		ViewGroup rootView = (ViewGroup) findViewById(R.id.root_view);
-		int buttonHeight = rootView.getHeight() / 7;
+		int buttonHeight = rootView.getHeight() / 6;
 		button.setLayoutParams(new FrameLayout.LayoutParams(buttonHeight, buttonHeight));
 		button.setOnClickListener(PhotoSubmit1Activity.this);
 		
