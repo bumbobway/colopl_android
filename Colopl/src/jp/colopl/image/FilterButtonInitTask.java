@@ -11,7 +11,7 @@ import android.graphics.Bitmap;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
 
-public class FilterButtonInitTask extends BetterAsyncTask<List<Filter>, ThumbnailData, Void> {
+public class FilterButtonInitTask extends BetterAsyncTask<Filter, ThumbnailData, Void> {
 	
 	public static final int TASK_TYPE_FILTER_BUTTON_THUMBNAIL = 1;
 	public static final int TASK_TYPE_FILTER_IMAGE = 2;
@@ -21,16 +21,16 @@ public class FilterButtonInitTask extends BetterAsyncTask<List<Filter>, Thumbnai
 	private int mTaskType;
 	
 
-	public FilterButtonInitTask(Context context, int type, Bitmap thumb) throws ImageResizeException {
+	public FilterButtonInitTask(Context context, int type, Bitmap thumb) {
 		super(context);
 		mThumb = thumb;
 		mTaskType = type;
 	}
 
 	@Override
-	protected Void doCheckedInBackground(Context context, List<Filter>... filters) throws Exception {
+	protected Void doCheckedInBackground(Context context, Filter ... filters) throws Exception {
 		super.doCheckedInBackground(context, filters);
-		for (Filter f : filters[0]) {
+		for (Filter f : filters) {
 			if( isCancelled() ){
 				break;
 			}

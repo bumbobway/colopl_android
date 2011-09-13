@@ -76,6 +76,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private int mOriginalRequestCode;
 	private boolean mDoScaleFlag;
 	private FilterButtonInitTask filterButtonInitTask;
+	private FilterButtonInitTask filterImageTask;
+	private boolean mInFilterTask;
 	
 	int selectedFilter = 0;
 	private int generatedFilterId = BASE_FILTER_ID;
@@ -125,6 +127,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		mPermission = null;
 		
 		mDoScaleFlag = true;
+		mInFilterTask = false;
 		
 		initFilterOps();
 		
@@ -192,13 +195,9 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			return;
 		}	
 		
-		try {
-			filterButtonInitTask = new FilterButtonInitTask(this, FilterButtonInitTask.TASK_TYPE_FILTER_BUTTON_THUMBNAIL, thumb);
-			filterButtonInitTask.setDelegate(this);
-			filterButtonInitTask.execute(mFilterOps);
-		} catch (ImageResizeException e) {
-			Log.e(TAG, e.toString() );
-		}
+		filterButtonInitTask = new FilterButtonInitTask(this, FilterButtonInitTask.TASK_TYPE_FILTER_BUTTON_THUMBNAIL, thumb);
+		filterButtonInitTask.setDelegate(this);
+		filterButtonInitTask.execute(mFilterOps.toArray(new Filter[mFilterOps.size()]));
 	}
 
 	@Override
@@ -206,6 +205,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		super.onStop();
 		if (photoUploadAsyncTask != null) photoUploadAsyncTask.cancel(true);
 		if (filterButtonInitTask != null) filterButtonInitTask.cancel(true);
+		if (filterImageTask != null) filterImageTask.cancel(true);
 	}
 
 	@Override
@@ -225,9 +225,16 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_AREANAME, mAreaName);
 			startActivityForResult(intent, ColoplApplication.REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT);
 		} else if (v.getClass().equals(EffectButton.class)) {
+			if( mInFilterTask ){
+				return;
+			}
+			mInFilterTask = true;
 			selectedFilter = ((EffectButton) v).getEffectId() - BASE_FILTER_ID;
-			filteredBitmap = mFilterOps.get(selectedFilter).mEffect.draw(orgBitmap);
-			imageView.setImageBitmap(filteredBitmap);
+			
+			filterImageTask = new FilterButtonInitTask(this, FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE, orgBitmap);
+			filterImageTask.setDelegate(this);
+			filterImageTask.execute(mFilterOps.get(selectedFilter));
+			
 		}
 
 	}
@@ -442,7 +449,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_BUTTON_THUMBNAIL ){
 			addEffectsButton(td.thumb, td.name);
 		} else if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE ){
-			imageView.setImageBitmap(filteredBitmap);
+			imageView.setImageBitmap(td.thumb);
+			mInFilterTask = false;
 		}
 	}
 
