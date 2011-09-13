@@ -1995,11 +1995,8 @@ public class StartActivity extends ColoplActivity implements
 			startActivityForResult(intent, ColoplApplication.REQUEST_SORTING_APP);
 			return true;
 		case CONTEXT_MENU_ID_CREATE_SHORTCUT:
-			String targetUrl = fbc.getTargetUrl();
-			String appname = fbc.getTitle();
-			int appId = fbc.getAppId();
-			int iconId = getResources().getIdentifier("app_icon_"+appId, "drawable", getPackageName());
-			ShortCutIcon.createShortCutIcon(this, appname, targetUrl, iconId == 0 ? getApplicationInfo().icon : iconId );
+			int iconId = ShortCutIcon.getAppIcon(this, fbc.getAppId() );
+			ShortCutIcon.createShortCutIcon(this, fbc.getTitle(), fbc.getTargetUrl(), iconId );
 			return true;
 		case CONTEXT_MENU_ID_NONE:
 			return true;

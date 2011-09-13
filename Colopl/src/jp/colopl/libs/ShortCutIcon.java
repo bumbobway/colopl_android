@@ -55,4 +55,10 @@ public class ShortCutIcon {
 		shortcutIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 		return shortcutIntent;
 	}
+
+	public static int getAppIcon(Context context, int appId) {
+		int iconId = context.getResources().getIdentifier("app_icon_"+appId, "drawable", context.getPackageName());
+		return iconId == 0 ? context.getApplicationInfo().icon : iconId;
+	}
+
 }
