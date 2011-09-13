@@ -23,6 +23,7 @@ import jp.colopl.image.PhotoCropAsyncTaskDelegate;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.exception.ImageReadException;
+import jp.colopl.libs.ShortCutIcon;
 import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.FelicaLib;
 import jp.colopl.libs.felica.MobileFelicaClient;
@@ -1099,6 +1100,7 @@ public class StartActivity extends ColoplActivity implements
 			mainUrl = getIntent().getDataString();
 		}
 //		Log.e(TAG, "loadUrlInLaunch = " + mainUrl);
+		setBottomBarState(BottomBarState.GONE);
 		webView.loadUrl(mainUrl);
 	}
 
@@ -2004,9 +2006,10 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
+	private static final int CONTEXT_MENU_ID_NONE = -1;
 	private static final int CONTEXT_MENU_ID_ACCESS = 0;
 	private static final int CONTEXT_MENU_ID_SORT_APP_PICKER = 1;
-	private static final int CONTEXT_MENU_ID_NONE = 2;
+	private static final int CONTEXT_MENU_ID_CREATE_SHORTCUT = 2;
 	private View contextView;
 	
 	public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
@@ -2016,13 +2019,14 @@ public class StartActivity extends ColoplActivity implements
 			menu.setHeaderTitle(fbc.getTitle());
 //			menu.add(0, CONTEXT_MENU_ID_ACCESS, 0, getString(R.string.access_to_app));
 			menu.add(0, CONTEXT_MENU_ID_SORT_APP_PICKER, 0, getString(R.string.sort_app_picker));
+			menu.add(0, CONTEXT_MENU_ID_CREATE_SHORTCUT, 0, getString(R.string.create_short_cut));
 			menu.add(0, CONTEXT_MENU_ID_NONE, 0, getString(R.string.cancel));
 			contextView = v;
 		}
 	}
 
 	public boolean onContextItemSelected(MenuItem item) {
-		FooterButton button = ((FooterButtonContainer) contextView).getFooterButton();
+		FooterButtonContainer fbc = ((FooterButtonContainer) contextView);
 		contextView = null;
 		switch (item.getItemId()) {
 //		case CONTEXT_MENU_ID_ACCESS:
@@ -2033,7 +2037,10 @@ public class StartActivity extends ColoplActivity implements
 			Intent intent = new Intent(this, SortingAppActivity.class);
 			intent.putParcelableArrayListExtra(SortingAppActivity.KEY_APP_LIST, (ArrayList<ColoplApp>) getAppConfig().getApps());
 			startActivityForResult(intent, ColoplApplication.REQUEST_SORTING_APP);
-			contextView = null;
+			return true;
+		case CONTEXT_MENU_ID_CREATE_SHORTCUT:
+			int iconId = ShortCutIcon.getAppIcon(this, fbc.getAppId() );
+			ShortCutIcon.createShortCutIcon(this, fbc.getTitle(), fbc.getTargetUrl(), iconId );
 			return true;
 		case CONTEXT_MENU_ID_NONE:
 			return true;

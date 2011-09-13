@@ -72,6 +72,12 @@ public class AppPicker extends FrameLayout implements HorizontalScrollViewListen
 			String appName = app.getName();
 			String appIconUrl = app.getIconUrl();
 			String appTargetUrl = app.getUrl();
+			
+			int appId = FooterButtonContainer.NO_APP_ICON;
+			try{
+				appId = Integer.valueOf(app.getId());
+			} catch (NumberFormatException e) {
+			}
 
 			// special case: if image times out, then remove the button and start again
 			FooterButtonContainer button = scrollView.getFooterButtonContainer(i);
@@ -82,7 +88,7 @@ public class AppPicker extends FrameLayout implements HorizontalScrollViewListen
 			}
 				
 			if (button == null) {
-				button = new FooterButtonContainer(activity, appName, appIconUrl, appTargetUrl);
+				button = new FooterButtonContainer(activity, appName, appIconUrl, appTargetUrl, appId);
 				button.setClickable(true);
 				FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(width, LayoutParams.FILL_PARENT);
 				button.setLayoutParams(lp);
