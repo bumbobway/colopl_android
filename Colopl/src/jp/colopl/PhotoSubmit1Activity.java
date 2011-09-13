@@ -229,6 +229,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 				return;
 			}
 			mInFilterTask = true;
+			showProgressDialog(getString(R.string.filter_image_in_operation));
 			selectedFilter = ((EffectButton) v).getEffectId() - BASE_FILTER_ID;
 			
 			filterImageTask = new FilterButtonInitTask(this, FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE, orgBitmap);
@@ -449,6 +450,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_BUTTON_THUMBNAIL ){
 			addEffectsButton(td.thumb, td.name);
 		} else if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE ){
+			dismissProgressDialog();
 			imageView.setImageBitmap(td.thumb);
 			mInFilterTask = false;
 		}

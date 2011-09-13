@@ -223,4 +223,6 @@
 	
 	<string name="please_input_photo_attribute">フォト情報を入力しよう</string>
 	<string name="changeable_later_except_area_info">※エリア以外の情報は後から変更することができます。</string>
+	
+	<string name="filter_image_in_operation">編集中…</string>
 </resources>
