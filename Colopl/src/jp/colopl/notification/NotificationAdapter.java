@@ -47,14 +47,37 @@ public class NotificationAdapter extends ArrayAdapter<JSONObject> {
 		TextView notificationUrl = (TextView)convertView.findViewById(R.id.notification_url);
 		ImageView icon = (ImageView)convertView.findViewById(R.id.icon);
 		JSONObject o = getItem(position);
+		
+		
+		String contentText = null;
+		String fedAtText = null;
+		String notifiUrlText = null;
+		String thumbnailUrlText = null;
+		String iconUrlText = null;
+		
 		try {
-			content.setText(o.getString("content"));
-			fedAt.setText(o.getString("fedAt"));
-			notificationUrl.setText(o.getString("url"));
-			ImageLoader.start(o.getString("thumbnailUrl"), thumb);
-			ImageLoader.start(o.getString("iconUrl"), icon);
+			contentText = o.getString("content");
+			fedAtText = o.getString("fedAt");
+			notifiUrlText = o.getString("url");
+			thumbnailUrlText = o.getString("thumbnailUrl");
+			iconUrlText = o.getString("iconUrl");
 		} catch (JSONException e) {
 			e.printStackTrace();
+		}
+
+		content.setText(contentText);
+		fedAt.setText(fedAtText);
+		notificationUrl.setText(notifiUrlText);
+		if( thumbnailUrlText == null ){
+			thumb.setImageBitmap(null);
+		} else{
+			ImageLoader.start(thumbnailUrlText, thumb);
+		}
+		
+		if( iconUrlText == null ){
+			icon.setImageBitmap(null);
+		} else {
+			ImageLoader.start(iconUrlText, icon);
 		}
 		return convertView;
 	}
