@@ -30,6 +30,9 @@ public class FilterButtonInitTask extends BetterAsyncTask<List<Filter>, Thumbnai
 		super.doCheckedInBackground(context, filters);
 		for (Filter f : filters[0]) {
 			try {
+				if( isCancelled() ){
+					break;
+				}
 				Bitmap a = f.drawFilter(mThumb);
 				Bitmap b = ImageUtil.getSquareImage(a, mEdgeSize);
 				publishProgress(new ThumbnailData(b, f.getDisplayName()));
@@ -44,7 +47,7 @@ public class FilterButtonInitTask extends BetterAsyncTask<List<Filter>, Thumbnai
 	protected void onProgressUpdate(ThumbnailData... bms) {
 		super.onProgressUpdate(bms);
 		if (mDelegate != null) {
-			mDelegate.buttonGeneratedSuccess(bms[0]);
+			mDelegate.buttonGeneratedProgress(bms[0]);
 		}
 	}
 	
@@ -54,11 +57,17 @@ public class FilterButtonInitTask extends BetterAsyncTask<List<Filter>, Thumbnai
 	}
 
 	@Override
-	protected void handleError(Context arg0, Exception arg1) {
+	protected void handleError(Context context, Exception ex) {
+		if (mDelegate != null ){
+			mDelegate.buttonGeneratedFailure(ex);
+		}
 	}
 
 	@Override
-	protected void after(Context arg0, Void arg1) {
+	protected void after(Context context, Void arg1) {
+		if (mDelegate != null ){
+			mDelegate.buttonGenerateSucceeded();
+		}
 	}
 	
 	public void setDelegate(FilterButtonInitTaskDelegate delegate) {

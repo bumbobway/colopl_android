@@ -438,13 +438,16 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	}
 
 	@Override
-	public void buttonGeneratedSuccess(ThumbnailData td) {
+	public void buttonGeneratedProgress(ThumbnailData td) {
 		addEffectsButton(td.thumb, td.name);
 	}
 
 	@Override
-	public void buttonGeneratedFailure() {
+	public void buttonGeneratedFailure(Exception ex) {
+	}
 
+	@Override
+	public void buttonGenerateSucceeded() {
 	}
 
 
