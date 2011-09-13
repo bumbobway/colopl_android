@@ -13,15 +13,18 @@ import com.github.droidfu.concurrent.BetterAsyncTask;
 
 public class FilterButtonInitTask extends BetterAsyncTask<List<Filter>, ThumbnailData, Void> {
 	
+	public static final int TASK_TYPE_FILTER_BUTTON_THUMBNAIL = 1;
+	public static final int TASK_TYPE_FILTER_IMAGE = 2;
+
 	private Bitmap mThumb;
-	private int mEdgeSize;
 	private FilterButtonInitTaskDelegate mDelegate;
+	private int mTaskType;
 	
 
-	public FilterButtonInitTask(Context context, Bitmap thumb, int edgeSize) throws ImageResizeException {
+	public FilterButtonInitTask(Context context, int type, Bitmap thumb) throws ImageResizeException {
 		super(context);
 		mThumb = thumb;
-		mEdgeSize = edgeSize;
+		mTaskType = type;
 	}
 
 	@Override
@@ -41,7 +44,7 @@ public class FilterButtonInitTask extends BetterAsyncTask<List<Filter>, Thumbnai
 	protected void onProgressUpdate(ThumbnailData... bms) {
 		super.onProgressUpdate(bms);
 		if (mDelegate != null) {
-			mDelegate.buttonGeneratedProgress(bms[0]);
+			mDelegate.buttonGeneratedProgress(mTaskType, bms[0]);
 		}
 	}
 	
@@ -53,14 +56,14 @@ public class FilterButtonInitTask extends BetterAsyncTask<List<Filter>, Thumbnai
 	@Override
 	protected void handleError(Context context, Exception ex) {
 		if (mDelegate != null ){
-			mDelegate.buttonGeneratedFailure(ex);
+			mDelegate.buttonGeneratedFailure(mTaskType, ex);
 		}
 	}
 
 	@Override
 	protected void after(Context context, Void arg1) {
 		if (mDelegate != null ){
-			mDelegate.buttonGenerateSucceeded();
+			mDelegate.buttonGenerateSucceeded(mTaskType);
 		}
 	}
 	

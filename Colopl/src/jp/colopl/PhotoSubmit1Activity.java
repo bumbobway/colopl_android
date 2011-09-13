@@ -193,7 +193,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}	
 		
 		try {
-			filterButtonInitTask = new FilterButtonInitTask(this, thumb, PREVIEW_MAX_EDGE);
+			filterButtonInitTask = new FilterButtonInitTask(this, FilterButtonInitTask.TASK_TYPE_FILTER_BUTTON_THUMBNAIL, thumb);
 			filterButtonInitTask.setDelegate(this);
 			filterButtonInitTask.execute(mFilterOps);
 		} catch (ImageResizeException e) {
@@ -438,16 +438,20 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	}
 
 	@Override
-	public void buttonGeneratedProgress(ThumbnailData td) {
-		addEffectsButton(td.thumb, td.name);
+	public void buttonGeneratedProgress(int taskType, ThumbnailData td) {
+		if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_BUTTON_THUMBNAIL ){
+			addEffectsButton(td.thumb, td.name);
+		} else if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE ){
+			imageView.setImageBitmap(filteredBitmap);
+		}
 	}
 
 	@Override
-	public void buttonGeneratedFailure(Exception ex) {
+	public void buttonGeneratedFailure(int taskType, Exception ex) {
 	}
 
 	@Override
-	public void buttonGenerateSucceeded() {
+	public void buttonGenerateSucceeded(int taskType) {
 	}
 
 
