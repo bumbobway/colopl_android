@@ -58,7 +58,7 @@
 			android:fadingEdge="none" 
 			android:id="@+id/effects_picker_hscroll"
 			android:layout_alignParentBottom="true"
-			android:background="#5d5d5d"
+			android:background="@drawable/effect_button_scroll_background"
 			>
 			<LinearLayout android:id="@+id/effectsLayout"
 				android:layout_width="wrap_content"
@@ -74,6 +74,6 @@
 	    android:layout_above="@+id/effects_picker_hscroll"
 	    android:layout_below="@+id/navigationbar"
 		android:scaleType="centerInside"
-		android:background="@drawable/photo_black_background"
+		android:background="@drawable/photo_submit1_background"
 	    />
  </RelativeLayout>
