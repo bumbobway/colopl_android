@@ -1,9 +1,8 @@
-package jp.colopl;
+package jp.colopl.image;
 
 import java.util.List;
 
 import jp.colopl.image.effect.Filter;
-import jp.colopl.image.effect.FilterButtonInitTaskDelegate;
 import jp.colopl.image.effect.ThumbnailData;
 import jp.colopl.image.exception.ImageResizeException;
 import jp.colopl.util.ImageUtil;
