@@ -1094,6 +1094,7 @@ public class StartActivity extends ColoplActivity implements
 			mainUrl = getIntent().getDataString();
 		}
 //		Log.e(TAG, "loadUrlInLaunch = " + mainUrl);
+		setBottomBarState(BottomBarState.GONE);
 		webView.loadUrl(mainUrl);
 	}
 

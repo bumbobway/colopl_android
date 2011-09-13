@@ -1,6 +1,7 @@
 package jp.colopl.libs;
 
 import jp.colopl.R;
+import jp.colopl.StartActivity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -8,13 +9,13 @@ import android.net.Uri;
 
 public class ShortCutIcon {
 
-	public static final String DEFAULT_ACTIVITY = ".StartActivity";
+	public static final String DEFAULT_ACTIVITY = "StartActivity";
 	
 	public static void createAppShortCutIcon(Context context){
 		String packageName = context.getPackageName();
 		String shortcutName = context.getString(R.string.app_name);
 		int shortcutIconResourceId = ColoplAppInfo.isFromAuOneMarket(context) ? R.drawable.icon_au : R.drawable.icon;
-		Intent mainIntent = createMainIntent(packageName, DEFAULT_ACTIVITY);
+		Intent mainIntent = createMainIntent(context, packageName, DEFAULT_ACTIVITY);
 		createShortCutIcon(context, mainIntent, shortcutName, shortcutIconResourceId);
 	}
 	
@@ -32,25 +33,25 @@ public class ShortCutIcon {
 
 	public static void createShortCutIcon(Context context, String shortcutName, String targetUrl, int shortcutIconResourceId) {
 		String packageName = context.getPackageName();
-		final Intent shortcutIntent = createShortCutIntent(packageName, DEFAULT_ACTIVITY, targetUrl);
+		final Intent shortcutIntent = createShortCutIntent(context, packageName, DEFAULT_ACTIVITY, targetUrl);
 		createShortCutIcon(context, shortcutIntent, shortcutName, shortcutIconResourceId);
 	}
 
-	private static Intent createShortCutIntent(String packageName, String activityName, String targetUrl) {
+	private static Intent createShortCutIntent(Context context, String packageName, String activityName, String targetUrl) {
 		if( targetUrl == null ){
 			return null;
 		}
-		final Intent shortcutIntent = new Intent(Intent.ACTION_VIEW);
-		shortcutIntent.setComponent(new ComponentName(packageName, activityName));
+		final Intent shortcutIntent = new Intent(context, StartActivity.class);
+		shortcutIntent.setAction(Intent.ACTION_VIEW);
 		shortcutIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 		shortcutIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 		shortcutIntent.setData(Uri.parse(targetUrl));
 		return shortcutIntent;
 	}
 
-	private static Intent createMainIntent(String packageName, String activityName){
-		final Intent shortcutIntent = new Intent(Intent.ACTION_MAIN);
-		shortcutIntent.setComponent(new ComponentName(packageName, activityName));
+	private static Intent createMainIntent(Context context, String packageName, String activityName){
+		final Intent shortcutIntent = new Intent(context, StartActivity.class);
+		shortcutIntent.setAction(Intent.ACTION_MAIN);
 		shortcutIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 		shortcutIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 		return shortcutIntent;
