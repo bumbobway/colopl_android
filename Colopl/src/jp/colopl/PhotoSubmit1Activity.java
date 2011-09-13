@@ -11,6 +11,7 @@ import java.util.List;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 
+
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ColoplDialog;
 import jp.colopl.dialog.PhotoSubmitAfterDialog;
@@ -18,6 +19,8 @@ import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.effect.BaseFilterEffect;
 import jp.colopl.image.effect.Filter;
+import jp.colopl.image.effect.FilterButtonInitTaskDelegate;
+import jp.colopl.image.effect.ThumbnailData;
 import jp.colopl.image.exception.ImageResizeException;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
@@ -42,7 +45,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 
-public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, PhotoUploadAsyncTaskDelegate, PhotoSubmitAfterDialog.OnClickListener {
+public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, PhotoUploadAsyncTaskDelegate, PhotoSubmitAfterDialog.OnClickListener, FilterButtonInitTaskDelegate {
 
 	public static final String TAG = "PhotoSubmit1Activity";
 	public static final String EXTRA_MAIL_ADDRESS = "mailAddress";
@@ -57,6 +60,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private String mailAddress;
 	private Bitmap orgBitmap;
 	private Bitmap filteredBitmap;
+	private Bitmap thumb;
 	private ImageView imageView;
 	
 	private boolean mFlagToSubmit;
@@ -70,10 +74,12 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 	private int mOriginalRequestCode;
 	private boolean mDoScaleFlag;
+	private FilterButtonInitTask filterButtonInitTask;
 	
 	int selectedFilter = 0;
+	private int generatedFilterId = BASE_FILTER_ID;
 
-	private final int BASE_FILTER_ID = 0x0000C010; // 　コロ :)
+	private final static int BASE_FILTER_ID = 0x0000C010; // 　コロ :)
 	private final int PREVIEW_MAX_EDGE = 180;
 
 	private List<Filter> mFilterOps;
@@ -174,11 +180,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 	}
 	
+	@SuppressWarnings("unchecked")
 	private void createFilterButtons() {
-		// TODO create asynctask here to create the button effects
-		int filterId = BASE_FILTER_ID;
-		LinearLayout layout = (LinearLayout) findViewById(R.id.effectsLayout);
-		Bitmap thumb = null;
 		try {
 			thumb = ImageUtil.getSquareImage(orgBitmap, PREVIEW_MAX_EDGE);
 		} catch (ImageResizeException e) {
@@ -186,11 +189,14 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 		if( thumb == null ){
 			return;
-		}
+		}	
 		
-		for (Filter f : mFilterOps) {
-			Bitmap after = f.drawFilter(thumb);
-			addEffectsButton(layout, after, f.getDisplayName(), filterId++);
+		try {
+			filterButtonInitTask = new FilterButtonInitTask(this, thumb, PREVIEW_MAX_EDGE);
+			filterButtonInitTask.setDelegate(this);
+			filterButtonInitTask.execute(mFilterOps);
+		} catch (ImageResizeException e) {
+			Log.e(TAG, e.toString() );
 		}
 	}
 
@@ -198,6 +204,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	protected void onStop() {
 		super.onStop();
 		if (photoUploadAsyncTask != null) photoUploadAsyncTask.cancel(true);
+		if (filterButtonInitTask != null) filterButtonInitTask.cancel(true);
 	}
 
 	@Override
@@ -392,13 +399,16 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		new PhotoSubmitAfterDialog.Builder(this, this, photoUrl).create().show();
 	}
 
-	private void addEffectsButton(LinearLayout layout, Bitmap b, String name, int id) {
-		EffectButtonContainer button = new EffectButtonContainer(PhotoSubmit1Activity.this, name, b, id);
+	private void addEffectsButton(Bitmap b, String name) {
+		EffectButtonContainer button = new EffectButtonContainer(PhotoSubmit1Activity.this, name, b, generatedFilterId);
 		ViewGroup rootView = (ViewGroup) findViewById(R.id.root_view);
 		int buttonHeight = rootView.getHeight() / 7;
 		button.setLayoutParams(new FrameLayout.LayoutParams(buttonHeight, buttonHeight));
 		button.setOnClickListener(PhotoSubmit1Activity.this);
+		
+		LinearLayout layout = (LinearLayout)findViewById(R.id.effectsLayout);
 		layout.addView(button);
+		++generatedFilterId;
 	}
 	
 	@Override
@@ -424,6 +434,16 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		intent.putExtra(EXTRA_ORIG_REQ_CODE, mOriginalRequestCode);
 		setResult(RESULT_CANCELED, intent);
 		finish();
+	}
+
+	@Override
+	public void buttonGeneratedSuccess(ThumbnailData td) {
+		addEffectsButton(td.thumb, td.name);
+	}
+
+	@Override
+	public void buttonGeneratedFailure() {
+
 	}
 
 
