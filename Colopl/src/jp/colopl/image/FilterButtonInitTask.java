@@ -25,20 +25,14 @@ public class FilterButtonInitTask extends BetterAsyncTask<List<Filter>, Thumbnai
 	}
 
 	@Override
-	protected Void doCheckedInBackground(Context context,
-			List<Filter>... filters) throws Exception {
+	protected Void doCheckedInBackground(Context context, List<Filter>... filters) throws Exception {
 		super.doCheckedInBackground(context, filters);
 		for (Filter f : filters[0]) {
-			try {
-				if( isCancelled() ){
-					break;
-				}
-				Bitmap a = f.drawFilter(mThumb);
-				Bitmap b = ImageUtil.getSquareImage(a, mEdgeSize);
-				publishProgress(new ThumbnailData(b, f.getDisplayName()));
-			} catch (ImageResizeException e) {
-				e.printStackTrace();
+			if( isCancelled() ){
+				break;
 			}
+			Bitmap filteredBitmap = f.drawFilter(mThumb);
+			publishProgress(new ThumbnailData(filteredBitmap, f.getDisplayName()));
 		}
 		return null;
 	}
