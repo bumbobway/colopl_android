@@ -18,7 +18,7 @@
    inkscape:export-filename="/Users/tsuyuguchi/Desktop/scrollbar_custom_hdpi.png"
    inkscape:export-xdpi="90"
    inkscape:export-ydpi="90"
-   sodipodi:docname="scrollbar_custom_mdpi.svg">
+   sodipodi:docname="scrollbar_custom_hdpi.svg">
   <defs
      id="defs4">
     <linearGradient
@@ -32,16 +32,6 @@
          offset="1"
          id="stop3759" />
     </linearGradient>
-    <linearGradient
-       inkscape:collect="always"
-       xlink:href="#linearGradient3755"
-       id="linearGradient3761"
-       x1="6.0582571"
-       y1="8.6509695"
-       x2="0.77423745"
-       y2="8.6509695"
-       gradientUnits="userSpaceOnUse"
-       gradientTransform="matrix(1.2577504,0,0,1.72798,0.90444337,1021.9612)" />
     <linearGradient
        inkscape:collect="always"
        xlink:href="#linearGradient3755"
@@ -68,7 +58,7 @@
      showgrid="false"
      inkscape:window-width="1565"
      inkscape:window-height="1012"
-     inkscape:window-x="87"
+     inkscape:window-x="90"
      inkscape:window-y="25"
      inkscape:window-maximized="0" />
   <metadata
@@ -89,7 +79,7 @@
      id="layer1"
      transform="translate(0,-1022.3622)">
     <rect
-       style="opacity:0.5;fill:url(#linearGradient3782);fill-opacity:1;stroke:#666666;stroke-width:1.04046798;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
+       style="opacity:0.75;fill:url(#linearGradient3782);fill-opacity:1;stroke:#000000;stroke-width:1.04046798000000007;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
        id="rect2985"
        width="5.9595323"
        height="28.959532"
