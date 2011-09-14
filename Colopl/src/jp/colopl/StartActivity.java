@@ -983,12 +983,28 @@ public class StartActivity extends ColoplActivity implements
 		if (intent.getData() != null && intent.getData().getScheme().equals("http")) {
 			loadUrlInLaunch();
 		} else if (intent.getData() != null && intent.getData().getScheme().equals("colopl")) {
-			startActivityForResult(new Intent(this, NotificationListActivity.class), ColoplApplication.REQUEST_SHOW_NOTIFICATION);
+			onNewColoplSchemeIntent(intent);
 		}
+	}
+
+	private void onNewColoplSchemeIntent(Intent intent) {
+		Uri data = intent.getData();
+		String path = data.getPath();
+		String host = data.getHost();
+		if( path.equals("/notification") && host.equals("colopl.jp") ){ // お知らせの Intent は NotificationService から発行されるので、 host は常に colopl.jp
+			startNotificationActivity();
+		} else if ( host.endsWith("colopl.jp") ){
+			loadUrlInLaunch();
+		}
+		
+	}
+
+	private void startNotificationActivity(){
+		startActivityForResult(new Intent(this, NotificationListActivity.class), ColoplApplication.REQUEST_SHOW_NOTIFICATION);
 		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
 		manager.cancel(R.string.app_name);
 	}
-
+	
 	@Override
 	protected void onStart() {
 		super.onStart();
@@ -1093,15 +1109,35 @@ public class StartActivity extends ColoplActivity implements
 		if( urlWithFelicaParam != null ){
 			mainUrl = urlWithFelicaParam;
 		}
-		
+
+		boolean isStartNotification = false;
 		if ( getApplicationContext().isUpdateRequired() ) {
 			mainUrl = getConfig().getUrlOfUpgrade();
 		} else if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
-			mainUrl = getIntent().getDataString();
+			Uri data = getIntent().getData();
+			if( data != null ){
+				String scheme = data.getScheme();
+				String host = data.getHost();
+				String path = data.getPath();
+				if( ! scheme.equals("colopl") ){
+					mainUrl = data.toString();
+				}
+				else if( host.endsWith("colopl.jp") ){
+					if( path.equals("/notification") ){
+						isStartNotification = true;
+					}
+					else{
+						mainUrl = data.toString().replaceFirst("^colopl://", "http://");
+					}
+				}
+			}
 		}
 //		Log.e(TAG, "loadUrlInLaunch = " + mainUrl);
 		setBottomBarState(BottomBarState.GONE);
 		webView.loadUrl(mainUrl);
+		if( isStartNotification ){
+			startNotificationActivity();
+		}
 	}
 
 	@Override
