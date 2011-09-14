@@ -4,9 +4,9 @@ import jp.colopl.R;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 
-public class NoEffect extends BaseFilterEffect {
+public class OriginalEffect extends BaseFilterEffect {
 	
-	public NoEffect(Resources res) {
+	public OriginalEffect(Resources res) {
 		super(res);
 	}
 	

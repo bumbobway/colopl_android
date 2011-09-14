@@ -203,13 +203,13 @@
 	<string name="filter_dark">Dark</string>
 	<string name="filter_dark_pink">Dark Pink</string>
 	<string name="filter_golden">Golden</string>
-	<string name="filter_green">Green</string>
+	<string name="filter_green">Dark Green</string>
 	<string name="filter_grey">Grey</string>
-	<string name="filter_inverted">Inverted</string>
+	<string name="filter_inverted">Negafilm</string>
 	<string name="filter_neon">Neon</string>
 	<string name="filter_reduced">Reduced</string>
 	<string name="filter_sepia">Sepia</string>
-	<string name="filter_sepia2">Sepia 2</string>
+	<string name="filter_sepia2">Old</string>
 	<string name="filter_wood">Woody</string>
 	<string name="filter_yellow">Yello</string>
 

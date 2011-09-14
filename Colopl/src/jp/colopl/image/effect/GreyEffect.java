@@ -9,9 +9,9 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 
-public class GreyScalerEffect extends BaseFilterEffect {
+public class GreyEffect extends BaseFilterEffect {
 	
-	public GreyScalerEffect(Resources res) {
+	public GreyEffect(Resources res) {
 		super(res);
 	}
 	

@@ -22,9 +22,9 @@ abstract public class BaseFilterEffect implements FilterEffect {
 	@SuppressWarnings("unchecked")
 	public static Class<? extends BaseFilterEffect>[] getFilterClassList() {
 		return new Class[]{
-				NoEffect.class, SepiaEffect.class, SepiaEffect2.class, ColdEffect.class, DarkEffect.class,
-				DarkPinkEffect.class, GoldenEffect.class, GreenEffect.class, GreyScalerEffect.class,
-				InvertedEffect.class, NeonEffect.class, WoodEffect.class, YellowizerEffect.class
+				OriginalEffect.class, SepiaEffect.class, OldEffect.class, ColdEffect.class, DarkEffect.class,
+				GreyEffect.class, WoodEffect.class, DarkPinkEffect.class, DarkGreenEffect.class, 
+				NeonEffect.class, YelloEffect.class, GoldenEffect.class, NegafilterEffect.class 
 		};
 	}
 }

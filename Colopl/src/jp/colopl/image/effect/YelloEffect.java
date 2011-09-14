@@ -7,11 +7,9 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LightingColorFilter;
 import android.graphics.Paint;
-import android.graphics.Rect;
-import android.graphics.drawable.NinePatchDrawable;
 
-public class YellowizerEffect extends BaseFilterEffect {
-	public YellowizerEffect(Resources res) {
+public class YelloEffect extends BaseFilterEffect {
+	public YelloEffect(Resources res) {
 		super(res);
 	}
 

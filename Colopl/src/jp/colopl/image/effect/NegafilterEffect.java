@@ -8,8 +8,8 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 
-public class InvertedEffect extends BaseFilterEffect {
-	public InvertedEffect(Resources res) {
+public class NegafilterEffect extends BaseFilterEffect {
+	public NegafilterEffect(Resources res) {
 		super(res);
 	}
 	
