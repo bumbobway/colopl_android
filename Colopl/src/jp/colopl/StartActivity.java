@@ -1111,6 +1111,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 
 		boolean isStartNotification = false;
+		String mkey = null;
 		if ( getApplicationContext().isUpdateRequired() ) {
 			mainUrl = getConfig().getUrlOfUpgrade();
 		} else if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
@@ -1121,10 +1122,22 @@ public class StartActivity extends ColoplActivity implements
 				String path = data.getPath();
 				if( ! scheme.equals("colopl") ){
 					mainUrl = data.toString();
+					if( path.equals("/c/c/platformUsers/signup") ){
+						mkey = data.getQueryParameter("mkey");
+						if ( mkey != null ){
+							mainUrl = "http://stg.puzzle.colopl.jp/hoge2.php?mkey=" + mkey;
+							Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+							startActivity(intent);
+							return;
+						}
+					}
 				}
 				else if( host.endsWith("colopl.jp") ){
 					if( path.equals("/notification") ){
 						isStartNotification = true;
+					}
+					else if( path.equals("/nomove") ){
+						return;
 					}
 					else{
 						mainUrl = data.toString().replaceFirst("^colopl://", "http://");
