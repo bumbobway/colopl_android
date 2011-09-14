@@ -78,6 +78,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private FilterButtonInitTask filterButtonInitTask;
 	private FilterButtonInitTask filterImageTask;
 	private boolean mInFilterTask;
+	private ViewGroup mEditProgressView;
 	
 	int selectedFilter = 0;
 	private int generatedFilterId = BASE_FILTER_ID;
@@ -119,6 +120,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 
 		Button nextButton = (Button) findViewById(R.id.button_right);
 		nextButton.setOnClickListener(this);
+		
+		mEditProgressView = (ViewGroup) findViewById(R.id.edit_progress);
 		
 		mFlagToSubmit = false;
 		mSuccessDialogDismissed = false;
@@ -229,7 +232,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 				return;
 			}
 			mInFilterTask = true;
-			showProgressDialog(getString(R.string.filter_image_in_operation));
+			showEditProgressView(true);
 			selectedFilter = ((EffectButton) v).getEffectId() - BASE_FILTER_ID;
 			
 			filterImageTask = new FilterButtonInitTask(this, FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE, orgBitmap);
@@ -238,6 +241,10 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			
 		}
 
+	}
+
+	private void showEditProgressView(boolean visible) {
+		mEditProgressView.setVisibility( visible ? View.VISIBLE : View.GONE );
 	}
 
 	@Override
@@ -450,7 +457,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_BUTTON_THUMBNAIL ){
 			addEffectsButton(td.thumb, td.name);
 		} else if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE ){
-			dismissProgressDialog();
+			showEditProgressView(false);
 			imageView.setImageBitmap(td.thumb);
 			mInFilterTask = false;
 		}
