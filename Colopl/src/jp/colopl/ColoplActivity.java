@@ -14,6 +14,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.CookieSyncManager;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /**
@@ -21,7 +22,6 @@ import android.widget.TextView;
  */
 abstract class ColoplActivity extends Activity {
 	protected Handler handler = new Handler();
-	private AppConfig appConfig;
 
 	protected Dialog dialog;
 	protected TextView dialogMessage;
@@ -31,14 +31,12 @@ abstract class ColoplActivity extends Activity {
 	}
 
 	public AppConfig getAppConfig() {
-		return appConfig;
+		return ((ColoplApplication) getApplication()).getAppConfig();
 	}
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		// 必ずgetApplicationContextの戻り値を渡すことメモリリークやマルチスレッド環境でのヌルポ防止のため
-		appConfig = new AppConfig(this.getApplicationContext());
 	}
 
 	/**
@@ -96,13 +94,33 @@ abstract class ColoplActivity extends Activity {
 	 * @param cancelable on / off
 	 */
 	protected void showProgressDialog(String message, boolean cancelable) {
+		showProgressDialogImpl(message, cancelable, true);
+	}
+
+	protected void showDeterminateProgressDialog(String message) {
+		this.showDeterminateProgressDialog(message, true);
+	}
+	
+	protected void showDeterminateProgressDialog(String message, boolean cancelable) {
+		showProgressDialogImpl(message, cancelable, false);
+	}
+	
+	private void showProgressDialogImpl(String message, boolean cancelable, boolean indeterminate){
 	    dialog = new Dialog(this, R.style.Dialog);
 	    dialog.setCancelable(cancelable);
-	    dialog.setContentView(R.layout.custom_progress_dialog);
+	    dialog.setContentView( indeterminate ? R.layout.custom_progress_dialog : R.layout.custom_determinate_progress_dialog);
         //message変更
 	    dialogMessage = (TextView) dialog.findViewById(R.id.progressDialogMessage);
 	    dialogMessage.setText(message);
 	    dialog.show();
+	}
+	
+	public ProgressBar getDeterminateProgressBar(){
+		if( dialog == null || ! dialog.isShowing() ){
+			return null;
+		}
+		ProgressBar progressBar = (ProgressBar) dialog.findViewById(R.id.progressDialogAnimationImage);
+		return progressBar;
 	}
 
 	/**

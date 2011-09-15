@@ -40,6 +40,11 @@ public class ReferrerReceiver extends BroadcastReceiver {
 
 		Config config = ((ColoplApplication) context.getApplicationContext()).getConfig();
 		
+
+		config.setReferrerAtInstalled(filteredReferrer);
+
+		/*
+
 		String hash = null;
 		try {
 			hash = Crypto.getMD5withSalt(filteredReferrer, config.getCookieMD5Salt());
@@ -48,7 +53,7 @@ public class ReferrerReceiver extends BroadcastReceiver {
 			return;
 		}
 
-		String filteredReferrerWithHash = filteredReferrer + config.getCookieCheckSumKey() + "=" + hash;
+		String filteredReferrerWithHash = filteredReferrer + "&" + config.getCookieCheckSumKey() + "=" + hash;
 		try {
 			filteredReferrerWithHash = URLEncoder.encode(filteredReferrerWithHash, "UTF-8");
 		} catch (UnsupportedEncodingException e) {
@@ -56,6 +61,7 @@ public class ReferrerReceiver extends BroadcastReceiver {
 			return;
 		}
 		config.setReferrerAtInstalled(filteredReferrerWithHash);
+		*/
 		
 //		Log.d(TAG, String.format("referrer: %s", referrer));
 //		Log.d(TAG, String.format("decodedReferrer: %s", decodedReferrer));
@@ -80,9 +86,10 @@ public class ReferrerReceiver extends BroadcastReceiver {
 			if( pair == null || pair.length != 2 ){
 				continue;
 			}
-			String key = pair[0];
-			if( ! key.startsWith(prefix) ){
-				continue;
+			String rawKey = pair[0];
+			String key = rawKey;
+			if( rawKey.startsWith(prefix) ){
+				key = rawKey.substring(prefix.length());
 			}
 			map.put(key, pair[1]);
 		}

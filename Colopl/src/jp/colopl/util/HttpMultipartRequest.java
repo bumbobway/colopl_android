@@ -18,14 +18,22 @@ import android.util.Log;
 
  
 public class HttpMultipartRequest {
+	
+	public interface ProgressCallback {
+		public void progress(int sentTotal, int dataSize);
+	}
+	
+	private static final String TAG = "HttpMultipartRequest";
 	private static final String BOUNDARY = "----------V2ymHFg03ehbqgZCaKO6jy";
 	private String url;
 	private String userAgent;
 	private List<NameValuePair> postData;
 	private List<String> cookies;
 	private File file;
+	private ProgressCallback mCallback;
 	private int connectionTimeout = 15 * 60 * 1000; 
 	private int readingTimeout = 15 * 60 * 1000;
+	private static final int COUNT_UNIT_BYTES = 4096; // 4096 byteずつ write
 	
 	/**
 	 * コンストラクタ
@@ -36,8 +44,8 @@ public class HttpMultipartRequest {
 	 * @throws IllegalArgumentException 引数が間違っているとき
 	 */
 	public HttpMultipartRequest(String url, List<NameValuePair> postData,
-			List<String> cookies, String imagePath, String userAgent) {
-		this(url, postData, cookies, new File(imagePath), userAgent);
+			List<String> cookies, String imagePath, String userAgent, ProgressCallback callback) {
+		this(url, postData, cookies, new File(imagePath), userAgent, callback);
 	}
 
 	/**
@@ -49,7 +57,7 @@ public class HttpMultipartRequest {
 	 * @throws IllegalArgumentException 引数が間違っているとき
 	 */
 	public HttpMultipartRequest(String url, List<NameValuePair> postData,
-			List<String> cookies, File file, String userAgent) {
+			List<String> cookies, File file, String userAgent, ProgressCallback callback) {
 		super();
 		if (url == null || file == null) {
 			throw new IllegalArgumentException();
@@ -59,6 +67,7 @@ public class HttpMultipartRequest {
 		this.cookies = cookies;
 		this.file = file;
 		this.userAgent = userAgent;
+		this.mCallback = callback;
 	}
 	
 	/**
@@ -153,7 +162,20 @@ public class HttpMultipartRequest {
 			// send data
 			OutputStream os = conn.getOutputStream();
 			os.write(getBoundaryMessage(postData, file.getName()).getBytes());
-			os.write(getImageBytes(file));
+			byte[] imageBytes = getImageBytes(file);
+			int total = imageBytes.length;
+			for( int offset = 0; offset < total; ){  // 画像のデータは送信状況をコールバックさせる
+				int sizeToSent = COUNT_UNIT_BYTES;
+				if( offset + COUNT_UNIT_BYTES > total ){
+					sizeToSent = total - offset;
+				}
+				os.write(imageBytes, offset, sizeToSent );
+				offset += sizeToSent;
+				if( mCallback != null ){
+//					Log.e(TAG, "total = " + total + ", offset = " + offset + ", sizeToSent = " + sizeToSent);
+					mCallback.progress(offset, total);
+				}
+			}
 			String endBoundary = "\r\n--" + BOUNDARY + "--\r\n";
 			os.write(endBoundary.getBytes());
 			os.close();

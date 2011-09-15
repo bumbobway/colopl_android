@@ -27,6 +27,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.preference.PreferenceManager;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
@@ -86,7 +87,11 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 		super.onListItemClick(l, v, position, id);
 		Intent data = new Intent();
 		TextView tv = (TextView)v.findViewById(R.id.notification_url);
-		data.putExtra("url", tv.getText());
+		CharSequence url = tv.getText();
+		if( TextUtils.isEmpty(url) ){
+			return;
+		}
+		data.putExtra("url", url);
 		setResult(RESULT_OK, data);
 		finish();
 	}
@@ -125,7 +130,9 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 		postData.add(new BasicNameValuePair("mainToken", mainToken));
 
 		String postResponse = HTTP.post(config.getUrlOfNotificationClear(), postData, cookies);
-		Log.i("Notidication Clear", postResponse);
+		if (postResponse != null) {
+			Log.i("Notification Clear", postResponse);
+		}
 	}
 	
 	private List<JSONObject> convertToList(String response) {
