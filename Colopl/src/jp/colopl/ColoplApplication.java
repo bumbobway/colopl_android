@@ -21,6 +21,7 @@ import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.LogUtil;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -76,6 +77,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final int REQUEST_CAMERA_CAPTURE_FOR_SUBMIT = 7;
 	public static final int REQUEST_SHOW_PREFERENCE = 8;
 	public static final int REQUEST_SORTING_APP = 9;
+	public static final int REQUEST_PHOTO_SUBMIT = 10;
+	public static final int REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT = 11;
 		
 	public static final int LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER = -3;
 	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -2;
@@ -134,7 +137,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		config = new Config(this);
 		appConfig = new AppConfig(this);
-
+		
 		LogUtil.setup(this);
 	}
 
@@ -612,10 +615,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return carrier.equalsIgnoreCase("KDDI");
 	}
 	
-	// アプリアイコンが icon_au かどうかで au one market からインストールしたアプリか判定する
-	public boolean isFromAuOneMarket() {
-		return getApplicationInfo().icon == R.drawable.icon_au;
-	}
 	
 	public boolean isAvailableDoCoMoAPI(){
 		return isCarrierDoCoMo() && isMobileConnectivity();

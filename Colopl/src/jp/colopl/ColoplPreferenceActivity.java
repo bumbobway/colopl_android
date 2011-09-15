@@ -7,6 +7,8 @@ import com.github.droidfu.imageloader.ImageLoader;
 
 import jp.colopl.api.docomo.DoCoMoAPI;
 
+import jp.colopl.libs.ColoplAppInfo;
+import jp.colopl.libs.ShortCutIcon;
 import jp.colopl.prefs.ColoplDialogPreference;
 import jp.colopl.prefs.ColoplDialogPreference.ColoplDialogPreferenceCallback;
 import jp.colopl.util.CacheUtil;
@@ -38,7 +40,6 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
 	
 	private boolean acceptNotification;
 	private boolean sortingAppChanged;
-	private ColoplDialogPreference cachePrefs;
 	private Dialog progressDialog;
 	
     @Override
@@ -97,9 +98,11 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
         notificationPref = findPreference(prefKeyNotification);
         acceptNotification = notificationPref.getSharedPreferences().getBoolean(prefKeyNotification, true);
         
-        cachePrefs = (ColoplDialogPreference) findPreference(getString(R.string.pref_key_iconcache));
+        ColoplDialogPreference cachePrefs = (ColoplDialogPreference) findPreference(getString(R.string.pref_key_iconcache));
         cachePrefs.setCallback(this);
         
+        ColoplDialogPreference shortcutIconPrefs = (ColoplDialogPreference) findPreference(getString(R.string.pref_key_create_shortcut));
+        shortcutIconPrefs.setCallback(this);
     }
     
     @Override
@@ -138,6 +141,9 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
 		if( getString(R.string.pref_key_iconcache).equals(prefKey) ) {
 			onClickIconCachePositiveButton();
 		}
+		else if ( getString(R.string.pref_key_create_shortcut).equals(prefKey) ) {
+			onClickCreateShortCutPositiveButton();
+		}
 	}
 	
 	private void onClickIconCachePositiveButton(){
@@ -160,7 +166,11 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
 		}).start();
 	}
 
-    
+	private void onClickCreateShortCutPositiveButton() {
+		ShortCutIcon.createAppShortCutIcon(this);
+	}
+
+
 	/**
 	 * Progress dialogの表示
 	 * 
