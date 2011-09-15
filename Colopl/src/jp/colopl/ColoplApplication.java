@@ -540,7 +540,15 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	// モバイル接続(3G 回線かどうか) 
 	public boolean isMobileConnectivity() {
 		ConnectivityManager cm = (ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+		if (cm == null) {
+			return false;
+		}
+		
 		NetworkInfo ni = cm.getActiveNetworkInfo();
+		if (ni == null) {
+			return false;
+		}
+		
 		return ni.getType() == ConnectivityManager.TYPE_MOBILE;
 	}
 	
