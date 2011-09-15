@@ -201,6 +201,22 @@
 	<string name="inform_icon_change_title">アプリ名が変わりました！</string>
 	<string name="inform_icon_change_message">アプリ名とアイコンが\n次のように変わりました！\n今後ともよろしくお願いします</string>
 	
+	<string name="filter_original">Original</string>
+	<string name="filter_black_and_white">B/W</string>
+	<string name="filter_cold">Cold</string>
+	<string name="filter_dark">Dark</string>
+	<string name="filter_dark_pink">Dark Pink</string>
+	<string name="filter_golden">Golden</string>
+	<string name="filter_green">Dark Green</string>
+	<string name="filter_grey">Grey</string>
+	<string name="filter_inverted">Negafilm</string>
+	<string name="filter_neon">Neon</string>
+	<string name="filter_reduced">Reduced</string>
+	<string name="filter_sepia">Sepia</string>
+	<string name="filter_sepia2">Old</string>
+	<string name="filter_wood">Woody</string>
+	<string name="filter_yellow">Yello</string>
+
 	<string name="access_to_app">このアプリで遊ぶ</string>
 	<string name="sort_app_picker_title">タッチで並び替え</string>
 	<string name="sort_app_picker">アイコンを並び替える</string>
@@ -211,6 +227,7 @@
 	
 	<string name="please_input_photo_attribute">フォト情報を入力しよう</string>
 	<string name="changeable_later_except_area_info">※エリア以外の情報は後から変更することができます。</string>
+	<string name="filter_image_in_operation">編集中…</string>
 	<string name="create_short_cut">ショートカットを作成</string>
 
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="fill_parent" android:layout_height="fill_parent">
+    <ImageView android:id="@+id/imageView1" android:layout_height="wrap_content" android:layout_width="wrap_content" android:layout_alignParentLeft="true" android:src="@drawable/yoshioka" android:layout_alignBottom="@+id/imageView1"></ImageView>
+    <ImageView android:id="@+id/imageView2" android:src="@drawable/oldfilter1_9patch" android:adjustViewBounds="false" android:layout_height="fill_parent" android:layout_width="fill_parent"></ImageView>
+</RelativeLayout>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>  
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/footerbutton_panel"
+	android:layout_width="fill_parent"   
+	android:layout_height="fill_parent" 
+	android:gravity="center"
+	>
+	<jp.colopl.view.EffectButton  
+		android:id="@+id/effect_button"  
+		android:layout_width="fill_parent"  
+		android:layout_height="fill_parent"
+		android:paddingTop="10dip"/>  
+	<TextView   
+		android:id="@+id/effect_button_title"  
+		android:layout_width="wrap_content"  
+		android:layout_height="wrap_content" 
+		android:textSize="10dip"
+		android:layout_gravity="top|left"
+		android:paddingBottom="2dip"
+		android:textColor="@color/text_in_map_yellow" android:inputType="text" android:background="@color/solid_black"/>  
+</merge>
