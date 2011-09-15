@@ -6,6 +6,7 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.util.Log;
 
 public class SepiaEffect extends BaseFilterEffect {
 	public SepiaEffect(Resources res) {
@@ -21,6 +22,7 @@ public class SepiaEffect extends BaseFilterEffect {
 	public Bitmap draw(Bitmap b) {
 		int width = b.getWidth();
 		int height = b.getHeight();
+//		Log.d("SpiaEffetc", "SEPIA: w = " + width + ", h = " + height);
 		Bitmap filteredBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565);
 		Canvas c = new Canvas(filteredBitmap);
 		Paint p = new Paint();
@@ -32,6 +34,7 @@ public class SepiaEffect extends BaseFilterEffect {
 		filterColor = ImageUtil.getScaledBitmapFromResource(getResources(), R.drawable.oldphotofilter2_alpha, width, height);
 		c.drawBitmap(filterColor, 0, 0, null);
 
+//		Log.d("SpiaEffetc", "SEPIA: w = " + filteredBitmap.getWidth() + ", h = " + filteredBitmap.getHeight());
 		return filteredBitmap;
 	}
 }

@@ -10,6 +10,7 @@ import android.graphics.PorterDuffXfermode;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -32,10 +33,8 @@ public class EffectButtonContainer extends FrameLayout {
 		mButton = (EffectButton)childView.findViewById(R.id.effect_button);
 		
 		Bitmap newImage = createRoundRectBitmap(bm);
-
 		mButton.setBackgroundDrawable(new BitmapDrawable(newImage));
 		mButton.setEffectId(effectId);
-		setPadding(8, 10, 8, 13);
 	}
 
 	
