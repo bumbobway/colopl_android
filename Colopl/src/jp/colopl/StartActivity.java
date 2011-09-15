@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -627,7 +629,7 @@ public class StartActivity extends ColoplActivity implements
 				backButton.setEnabled(false);
 			}
 			
-			clearWebViewCacheIfTimePassed();
+//			clearWebViewCacheIfTimePassed();
 
 		}
 		
@@ -884,6 +886,7 @@ public class StartActivity extends ColoplActivity implements
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
+		setWebViewAppCacheMaxSize(webView);
 		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.setOnTouchListener(new View.OnTouchListener() {
 			public boolean onTouch(View v, MotionEvent event) {
@@ -942,6 +945,35 @@ public class StartActivity extends ColoplActivity implements
 
 		if (getConfig().acceptNotification()) {
 			startNotificationService();
+		}
+	}
+
+	private void setWebViewAppCacheMaxSize(WebView wv) {
+		if(Build.VERSION.SDK_INT < 7) {
+			return;
+		}
+		
+		WebSettings ws = wv.getSettings();
+		Method method = null;
+		try {
+			method = ws.getClass().getMethod("setAppCacheMaxSize", new Class[]{ long.class });
+		} catch (SecurityException e) {
+			e.printStackTrace();
+		} catch (NoSuchMethodException e) {
+			e.printStackTrace();
+		}
+
+		if( method == null ){
+			return;
+		}
+		try {
+			method.invoke(ws, new Object[]{ new Long(5*1024*1024) });
+		} catch (IllegalArgumentException e) {
+			e.printStackTrace();
+		} catch (IllegalAccessException e) {
+			e.printStackTrace();
+		} catch (InvocationTargetException e) {
+			e.printStackTrace();
 		}
 	}
 
