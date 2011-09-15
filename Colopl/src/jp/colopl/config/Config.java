@@ -12,6 +12,7 @@ import java.util.Map;
 
 import jp.colopl.ColoplApplication;
 import jp.colopl.R;
+import jp.colopl.libs.ColoplAppInfo;
 import jp.colopl.util.Crypto;
 
 import org.json.JSONArray;
@@ -186,7 +187,7 @@ public class Config {
 	}
 
 	public String getAppTypeCookieValue() {
-		return ((ColoplApplication) context.getApplicationContext()).isFromAuOneMarket() ? "auone" : "google";
+		return ColoplAppInfo.isFromAuOneMarket(context) ? "auone" : "google";
 	}
 	
 	// 位置登録のタイムアウト時間

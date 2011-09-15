@@ -23,6 +23,7 @@ import jp.colopl.image.PhotoCropAsyncTaskDelegate;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.exception.ImageReadException;
+import jp.colopl.libs.ShortCutIcon;
 import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.FelicaLib;
 import jp.colopl.libs.felica.MobileFelicaClient;
@@ -586,27 +587,13 @@ public class StartActivity extends ColoplActivity implements
 				return true;
 			}
 			// httpとhttps,javascript
-			if ((url.startsWith("http") || url.startsWith("javascript:"))
-					&& !url.contains("youtube.com")) {
+			if ((url.startsWith("http") && !url.contains("youtube.com")) || url.startsWith("javascript:")) {
 				return false;
 			}
-			// 電話番号
-			if (url.startsWith("tel:")) {
-				Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse(url));
-				startActivity(intent);
-				return true;
-			} else if (url.startsWith("mailto:") && url.matches(getConfig().getMailToPhotoSubmit())) {
-				mailToPhotoSubmit = url;
-				showPhotoSubmitDialog();
-				return true;
-			} else {
-				// mail:とかmarket:その他インテント
-				Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-				startActivity(intent);
-				return true;
-			}
-		}
 	
+			boolean result = StartActivity.this.onClickOtherSchemeLink(webView, url);
+			return result;
+		}		
 		
 		@Override
 		public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
@@ -645,8 +632,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 		
 		@Override
-		public void onReceivedError(WebView view, int errorCode,
-				String description, String failingUrl) {
+		public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
 			super.onReceivedError(view, errorCode, description, failingUrl);
 			if (errorCode == -2 || errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
@@ -679,7 +665,24 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
-		
+	public boolean onClickOtherSchemeLink(WebView wv, String url){
+		if (url.startsWith("tel:")) {
+			// 電話番号
+			Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse(url));
+			startActivity(intent);
+			return true;
+		} else if (url.startsWith("mailto:") && url.matches(getConfig().getMailToPhotoSubmit())) {
+			mailToPhotoSubmit = url;
+			(new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this).show();
+			return true;
+		} else {
+			// mailto:とかmarket:その他インテント
+			Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+			startActivity(intent);
+			return true;
+		}
+	}
+
 		// url が pl のトップ(ドーム一覧) の場合、かざすフォルダIDのパラメータを付与した URL を返す。
 		// かざすフォルダのID がない場合は null を返す
 		private String getFelicaNewComerUrl(String url){
@@ -831,6 +834,8 @@ public class StartActivity extends ColoplActivity implements
 		
 		DetectableKeyboardEventLayout rootView = (DetectableKeyboardEventLayout)findViewById(R.id.panel_root);
 		rootView.setKeyboardListener(this);
+		
+		bottomBarState = BottomBarState.GONE;
 		
 		// Back Button
 		backButton = (ImageButton) findViewById(R.id.button_back);
@@ -1071,11 +1076,12 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	public void onKeyboardShown() {
 		showFooter(false);
+		showAppPicker(false);
 	}
 
 	@Override
 	public void onKeyboardHidden() {
-		showFooter(true);
+		setBottomBarState(bottomBarState);
 	}
 
 	private void loadUrlInLaunch() {
@@ -1097,6 +1103,7 @@ public class StartActivity extends ColoplActivity implements
 			mainUrl = getIntent().getDataString();
 		}
 //		Log.e(TAG, "loadUrlInLaunch = " + mainUrl);
+		setBottomBarState(BottomBarState.GONE);
 		webView.loadUrl(mainUrl);
 	}
 
@@ -1139,7 +1146,12 @@ public class StartActivity extends ColoplActivity implements
 				if (isAppPickerVisible()) {
 					loadWithSlideAnimation(targetUrl);
 				} else {
-					loadUrlWithCheckRequiredVersion(webView, targetUrl);
+					if( targetUrl.startsWith("mailto:") ){
+						onClickOtherSchemeLink(webView, targetUrl);
+					}
+					else {
+						loadUrlWithCheckRequiredVersion(webView, targetUrl);
+					}
 				}
 			}
 			break;
@@ -2017,9 +2029,10 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
+	private static final int CONTEXT_MENU_ID_NONE = -1;
 	private static final int CONTEXT_MENU_ID_ACCESS = 0;
 	private static final int CONTEXT_MENU_ID_SORT_APP_PICKER = 1;
-	private static final int CONTEXT_MENU_ID_NONE = 2;
+	private static final int CONTEXT_MENU_ID_CREATE_SHORTCUT = 2;
 	private View contextView;
 	
 	public void onCreateContextMenu(ContextMenu menu, View v, ContextMenuInfo menuInfo) {
@@ -2029,13 +2042,14 @@ public class StartActivity extends ColoplActivity implements
 			menu.setHeaderTitle(fbc.getTitle());
 //			menu.add(0, CONTEXT_MENU_ID_ACCESS, 0, getString(R.string.access_to_app));
 			menu.add(0, CONTEXT_MENU_ID_SORT_APP_PICKER, 0, getString(R.string.sort_app_picker));
+			menu.add(0, CONTEXT_MENU_ID_CREATE_SHORTCUT, 0, getString(R.string.create_short_cut));
 			menu.add(0, CONTEXT_MENU_ID_NONE, 0, getString(R.string.cancel));
 			contextView = v;
 		}
 	}
 
 	public boolean onContextItemSelected(MenuItem item) {
-		FooterButton button = ((FooterButtonContainer) contextView).getFooterButton();
+		FooterButtonContainer fbc = ((FooterButtonContainer) contextView);
 		contextView = null;
 		switch (item.getItemId()) {
 //		case CONTEXT_MENU_ID_ACCESS:
@@ -2046,7 +2060,10 @@ public class StartActivity extends ColoplActivity implements
 			Intent intent = new Intent(this, SortingAppActivity.class);
 			intent.putParcelableArrayListExtra(SortingAppActivity.KEY_APP_LIST, (ArrayList<ColoplApp>) getAppConfig().getApps());
 			startActivityForResult(intent, ColoplApplication.REQUEST_SORTING_APP);
-			contextView = null;
+			return true;
+		case CONTEXT_MENU_ID_CREATE_SHORTCUT:
+			int iconId = ShortCutIcon.getAppIcon(this, fbc.getAppId() );
+			ShortCutIcon.createShortCutIcon(this, fbc.getTitle(), fbc.getTargetUrl(), iconId );
 			return true;
 		case CONTEXT_MENU_ID_NONE:
 			return true;
