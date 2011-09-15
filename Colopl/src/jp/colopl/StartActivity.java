@@ -674,7 +674,7 @@ public class StartActivity extends ColoplActivity implements
 			return true;
 		} else if (url.startsWith("mailto:") && url.matches(getConfig().getMailToPhotoSubmit())) {
 			mailToPhotoSubmit = url;
-			(new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this).show();
+			showPhotoSubmitDialog();
 			return true;
 		} else {
 			// mailto:とかmarket:その他インテント
@@ -1359,7 +1359,13 @@ public class StartActivity extends ColoplActivity implements
 			imagePickerDialog.show();
 		}
 	}
-	
+
+	private void dismissImagePickerDialog() {
+		if (imagePickerDialog != null ){
+			imagePickerDialog.dismiss();
+		}
+	}
+
 	private void showPhotoSubmitDialog() {
 		if (photoSubmitDialog == null) { 
 			photoSubmitDialog = (new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this);
@@ -1369,6 +1375,12 @@ public class StartActivity extends ColoplActivity implements
 			photoSubmitDialog.show();
 		}
 	}	
+	
+	private void dismissPhotoSubmitDialog() {
+		if (photoSubmitDialog != null ){
+			photoSubmitDialog.dismiss();
+		}
+	}
 
 	// キー押下時
 	@Override
@@ -1613,7 +1625,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void onActivityResultChoiceImage(int requestCode, int resultCode, Intent data) {
-		imagePickerDialog.dismiss();
+		dismissImagePickerDialog();
 		if (resultCode != RESULT_OK) { 
 			return;
 		}
