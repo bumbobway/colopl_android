@@ -461,6 +461,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		} else if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE ){
 			showEditProgressView(false);
 			imageView.setImageBitmap(td.thumb);
+			filteredBitmap = td.thumb;
 			mInFilterTask = false;
 		}
 	}
