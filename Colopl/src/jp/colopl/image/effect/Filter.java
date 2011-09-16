@@ -56,8 +56,13 @@ public class Filter {
 		return this.mDisplayName;
 	}
 	
-	public Bitmap drawFilter(Bitmap b) {
-		return this.mEffect.draw(b);
+	public Bitmap drawFilter(Bitmap b, boolean forThumbnail) {
+		if( forThumbnail ){
+			return this.mEffect.drawForThumbnail(b);
+		}
+		else{
+			return this.mEffect.draw(b);
+		}
 	}
 	
 }

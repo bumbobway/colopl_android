@@ -1,11 +1,7 @@
 package jp.colopl.image;
 
-import java.util.List;
-
 import jp.colopl.image.effect.Filter;
 import jp.colopl.image.effect.ThumbnailData;
-import jp.colopl.image.exception.ImageResizeException;
-import jp.colopl.util.ImageUtil;
 import android.content.Context;
 import android.graphics.Bitmap;
 
@@ -34,7 +30,7 @@ public class FilterButtonInitTask extends BetterAsyncTask<Filter, ThumbnailData,
 			if( isCancelled() ){
 				break;
 			}
-			Bitmap filteredBitmap = f.drawFilter(mThumb);
+			Bitmap filteredBitmap = f.drawFilter(mThumb, mTaskType == TASK_TYPE_FILTER_BUTTON_THUMBNAIL);
 			publishProgress(new ThumbnailData(filteredBitmap, f.getDisplayName()));
 		}
 		return null;

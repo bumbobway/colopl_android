@@ -3,13 +3,10 @@ package jp.colopl.image.effect;
 import jp.colopl.R;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.ColorMatrix;
-import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.Rect;
-import android.graphics.drawable.NinePatchDrawable;
+import android.graphics.drawable.Drawable;
 
 public class WhiteFrameEffect extends BaseFilterEffect {
 	public WhiteFrameEffect(Resources res) {
@@ -23,28 +20,28 @@ public class WhiteFrameEffect extends BaseFilterEffect {
 
 	@Override
 	public Bitmap draw(Bitmap b) {
-		return whiteFrameFilter(b);
+		return drawImpl(b, R.drawable.photo_white_frame);
 	}
 
-	public Bitmap whiteFrameFilter(Bitmap bm) {
+	@Override 
+	public Bitmap drawForThumbnail(Bitmap b){
+		return drawImpl(b, R.drawable.photo_white_frame_thumb);
+	}
+
+	public Bitmap drawImpl(Bitmap bm, int drawableRid) {
 		
 		int width = bm.getWidth();
 		int height = bm.getHeight();
 		
-		NinePatchDrawable nd = (NinePatchDrawable) getResources().getDrawable(R.drawable.photo_white_frame);
-		nd.setBounds(new Rect(0, 0, width, height));
+		Drawable frameDrawable = getResources().getDrawable(drawableRid);
+		frameDrawable.setBounds(new Rect(0, 0, width, height));
 
 		Bitmap filteredBitmap = Bitmap.createBitmap(bm.getWidth(), bm.getHeight(), Bitmap.Config.ARGB_8888);
 		Canvas c = new Canvas(filteredBitmap);
 
-/*
-		ColorMatrix cm = sepiaMatrix(50);
-		Paint p = new Paint(); 
-		p.setColorFilter(new ColorMatrixColorFilter(cm)); 
-*/		
 		Paint p = new Paint(); 
 		c.drawBitmap(bm, 0, 0, p);
-		nd.draw(c);
+		frameDrawable.draw(c);
 
 		return filteredBitmap;
 	}

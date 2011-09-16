@@ -3,14 +3,8 @@ package jp.colopl.image.effect;
 import jp.colopl.R;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
-import android.graphics.ColorMatrix;
-import android.graphics.ColorMatrixColorFilter;
-import android.graphics.Paint;
-import android.graphics.Rect;
 
-public class Frame1Effect extends BaseFilterEffect {
+public class Frame1Effect extends MultipleFilterEffectBase {
 	public Frame1Effect(Resources res) {
 		super(res);
 	}
@@ -22,30 +16,12 @@ public class Frame1Effect extends BaseFilterEffect {
 
 	@Override
 	public Bitmap draw(Bitmap b) {
-		return sepiaColorFilter(b);
+		return drawImpl(b, R.drawable.photo_frame1);
 	}
 
-	public Bitmap sepiaColorFilter(Bitmap bm) {
-		
-		int width = bm.getWidth();
-		int height = bm.getHeight();
-		
-		Bitmap frameOrg = BitmapFactory.decodeResource(getResources(), R.drawable.frame1);
-		Bitmap frameBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-		Canvas frameCanvas = new Canvas(frameBitmap);
-		frameCanvas.drawBitmap(frameOrg, new Rect(0, 0, frameOrg.getWidth(), frameOrg.getHeight()), new Rect(0, 0, width, height), new Paint());
-		
-		int[] srcPixels = new int[width * height];
-		int[] framePixels = new int[width * height];
-		
-		 // Bitmap から Pixel を取得  
-		bm.getPixels(srcPixels, 0, width, 0, 0, width, height);
-		frameBitmap.getPixels(framePixels, 0, width, 0, 0, width, height);
-		
-		multipleFilter(srcPixels, framePixels, width, height);
-		frameBitmap.setPixels(srcPixels, 0, width, 0, 0, width, height);
-
-		return frameBitmap;
+	@Override 
+	public Bitmap drawForThumbnail(Bitmap b){
+		return drawImpl(b, R.drawable.photo_frame1_thumb);
 	}
 
 }

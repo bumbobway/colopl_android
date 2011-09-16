@@ -469,6 +469,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 
 	@Override
 	public void buttonGeneratedFailure(int taskType, Exception ex) {
+		ex.printStackTrace();
 	}
 
 	@Override

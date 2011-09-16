@@ -1,6 +1,7 @@
 package jp.colopl.image.effect;
 
 import android.content.res.Resources;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.util.Log;
@@ -38,14 +39,20 @@ abstract public class BaseFilterEffect implements FilterEffect {
 		return new String();
 	}
 
+	@Override 
+	public Bitmap drawForThumbnail(Bitmap b){
+		return draw(b);
+	}
+	
 	// 新しいフィルタを追加する時の effectClassList に追加すれば OK
 	@SuppressWarnings("unchecked")
 	public static Class<? extends BaseFilterEffect>[] getFilterClassList() {
 		return new Class[]{
-				OriginalEffect.class, WhiteFrameEffect.class, Frame1Effect.class, NewSepiaEffect.class, ForFoodEffect.class, SceneEffect.class, BlackAndWhiteEffect.class, 
-				SepiaEffect.class, OldEffect.class,// ColdEffect.class, DarkEffect.class,
-				GreyEffect.class, WoodEffect.class, // DarkPinkEffect.class, DarkGreenEffect.class, 
-				NeonEffect.class, YelloEffect.class, GoldenEffect.class, NegafilterEffect.class 
+				OriginalEffect.class, WhiteFrameEffect.class, Frame1Effect.class, Frame2Effect.class,NewSepiaEffect.class, ForFoodEffect.class, SceneEffect.class, BlackAndWhiteEffect.class, 
+				GoldenEffect.class, NegafilterEffect.class 
+				//SepiaEffect.class, OldEffect.class, ColdEffect.class, DarkEffect.class,
+				// GreyEffect.class, WoodEffect.class,  DarkPinkEffect.class, DarkGreenEffect.class, 
+				// NeonEffect.class, YelloEffect.class 
 		};
 	}
 	
