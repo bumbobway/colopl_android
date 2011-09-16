@@ -40,7 +40,8 @@ abstract public class BaseFilterEffect implements FilterEffect {
 	@SuppressWarnings("unchecked")
 	public static Class<? extends BaseFilterEffect>[] getFilterClassList() {
 		return new Class[]{
-				OriginalEffect.class, NewSepiaEffect.class, ForFoodEffect.class, SceneEffect.class, SepiaEffect.class, OldEffect.class, ColdEffect.class, DarkEffect.class,
+				OriginalEffect.class, NewSepiaEffect.class, ForFoodEffect.class, SceneEffect.class, BlackAndWhiteEffect.class, 
+				SepiaEffect.class, OldEffect.class, ColdEffect.class, DarkEffect.class,
 				GreyEffect.class, WoodEffect.class, DarkPinkEffect.class, DarkGreenEffect.class, 
 				NeonEffect.class, YelloEffect.class, GoldenEffect.class, NegafilterEffect.class 
 		};

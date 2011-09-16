@@ -10,7 +10,7 @@ import android.graphics.Paint;
 
 public class BlackAndWhiteEffect extends BaseFilterEffect {
 	
-	BlackAndWhiteEffect(Resources res) {
+	public BlackAndWhiteEffect(Resources res) {
 		super(res);
 	}
 
@@ -20,17 +20,13 @@ public class BlackAndWhiteEffect extends BaseFilterEffect {
 	}
 	
 	@Override
-	public Bitmap draw(Bitmap b) {    
-		Bitmap grayscaleBitmap = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_4444);
-		Canvas c = new Canvas(grayscaleBitmap);
-		Paint p = new Paint();
-		ColorMatrix cm = new ColorMatrix();
+	public Bitmap draw(Bitmap bm) {    
+		Bitmap filteredBitmap = Bitmap.createBitmap(bm.getWidth(), bm.getHeight(), Bitmap.Config.ARGB_8888);
+		Canvas c = new Canvas(filteredBitmap);
+		Paint p = new Paint(); 
+		p.setColorFilter(new ColorMatrixColorFilter(BaseFilterEffect.GREY_NTSC)); 
+		c.drawBitmap(bm, 0, 0, p);
 
-		ColorMatrixColorFilter filter = new ColorMatrixColorFilter(cm);
-		p.setColorFilter(filter);
-		cm.setSaturation(0);
-		c.drawBitmap(b, 0, 0, p);
-
-		return grayscaleBitmap;
+		return filteredBitmap;
 	}
 }
