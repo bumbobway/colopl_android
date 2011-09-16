@@ -15,7 +15,7 @@ public class WhiteFrameEffect extends BaseFilterEffect {
 	
 	@Override
 	public String getName() {
-		return "WhiteFrame";
+		return getResources().getString(R.string.filter_white_frame);
 	}
 
 	@Override

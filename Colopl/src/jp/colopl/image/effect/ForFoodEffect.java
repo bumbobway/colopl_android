@@ -1,5 +1,6 @@
 package jp.colopl.image.effect;
 
+import jp.colopl.R;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -14,7 +15,7 @@ public class ForFoodEffect extends BaseFilterEffect {
 	
 	@Override
 	public String getName() {
-		return "4 Food";
+		return getResources().getString(R.string.filter_for_food);
 	}
 
 	@Override

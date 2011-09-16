@@ -1,5 +1,6 @@
 package jp.colopl.image.effect;
 
+import jp.colopl.R;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -7,14 +8,14 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 
-public class SceneEffect extends BaseFilterEffect {
-	public SceneEffect(Resources res) {
+public class ForSceneEffect extends BaseFilterEffect {
+	public ForSceneEffect(Resources res) {
 		super(res);
 	}
 	
 	@Override
 	public String getName() {
-		return "4 Scene";
+		return getResources().getString(R.string.filter_for_food);
 	}
 
 	@Override

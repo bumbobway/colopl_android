@@ -11,7 +11,7 @@ public class Frame2Effect extends MultipleFilterEffectBase {
 	
 	@Override
 	public String getName() {
-		return "Frame2";
+		return getResources().getString(R.string.filter_frame2);
 	}
 
 	@Override
