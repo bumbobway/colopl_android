@@ -287,8 +287,9 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		// ファイルを読み込まない
 		opts.inJustDecodeBounds = true;
 		BitmapFactory.decodeFile(imageFilePath, opts);
-		int viewW = imageView.getWidth();
-		int viewH = imageView.getHeight();
+		FrameLayout centerView = (FrameLayout) findViewById(R.id.center_view);
+		int viewW = centerView.getWidth();
+		int viewH = centerView.getHeight();
 		int scaleW = opts.outWidth / viewW + 1;
 		int scaleH = opts.outHeight / viewH + 1;
 		int scale = Math.max(scaleW, scaleH);

@@ -68,6 +68,7 @@
 
 
 	<FrameLayout
+		android:id="@+id/center_view"
 		android:layout_width="fill_parent"
 	    android:layout_height="fill_parent"
 	    android:layout_above="@+id/effects_picker_hscroll"
@@ -77,11 +78,16 @@
 		>
 		<ImageView 
 		    android:id="@+id/picture"
-	    	android:layout_width="fill_parent"
-		    android:layout_height="fill_parent"
+	    	android:layout_width="wrap_content"
+		    android:layout_height="wrap_content"
 	    	android:layout_above="@+id/effects_picker_hscroll"
 		    android:layout_below="@+id/navigationbar"
-			android:scaleType="centerInside"
+			android:layout_gravity="center"
+			android:background="@drawable/shadow_background"
+			android:paddingLeft="6px"
+			android:paddingTop="4px"
+			android:paddingRight="8px"
+			android:paddingBottom="9px"
 	    	/>
 		<LinearLayout
 			android:id="@+id/edit_progress" 
