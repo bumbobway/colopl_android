@@ -1,7 +1,9 @@
 package jp.colopl.image.effect;
 
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.graphics.ColorMatrix;
+import android.util.Log;
 
 abstract public class BaseFilterEffect implements FilterEffect {
 	
@@ -28,7 +30,7 @@ abstract public class BaseFilterEffect implements FilterEffect {
 		this.mRes = res;
 	}
 	
-	Resources getResources() {
+	protected Resources getResources() {
 		return mRes;
 	}
 	
@@ -40,9 +42,9 @@ abstract public class BaseFilterEffect implements FilterEffect {
 	@SuppressWarnings("unchecked")
 	public static Class<? extends BaseFilterEffect>[] getFilterClassList() {
 		return new Class[]{
-				OriginalEffect.class, NewSepiaEffect.class, ForFoodEffect.class, SceneEffect.class, BlackAndWhiteEffect.class, 
-				SepiaEffect.class, OldEffect.class, ColdEffect.class, DarkEffect.class,
-				GreyEffect.class, WoodEffect.class, DarkPinkEffect.class, DarkGreenEffect.class, 
+				OriginalEffect.class, WhiteFrameEffect.class, Frame1Effect.class, NewSepiaEffect.class, ForFoodEffect.class, SceneEffect.class, BlackAndWhiteEffect.class, 
+				SepiaEffect.class, OldEffect.class,// ColdEffect.class, DarkEffect.class,
+				GreyEffect.class, WoodEffect.class, // DarkPinkEffect.class, DarkGreenEffect.class, 
 				NeonEffect.class, YelloEffect.class, GoldenEffect.class, NegafilterEffect.class 
 		};
 	}
@@ -113,6 +115,24 @@ abstract public class BaseFilterEffect implements FilterEffect {
 		}));
 		return cm;
 
+	}
+	
+	public void multipleFilter(int[] targetPixels, int[] layeredPixels, int width, int height) {
+		// Pixel 操作部分  
+		for (int y = 0; y < height; y++) {   
+			int offset = y * width;
+			for (int x = 0; x < width; x++) {
+				int idx = x + offset;
+				int src = targetPixels[idx];
+				int frm = layeredPixels[idx];
+				targetPixels[idx] = Color.argb(
+						Color.alpha(src),
+						Color.red(src)   * Color.red(frm) / 255,
+						Color.green(src) * Color.green(frm) / 255,
+						Color.blue(src) * Color.blue(frm) / 255 
+				);  
+			}   
+		}
 	}
 }
 
