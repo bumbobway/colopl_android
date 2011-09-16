@@ -438,6 +438,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	@Override
 	public void onCancelButtonClick(ColoplDialog dialog) {
 		mSuccessDialogDismissed = true;
+		mPhotoUrl = null;
 	}
 
 	public void setPhotoUrlResultAndFinish(String photoUrl) {
