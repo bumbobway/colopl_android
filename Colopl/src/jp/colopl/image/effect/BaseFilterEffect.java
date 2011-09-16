@@ -1,8 +1,26 @@
 package jp.colopl.image.effect;
 
 import android.content.res.Resources;
+import android.graphics.ColorMatrix;
 
 abstract public class BaseFilterEffect implements FilterEffect {
+	
+	protected static final float LUMR = 0.3086f;
+	protected static final float LUMG = 0.6094f;
+	protected static final float LUMB = 0.0820f;
+
+	/*
+	protected static final float LUMR = 0.298912f;
+	protected static final float LUMG = 0.586611f;
+	protected static final float LUMB = 0.114478f;
+	*/
+	
+	protected static final ColorMatrix GREY_NTSC = new ColorMatrix(new float[]{
+			LUMR, LUMG, LUMB, 0, 0,
+			LUMR, LUMG, LUMB, 0, 0,
+			LUMR, LUMG, LUMB, 0, 0,
+			0, 0, 0, 1, 0
+	});
 	
 	Resources mRes;
 	
@@ -22,10 +40,78 @@ abstract public class BaseFilterEffect implements FilterEffect {
 	@SuppressWarnings("unchecked")
 	public static Class<? extends BaseFilterEffect>[] getFilterClassList() {
 		return new Class[]{
-				OriginalEffect.class, SepiaEffect.class, OldEffect.class, ColdEffect.class, DarkEffect.class,
+				OriginalEffect.class, NewSepiaEffect.class, ForFoodEffect.class, SceneEffect.class, SepiaEffect.class, OldEffect.class, ColdEffect.class, DarkEffect.class,
 				GreyEffect.class, WoodEffect.class, DarkPinkEffect.class, DarkGreenEffect.class, 
 				NeonEffect.class, YelloEffect.class, GoldenEffect.class, NegafilterEffect.class 
 		};
+	}
+	
+	/// REF. contrast 以外は http://gskinner.com/blog/archives/2007/12/colormatrix_cla.html を参考。
+	//       contrast は http://snippets.dzone.com/posts/show/10133 を参考。
+	
+	protected ColorMatrix adjustColor(ColorMatrix cm, int brightness, int contrast, int saturation, int hue) {
+		cm = adjustHue(cm, hue);
+		cm = adjustContrast(cm, contrast);
+		cm = adjustBrightness(cm, brightness);
+		cm = adjustSaturation(cm, saturation);
+		return cm;
+	}
+
+	
+	// -100 < value < 100
+	protected ColorMatrix adjustBrightness(ColorMatrix cm, float value) {
+		cm.postConcat(new ColorMatrix(new float[]{
+			1,0,0,0,value,
+			0,1,0,0,value,
+			0,0,1,0,value,
+			0,0,0,1,0,
+		}));
+		return cm;
+	}
+
+	protected ColorMatrix adjustContrast(ColorMatrix cm, int value) {
+		if( value < -100 || value > 100 ){
+			return cm;
+		}
+	    float scale = value/100f + 1.f;
+	    float translate = (-.5f * scale + .5f) * 255.f;
+	    float[] array = new float[] {
+	        scale, 0, 0, 0, translate,
+	        0, scale, 0, 0, translate,
+	        0, 0, scale, 0, translate,
+	        0, 0, 0, 1, 0};
+	    cm.postConcat(new ColorMatrix(array));
+	    return cm;
+	}
+	
+	// saturation -100(grey) ... 0(identical) ... 100
+	protected ColorMatrix adjustSaturation(ColorMatrix cm, int saturation){
+		float s = saturation/100.f + 1;
+		ColorMatrix sm = new ColorMatrix();
+		sm.setSaturation(s);
+		cm.postConcat(sm);
+		return cm;
+	}
+	
+	// -180 < rot <= 180
+	protected ColorMatrix adjustHue(ColorMatrix cm, int rot){
+		float lumR = 0.213f;
+		float lumG = 0.715f;
+		float lumB = 0.072f;
+
+		double radians = (rot * Math.PI / 180);
+
+		float cos = (float) Math.cos(radians);
+		float sin = (float) Math.sin(radians);
+
+		cm.postConcat(new ColorMatrix(new float[]{
+				lumR + cos * (1 - lumR) + sin * -lumR      , lumG + cos * -lumG      + sin * -lumG, lumB + cos * -lumB      + sin * (1 - lumB), 0, 0,
+				lumR + cos * -lumR      + sin * 0.143f      , lumG + cos * (1 - lumG) + sin * 0.140f, lumB + cos * -lumB      + sin * -0.283f    , 0, 0,
+				lumR + cos * -lumR      + sin * -(1 - lumR), lumG + cos * -lumG      + sin * lumG , lumB + cos * (1 - lumB) + sin * lumB      , 0, 0,
+				0, 0, 0, 1, 0
+		}));
+		return cm;
+
 	}
 }
 

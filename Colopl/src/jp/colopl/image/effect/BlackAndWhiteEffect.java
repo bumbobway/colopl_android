@@ -21,8 +21,7 @@ public class BlackAndWhiteEffect extends BaseFilterEffect {
 	
 	@Override
 	public Bitmap draw(Bitmap b) {    
-		Bitmap grayscaleBitmap = Bitmap.createBitmap(b.getWidth(),
-				b.getHeight(), Bitmap.Config.ARGB_4444);
+		Bitmap grayscaleBitmap = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_4444);
 		Canvas c = new Canvas(grayscaleBitmap);
 		Paint p = new Paint();
 		ColorMatrix cm = new ColorMatrix();
