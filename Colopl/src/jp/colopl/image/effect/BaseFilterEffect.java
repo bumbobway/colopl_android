@@ -117,6 +117,29 @@ abstract public class BaseFilterEffect implements FilterEffect {
 
 	}
 	
+	
+	// alpha 0...100
+	protected ColorMatrix sepiaMatrix(int alpha){
+		ColorMatrix cm = new ColorMatrix();
+		cm = adjustColor(cm, 10, 70, -35, 9);
+
+		int a = alpha;
+		float sepiaR = 221.f;
+		float sepiaG = 193.f;
+		float sepiaB = 84.f;
+		float r = (sepiaR - 255) * a / 255 / 100 + 1;
+		float g = (sepiaG - 255) * a / 255 / 100 + 1 ;
+		float b = (sepiaB - 255) * a / 255 / 100 + 1;
+		ColorMatrix cm1 = new ColorMatrix(new float[]{
+			r, 0, 0, 0, 0,
+			0, g, 0, 0, 0,
+			0, 0, b, 0, 0,
+			0, 0, 0, 1, 0
+		});
+		cm.postConcat( cm1 );
+		return cm;
+	}
+	
 	public void multipleFilter(int[] targetPixels, int[] layeredPixels, int width, int height) {
 		// Pixel 操作部分  
 		for (int y = 0; y < height; y++) {   
@@ -134,5 +157,7 @@ abstract public class BaseFilterEffect implements FilterEffect {
 			}   
 		}
 	}
+	
+	
 }
 

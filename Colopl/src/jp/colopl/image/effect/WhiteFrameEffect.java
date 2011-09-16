@@ -36,6 +36,12 @@ public class WhiteFrameEffect extends BaseFilterEffect {
 
 		Bitmap filteredBitmap = Bitmap.createBitmap(bm.getWidth(), bm.getHeight(), Bitmap.Config.ARGB_8888);
 		Canvas c = new Canvas(filteredBitmap);
+
+/*
+		ColorMatrix cm = sepiaMatrix(50);
+		Paint p = new Paint(); 
+		p.setColorFilter(new ColorMatrixColorFilter(cm)); 
+*/		
 		Paint p = new Paint(); 
 		c.drawBitmap(bm, 0, 0, p);
 		nd.draw(c);

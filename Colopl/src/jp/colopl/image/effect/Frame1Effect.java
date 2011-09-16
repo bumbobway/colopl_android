@@ -48,20 +48,4 @@ public class Frame1Effect extends BaseFilterEffect {
 		return frameBitmap;
 	}
 
-	// alpha 0...100
-	private ColorMatrix sepiaMatrix(int alpha){
-		int a = alpha;
-		float sepiaR = 221.f;
-		float sepiaG = 193.f;
-		float sepiaB = 84.f;
-		float r = (sepiaR - 255) * a / 255 / 100 + 1;
-		float g = (sepiaG - 255) * a / 255 / 100 + 1 ;
-		float b = (sepiaB - 255) * a / 255 / 100 + 1;
-		return new ColorMatrix(new float[]{
-			r, 0, 0, 0, 0,
-			0, g, 0, 0, 0,
-			0, 0, b, 0, 0,
-			0, 0, 0, 1, 0
-		});
-	}
 }
