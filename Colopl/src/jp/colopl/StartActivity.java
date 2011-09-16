@@ -1120,19 +1120,20 @@ public class StartActivity extends ColoplActivity implements
 				String scheme = data.getScheme();
 				String host = data.getHost();
 				String path = data.getPath();
-				if( ! scheme.equals("colopl") ){
+				if( ! scheme.equals("colopl") ){ // スキームが colopl:// でないとき(http のとき)
 					mainUrl = data.toString();
 					if( path.equals("/c/c/platformUsers/signup") ){
 						mkey = data.getQueryParameter("mkey");
-						if ( mkey != null ){
-							mainUrl = "http://stg.puzzle.colopl.jp/hoge2.php?mkey=" + mkey;
+						String done = data.getQueryParameter("_done"); // _done パラメータがあればそのまま loadUrl させる
+						if ( mkey != null && done == null ){
+							mainUrl = "http://stg.puzzle.colopl.jp/ad/signup.php?mkey=" + mkey;
 							Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
 							startActivity(intent);
 							return;
 						}
 					}
 				}
-				else if( host.endsWith("colopl.jp") ){
+				else if( host.endsWith("colopl.jp") ){ // スキームが colopl のとき
 					if( path.equals("/notification") ){
 						isStartNotification = true;
 					}
