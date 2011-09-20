@@ -28,6 +28,8 @@ import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.FelicaLib;
 import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.libs.webkit.ColoplWebChromeClient;
+import jp.colopl.network.PostLocationAsyncTask;
+import jp.colopl.network.PostLocationAsyncTaskDelegate;
 import jp.colopl.notification.NotificationListActivity;
 import jp.colopl.notification.NotificationService;
 import jp.colopl.util.CacheUtil;
@@ -107,14 +109,14 @@ import com.github.droidfu.imageloader.ImageLoader;
  * webViewでコロプラを表示するメインActivity
  */
 public class StartActivity extends ColoplActivity implements
-		View.OnClickListener, ImagePickerDialogCallback, PhotoCropAsyncTaskDelegate, 
-		PhotoUploadAsyncTaskDelegate, FelicaCallback, MenuGridView.OnItemClickListener, DetectableKeyboardEventLayout.KeyboardListener {	
+		View.OnClickListener, ImagePickerDialogCallback, 
+		PhotoCropAsyncTaskDelegate, PhotoUploadAsyncTaskDelegate, PostLocationAsyncTaskDelegate, 
+		FelicaCallback, MenuGridView.OnItemClickListener, 
+		DetectableKeyboardEventLayout.KeyboardListener {	
 
 	private static final String TAG = "StartActivity";
 
 	private WebView webView;
-	private String checkinUrl;
-
 	private ImageButton backButton;
 	private ImageButton reloadButton;
 	private ImageButton forwardButton;
@@ -165,6 +167,7 @@ public class StartActivity extends ColoplActivity implements
 	private FelicaLib felicaLibKazasu; // かざすフォルダ情報を読む時の felicaLib
 	private PhotoCropAsyncTask photoCropAsyncTask;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
+	private PostLocationAsyncTask postLocationAsyncTask;
 
 	private String mailToPhotoSubmit;
 	private boolean shouldShowFirstLaunchDialog = false;
@@ -310,7 +313,7 @@ public class StartActivity extends ColoplActivity implements
 				String response = CacheUtil.get(cacheKey);
 				boolean shouldSaveJson = false;
 				if (response == null) {
-					response = HTTP.get(menuSettingsUrl, createCookies());
+					response = HTTP.get(menuSettingsUrl, HTTP.createCookies(getConfig()));
 					shouldSaveJson = true;
 				}
 				
@@ -515,14 +518,14 @@ public class StartActivity extends ColoplActivity implements
 				|| urlString.equals(getConfig().getUrlOfMulticastCheckIn());
 	}
 
-	private void clickHandlerWhenLocationRegisterUrl(){
+	private void clickHandlerWhenLocationRegisterUrl(String checkinUrl){
 		if( getConfig().isAutoRegisterSettingON() && ((ColoplApplication)getApplication()).getNowAccuracy() <= LocationUtil.THRESHOLD_ACCURACY_TO_STOP ){
 //		if( getConfig().isAutoRegisterSettingON() 
 //				&& ((ColoplApplication)getApplication()).hasSuitableLocationForAutoRegister() ){
-			sendLocations(true);
+			sendLocations(checkinUrl, true);
 		}
 		else {
-			startActivityForLocationConfirm();
+			startActivityForLocationConfirm(checkinUrl);
 		}
 	}
 	
@@ -567,17 +570,17 @@ public class StartActivity extends ColoplActivity implements
 				return false;
 			}
 			if (url.startsWith(getConfig().getUrlOfSingleCheckInLink())) {
-				// 位置登録のwebリンクを押下した場合
-				checkinUrl = getConfig().getUrlOfSingleCheckInPost()
+				// 位置登録のwebリンクを押下した場合				
+				String checkinUrl = getConfig().getUrlOfSingleCheckInPost()
 						+ url.replace(getConfig().getUrlOfSingleCheckInLink(), "");
-				clickHandlerWhenLocationRegisterUrl();
+				clickHandlerWhenLocationRegisterUrl(checkinUrl);
 				return true;
 			}
 			if (url.startsWith(getConfig().getUrlOfMulticastCheckInLink())) {
 				// まとめて位置登録のwebリンクを押下した場合
-				checkinUrl = getConfig().getUrlOfMulticastCheckInPost()
+				String checkinUrl = getConfig().getUrlOfMulticastCheckInPost()
 						+ url.replace(getConfig().getUrlOfMulticastCheckInLink(), "");
-				clickHandlerWhenLocationRegisterUrl();
+				clickHandlerWhenLocationRegisterUrl(checkinUrl);
 				return true;
 			}
 			if (url.startsWith(getConfig().getUrlOfProfileCameraButton())) {
@@ -819,6 +822,7 @@ public class StartActivity extends ColoplActivity implements
 		cancelPageFinishedTask();
 		cancelPhotoCropAsyncTask();
 		cancelPhotoUploadAsyncTask();
+		cancelPostLocationAsyncTask();
 	}
 
 	// 画面作成時に実行
@@ -1341,7 +1345,7 @@ public class StartActivity extends ColoplActivity implements
 		return super.onKeyDown(keyCode, event);
 	}
 
-	private synchronized void startActivityForLocationConfirm() {
+	private synchronized void startActivityForLocationConfirm(String checkinUrl) {
 /*
 		if (sentData) return;
 		sentData = true;
@@ -1352,91 +1356,65 @@ public class StartActivity extends ColoplActivity implements
 		// 位置情報の取得を継続する
 		isToContinuingLocationFetch = true;
 		Location locForMap = LocationUtil.getMostAccurateLocation(getLocations());
-		transitionActivityToLocationConfirm(locForMap);
+		transitionActivityToLocationConfirm(locForMap, checkinUrl);
 	}
 
-	private synchronized void sendLocations(boolean isAutoRegistered) {
+	private synchronized void sendLocations(String url, boolean isAutoRegistered) {
 		// 位置情報のアップデート中止
 		stopLocationMeasurement();
 		showBlockingLoadingPanel(isAutoRegistered ? R.string.sending_location_auto : R.string.sending_loaction, true);
-		ArrayList<Location> loc = new ArrayList<Location>();
-		HashMap<String, Location> copyLoc = new HashMap<String, Location>(getLocations());
-		loc.add( LocationUtil.getMostAccurateLocation(copyLoc) );
-		final String locations = LocationUtil.getEncryptedLocations(loc);
-
-		new Thread(new Runnable() {
-			@Override
-			public void run() {
-				List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
-				postData.add(new BasicNameValuePair("location", locations));
-				final String response = HTTP.post(checkinUrl, postData, createCookies());
-				dismissBlockingLoadingPanel();
-				// ネットワークトラブル等
-				if (response == null) {
-					// UIスレッドで実行
-					handler.post(new Runnable() {
-						@Override
-						public void run() {
-							if( StartActivity.this.isFinishing() ){
-								return;
-							}
-							new AlertDialog.Builder(StartActivity.this)
-									.setTitle(
-											getString(R.string.network_error))
-									.setMessage(
-											getString(R.string.network_error_occurred))
-									.setIcon(R.drawable.error_kuma)
-									.setCancelable(true)
-									.setPositiveButton(
-											R.string.retry,
-											new DialogInterface.OnClickListener() {
-												@Override
-												public void onClick(
-														DialogInterface dialog,
-														int whichButton) {
-													sendLocations(false);
-												}
-											})
-									.setNeutralButton(
-											R.string.ok,
-											new DialogInterface.OnClickListener() {
-												@Override
-												public void onClick(
-														DialogInterface dialog,
-														int whichButton) {
-												}
-											}).show();
-						}
-					});
-					return;
-				}
-				if (response.startsWith("http://")) {
-					webView.loadUrl(response);
-				} else {
-					webView.loadDataWithBaseURL(getConfig().getBaseUrl(), response, "text/html", "UTF-8", null);
-				}
-			}
-		}).start();
+		startPostLocationAsyncTask(url, new HashMap<String, Location>(getLocations()));
 	}
+	
+	@Override
+	public void onPostLocation(String response) {
+		final String postResponse = response;
+		dismissBlockingLoadingPanel();
 
-	private List<String> createCookies() {
-		List<String> cookies = new ArrayList<String>();
-		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
-		cookies.add(getConfig().getSession().getName() + "=" + getConfig().getSession().getSid());
-		cookies.add(getConfig().getAppVersionCookieName() + "=" + getConfig().getVersionCode());
-		cookies.add(getConfig().getAppTypeCookieName() + "=" + getConfig().getAppTypeCookieValue());
-		if (Config.debuggable) {
-			long currentTime = System.currentTimeMillis();
-			try {
-				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
-				cookies.add("_dyhsiuj" + "=" + value);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+		if (postResponse == null) {
+			// UIスレッドで実行
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					if( StartActivity.this.isFinishing() ){
+						return;
+					}
+					new AlertDialog.Builder(StartActivity.this)
+							.setTitle(
+									getString(R.string.network_error))
+							.setMessage(
+									getString(R.string.network_error_occurred))
+							.setIcon(R.drawable.error_kuma)
+							.setCancelable(true)
+							.setPositiveButton(
+									R.string.retry,
+									new DialogInterface.OnClickListener() {
+										@Override
+										public void onClick(
+												DialogInterface dialog,
+												int whichButton) {
+											sendLocations(postResponse, false);
+										}
+									})
+							.setNeutralButton(
+									R.string.ok,
+									new DialogInterface.OnClickListener() {
+										@Override
+										public void onClick(
+												DialogInterface dialog,
+												int whichButton) {
+										}
+									}).show();
+				}
+			});
+			return;
+		} else if (postResponse.startsWith("http://")) {
+			webView.loadUrl(postResponse);
+		} else {
+			webView.loadDataWithBaseURL(getConfig().getBaseUrl(), postResponse, "text/html", "UTF-8", null);
 		}
-		return cookies;
 	}
+	
 	private void loadUrlWithCheckRequiredVersion(WebView wv, String url){
 		if( getApplicationContext().isUpdateRequired() ){
 			loadUpdatePage(wv);
@@ -1450,10 +1428,13 @@ public class StartActivity extends ColoplActivity implements
 		webView.loadUrl(updateUrl);
 	}
 	
-	private void transitionActivityToLocationConfirm(Location locationForMap) {
+	private String mCheckinUrl;
+	private void transitionActivityToLocationConfirm(Location locationForMap, String checkinUrl) {
 		Location locationToBeSent = (locationForMap != null) ? new Location(locationForMap) : null;
 		Intent intent = new Intent(this, LocationConfirmActivity.class);
 		intent.putExtra(LocationConfirmActivity.EXTRAS_KEY_LOCATION, locationToBeSent);
+		intent.putExtra("checkinUrl", checkinUrl);
+		mCheckinUrl = checkinUrl;
 		startActivityForResult(intent, ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM);
 	}
 
@@ -1554,9 +1535,16 @@ public class StartActivity extends ColoplActivity implements
 
 	private void onActivityResultShowLocaitonConfirm (int requestCode, int resultCode, Intent data){
 		if( resultCode == RESULT_OK ) {
-			Log.d("MainActivity", "onActivityResult: RESULT_OK");
+			Log.d("StartActivity", "onActivityResult: RESULT_OK");
 			isResultOKBackFromLocationConfirmActivity = true;
-			sendLocations(false);
+
+			String result = data.getStringExtra(LocationConfirmActivity.EXTRA_POST_RESULT);
+			if (result.startsWith("http://")) {
+				webView.loadUrl(result);
+			} else {
+				webView.loadDataWithBaseURL(getConfig().getBaseUrl(), result, "text/html", "UTF-8", null);
+			}
+			 
 		} else if (resultCode == RESULT_CANCELED) {
 			isToShowLocationRetryDialog = true;
 		}
@@ -1660,6 +1648,18 @@ public class StartActivity extends ColoplActivity implements
 	private void cancelPhotoUploadAsyncTask() {
 		if (photoUploadAsyncTask != null) {
 			photoUploadAsyncTask.cancel(true);
+		}
+	}
+	
+	private void startPostLocationAsyncTask(String postUrl, HashMap<String, Location> locations) {
+		postLocationAsyncTask = new PostLocationAsyncTask(this, postUrl, locations, this.getConfig());
+		postLocationAsyncTask.setDelegate(this);
+		postLocationAsyncTask.execute((Void[])null);
+	}
+	
+	private void cancelPostLocationAsyncTask() {
+		if (postLocationAsyncTask != null) {
+			postLocationAsyncTask.cancel(true);
 		}
 	}
 	
