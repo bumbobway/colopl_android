@@ -1126,10 +1126,18 @@ public class StartActivity extends ColoplActivity implements
 						mkey = data.getQueryParameter("mkey");
 						String done = data.getQueryParameter("_done"); // _done パラメータがあればそのまま loadUrl させる
 						if ( mkey != null && done == null ){
-							mainUrl = "http://stg.puzzle.colopl.jp/ad/signup.php?mkey=" + mkey;
-							Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
-							startActivity(intent);
-							return;
+							if( host.startsWith("stg.pl.colopl.jp") ){
+								mainUrl = "http://stg.puzzle.colopl.jp/ad/signup_cstg.php?mkey=" + mkey;
+								Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+								startActivity(intent);
+								return;
+							}
+							else if( host.startsWith("pl.colopl.jp") ){
+								mainUrl = "http://stg.puzzle.colopl.jp/ad/signup.php?mkey=" + mkey;								
+								Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+								startActivity(intent);
+								return;
+							}
 						}
 					}
 				}
