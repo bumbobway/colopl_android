@@ -164,7 +164,90 @@ abstract public class BaseFilterEffect implements FilterEffect {
 			}   
 		}
 	}
-	
+
+
+	protected void convolveOp(int[] srcPixels, int[] filteredPixels, int width, int height, int[] convolveMatrix, boolean notDivide ) {
+
+		int[] pixel = new int[9];
+		int nDiv;
+		
+		if(notDivide){
+			nDiv = 1;
+		}
+		else {
+			nDiv = 0;
+			for(int i = 0; i < 9; i++){
+				nDiv += convolveMatrix[i];
+			}
+			if(nDiv < 0){
+				nDiv *= -1;
+			}
+			if(nDiv == 0){
+				nDiv = 1;
+			}
+		}
+
+		
+		for( int y = 1; y < height - 1; y++ ){
+			int pCur = y * width;
+			int pUp = (y - 1) * width;
+			int pDown = (y + 1) * width;
+
+			for( int x = 1; x < width - 1; x++ ){
+				pixel[0] = srcPixels[pUp+x-1];
+				pixel[1] = srcPixels[pUp+x];
+				pixel[2] = srcPixels[pUp+x+1];
+				pixel[3] = srcPixels[pCur+x-1];
+				pixel[4] = srcPixels[pCur+x];
+				pixel[5] = srcPixels[pCur+x+1];
+				pixel[6] = srcPixels[pDown+x-1];
+				pixel[7] = srcPixels[pDown+x];
+				pixel[8] = srcPixels[pDown+x+1];
+				
+				int tmpR = 0;
+				int tmpG = 0;
+				int tmpB = 0;
+				for( int i = 0; i < 9; i++ ){
+					tmpR += Color.red(pixel[i]) * convolveMatrix[i];
+					tmpG += Color.green(pixel[i]) * convolveMatrix[i];
+					tmpB += Color.blue(pixel[i]) * convolveMatrix[i];
+				}
+				
+				if( nDiv != 1 ){
+					tmpR /= nDiv;
+					tmpG /= nDiv;
+					tmpB /= nDiv;
+				}
+				
+				//色ビット数を超えないように制限
+				tmpR = (tmpR < 0) ? 0 
+						: (tmpR > 255) ? 255
+						: tmpR;
+				tmpG = (tmpG < 0) ? 0 
+						: (tmpG > 255) ? 255
+						: tmpG;
+				tmpB = (tmpB < 0) ? 0 
+						: (tmpB > 255) ? 255
+						: tmpB;
+				
+				filteredPixels[pCur+x] = Color.argb(Color.alpha(pixel[4]), tmpR, tmpG, tmpB);
+			}
+			
+			//左端のピクセルは1つ右のピクセルと同じものを採用
+			srcPixels[pCur] = srcPixels[pCur+1];
+
+			//右端のピクセルは1つ左のピクセルと同じものを採用
+			srcPixels[pCur + width - 1] = srcPixels[pCur+width-2];
+
+		}
+		
+		//上端のピクセル列は処理後の2列目と同じものを採用
+		System.arraycopy(srcPixels, 0, filteredPixels, 0, width);
+
+		//下端のピクセル列は処理の最終列と同じものを採用
+		System.arraycopy(srcPixels, width * (height - 2), filteredPixels, width * (height -1), width);
+
+	}
 	
 }
 
