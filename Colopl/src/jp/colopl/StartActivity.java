@@ -1149,7 +1149,11 @@ public class StartActivity extends ColoplActivity implements
 						return;
 					}
 					else{
-						mainUrl = data.toString().replaceFirst("^colopl://", "http://");
+						// colopl:// スキームで入れ替えられるのは pl.colopl.jp ドメインだけ (stg 設定の時は stg.pl.colopl.jp だけ)
+						if( (host.equals("stg.pl.colopl.jp") && Config.URL_SETTINGS.startsWith("http://stg.pl.colopl.jp") )
+								|| (host.equals("pl.colopl.jp") && Config.URL_SETTINGS.startsWith("http://pl.colopl.jp") ) ){
+							mainUrl = data.toString().replaceFirst("^colopl://", "http://");
+						}
 					}
 				}
 			}
