@@ -56,8 +56,8 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	private static final String TAG = "LocationConfirmActivity";
 	
 	static final String EXTRAS_KEY_LOCATION = "location";
-	public static final String EXTRA_POST_LOCATION_URL = "postLocationUrl";
-	public static final String EXTRA_POST_RESULT = "postResult";
+	public static final String EXTRAS_POST_LOCATION_URL = "postLocationUrl";
+	public static final String EXTRAS_POST_RESULT = "postResult";
 	
 	
 	static final int DEFAULT_MAP_ZOOM_LEVEL = 18;
@@ -103,7 +103,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	private AlertDialog dialogToBack;
 	private CSpan mClickableSpan;
 	
-	private PostLocationAsyncTask postLocationAsyncTask;
+	private PostLocationAsyncTask mPostLocationAsyncTask;
 	
 	private String mPostLocationUrl;
 		
@@ -317,7 +317,8 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		
 		config = new Config(getApplicationContext());
 		
-		mPostLocationUrl = getIntent().getStringExtra(EXTRA_POST_LOCATION_URL);
+		mPostLocationUrl = getIntent().getStringExtra(EXTRAS_POST_LOCATION_URL);
+		mPostLocationAsyncTask = null;
 		
 		setTitle(getString(R.string.app_name));
 		setContentView(R.layout.locationconfirm);
@@ -638,7 +639,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 
 	private void finishToRegisterLocation(String result){
 		Intent data = new Intent();
-		data.putExtra("result", result);
+		data.putExtra(EXTRAS_POST_RESULT, result);
 		setResult(RESULT_OK, data);
 		
 		
@@ -907,14 +908,16 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	}
 	
 	private void startPostLocationAsyncTask(String postUrl, HashMap<String, Location> locations) {		
-		postLocationAsyncTask = new PostLocationAsyncTask(this, postUrl, locations, this.getConfig());
-		postLocationAsyncTask.setDelegate(this);
-		postLocationAsyncTask.execute((Void[])null);
+		if (mPostLocationAsyncTask == null) {
+			mPostLocationAsyncTask = new PostLocationAsyncTask(this, postUrl, locations, this.getConfig());
+			mPostLocationAsyncTask.setDelegate(this);
+			mPostLocationAsyncTask.execute((Void[])null);
+		}	
 	}
 
 	private void cancelPostLocationAsyncTask() {
-		if (postLocationAsyncTask != null) {
-			postLocationAsyncTask.cancel(true);
+		if (mPostLocationAsyncTask != null) {
+			mPostLocationAsyncTask.cancel(true);
 		}
 	}
 

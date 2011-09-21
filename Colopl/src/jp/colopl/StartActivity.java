@@ -1428,13 +1428,11 @@ public class StartActivity extends ColoplActivity implements
 		webView.loadUrl(updateUrl);
 	}
 	
-	private String mCheckinUrl;
 	private void transitionActivityToLocationConfirm(Location locationForMap, String checkinUrl) {
 		Location locationToBeSent = (locationForMap != null) ? new Location(locationForMap) : null;
 		Intent intent = new Intent(this, LocationConfirmActivity.class);
 		intent.putExtra(LocationConfirmActivity.EXTRAS_KEY_LOCATION, locationToBeSent);
-		intent.putExtra("checkinUrl", checkinUrl);
-		mCheckinUrl = checkinUrl;
+		intent.putExtra(LocationConfirmActivity.EXTRAS_POST_LOCATION_URL, checkinUrl);
 		startActivityForResult(intent, ColoplApplication.REQUEST_SHOW_LOCATION_CONFIRM);
 	}
 
@@ -1538,7 +1536,7 @@ public class StartActivity extends ColoplActivity implements
 			Log.d("StartActivity", "onActivityResult: RESULT_OK");
 			isResultOKBackFromLocationConfirmActivity = true;
 
-			String result = data.getStringExtra(LocationConfirmActivity.EXTRA_POST_RESULT);
+			String result = data.getStringExtra(LocationConfirmActivity.EXTRAS_POST_RESULT);
 			if (result.startsWith("http://")) {
 				webView.loadUrl(result);
 			} else {
