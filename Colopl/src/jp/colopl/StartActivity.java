@@ -1207,9 +1207,7 @@ public class StartActivity extends ColoplActivity implements
 			startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0")));
 			return true;
 		case MENU_ID_INQUIRY:
-//			startActivity(new Intent(this, InquiryActivity.class));
-			mailToPhotoSubmit = "mailto:mtsuyugu@gmail.com";
-			(new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this).show();
+			startActivity(new Intent(this, InquiryActivity.class));
 			return true;
 		case MENU_ID_APP_END:
 			finish();
