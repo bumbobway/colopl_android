@@ -15,8 +15,10 @@ import jp.colopl.network.PostLocationAsyncTask;
 import jp.colopl.network.PostLocationAsyncTaskDelegate;
 import jp.colopl.overlay.PinItemizedOverlay;
 import jp.colopl.util.LocationUtil;
+import jp.colopl.view.LoadingPanel;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -76,6 +78,9 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	protected Handler handler = new Handler();
 	
 	private Config config;
+	
+	private Dialog mDialog;
+	private LoadingPanel mLoadingPanel;
 	
 	private MapView map;
 	private Button bottomButton;
@@ -387,6 +392,8 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		
 		isFirstOnStart = true;
 		
+		mLoadingPanel = (LoadingPanel) findViewById(R.id.loadingPanel);
+		
 	}
 
 	private void setMapVisibility(int visibility, boolean isInfoVisible){
@@ -516,6 +523,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	@Override
 	protected void onDestroy(){
 		super.onDestroy();
+		dismissBlockingLoadingPanel();
 		Log.d("LocationConfirmActivity", "onDestroy");
 		if (Config.debuggable) {
 			if( overlay != null ){
@@ -910,6 +918,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	
 	private void startPostLocationAsyncTask(String postUrl, HashMap<String, Location> locations) {		
 		if (mPostLocationAsyncTask == null) {
+			showBlockingLoadingPanel(R.string.sending_loaction, true);
 			mPostLocationAsyncTask = new PostLocationAsyncTask(this, postUrl, locations);
 			mPostLocationAsyncTask.setDelegate(this);
 			mPostLocationAsyncTask.execute((Void[])null);
@@ -924,6 +933,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 
 	@Override
 	public void onPostLocation(String response) {
+		dismissBlockingLoadingPanel();
 		if (response == null) {
 			mPostLocationAsyncTask = null;
 			handler.post(new Runnable() {
@@ -951,4 +961,23 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	private HashMap<String, Location> getLocations() {
 		return ((ColoplApplication) getApplication()).getLocations();
 	}
+	
+	private void showBlockingLoadingPanel(int messageId, boolean cancelable) {
+		mDialog = new Dialog(this, R.style.Dialog);
+		mDialog.setCancelable(cancelable);
+	    mLoadingPanel.showLoadingPanel(messageId);
+	    mDialog.show();
+	}
+	
+	private void dismissBlockingLoadingPanel() {
+   		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				mLoadingPanel.dismissLoadingPanel();//リロードしないときもあるため、LoadingPanelも消す
+				if (mDialog != null && mDialog.isShowing()) {
+					mDialog.dismiss();
+				}
+			}
+		});
+   	}
 }
