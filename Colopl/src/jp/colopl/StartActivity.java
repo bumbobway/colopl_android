@@ -1650,7 +1650,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	private void startPostLocationAsyncTask(String postUrl, HashMap<String, Location> locations) {
-		postLocationAsyncTask = new PostLocationAsyncTask(this, postUrl, locations, this.getConfig());
+		postLocationAsyncTask = new PostLocationAsyncTask(this, postUrl, locations);
 		postLocationAsyncTask.setDelegate(this);
 		postLocationAsyncTask.execute((Void[])null);
 	}

@@ -23,12 +23,12 @@ public class PostLocationAsyncTask extends BetterAsyncTask<Void, Void, String>{
 	Config mConfig;
 	PostLocationAsyncTaskDelegate mDelegate;
 
-	public PostLocationAsyncTask(Context context, String postUrl, HashMap<String, Location> locations, Config config) {
+	public PostLocationAsyncTask(Context context, String postUrl, HashMap<String, Location> locations) {
 		super(context);
 		
 		mPostUrl = postUrl;
 		mLocations = locations;	
-		mConfig = config;
+		mConfig = new Config(context);
 	}
 
 	@Override
@@ -43,7 +43,7 @@ public class PostLocationAsyncTask extends BetterAsyncTask<Void, Void, String>{
 		
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("location", locations));
-		String response = HTTP.post(mPostUrl, postData, HTTP.createCookies(mConfig));;
+		String response = HTTP.post(mPostUrl, postData, HTTP.createCookies(mConfig));
 		return response;
 	}
 
