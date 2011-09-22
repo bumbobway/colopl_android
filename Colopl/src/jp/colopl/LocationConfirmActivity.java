@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
 import jp.colopl.R;
 import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.config.Config;
+import jp.colopl.dialog.NetworkErrorDialog;
 import jp.colopl.libs.CSpan;
 import jp.colopl.network.PostLocationAsyncTask;
 import jp.colopl.network.PostLocationAsyncTaskDelegate;
@@ -923,42 +924,25 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 
 	@Override
 	public void onPostLocation(String response) {
-		final String postResponse = response;
-
-		if (postResponse == null) {
-			// UIスレッドで実行
+		if (response == null) {
+			mPostLocationAsyncTask = null;
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					new AlertDialog.Builder(LocationConfirmActivity.this)
-							.setTitle(
-									getString(R.string.network_error))
-							.setMessage(
-									getString(R.string.network_error_occurred))
-							.setIcon(R.drawable.error_kuma)
-							.setCancelable(true)
-							.setPositiveButton(
-									R.string.retry,
-									new DialogInterface.OnClickListener() {
+					
+					NetworkErrorDialog.create(LocationConfirmActivity.this, 
+							new DialogInterface.OnClickListener() {
 										@Override
-										public void onClick(
-												DialogInterface dialog,
-												int whichButton) {
-											sendLocations(postResponse, false);
+										public void onClick(DialogInterface dialog,	int whichButton) {
+											sendLocations(LocationConfirmActivity.this.mPostLocationUrl, false);
 										}
-									})
-							.setNeutralButton(
-									R.string.ok,
-									new DialogInterface.OnClickListener() {
+							}, 		
+							new DialogInterface.OnClickListener() {
 										@Override
-										public void onClick(
-												DialogInterface dialog,
-												int whichButton) {
-										}
-									}).show();
+										public void onClick(DialogInterface dialog, int whichButton) {}
+							});
 				}
 			});
-			return;
 		} else {
 			finishToRegisterLocation(response);
 		}

@@ -17,6 +17,7 @@ import jp.colopl.dialog.ColoplDialog;
 import jp.colopl.dialog.FelicaDialog;
 import jp.colopl.dialog.ImagePickerDialogBuilder;
 import jp.colopl.dialog.ImagePickerDialogCallback;
+import jp.colopl.dialog.NetworkErrorDialog;
 import jp.colopl.dialog.PhotoSubmitPickerDialogBuilder;
 import jp.colopl.image.PhotoCropAsyncTask;
 import jp.colopl.image.PhotoCropAsyncTaskDelegate;
@@ -1379,35 +1380,24 @@ public class StartActivity extends ColoplActivity implements
 					if( StartActivity.this.isFinishing() ){
 						return;
 					}
-					new AlertDialog.Builder(StartActivity.this)
-							.setTitle(
-									getString(R.string.network_error))
-							.setMessage(
-									getString(R.string.network_error_occurred))
-							.setIcon(R.drawable.error_kuma)
-							.setCancelable(true)
-							.setPositiveButton(
-									R.string.retry,
+					handler.post(new Runnable() {
+						@Override
+						public void run() {
+							NetworkErrorDialog.create(StartActivity.this, 
 									new DialogInterface.OnClickListener() {
-										@Override
-										public void onClick(
-												DialogInterface dialog,
-												int whichButton) {
-											sendLocations(postResponse, false);
-										}
-									})
-							.setNeutralButton(
-									R.string.ok,
+												@Override
+												public void onClick(DialogInterface dialog,	int whichButton) {
+													sendLocations(postResponse, false);
+												}
+									}, 		
 									new DialogInterface.OnClickListener() {
-										@Override
-										public void onClick(
-												DialogInterface dialog,
-												int whichButton) {
-										}
-									}).show();
+												@Override
+												public void onClick(DialogInterface dialog, int whichButton) {}
+									});
+						}
+					});
 				}
 			});
-			return;
 		} else if (postResponse.startsWith("http://")) {
 			webView.loadUrl(postResponse);
 		} else {
