@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import java.util.HashMap;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.regex.Matcher;
@@ -8,11 +9,16 @@ import java.util.regex.Pattern;
 import jp.colopl.R;
 import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.config.Config;
+import jp.colopl.dialog.NetworkErrorDialog;
 import jp.colopl.libs.CSpan;
+import jp.colopl.network.PostLocationAsyncTask;
+import jp.colopl.network.PostLocationAsyncTaskDelegate;
 import jp.colopl.overlay.PinItemizedOverlay;
 import jp.colopl.util.LocationUtil;
+import jp.colopl.view.LoadingPanel;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -48,11 +54,15 @@ import com.google.android.maps.MapController;
 import com.google.android.maps.MapView;
 import com.google.android.maps.MyLocationOverlay;
 
-public class LocationConfirmActivity extends MapActivity implements View.OnClickListener, CSpan.OnClickListener {
+public class LocationConfirmActivity extends MapActivity implements View.OnClickListener, CSpan.OnClickListener, PostLocationAsyncTaskDelegate {
 	
 	private static final String TAG = "LocationConfirmActivity";
 	
 	static final String EXTRAS_KEY_LOCATION = "location";
+	public static final String EXTRAS_POST_LOCATION_URL = "postLocationUrl";
+	public static final String EXTRAS_POST_RESULT = "postResult";
+	
+	
 	static final int DEFAULT_MAP_ZOOM_LEVEL = 18;
 	static final int DELAY_TO_RELEASE_WAKELOCK = 5; // seconds
 	static private final int TIMER_COUNT_TO_FIRST_LOCATION = 120; // seconds
@@ -68,6 +78,9 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	protected Handler handler = new Handler();
 	
 	private Config config;
+	
+	private Dialog mDialog;
+	private LoadingPanel mLoadingPanel;
 	
 	private MapView map;
 	private Button bottomButton;
@@ -95,6 +108,10 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	
 	private AlertDialog dialogToBack;
 	private CSpan mClickableSpan;
+	
+	private PostLocationAsyncTask mPostLocationAsyncTask;
+	
+	private String mPostLocationUrl;
 		
 	protected Config getConfig() {
 		return config;
@@ -155,7 +172,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 				releaseWakeLockWithDelay(DELAY_TO_RELEASE_WAKELOCK);
 				showGotLocationWithEnoughAccuracy();
 				if( config.isAutoRegisterSettingON() ){ // 精度が取れたから自動で位置登録する
-					finishToRegisterLocation();
+					startPostLocationAsyncTask(mPostLocationUrl, getLocations());
 				}
 			}
 		}
@@ -306,6 +323,9 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		
 		config = new Config(getApplicationContext());
 		
+		mPostLocationUrl = getIntent().getStringExtra(EXTRAS_POST_LOCATION_URL);
+		mPostLocationAsyncTask = null;
+		
 		setTitle(getString(R.string.app_name));
 		setContentView(R.layout.locationconfirm);
 
@@ -371,6 +391,8 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		showLocationRegisterMessage();
 		
 		isFirstOnStart = true;
+		
+		mLoadingPanel = (LoadingPanel) findViewById(R.id.loadingPanel);
 		
 	}
 
@@ -501,6 +523,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	@Override
 	protected void onDestroy(){
 		super.onDestroy();
+		dismissBlockingLoadingPanel();
 		Log.d("LocationConfirmActivity", "onDestroy");
 		if (Config.debuggable) {
 			if( overlay != null ){
@@ -511,6 +534,8 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 			mClickableSpan.setOnClickListener(null);
 			mClickableSpan = null;
 		}
+		
+		cancelPostLocationAsyncTask();
 	}
 
 	@Override
@@ -606,7 +631,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 				showConfirmDialogToBack();
 			}
 			else{
-				finishToRegisterLocation();
+				startPostLocationAsyncTask(mPostLocationUrl, getLocations());
 			}
 		}
 		else if( v == resetButton ){
@@ -621,11 +646,16 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		}
 	}
 
-	private void finishToRegisterLocation(){
+	private void finishToRegisterLocation(String result){
+		Intent data = new Intent();
+		data.putExtra(EXTRAS_POST_RESULT, result);
+		setResult(RESULT_OK, data);
+		
+		
 		if (Config.debuggable) {
 			overlay.disableMyLocation();
 		}
-		setResult(RESULT_OK);
+		setResult(RESULT_OK, data);
 		finish();		
 	}
 	
@@ -874,6 +904,9 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		return (ColoplApplication) super.getApplication();
 	}
 
+	private synchronized void sendLocations(String url, boolean isAutoRegistered) {
+		startPostLocationAsyncTask(url, new HashMap<String, Location>(getLocations()));
+	}
 
 	@Override
 	public void onClick(View v, int type) {
@@ -882,4 +915,70 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		}
 		startActivity(new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS));
 	}
+	
+	private void startPostLocationAsyncTask(String postUrl, HashMap<String, Location> locations) {		
+		if (mPostLocationAsyncTask == null) {
+			showBlockingLoadingPanel(R.string.sending_loaction, true);
+			bottomButton.setEnabled(false);
+			mPostLocationAsyncTask = new PostLocationAsyncTask(this, postUrl, locations);
+			mPostLocationAsyncTask.setDelegate(this);
+			mPostLocationAsyncTask.execute((Void[])null);
+		}	
+	}
+
+	private void cancelPostLocationAsyncTask() {
+		if (mPostLocationAsyncTask != null) {
+			mPostLocationAsyncTask.cancel(true);
+		}
+	}
+
+	@Override
+	public void onPostLocation(String response) {
+		dismissBlockingLoadingPanel();
+		if (response == null) {
+			mPostLocationAsyncTask = null;
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					bottomButton.setEnabled(true);
+					NetworkErrorDialog.create(LocationConfirmActivity.this, 
+							new DialogInterface.OnClickListener() {
+										@Override
+										public void onClick(DialogInterface dialog,	int whichButton) {
+											sendLocations(LocationConfirmActivity.this.mPostLocationUrl, false);
+										}
+							}, 		
+							new DialogInterface.OnClickListener() {
+										@Override
+										public void onClick(DialogInterface dialog, int whichButton) {}
+							});
+				}
+			});
+		} else {
+			finishToRegisterLocation(response);
+		}
+	}
+	
+	private HashMap<String, Location> getLocations() {
+		return ((ColoplApplication) getApplication()).getLocations();
+	}
+	
+	private void showBlockingLoadingPanel(int messageId, boolean cancelable) {
+		mDialog = new Dialog(this, R.style.Dialog);
+		mDialog.setCancelable(cancelable);
+	    mLoadingPanel.showLoadingPanel(messageId);
+	    mDialog.show();
+	}
+	
+	private void dismissBlockingLoadingPanel() {
+   		handler.post(new Runnable() {
+			@Override
+			public void run() {
+				mLoadingPanel.dismissLoadingPanel();//リロードしないときもあるため、LoadingPanelも消す
+				if (mDialog != null && mDialog.isShowing()) {
+					mDialog.dismiss();
+				}
+			}
+		});
+   	}
 }
