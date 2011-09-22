@@ -127,6 +127,8 @@ public class StartActivity extends ColoplActivity implements
 	private View notificationBar;
 	private Button notificationButton;
 	private TextView notificationText;
+	private AlertDialog imagePickerDialog;
+	private AlertDialog photoSubmitDialog;
 	
 	//宇宙犬の読込中パネル用
 	private LoadingPanel loadingPanel;
@@ -1350,8 +1352,23 @@ public class StartActivity extends ColoplActivity implements
 	}
 	
 	private void showImagePickerDialog(){
-		(new ImagePickerDialogBuilder(this, webView)).create(this).show();
+		if (imagePickerDialog == null) {
+			imagePickerDialog = (new ImagePickerDialogBuilder(this, webView)).create(this);
+		}
+		if (!imagePickerDialog.isShowing()) {
+			imagePickerDialog.show();
+		}
 	}
+	
+	private void showPhotoSubmitDialog() {
+		if (photoSubmitDialog == null) { 
+			photoSubmitDialog = (new PhotoSubmitPickerDialogBuilder(StartActivity.this, webView)).create(StartActivity.this);
+		}
+		
+		if (!photoSubmitDialog.isShowing()) {
+			photoSubmitDialog.show();
+		}
+	}	
 
 	// キー押下時
 	@Override
@@ -1511,6 +1528,9 @@ public class StartActivity extends ColoplActivity implements
 			onActivityResultCameraCapture(requestCode, resultCode, data);
 		} else if (requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE_FOR_SUBMIT
 				|| requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT) {
+
+			photoSubmitDialog.dismiss();
+
 			if (resultCode == RESULT_OK) {
 				Intent i = new Intent(this, PhotoSubmit1Activity.class);
 				if (data != null) {
@@ -1593,6 +1613,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void onActivityResultChoiceImage(int requestCode, int resultCode, Intent data) {
+		imagePickerDialog.dismiss();
 		if (resultCode != RESULT_OK) { 
 			return;
 		}
@@ -1663,6 +1684,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void onActivityResultCameraCapture(int requestCode, int resultCode, Intent data) {
+		imagePickerDialog.dismiss();
 		if (resultCode == RESULT_OK) {
 			showBlockingLoadingPanel(R.string.upload_profile_image, false);
 			startPhotoCropAsyncTask();
