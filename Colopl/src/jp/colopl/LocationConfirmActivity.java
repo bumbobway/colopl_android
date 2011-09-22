@@ -910,6 +910,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	
 	private void startPostLocationAsyncTask(String postUrl, HashMap<String, Location> locations) {		
 		if (mPostLocationAsyncTask == null) {
+			bottomButton.setEnabled(false);
 			mPostLocationAsyncTask = new PostLocationAsyncTask(this, postUrl, locations);
 			mPostLocationAsyncTask.setDelegate(this);
 			mPostLocationAsyncTask.execute((Void[])null);
@@ -929,7 +930,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					
+					bottomButton.setEnabled(true);
 					NetworkErrorDialog.create(LocationConfirmActivity.this, 
 							new DialogInterface.OnClickListener() {
 										@Override
