@@ -47,6 +47,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="colopl" android:host="colopl.jp" android:pathPrefix="/notification" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="colopl" android:host="*.colopl.jp" />
+                <data android:scheme="colopl" android:host="colopl.jp" />
+            </intent-filter>
         </activity>
         <activity android:name=".PhotoSubmit1Activity" android:screenOrientation="portrait" android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
         <activity android:name=".PhotoSubmit2Activity" android:screenOrientation="portrait" android:windowSoftInputMode="stateHidden|adjustResize" />

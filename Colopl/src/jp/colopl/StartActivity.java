@@ -1022,12 +1022,28 @@ public class StartActivity extends ColoplActivity implements
 		if (intent.getData() != null && intent.getData().getScheme().equals("http")) {
 			loadUrlInLaunch();
 		} else if (intent.getData() != null && intent.getData().getScheme().equals("colopl")) {
-			startActivityForResult(new Intent(this, NotificationListActivity.class), ColoplApplication.REQUEST_SHOW_NOTIFICATION);
+			onNewColoplSchemeIntent(intent);
 		}
+	}
+
+	private void onNewColoplSchemeIntent(Intent intent) {
+		Uri data = intent.getData();
+		String path = data.getPath();
+		String host = data.getHost();
+		if( path.equals("/notification") && host.equals("colopl.jp") ){ // お知らせの Intent は NotificationService から発行されるので、 host は常に colopl.jp
+			startNotificationActivity();
+		} else if ( host.endsWith("colopl.jp") ){
+			loadUrlInLaunch();
+		}
+		
+	}
+
+	private void startNotificationActivity(){
+		startActivityForResult(new Intent(this, NotificationListActivity.class), ColoplApplication.REQUEST_SHOW_NOTIFICATION);
 		NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
 		manager.cancel(R.string.app_name);
 	}
-
+	
 	@Override
 	protected void onStart() {
 		super.onStart();
@@ -1132,15 +1148,61 @@ public class StartActivity extends ColoplActivity implements
 		if( urlWithFelicaParam != null ){
 			mainUrl = urlWithFelicaParam;
 		}
-		
+
+		boolean isStartNotification = false;
+		String mkey = null;
 		if ( getApplicationContext().isUpdateRequired() ) {
 			mainUrl = getConfig().getUrlOfUpgrade();
 		} else if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
-			mainUrl = getIntent().getDataString();
+			Uri data = getIntent().getData();
+			if( data != null ){
+				String scheme = data.getScheme();
+				String host = data.getHost();
+				String path = data.getPath();
+				if( ! scheme.equals("colopl") ){ // スキームが colopl:// でないとき(http のとき)
+					mainUrl = data.toString();
+					if( path.equals("/c/c/platformUsers/signup") ){
+						mkey = data.getQueryParameter("mkey");
+						String done = data.getQueryParameter("_done"); // _done パラメータがあればそのまま loadUrl させる
+						if ( mkey != null && done == null ){
+							if( host.startsWith("stg.pl.colopl.jp") ){
+								mainUrl = "http://s.colo.pl/ad/signup_cstg.php?mkey=" + mkey;
+								Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+								startActivity(intent);
+								return;
+							}
+							else if( host.startsWith("pl.colopl.jp") ){
+								mainUrl = "http://s.colo.pl/ad/signup.php?mkey=" + mkey;								
+								Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+								startActivity(intent);
+								return;
+							}
+						}
+					}
+				}
+				else if( host.endsWith("colopl.jp") ){ // スキームが colopl のとき
+					if( path.equals("/notification") ){
+						isStartNotification = true;
+					}
+					else if( path.equals("/nomove") ){
+						return;
+					}
+					else{
+						// colopl:// スキームで入れ替えられるのは pl.colopl.jp ドメインだけ (stg 設定の時は stg.pl.colopl.jp だけ)
+						if( (host.equals("stg.pl.colopl.jp") && Config.URL_SETTINGS.startsWith("http://stg.pl.colopl.jp") )
+								|| (host.equals("pl.colopl.jp") && Config.URL_SETTINGS.startsWith("http://pl.colopl.jp") ) ){
+							mainUrl = data.toString().replaceFirst("^colopl://", "http://");
+						}
+					}
+				}
+			}
 		}
 //		Log.e(TAG, "loadUrlInLaunch = " + mainUrl);
 		setBottomBarState(BottomBarState.GONE);
 		webView.loadUrl(mainUrl);
+		if( isStartNotification ){
+			startNotificationActivity();
+		}
 	}
 
 	@Override
