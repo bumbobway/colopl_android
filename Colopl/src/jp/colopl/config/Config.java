@@ -42,6 +42,8 @@ public class Config {
 	// 設定情報を取得するURL
 	public static String URL_SETTINGS = "http://fujita.colopl.jp/c/api/app/settings";
 	
+	public static final String C2DM_SENDER_ID = "colopljp@gmail.com";
+	
 //	private static String PREF_AUTO_REGISTER_SETTING = "autoregister2"; // 自動位置登録からいっぱつ位置登録に変えたので設定キーも変えた
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
