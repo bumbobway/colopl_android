@@ -102,6 +102,7 @@ import com.github.droidfu.cachefu.CacheHelper;
 import com.github.droidfu.cachefu.ImageCache;
 import com.github.droidfu.concurrent.BetterAsyncTask;
 import com.github.droidfu.imageloader.ImageLoader;
+import com.google.android.c2dm.C2DMessaging;
 
 /**
  * webViewでコロプラを表示するメインActivity
@@ -1101,6 +1102,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 //		Log.e(TAG, "loadUrlInLaunch = " + mainUrl);
 		setBottomBarState(BottomBarState.GONE);
+		C2DMessaging.register(this, "colopljp@gmail.com");
 		webView.loadUrl(mainUrl);
 	}
 

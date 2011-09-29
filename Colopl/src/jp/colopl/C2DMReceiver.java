@@ -1,0 +1,78 @@
+package jp.colopl;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.http.NameValuePair;
+import org.apache.http.message.BasicNameValuePair;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import jp.colopl.config.Config;
+import jp.colopl.util.Crypto;
+import jp.colopl.util.HTTP;
+
+import android.content.Context;
+import android.content.Intent;
+import android.util.Log;
+
+import com.google.android.c2dm.C2DMBaseReceiver;
+import com.google.android.c2dm.C2DMessaging;
+
+public class C2DMReceiver extends C2DMBaseReceiver {
+
+	public C2DMReceiver() {
+        super("colopljp@gmail.com");
+    }
+	
+	@Override
+	public void onRegistered(Context context, String registrationId)
+			throws IOException {
+		super.onRegistered(context, registrationId);
+		Config config = new Config(context);
+		if (config.getSession() == null) return;
+		List<NameValuePair> postData = new ArrayList<NameValuePair>();
+		postData.add(new BasicNameValuePair("mainToken", config.getSession().getSid()));
+		postData.add(new BasicNameValuePair("deviceToken", registrationId));
+		String response = HTTP.post(config.getUrlOfNotificationDevicePost(), postData, createCookies(config));
+		JSONObject json = null;
+		try {
+			json = new JSONObject(response);
+			String code = json.getString("code");
+			if (!code.equals("100")) {
+				C2DMessaging.unregister(context);
+			}
+		} catch (JSONException e) {
+			C2DMessaging.unregister(context);
+		}
+	}
+
+	@Override
+	protected void onMessage(Context context, Intent intent) {
+		// :TODO
+	}
+
+	@Override
+	public void onError(Context context, String errorId) {
+		Log.d("errorId:", errorId);
+	}
+
+	private List<String> createCookies(Config config) {
+		List<String> cookies = new ArrayList<String>();
+		cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
+		cookies.add(config.getAppVersionCookieName() + "=" + config.getVersionCode());
+		cookies.add(config.getAppTypeCookieName() + "=" + config.getAppTypeCookieValue());
+		if (Config.debuggable) {
+			long currentTime = System.currentTimeMillis();
+			try {
+				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+				cookies.add("_dyhsiuj" + "=" + value);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+		}
+		return cookies;
+	}
+}
