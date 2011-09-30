@@ -13,9 +13,11 @@ import jp.colopl.config.Config;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
+import android.widget.Toast;
 
 import com.google.android.c2dm.C2DMBaseReceiver;
 import com.google.android.c2dm.C2DMessaging;
@@ -50,7 +52,8 @@ public class C2DMReceiver extends C2DMBaseReceiver {
 
 	@Override
 	protected void onMessage(Context context, Intent intent) {
-		// :TODO
+		String str = intent.getStringExtra("message");
+		Toast.makeText(getApplicationContext(), str, Toast.LENGTH_LONG).show();
 	}
 
 	@Override
