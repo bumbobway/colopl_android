@@ -437,9 +437,14 @@ public class Config {
 		return getUrl("photoPostUrl");
 	}
 	
-	private String getUrl(String url) {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return urlOf(prefs.getString(url, ""));
+	private String getUrl(String name) {
+		String url = UrlConfig.getUrl(name);
+		if( url == null ){
+			SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+			url = urlOf(prefs.getString(name, ""));
+			UrlConfig.setUrl(name, url);
+		}
+		return url;
 	}
 	
 	/**
