@@ -18,7 +18,7 @@ public class UrlConfig {
 		instance.setUrlString(name, url);
 	}
 
-	private static UrlConfig getInstance() {
+	private static synchronized UrlConfig getInstance() {
 		if( instance == null){
 			instance = new UrlConfig();
 		}
