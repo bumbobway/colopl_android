@@ -60,7 +60,6 @@
         <activity android:name=".PhotoSubmitActivity" android:screenOrientation="portrait" android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity android:name="jp.colopl.notification.NotificationListActivity" android:screenOrientation="portrait" android:theme="@style/ThemeTranslateDown" />
         <activity android:name=".HtmlSourceActivity" android:screenOrientation="portrait" />
-        <service android:name=".NotificationService" />
         <service android:name="com.felicanetworks.mfc.Felica" android:exported="false" />
         <service android:name="com.felicanetworks.mfc.FSC" android:exported="false" />
         <service android:name="jp.colopl.notification.NotificationService" />
