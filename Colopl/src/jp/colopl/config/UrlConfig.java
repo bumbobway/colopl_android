@@ -25,6 +25,9 @@ public class UrlConfig {
 		return instance;
 	}
 
+	private UrlConfig(){	
+	}
+	
 	private String getUrlString(String name) {
 		return mUrlMap.get(name);
 	}
