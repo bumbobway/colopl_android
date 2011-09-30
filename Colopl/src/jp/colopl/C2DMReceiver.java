@@ -23,7 +23,7 @@ import com.google.android.c2dm.C2DMessaging;
 public class C2DMReceiver extends C2DMBaseReceiver {
 
 	public C2DMReceiver() {
-        super("colopljp@gmail.com");
+        super(Config.C2DM_SENDER_ID);
     }
 	
 	@Override
