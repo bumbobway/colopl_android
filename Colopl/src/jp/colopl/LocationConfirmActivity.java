@@ -38,10 +38,13 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewStub;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -108,7 +111,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	
 	private AlertDialog dialogToBack;
 	private CSpan mClickableSpan;
-	
+	private Button mFakeChkInButton;
 	private PostLocationAsyncTask mPostLocationAsyncTask;
 	
 	private String mPostLocationUrl;
@@ -326,6 +329,8 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		setTitle(getString(R.string.app_name));
 		setContentView(R.layout.locationconfirm);
 
+		setupFakeCheckinButton();
+		
 		// view stub is replaced with appropriate mapview for build mode.
 		ViewStub stub = (ViewStub) findViewById(R.id.mapview_stub);
         if( getColoplApplication().isReleaseBuild() ){
@@ -393,6 +398,18 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		
 	}
 
+	private void setupFakeCheckinButton(){
+		if( Config.debuggable ){
+			LinearLayout parent = (LinearLayout) findViewById(R.id.bottom_button_container);
+			mFakeChkInButton = new Button(this);
+			mFakeChkInButton.setText("fc");
+			LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+			mFakeChkInButton.setLayoutParams(lp);
+			mFakeChkInButton.setOnClickListener(this);
+			parent.addView(mFakeChkInButton);
+		}
+	}
+	
 	private void setMapVisibility(int visibility, boolean isInfoVisible){
 		if(map != null){
 			map.setVisibility(visibility);
@@ -531,6 +548,10 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 			mClickableSpan.setOnClickListener(null);
 			mClickableSpan = null;
 		}
+		if( mFakeChkInButton != null ){
+			mFakeChkInButton.setOnClickListener(null);
+			mFakeChkInButton = null;
+		}
 		
 		cancelPostLocationAsyncTask();
 	}
@@ -620,6 +641,9 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	
 	@Override
 	public void onClick(View v) {
+		if( v == null ){
+			return;
+		}
 		if( v == cancelButton ){
 			showConfirmDialogToBack();
 		}
@@ -641,8 +665,27 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 				timeToGetLocation = TIME_TO_GET_LOCATION;
 			}
 		}
-	}
+		else if( v == mFakeChkInButton){
+			doFakecCheckin();
+		}
+ 	}
 
+	private void doFakecCheckin(){
+		if( Config.debuggable ){
+			GeoPoint centerPoint = map.getMapCenter();
+			double latitude = centerPoint.getLatitudeE6() / 1E6;
+			double longitude = centerPoint.getLongitudeE6() / 1E6;
+			Location fakeLocation = new Location(LocationManager.GPS_PROVIDER);
+			fakeLocation.setLatitude(latitude);
+			fakeLocation.setLongitude(longitude);
+			fakeLocation.setAccuracy(300.0f);
+			fakeLocation.setTime(System.currentTimeMillis());
+			HashMap<String, Location> fakeLocations = new HashMap<String, Location>();
+			fakeLocations.put(LocationManager.GPS_PROVIDER, fakeLocation);
+			startPostLocationAsyncTask(mPostLocationUrl, fakeLocations);
+		}
+	}
+	
 	private void finishToRegisterLocation(String result){
 		Intent data = new Intent();
 		data.putExtra(EXTRAS_POST_RESULT, result);
