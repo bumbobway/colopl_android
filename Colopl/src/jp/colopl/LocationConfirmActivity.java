@@ -329,9 +329,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		setTitle(getString(R.string.app_name));
 		setContentView(R.layout.locationconfirm);
 
-		if( Config.debuggable ){
-			setupFakeCheckinButton();
-		}
+		setupFakeCheckinButton();
 		
 		// view stub is replaced with appropriate mapview for build mode.
 		ViewStub stub = (ViewStub) findViewById(R.id.mapview_stub);
@@ -401,13 +399,15 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	}
 
 	private void setupFakeCheckinButton(){
-		LinearLayout parent = (LinearLayout) findViewById(R.id.bottom_button_container);
-		mFakeChkInButton = new Button(this);
-		mFakeChkInButton.setText("fake ChkIn");
-		LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-		mFakeChkInButton.setLayoutParams(lp);
-		mFakeChkInButton.setOnClickListener(this);
-		parent.addView(mFakeChkInButton);
+		if( Config.debuggable ){
+			LinearLayout parent = (LinearLayout) findViewById(R.id.bottom_button_container);
+			mFakeChkInButton = new Button(this);
+			mFakeChkInButton.setText("fc");
+			LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+			mFakeChkInButton.setLayoutParams(lp);
+			mFakeChkInButton.setOnClickListener(this);
+			parent.addView(mFakeChkInButton);
+		}
 	}
 	
 	private void setMapVisibility(int visibility, boolean isInfoVisible){
@@ -671,13 +671,19 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
  	}
 
 	private void doFakecCheckin(){
-		GeoPoint centerPoint = map.getMapCenter();
-		double latitude = centerPoint.getLatitudeE6() / 1E6;
-		double longitude = centerPoint.getLongitudeE6() / 1E6;
-		Location fakeLocation = new Location(LocationManager.GPS_PROVIDER);
-		fakeLocation.setLatitude(latitude);
-		fakeLocation.setLongitude(longitude);
-		fakeLocation.setTime(System.currentTimeMillis());
+		if( Config.debuggable ){
+			GeoPoint centerPoint = map.getMapCenter();
+			double latitude = centerPoint.getLatitudeE6() / 1E6;
+			double longitude = centerPoint.getLongitudeE6() / 1E6;
+			Location fakeLocation = new Location(LocationManager.GPS_PROVIDER);
+			fakeLocation.setLatitude(latitude);
+			fakeLocation.setLongitude(longitude);
+			fakeLocation.setAccuracy(300.0f);
+			fakeLocation.setTime(System.currentTimeMillis());
+			HashMap<String, Location> fakeLocations = new HashMap<String, Location>();
+			fakeLocations.put(LocationManager.GPS_PROVIDER, fakeLocation);
+			startPostLocationAsyncTask(mPostLocationUrl, fakeLocations);
+		}
 	}
 	
 	private void finishToRegisterLocation(String result){
