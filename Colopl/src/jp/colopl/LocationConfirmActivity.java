@@ -399,7 +399,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	}
 
 	private void setupFakeCheckinButton(){
-		if( Config.debuggable ){
+		if( Config.isSuitableSettingForFakeCheckin() ){
 			LinearLayout parent = (LinearLayout) findViewById(R.id.bottom_button_container);
 			mFakeChkInButton = new Button(this);
 			mFakeChkInButton.setText("fc");
@@ -671,7 +671,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
  	}
 
 	private void doFakecCheckin(){
-		if( Config.debuggable ){
+		if( Config.isSuitableSettingForFakeCheckin() ){
 			GeoPoint centerPoint = map.getMapCenter();
 			double latitude = centerPoint.getLatitudeE6() / 1E6;
 			double longitude = centerPoint.getLongitudeE6() / 1E6;

@@ -132,6 +132,14 @@ public class Config {
 		put("platformTopUrl", new Object[]{SETTING_TYPE_STRING, "platformTopUrl"});
 	}};
 	
+	public static boolean isProductionSetting(){
+		return URL_SETTINGS.startsWith("http://pl.");
+	}
+	
+	public static boolean isSuitableSettingForFakeCheckin(){
+		return !isProductionSetting() && debuggable;
+	}
+
 	private Context context;
 	
 	private Session session;
