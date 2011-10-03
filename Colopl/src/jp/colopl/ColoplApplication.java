@@ -359,6 +359,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 						// 2. 最高精度の位置情報が基地局情報の場合
 						// 3. 今回の位置情報のプロバイダが現在の最高精度の位置情報と同じプロバイダの場合
 						//  上記いずれかの場合は位置情報を更新する
+						locations.clear();
 						update = true; 
 						maxAccuracy = nowAccuracy;
 						maxAccuracyProvider = provider;
