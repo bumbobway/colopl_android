@@ -64,6 +64,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	static final String EXTRAS_KEY_LOCATION = "location";
 	public static final String EXTRAS_POST_LOCATION_URL = "postLocationUrl";
 	public static final String EXTRAS_POST_RESULT = "postResult";
+	public static final String EXTRAS_MANUALLY_CANCELED = "manuallyCanceled";
 	
 	
 	static final int DEFAULT_MAP_ZOOM_LEVEL = 18;
@@ -299,7 +300,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 								@Override
 								public void onClick( DialogInterface dialog, int whichButton) {
 									dialog.dismiss();
-									setResult(RESULT_CANCELED);
+									setCancelResult();
 									finish();
 								}
 							})
@@ -721,7 +722,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 			.setPositiveButton(R.string.button_to_goback_to_main, new DialogInterface.OnClickListener(){
 				@Override
 				public void onClick(DialogInterface dialog, int which) {
-					setResult(RESULT_CANCELED);
+					setCancelResult();
 					finish();
 				}
 			})
@@ -730,6 +731,12 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		dialogToBack.show();
 	}
 
+	private void setCancelResult(){
+		Intent data = new Intent();
+		data.putExtra(EXTRAS_MANUALLY_CANCELED, true);
+		setResult(RESULT_CANCELED, data);
+	}
+	
 	private void dismissAlertDialogToBackIfShowing(){
 		if( dialogToBack != null && dialogToBack.isShowing() ){
 			dialogToBack.dismiss();
