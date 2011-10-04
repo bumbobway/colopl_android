@@ -13,6 +13,7 @@ import com.github.droidfu.concurrent.BetterAsyncTask;
 import com.google.android.c2dm.C2DMessaging;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.drawable.AnimationDrawable;
@@ -36,6 +37,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	private boolean isFirstLaunch = true;
 	private int numOfLaunches;
 	private AnimationDrawable splashAnimation;
+	private Dialog dialogForDebug;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -58,27 +60,29 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		super.onResume();
 		if (Config.debuggable) {
 			getConfig().getSession().signOut();
-			LayoutInflater factory = LayoutInflater.from(this);
-			final View entryView = factory.inflate(R.layout.dialog, null);
-			final EditText edit = (EditText) entryView
-					.findViewById(R.id.dialog_text);
-			edit.setText(Config.URL_SETTINGS);
-			new AlertDialog.Builder(this)
-					.setTitle("URL設定")
-					.setIcon(R.drawable.kuma)
-					.setMessage("サーバのURLを入力してください")
-					.setView(entryView)
-					.setPositiveButton("OK",
-							new DialogInterface.OnClickListener() {
-								@Override
-								public void onClick(DialogInterface dialog,
-										int which) {
-									C2DMessaging.unregister(SplashActivity.this);
-									Config.URL_SETTINGS = edit.getText()
-											.toString();
-									new Thread(SplashActivity.this).start();
-								}
-							}).show();
+			if (dialogForDebug == null) {
+				LayoutInflater factory = LayoutInflater.from(this);
+				final View entryView = factory.inflate(R.layout.dialog, null);
+				final EditText edit = (EditText) entryView.findViewById(R.id.dialog_text);
+				edit.setText(Config.URL_SETTINGS);
+				dialogForDebug = new AlertDialog.Builder(this)
+									.setTitle("URL設定")
+									.setIcon(R.drawable.kuma)
+									.setMessage("サーバのURLを入力してください")
+									.setView(entryView)
+									.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+										@Override
+										public void onClick(DialogInterface dialog, int which) {
+											C2DMessaging.unregister(SplashActivity.this);
+											Config.URL_SETTINGS = edit.getText().toString();
+											new Thread(SplashActivity.this).start();
+										}
+									})
+									.create();
+			}
+			if (!dialogForDebug.isShowing()) {
+				dialogForDebug.show();
+			}
 		} else {
 			new Thread(this).start();
 			if( !isFirstLaunch ){
