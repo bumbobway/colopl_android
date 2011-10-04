@@ -1659,7 +1659,12 @@ public class StartActivity extends ColoplActivity implements
 			}
 			 
 		} else if (resultCode == RESULT_CANCELED) {
-			isToShowLocationRetryDialog = true;
+			if( data != null ){
+				boolean manuallyCancelled = data.getBooleanExtra(LocationConfirmActivity.EXTRAS_MANUALLY_CANCELED, false);
+				if( manuallyCancelled ){
+					isToShowLocationRetryDialog = true;
+				}
+			}
 		}
 	}
 
