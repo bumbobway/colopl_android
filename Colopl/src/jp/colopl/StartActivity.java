@@ -891,7 +891,7 @@ public class StartActivity extends ColoplActivity implements
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
-		setWebViewAppCacheMaxSize(webView);
+//		setWebViewAppCacheMaxSize(webView);
 		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.setOnTouchListener(new View.OnTouchListener() {
 			public boolean onTouch(View v, MotionEvent event) {
