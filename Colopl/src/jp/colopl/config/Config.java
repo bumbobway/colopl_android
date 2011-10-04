@@ -37,10 +37,10 @@ import android.util.Log;
 public class Config {
 	
 	private static final String TAG = "Config";
-	public static boolean debuggable = false;
+	public static boolean debuggable = true;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://fujita.colopl.jp/c/api/app/settings";
 	
 	public static final String C2DM_SENDER_ID = "colopljp@gmail.com";
 	
@@ -139,6 +139,7 @@ public class Config {
 		put("photoPostUrl", new Object[]{SETTING_TYPE_STRING, "photoPostUrl"});
 		put("platformTopUrl", new Object[]{SETTING_TYPE_STRING, "platformTopUrl"});
 		put("notificationDevicePostUrl", new Object[]{SETTING_TYPE_STRING, "notificationDevicePostUrl"});
+		put("notificationDeviceDeleteUrl", new Object[]{SETTING_TYPE_STRING, "notificationDeviceDeleteUrl"});
 	}};
 	
 	private Context context;
@@ -414,6 +415,10 @@ public class Config {
 	
 	public String getUrlOfNotificationDevicePost() {
 		return getUrl("notificationDevicePostUrl");
+	}
+	
+	public String getUrlOfNotificationDeviceDelete() {
+		return getUrl("notificationDeviceDeleteUrl");
 	}
 	
 	public String getUrlOfPlTop() {

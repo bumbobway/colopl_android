@@ -16,6 +16,7 @@ import jp.colopl.util.HTTP;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.AssetFileDescriptor;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -33,27 +34,52 @@ public class C2DMReceiver extends C2DMBaseReceiver {
 			throws IOException {
 		super.onRegistered(context, registrationId);
 		Config config = new Config(context);
-		if (config.getSession() == null) return;
 		List<NameValuePair> postData = new ArrayList<NameValuePair>();
 		postData.add(new BasicNameValuePair("mainToken", config.getSession().getSid()));
 		postData.add(new BasicNameValuePair("deviceToken", registrationId));
 		String response = HTTP.post(config.getUrlOfNotificationDevicePost(), postData, createCookies(config));
-		JSONObject json = null;
-		try {
-			json = new JSONObject(response);
-			String code = json.getString("code");
-			if (!code.equals("100")) {
+		if (response != null) {
+			JSONObject json = null;
+			try {
+				json = new JSONObject(response);
+				String code = json.getString("code");
+				if (!code.equals("100")) {
+					C2DMessaging.unregister(context);
+				}
+			} catch (JSONException e) {
 				C2DMessaging.unregister(context);
 			}
-		} catch (JSONException e) {
+		} else {
 			C2DMessaging.unregister(context);
+		}
+	}
+	
+	@Override
+	public void onUnregistered(Context context) {
+		super.onUnregistered(context);
+		Config config = new Config(context);
+		List<NameValuePair> postData = new ArrayList<NameValuePair>();
+		postData.add(new BasicNameValuePair("mainToken", config.getSession().getSid()));
+		String response = HTTP.post(config.getUrlOfNotificationDeviceDelete(), postData, createCookies(config));
+		if (response != null) {
+			JSONObject json = null;
+			try {
+				json = new JSONObject(response);
+				String code = json.getString("code");
+				if (code.equals("100")) {
+					Log.d("C2DMReceiver#onUnregistered", "削除成功");
+				}
+			} catch (JSONException e) {
+				//
+			}
 		}
 	}
 
 	@Override
 	protected void onMessage(Context context, Intent intent) {
 		String str = intent.getStringExtra("message");
-		Toast.makeText(getApplicationContext(), str, Toast.LENGTH_LONG).show();
+		Toast.makeText(context, str, Toast.LENGTH_LONG).show();
+		Log.d("+++++++++++++++++++++++++++message:", str);
 	}
 
 	@Override

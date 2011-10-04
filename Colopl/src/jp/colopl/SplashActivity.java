@@ -10,6 +10,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
+import com.google.android.c2dm.C2DMessaging;
 
 import android.app.AlertDialog;
 import android.content.Context;
@@ -72,6 +73,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 								@Override
 								public void onClick(DialogInterface dialog,
 										int which) {
+									C2DMessaging.unregister(SplashActivity.this);
 									Config.URL_SETTINGS = edit.getText()
 											.toString();
 									new Thread(SplashActivity.this).start();

@@ -1102,7 +1102,11 @@ public class StartActivity extends ColoplActivity implements
 		}
 //		Log.e(TAG, "loadUrlInLaunch = " + mainUrl);
 		setBottomBarState(BottomBarState.GONE);
-		C2DMessaging.register(this, Config.C2DM_SENDER_ID);
+		if (getConfig().getSession() != null) {
+			if (C2DMessaging.getRegistrationId(this).equals("")) {
+				C2DMessaging.register(this, Config.C2DM_SENDER_ID);
+			}
+		}
 		webView.loadUrl(mainUrl);
 	}
 
