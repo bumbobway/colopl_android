@@ -58,6 +58,13 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	
 	public void onResume(){
 		super.onResume();
+		String pt = getCookie(getConfig().getCookieDomain(),
+				getConfig().getSession().getName());
+		if (!pt.equals(getConfig().getSession().getSid())) {
+			if (!C2DMessaging.getRegistrationId(this).equals("")) {
+				C2DMessaging.unregister(SplashActivity.this);
+			}
+		}
 		if (Config.debuggable) {
 			getConfig().getSession().signOut();
 			if (dialogForDebug == null) {
@@ -73,9 +80,6 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 									.setPositiveButton("OK", new DialogInterface.OnClickListener() {
 										@Override
 										public void onClick(DialogInterface dialog, int which) {
-											if (!C2DMessaging.getRegistrationId(SplashActivity.this).equals("")) {
-												C2DMessaging.unregister(SplashActivity.this);
-											}
 											Config.URL_SETTINGS = edit.getText().toString();
 											new Thread(SplashActivity.this).start();
 										}
@@ -98,7 +102,6 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 				}).start();
 			}
 		}
-		
 	}
 	
 	@Override

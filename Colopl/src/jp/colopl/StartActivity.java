@@ -199,27 +199,19 @@ public class StartActivity extends ColoplActivity implements
 			String subject = intent.getStringExtra("subject");
 			final String url = intent.getStringExtra("url");
 			final AlertDialog dialog = new AlertDialog.Builder(StartActivity.this)
-			.setTitle("【お知らせ通知】\n" + subject)
-			.setIcon(R.drawable.kuma)
-			.setMessage(message)
-			.setCancelable(false)
-			.setNegativeButton(R.string.close, 
-				new DialogInterface.OnClickListener() {
-					@Override
-					public void onClick(DialogInterface dialog,
-							int whichButton) {
-						dialog.dismiss();
-					}
-			})
-			.setPositiveButton(R.string.show,
-				new DialogInterface.OnClickListener() {
-					@Override
-					public void onClick(DialogInterface dialog,
-							int whichButton) {
-						dialog.dismiss();
-						webView.loadUrl(url);
-					}
-				}).show();
+				.setTitle("【お知らせ通知】\n" + subject)
+				.setIcon(R.drawable.kuma)
+				.setMessage(message)
+				.setCancelable(false)
+				.setNegativeButton(R.string.close, null)
+				.setPositiveButton(R.string.show,
+					new DialogInterface.OnClickListener() {
+						@Override
+						public void onClick(DialogInterface dialog,
+								int whichButton) {
+							webView.loadUrl(url);
+						}
+					}).create();
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
@@ -232,7 +224,7 @@ public class StartActivity extends ColoplActivity implements
 	private BroadcastReceiver notificationReceiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {	
-			int count = intent.getIntExtra("count", 0);
+			int count = intent.getIntExtra(NotificationService.EXTRA_NOTIFICATION_COUNT, 0);
 			if (count == 0) {
 				clearNotificationView();
 				return;
@@ -265,10 +257,10 @@ public class StartActivity extends ColoplActivity implements
 			}
 			else {
 			// 認証クッキーの取得
-				String cookie = getCookie(getConfig().getCookieDomain(),
+				String pt = getCookie(getConfig().getCookieDomain(),
 						getConfig().getSession().getName());
-				if (cookie != null) {
-					getConfig().getSession().setSid(cookie);
+				if (pt != null) {
+					getConfig().getSession().setSid(pt);
 					String registrationId = C2DMessaging.getRegistrationId(StartActivity.this);
 					if (registrationId.equals("") || !getConfig().getC2DMRegistrationId().equals(registrationId)) {
 						C2DMessaging.register(StartActivity.this, Config.C2DM_SENDER_ID);

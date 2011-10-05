@@ -1,6 +1,8 @@
 package jp.colopl;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -85,18 +87,23 @@ public class C2DMReceiver extends C2DMBaseReceiver {
 
 	@Override
 	protected void onMessage(Context context, Intent intent) {
-		String str = intent.getStringExtra("message");
+		String str = null;
+		try {
+			str = URLDecoder.decode(intent.getStringExtra("message"), "utf-8");
+		} catch (UnsupportedEncodingException e1) {
+			e1.printStackTrace();
+		}
 		if (str != null) {
 			JSONObject json = null;
 			try {
 				json = new JSONObject(str);
-				String count = json.getString("latestNotificationCount");
+				String count = json.optString("latestNotificationCount", "0");
 				Intent notification = new Intent(NotificationService.ACTION_CHANGED_NOTIFICATION);
-				notification.putExtra("count", Integer.parseInt(count));
+				notification.putExtra(NotificationService.EXTRA_NOTIFICATION_COUNT, Integer.parseInt(count));
 				sendBroadcast(notification);
-				String subject = json.getString("subject");
-				String message = json.getString("message");
-				String url = json.getString("url");
+				String subject = json.optString("subject");
+				String message = json.optString("message");
+				String url = json.optString("url");
 				notifyActivity(subject, message, url);
 			} catch (JSONException e) {
 				//
