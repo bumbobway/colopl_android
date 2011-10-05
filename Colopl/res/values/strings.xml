@@ -13,6 +13,7 @@
     <string name="title">タイトル</string>
 	<string name="description">説明</string>
 	<string name="area_name">エリア名</string>
+	<string name="show">表示</string>
 	<string name="acl">acl</string>
     <string name="done">完了する</string>
 	<string name="create">作成する</string>

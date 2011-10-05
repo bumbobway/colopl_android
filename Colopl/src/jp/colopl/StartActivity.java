@@ -103,6 +103,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.felicanetworks.mfc.Device;
 import com.github.droidfu.cachefu.CacheHelper;
 import com.github.droidfu.cachefu.ImageCache;
 import com.github.droidfu.concurrent.BetterAsyncTask;
@@ -191,6 +192,43 @@ public class StartActivity extends ColoplActivity implements
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
 
+	private BroadcastReceiver c2dmNotificationReceiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {	
+			String message = intent.getStringExtra("message");
+			String subject = intent.getStringExtra("subject");
+			final String url = intent.getStringExtra("url");
+			final AlertDialog dialog = new AlertDialog.Builder(StartActivity.this)
+			.setTitle("【お知らせ通知】\n" + subject)
+			.setIcon(R.drawable.kuma)
+			.setMessage(message)
+			.setCancelable(false)
+			.setNegativeButton(R.string.close, 
+				new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog,
+							int whichButton) {
+						dialog.dismiss();
+					}
+			})
+			.setPositiveButton(R.string.show,
+				new DialogInterface.OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog,
+							int whichButton) {
+						dialog.dismiss();
+						webView.loadUrl(url);
+					}
+				}).show();
+			handler.post(new Runnable() {
+				@Override
+				public void run() {
+					dialog.show();
+				}
+			});
+		}
+	};
+	
 	private BroadcastReceiver notificationReceiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {	
@@ -231,6 +269,10 @@ public class StartActivity extends ColoplActivity implements
 						getConfig().getSession().getName());
 				if (cookie != null) {
 					getConfig().getSession().setSid(cookie);
+					String registrationId = C2DMessaging.getRegistrationId(StartActivity.this);
+					if (registrationId.equals("") || !getConfig().getC2DMRegistrationId().equals(registrationId)) {
+						C2DMessaging.register(StartActivity.this, Config.C2DM_SENDER_ID);
+					}
 				}
 			}
 			return true;
@@ -948,10 +990,6 @@ public class StartActivity extends ColoplActivity implements
 		// Felica かざすフォルダID 読み込み
 		felicaLibKazasu = new FelicaLib(this, handler);
 		felicaLibKazasu.openFelicaClient(this);
-
-		if (getConfig().acceptNotification()) {
-			startNotificationService();
-		}
 	}
 
 	private void setWebViewAppCacheMaxSize(WebView wv) {
@@ -984,14 +1022,21 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void startNotificationService() {
-		startService(new Intent(this, NotificationService.class));
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		registerReceiver(notificationReceiver, filter);
+		IntentFilter c2dmFilter = new IntentFilter(C2DMReceiver.ACTION_RECEIVED_C2DM_NOTIFICATION);
+		registerReceiver(c2dmNotificationReceiver, c2dmFilter);
+		if(Build.VERSION.SDK_INT < 8) {
+			startService(new Intent(this, NotificationService.class));
+		}
 	}
 
 	private void stopNotificationService() {
 		unregisterReceiver(notificationReceiver);
-		stopService(new Intent(this, NotificationService.class));
+		unregisterReceiver(c2dmNotificationReceiver);
+		if(Build.VERSION.SDK_INT < 8) {
+			stopService(new Intent(this, NotificationService.class));
+		}
 	}
 	
 	/*
@@ -1201,10 +1246,8 @@ public class StartActivity extends ColoplActivity implements
 		}
 //		Log.e(TAG, "loadUrlInLaunch = " + mainUrl);
 		setBottomBarState(BottomBarState.GONE);
-		if (getConfig().getSession() != null) {
-			if (C2DMessaging.getRegistrationId(this).equals("")) {
-				C2DMessaging.register(this, Config.C2DM_SENDER_ID);
-			}
+		if (getConfig().acceptNotification()) {
+			startNotificationService();
 		}
 		webView.loadUrl(mainUrl);
 		if( isStartNotification ){
@@ -1634,6 +1677,7 @@ public class StartActivity extends ColoplActivity implements
 					startNotificationService();
 				} else {
 					stopNotificationService();
+					C2DMessaging.unregister(this);
 				}
 			}
 			boolean sortingAppChanged = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_SORTINGAPP, false);

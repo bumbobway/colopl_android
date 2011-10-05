@@ -73,7 +73,9 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 									.setPositiveButton("OK", new DialogInterface.OnClickListener() {
 										@Override
 										public void onClick(DialogInterface dialog, int which) {
-											C2DMessaging.unregister(SplashActivity.this);
+											if (!C2DMessaging.getRegistrationId(SplashActivity.this).equals("")) {
+												C2DMessaging.unregister(SplashActivity.this);
+											}
 											Config.URL_SETTINGS = edit.getText().toString();
 											new Thread(SplashActivity.this).start();
 										}

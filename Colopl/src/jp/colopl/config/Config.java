@@ -31,10 +31,10 @@ import android.util.Log;
 public class Config {
 	
 	private static final String TAG = "Config";
-	public static boolean debuggable = true;
+	public static boolean debuggable = false;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://fujita.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
 	public static final String C2DM_SENDER_ID = "colopljp@gmail.com";
 	
@@ -42,6 +42,7 @@ public class Config {
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	private static String PREF_REFERRER_AT_INSTALLED = "pref_ref_installed";
+	private static String PREF_C2DM_REGISTRATION_ID = "pref_c2dm_registration_id";
 //	private static String PREF_KEY_PREF_LOCATON_LATITUDE = "pref_location_lat";  欠番
 //	private static String PREF_KEY_PREF_LOCATON_LONGITUDE = "pref_location_lon"; 欠番
 //	private static String PREF_KEY_PREF_LOCATON_PROVIDER = "pref_location_prov"; 欠番
@@ -733,4 +734,13 @@ public class Config {
 		return result;
 	}
 
+	public String getC2DMRegistrationId() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString(PREF_C2DM_REGISTRATION_ID, "");
+	}
+	
+	public void setC2DMRegistrationId(String registrationId) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		prefs.edit().putString(PREF_C2DM_REGISTRATION_ID, registrationId).commit();
+	}
 }
