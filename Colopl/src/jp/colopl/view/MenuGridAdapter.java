@@ -62,16 +62,22 @@ public class MenuGridAdapter extends ArrayAdapter<JSONObject> {
         	new Thread(new Runnable(){
 				@Override
 				public void run() {
+					boolean isSuccess = true;
 		        	for(int i = 0; i < MenuGridAdapter.this.getCount(); i++ ){
 		        		if( i > 0 && iconList.size() == 0 ){
 		        			continue;
 		        		}
 		        		BitmapDrawable d = createMenuIconDrawable(bitmap, i);
 		        		if( d != null) {
-		        			iconList.add(i, d);
+		        			try{
+		        				iconList.add(i, d);
+		        			} catch ( IndexOutOfBoundsException ex ){
+		        				isSuccess = false;
+		        				break;
+		        			}
 		        		}
 		        	}
-		        	if( callback != null ){
+		        	if( isSuccess && callback != null ){
 		        		callback.loadedMenuImage();
 		        	}
 				}        		
