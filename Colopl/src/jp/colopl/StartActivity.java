@@ -119,6 +119,9 @@ public class StartActivity extends ColoplActivity implements
 
 	private static final String TAG = "StartActivity";
 
+	/* onSaveInstance で Bundle に保存する時のキー */
+	private static final String KEY_SAVE_PHOTO_SUBMIT_MAIL_ADDRESS = "key_save_photo_submit";
+
 	private WebView webView;
 	private ImageButton backButton;
 	private ImageButton reloadButton;
@@ -1270,10 +1273,18 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
+	@Override  
+	protected void onSaveInstanceState(Bundle outState) {  
+		super.onSaveInstanceState(outState);  
+		webView.saveState(outState);
+		outState.putString(KEY_SAVE_PHOTO_SUBMIT_MAIL_ADDRESS, mailToPhotoSubmit);
+	}  
+	
 	@Override
 	protected void onRestoreInstanceState(Bundle savedInstanceState) {
 		super.onRestoreInstanceState(savedInstanceState);
 		webView.restoreState(savedInstanceState);
+		mailToPhotoSubmit = savedInstanceState.getString(KEY_SAVE_PHOTO_SUBMIT_MAIL_ADDRESS);
 	}
 
 	// メニューボタン押下時に実行
