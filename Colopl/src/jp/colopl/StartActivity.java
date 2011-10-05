@@ -121,6 +121,9 @@ public class StartActivity extends ColoplActivity implements
 
 	private static final String TAG = "StartActivity";
 
+	/* onSaveInstance で Bundle に保存する時のキー */
+	private static final String KEY_SAVE_PHOTO_SUBMIT_MAIL_ADDRESS = "key_save_photo_submit";
+
 	private WebView webView;
 	private ImageButton backButton;
 	private ImageButton reloadButton;
@@ -927,7 +930,7 @@ public class StartActivity extends ColoplActivity implements
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
-		setWebViewAppCacheMaxSize(webView);
+//		setWebViewAppCacheMaxSize(webView);
 		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.setOnTouchListener(new View.OnTouchListener() {
 			public boolean onTouch(View v, MotionEvent event) {
@@ -1312,10 +1315,18 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
+	@Override  
+	protected void onSaveInstanceState(Bundle outState) {  
+		super.onSaveInstanceState(outState);  
+		webView.saveState(outState);
+		outState.putString(KEY_SAVE_PHOTO_SUBMIT_MAIL_ADDRESS, mailToPhotoSubmit);
+	}  
+	
 	@Override
 	protected void onRestoreInstanceState(Bundle savedInstanceState) {
 		super.onRestoreInstanceState(savedInstanceState);
 		webView.restoreState(savedInstanceState);
+		mailToPhotoSubmit = savedInstanceState.getString(KEY_SAVE_PHOTO_SUBMIT_MAIL_ADDRESS);
 	}
 
 	// メニューボタン押下時に実行
@@ -1703,7 +1714,12 @@ public class StartActivity extends ColoplActivity implements
 			}
 			 
 		} else if (resultCode == RESULT_CANCELED) {
-			isToShowLocationRetryDialog = true;
+			if( data != null ){
+				boolean manuallyCancelled = data.getBooleanExtra(LocationConfirmActivity.EXTRAS_MANUALLY_CANCELED, false);
+				if( manuallyCancelled ){
+					isToShowLocationRetryDialog = true;
+				}
+			}
 		}
 	}
 
