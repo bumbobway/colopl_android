@@ -209,6 +209,7 @@ public class StartActivity extends ColoplActivity implements
 						@Override
 						public void onClick(DialogInterface dialog,
 								int whichButton) {
+							setAuthenticationCookies();
 							webView.loadUrl(url);
 						}
 					}).create();
@@ -256,7 +257,7 @@ public class StartActivity extends ColoplActivity implements
 				return false;
 			}
 			else {
-			// 認証クッキーの取得
+				// 認証クッキーの取得
 				String pt = getCookie(getConfig().getCookieDomain(),
 						getConfig().getSession().getName());
 				if (pt != null) {
@@ -1666,6 +1667,7 @@ public class StartActivity extends ColoplActivity implements
 			boolean notificationSettingChanged = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_NOTIFICATION, false);
 			if (notificationSettingChanged) {
 				if (getConfig().acceptNotification()) {
+					C2DMessaging.register(this, Config.C2DM_SENDER_ID);
 					startNotificationService();
 				} else {
 					stopNotificationService();
