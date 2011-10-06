@@ -1,5 +1,7 @@
 package jp.colopl.config;
 
+import com.google.android.zippy.SharedPreferencesCompat;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
@@ -26,7 +28,7 @@ public class Session {
 		// Session NameはConfig情報なのでデフォルトを使用する
 		SharedPreferences preferences = PreferenceManager
 				.getDefaultSharedPreferences(context);
-		preferences.edit().putString("sessionName", name).commit();
+		SharedPreferencesCompat.apply(preferences.edit().putString("sessionName", name));
 	}
 
 	/**
@@ -49,7 +51,7 @@ public class Session {
 	public void setSid(String sid) {
 		SharedPreferences preferences = context.getSharedPreferences(
 				PREFERENCE_NAME, Context.MODE_PRIVATE);
-		preferences.edit().putString("sid", sid).commit();
+		SharedPreferencesCompat.apply(preferences.edit().putString("sid", sid));
 	}
 
 	/**
