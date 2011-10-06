@@ -192,10 +192,13 @@
 	
 	<string name="photo_submit_setting">公開設定</string>
 	<string name="photo_submit_screen_title">コロプラ写真投稿</string>
+	<string name="photo_submit_screen_title_coltwi">コロツイ写真投稿</string>
 	<string name="photo_submit_success">投稿しました!</string>
 	<string name="photo_submit_dialog_ok">投稿した写真を見る</string>
 	<string name="photo_title">タイトル</string>
 	<string name="photo_comment">コメント</string>
+	<string name="please_input_tweet">いまどうしてる?</string>
+	<string name="photo_infomation_label_colotwi">※画像とつぶやきはコロプラにも公開設定で投稿されます\n※つぶやきに画像のURLが付いて投稿されるため、つぶやきが長いと途中で切られる場合があります。</string>
 	<string name="upload_profile_image">写真を投稿中...</string>
 
 	<string name="inform_icon_change_title">アプリ名が変わりました！</string>
