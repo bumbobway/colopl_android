@@ -143,7 +143,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 					.getName(), cookie);
 		}
 
-		
+		// ptの値が変わっていたらC2DMをリセットする。
 		String pt = getCookie(getConfig().getCookieDomain(),
 				getConfig().getSession().getName());
 		if (pt == null || !pt.equals(getConfig().getSession().getSid())) {
