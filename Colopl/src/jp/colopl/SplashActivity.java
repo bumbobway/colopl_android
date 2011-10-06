@@ -58,13 +58,6 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	
 	public void onResume(){
 		super.onResume();
-		String pt = getCookie(getConfig().getCookieDomain(),
-				getConfig().getSession().getName());
-		if (!pt.equals(getConfig().getSession().getSid())) {
-			if (!C2DMessaging.getRegistrationId(this).equals("")) {
-				C2DMessaging.unregister(SplashActivity.this);
-			}
-		}
 		if (Config.debuggable) {
 			getConfig().getSession().signOut();
 			if (dialogForDebug == null) {
@@ -150,6 +143,15 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 					.getName(), cookie);
 		}
 
+		
+		String pt = getCookie(getConfig().getCookieDomain(),
+				getConfig().getSession().getName());
+		if (pt == null || !pt.equals(getConfig().getSession().getSid())) {
+			if (!C2DMessaging.getRegistrationId(this).equals("")) {
+				C2DMessaging.unregister(SplashActivity.this);
+			}
+		}
+		
 		/*
 		Intent intent = new Intent(this, MainActivity.class);
 		if (getConfig().getRequiredVersion() > versionCode) {
