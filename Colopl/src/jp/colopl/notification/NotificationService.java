@@ -3,6 +3,7 @@ package jp.colopl.notification;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.colopl.ColoplApplication;
 import jp.colopl.R;
 import jp.colopl.config.Config;
 import jp.colopl.util.HTTP;
@@ -50,27 +51,29 @@ public class NotificationService extends Service {
 	private Runnable task = new  Runnable() {
 		@Override
 		public void run() {
-			String mainToken = config.getSession().getSid();
-			if (mainToken == null) {
-				return;
-			}
-			List<String> cookies = new ArrayList<String>();
-			cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
-			String response = HTTP.get(config.getUrlOfNotificationCount() + mainToken, cookies);
-			try {
-				JSONObject json = new JSONObject(response);
-				JSONObject countJson = json.getJSONObject("latestCount");
-				if (countJson != null) {
-					int count = countJson.getInt("count");
-					Intent intent = new Intent(ACTION_CHANGED_NOTIFICATION);
-					intent.putExtra(EXTRA_NOTIFICATION_COUNT, count);
-					sendBroadcast(intent);
-					if (count > 0) {
-						notifyActivity();
-					}
+			if( ! ((ColoplApplication) getApplicationContext()).isBackgroundDataSetting() ){
+				String mainToken = config.getSession().getSid();
+				if (mainToken == null) {
+					return;
 				}
-			} catch (Exception e) {
-				e.printStackTrace();
+				List<String> cookies = new ArrayList<String>();
+				cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
+				String response = HTTP.get(config.getUrlOfNotificationCount() + mainToken, cookies);
+				try {
+					JSONObject json = new JSONObject(response);
+					JSONObject countJson = json.getJSONObject("latestCount");
+					if (countJson != null) {
+						int count = countJson.getInt("count");
+						Intent intent = new Intent(ACTION_CHANGED_NOTIFICATION);
+						intent.putExtra(EXTRA_NOTIFICATION_COUNT, count);
+						sendBroadcast(intent);
+						if (count > 0) {
+							notifyActivity();
+						}
+					}
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
 			}
 			handler.postDelayed(this, DELAY_TIME);
 		}

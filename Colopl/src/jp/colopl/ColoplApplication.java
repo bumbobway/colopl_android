@@ -432,6 +432,11 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return (net != null && net.isConnected());
 	}
 	
+	public boolean isBackgroundDataSetting() {
+		ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+		return cm != null && cm.getBackgroundDataSetting() == true;
+	}
+		
 	public Config getConfig(){
 		return config;
 	}
