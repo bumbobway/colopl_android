@@ -129,15 +129,6 @@ public class LocationUtil {
 	 */
 	public static boolean isCellbasedLocation(Location location) {
 		String provider = location.getProvider();
-		return isCellbasedLocation(provider);
-	}
-
-	/**
-	 * 基地局ベースのプロバイダであれば true を返す
-	 * @param provider 
-	 * @return provider が DoCoMoAPI.PSEUDO_NAME_AS_LOCATION_PROVIDER か CdmaCellLocationRef.PSEUDO_NAME_AS_LOCATION_PROVIDER のときに true
-	 */
-	public static boolean isCellbasedLocation(String provider) {
 		if( provider == null ){
 			return false;
 		}
@@ -146,21 +137,13 @@ public class LocationUtil {
 		}
 		return false;
 	}
-	
+
 	/**
 	 * @param location
 	 * @return プロバイダが GPS かネットワークの時は true
 	 */
 	public static boolean isLocationProviderIsGpsOrNetwork(Location location) {
 		String provider = location.getProvider();
-		return isLocationProviderIsGpsOrNetwork(provider);
-	}
-
-	/**
-	 * @param provider
-	 * @return provider GPS かネットワークの時は true
-	 */
-	public static boolean isLocationProviderIsGpsOrNetwork(String provider) {
 		if( provider == null ){
 			return false;
 		}
@@ -169,7 +152,7 @@ public class LocationUtil {
 		}
 		return false;
 	}
-	
+
 	/**
 	 * 時刻によらず２つの位置情報の緯度と経度（と精度）がすべて同じ値かどうか
 	 * @param locA

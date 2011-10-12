@@ -351,13 +351,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 				maxAccuracyProvider = provider;
 			}
 			else if( adoptLatterLocation ) {
-				if( maxAccuracyProvider == null
-						|| LocationUtil.isCellbasedLocation(maxAccuracyProvider)
-						|| maxAccuracyProvider.equals(provider) ){
-					// 1. ひとつめの位置情報の場合
-					// 2. 最高精度の位置情報が基地局情報の場合
-					// 3. 今回の位置情報のプロバイダが現在の最高精度の位置情報と同じプロバイダの場合
-					//  上記いずれかの場合は位置情報を更新する
+				if( maxAccuracyProvider.equals(provider) ){
+					// 今回の位置情報のプロバイダが現在の最高精度の位置情報と同じプロバイダで、新しいものを採用するケースは
+					// 精度を更新する
 					update = true; 
 					maxAccuracy = nowAccuracy;
 				}
