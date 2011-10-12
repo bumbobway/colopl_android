@@ -1245,12 +1245,24 @@ public class StartActivity extends ColoplActivity implements
 		if (getConfig().acceptNotification()) {
 			startNotificationService();
 		}
+		if( Config.debuggable ){
+			if( mainUrl.indexOf("://pl.colopl.jp/") != -1 ){
+				showProductionWarningDialog();
+			}
+		}
 		webView.loadUrl(mainUrl);
 		if( isStartNotification ){
 			startNotificationActivity();
 		}
 	}
 
+	private void showProductionWarningDialog(){
+		new AlertDialog.Builder(this)
+			.setTitle(R.string.confirm)
+			.setMessage(R.string.dialog_message_production_warning)
+			.setPositiveButton(R.string.ok, null)
+			.show();
+	}
 	@Override
 	public void onClick(View v) {
 		// 10分以上放置すると対応してませんページに飛ばされるので。
