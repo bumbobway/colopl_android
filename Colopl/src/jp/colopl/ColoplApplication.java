@@ -85,7 +85,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final String UPDATE_LOCATION_KEY_ADOPT_LATTER_LOCATION = "adopt";
 	public static final float ACCURACY_FOR_FIRST_CACHED_CELL_LOCATION = 500.f;
 
-	private static final int MAX_COUNT_CDMA_CELL_LOCATION_RECEIVE = 1;
+	private static final int MAX_COUNT_CDMA_CELL_LOCATION_RECEIVE = 3;
 	
 	private LocationManager locationManager;
 	private WakeLock wakelock;
@@ -344,25 +344,22 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			}
 		}
 		else if( location.hasAccuracy() ){
-			if( LocationUtil.isCellbasedLocation(maxAccuracyProvider) || !LocationUtil.isCellbasedLocation(provider) ){
-				float nowAccuracy = location.getAccuracy();
-				if( nowAccuracy <= maxAccuracy ){
-					update = true;
+			float nowAccuracy = location.getAccuracy();
+			if( nowAccuracy <= maxAccuracy ){
+				update = true;
+				maxAccuracy = nowAccuracy;
+				maxAccuracyProvider = provider;
+			}
+			else if( adoptLatterLocation ) {
+				if( maxAccuracyProvider == null
+						|| LocationUtil.isCellbasedLocation(maxAccuracyProvider)
+						|| maxAccuracyProvider.equals(provider) ){
+					// 1. ひとつめの位置情報の場合
+					// 2. 最高精度の位置情報が基地局情報の場合
+					// 3. 今回の位置情報のプロバイダが現在の最高精度の位置情報と同じプロバイダの場合
+					//  上記いずれかの場合は位置情報を更新する
+					update = true; 
 					maxAccuracy = nowAccuracy;
-					maxAccuracyProvider = provider;
-				}
-				else if( adoptLatterLocation ) {
-					if( maxAccuracyProvider == null
-							|| LocationUtil.isCellbasedLocation(maxAccuracyProvider)
-							|| maxAccuracyProvider.equals(provider) ){
-						// 1. ひとつめの位置情報の場合
-						// 2. 最高精度の位置情報が基地局情報の場合
-						// 3. 今回の位置情報のプロバイダが現在の最高精度の位置情報と同じプロバイダの場合
-						//  上記いずれかの場合は位置情報を更新する
-						update = true; 
-						maxAccuracy = nowAccuracy;
-						maxAccuracyProvider = provider;
-					}
 				}
 			}
 		}
