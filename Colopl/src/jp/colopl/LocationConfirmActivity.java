@@ -127,6 +127,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 			Location location = intent.getParcelableExtra(ColoplApplication.UPDATE_LOCATION_KEY_LOCATION);
 			boolean forceToUpdate = intent.getBooleanExtra(ColoplApplication.UPDATE_LOCATION_KEY_FORCE_TO_UPDATE, false);
 			boolean adoptLatterLocation = intent.getBooleanExtra(ColoplApplication.UPDATE_LOCATION_KEY_ADOPT_LATTER_LOCATION, false);
+			boolean isDoubtfulLocation = intent.getBooleanExtra(ColoplApplication.UPDATE_LOCATION_KEY_DOUBTFUL_LOCATION, false);
 			Log.d("LocationConfirmActivity", "onReceive");
 			boolean isDoCoMOAPILocation = location.getProvider().equals(DoCoMoAPI.PSEUDO_NAME_AS_LOCATION_PROVIDER);
 			long threshold = isDoCoMOAPILocation ? THRESHOLD_DOCOMOAPI : THRESHOLD_DEFAULT; // ドコモAPI の位置情報の時は API の通信にかかる時間を見越して少し余裕を持たせる
@@ -138,11 +139,11 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 				Log.d("LocationConfirmActivity", "onReceive: no Accuracy");
 				return;
 			}
-			updateMap(location, forceToUpdate, adoptLatterLocation);
+			updateMap(location, forceToUpdate, adoptLatterLocation, isDoubtfulLocation);
 		}
 	};
 	
-	private void updateMap(Location location, boolean forceToUpdate, boolean adoptLatterLocation){
+	private void updateMap(Location location, boolean forceToUpdate, boolean adoptLatterLocation, boolean isDoubtfulLocation){
 		if( locationToRegister == null ){
 			locationToRegister = location;
 			updateLocationOnMap(locationToRegister);
@@ -154,10 +155,12 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 			return;
 		}
 
+		String providerToReister = locationToRegister.getProvider();
+		String provider = location.getProvider();
 		if( forceToUpdate
 				|| ! locationToRegister.hasAccuracy()
 				|| location.getAccuracy() < locationToRegister.getAccuracy()
-				|| adoptLatterLocation ){
+				|| (adoptLatterLocation && provider != null && providerToReister != null && provider.equals(providerToReister)) ){
 			
 			Log.d("LocationConfirmActivity", "updateMap: update location");
 			locationToRegister = location;
@@ -168,7 +171,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 //			if( isAutoRegisterON && LocationUtil.isSuitableForAutoRegister(location) ){
 //				finishToRegisterLocation(); // 一発位置登録処理
 //			}
-			if( hasEnoughAccuracy() ){
+			if( !isDoubtfulLocation && hasEnoughAccuracy() ){
 				stopLocationReceiver(false);
 				releaseWakeLockWithDelay(DELAY_TO_RELEASE_WAKELOCK);
 				showGotLocationWithEnoughAccuracy();
