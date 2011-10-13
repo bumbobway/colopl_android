@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
       package="jp.colopl"
-      android:versionCode="62"
-      android:versionName="2.3.13">
+      android:versionCode="63"
+      android:versionName="2.3.14">
     <uses-sdk android:minSdkVersion="4" />
     <permission android:name="jp.colopl.permission.C2D_MESSAGE" android:protectionLevel="signature" />
     <uses-permission android:name="jp.colopl.permission.C2D_MESSAGE" />
@@ -89,6 +89,16 @@
                 <category android:name="jp.colopl" />
             </intent-filter>
         </receiver>
+        
+        <service android:name="jp.colopl.inappbilling.BillingService" />
+
+        <receiver android:name="jp.colopl.inappbilling.BillingReceiver">
+            <intent-filter>
+                <action android:name="com.android.vending.billing.IN_APP_NOTIFY" />
+                <action android:name="com.android.vending.billing.RESPONSE_CODE" />
+                <action android:name="com.android.vending.billing.PURCHASE_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
 	</application>
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -104,4 +114,5 @@
 	<uses-permission android:name="android.permission.READ_PHONE_STATE" />
      -->
     <uses-permission android:name="com.felicanetworks.mfc.permission.MFC_ACCESS" />
+    <uses-permission android:name="com.android.vending.BILLING" />
 </manifest> 

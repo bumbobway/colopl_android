@@ -26,6 +26,14 @@ import jp.colopl.image.PhotoCropAsyncTaskDelegate;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.exception.ImageReadException;
+import jp.colopl.inappbilling.BillingService;
+import jp.colopl.inappbilling.BillingService.RequestPurchase;
+import jp.colopl.inappbilling.BillingService.RestoreTransactions;
+import jp.colopl.inappbilling.Consts;
+import jp.colopl.inappbilling.Consts.PurchaseState;
+import jp.colopl.inappbilling.Consts.ResponseCode;
+import jp.colopl.inappbilling.PurchaseObserver;
+import jp.colopl.inappbilling.ResponseHandler;
 import jp.colopl.libs.ShortCutIcon;
 import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.FelicaLib;
@@ -68,6 +76,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -77,6 +86,7 @@ import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.Parcelable;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -182,6 +192,9 @@ public class StartActivity extends ColoplActivity implements
 	private String mailToPhotoSubmit;
 	private boolean shouldShowFirstLaunchDialog = false;
 	
+	private BillingService billingService;
+	private ColoplPurchaseObserver purchaseObserver;
+	
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
@@ -191,6 +204,71 @@ public class StartActivity extends ColoplActivity implements
 		FOOTER_VISIBLE,
 		APPS_VISIBLE
 	}
+	
+	private class ColoplPurchaseObserver extends PurchaseObserver {
+        public ColoplPurchaseObserver(Handler handler) {
+            super(StartActivity.this, handler);
+        }
+
+        @Override
+        public void onBillingSupported(boolean supported) {
+            if (Consts.DEBUG) {
+                Log.i(TAG, "supported: " + supported);
+            }
+            if (supported) {
+        
+            } else {
+                
+            }
+        }
+
+        @Override
+        public void onPurchaseStateChange(PurchaseState purchaseState, String itemId,
+                int quantity, long purchaseTime, String developerPayload) {
+            if (Consts.DEBUG) {
+                Log.i(TAG, "onPurchaseStateChange() itemId: " + itemId + " " + purchaseState);
+            }
+
+        }
+
+        @Override
+        public void onRequestPurchaseResponse(RequestPurchase request,
+                ResponseCode responseCode) {
+            if (Consts.DEBUG) {
+                Log.d(TAG, request.mProductId + ": " + responseCode);
+            }
+            if (responseCode == ResponseCode.RESULT_OK) {
+                if (Consts.DEBUG) {
+                    Log.i(TAG, "purchase was successfully sent to server");
+                }
+            } else if (responseCode == ResponseCode.RESULT_USER_CANCELED) {
+                if (Consts.DEBUG) {
+                    Log.i(TAG, "user canceled purchase");
+                }
+                
+            } else {
+                if (Consts.DEBUG) {
+                    Log.i(TAG, "purchase failed");
+                }
+                
+            }
+        }
+
+        @Override
+        public void onRestoreTransactionsResponse(RestoreTransactions request,
+                ResponseCode responseCode) {
+            if (responseCode == ResponseCode.RESULT_OK) {
+                if (Consts.DEBUG) {
+                    Log.d(TAG, "completed RestoreTransactions request");
+                }
+                
+            } else {
+                if (Consts.DEBUG) {
+                    Log.d(TAG, "RestoreTransactions error: " + responseCode);
+                }
+            }
+        }
+    }
 	
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
@@ -986,6 +1064,12 @@ public class StartActivity extends ColoplActivity implements
 		// Felica かざすフォルダID 読み込み
 		felicaLibKazasu = new FelicaLib(this, handler);
 		felicaLibKazasu.openFelicaClient(this);
+		
+		purchaseObserver = new ColoplPurchaseObserver(handler);
+        billingService = new BillingService();
+        billingService.setContext(this);
+        
+        ResponseHandler.register(purchaseObserver);
 	}
 
 	private void setWebViewAppCacheMaxSize(WebView wv) {
@@ -1274,7 +1358,8 @@ public class StartActivity extends ColoplActivity implements
 				webView.goForward();
 			break;
 		case R.id.button_menu:
-			onClickSoftMenuButton();
+			//onClickSoftMenuButton();
+			billingService.requestPurchase("jp.colopl.coin100", null);
 			break;
 		case R.id.button_checkin:
 			loadUrlWithCheckRequiredVersion(webView, getConfig().getUrlOfMulticastCheckIn());
