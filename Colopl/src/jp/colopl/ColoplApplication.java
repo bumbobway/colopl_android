@@ -1,5 +1,7 @@
 package jp.colopl;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
@@ -13,9 +15,13 @@ import jp.colopl.config.AppConfig;
 import jp.colopl.config.Config;
 import jp.colopl.libs.ColoplCellLocationListener;
 import jp.colopl.libs.ColoplCellLocationListenerCallback;
+import jp.colopl.libs.LocationExtras;
+import jp.colopl.util.Crypto;
+import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.LogUtil;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -25,6 +31,7 @@ import android.graphics.Picture;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.location.LocationProvider;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -34,6 +41,7 @@ import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
+import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -83,9 +91,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final String UPDATE_LOCATION_KEY_FORCE_TO_UPDATE = "force";
 	public static final String UPDATE_LOCATION_KEY_DOUBTFUL_LOCATION = "doubt";
 	public static final String UPDATE_LOCATION_KEY_ADOPT_LATTER_LOCATION = "adopt";
-	public static final float ACCURACY_FOR_FIRST_CACHED_CELL_LOCATION = 500.f;
+	public static final float ACCURACY_FOR_FIRST_CACHED_WIFI_LOCATION = 500.f;
 
-	private static final int MAX_COUNT_CDMA_CELL_LOCATION_RECEIVE = 1;
+	private static final int MAX_COUNT_SAME_LOCATION = 3;
+	private static final int MAX_COUNT_CDMA_CELL_LOCATION_RECEIVE = 3;
 	
 	private LocationManager locationManager;
 	private WakeLock wakelock;
@@ -102,6 +111,11 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private boolean isResultInFailureDoCoMOAPI;
 	private boolean isRequiredVersionDirty = false;
 	
+	
+	private Location latestCellBasedLocation; // 基地局で取れた位置
+	private Location firstNetworkLocation;   // 
+	private Location previousNWLocation;  // 前回の位置(GPS or Network)
+	private int sameLocationCount;      // 同じ位置が取れた回数
 	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
 
 	public HashMap<String, Location> getLocations() {
@@ -143,6 +157,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			locations.clear();
 			return LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK;
 		}
+		previousNWLocation = getConfig().getPreviousLocation();
 		
 		List<String> providers = locationManager.getProviders(true);
 		int result = LOCATION_MEASUREMENT_NG;
@@ -172,6 +187,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		maxAccuracy = Float.MAX_VALUE;
 		maxAccuracyProvider = null;
 		locations.clear();
+		latestCellBasedLocation = null;
+		firstNetworkLocation = null;
+		
+		sameLocationCount = 0;
 		
 		// WakeLockを有効にする
 		wakelock.acquire();
@@ -197,6 +216,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		cleanDoCoMoAsyncTask();
 		
 		maxAccuracyProvider = null;
+		latestCellBasedLocation = null;
+		firstNetworkLocation = null;
+		sameLocationCount = 0;
+		getConfig().setPreviousNWLocation(previousNWLocation);
 		
 	}
 	
@@ -211,6 +234,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 
 		boolean forceToUpdate = false;
 		boolean adoptLatterLocation = false; // これが true だと同じ provider のそれまでの位置精度に関わらず、後勝ちでその provider での最高精度の位置となる。
+		boolean isDoubtfulLocation = false;  // 正しい位置かどうか怪しいので、位置情報の更新には利用するが精度が良くても、位置情報取得処理を完了させない
 		Location candidateLocation = location;
 		
 		String provider = location.getProvider();
@@ -223,20 +247,78 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			isCellBasedProvider = LocationUtil.isCellbasedLocation(location);
 		}
 		
+		LocationExtras locationExtras = new LocationExtras();
+		if( isNetworkProvider ){
+			// location の extras 情報を調べる
+			locationExtras.setLocation(location);
+			
+			// １発目が cached/wifi の場合は前回と同じ位置であることが多いので恣意的にもう少し精度を悪くして基地局の位置を採用させるようにしむける。
+			if( firstNetworkLocation == null ){
+				if( locationExtras.getLocationSource() == LocationExtras.NW_LOCATION_SOURCE_CACHED
+						&& locationExtras.getLocationType() == LocationExtras.NW_LOCATION_TYPE_WIFI
+						&& location.hasAccuracy()
+						&& location.getAccuracy() < ACCURACY_FOR_FIRST_CACHED_WIFI_LOCATION ){
+					location.setAccuracy(ACCURACY_FOR_FIRST_CACHED_WIFI_LOCATION);
+					isDoubtfulLocation = true;
+					LogUtil.v(TAG, "First Cached/Wifi Location. set Accuracyt to " + ACCURACY_FOR_FIRST_CACHED_WIFI_LOCATION );
+				}
+				LogUtil.v(TAG, "First Network Location");
+				LogUtil.showToast(this, "１つ目の cached/wifi は採用しません", Toast.LENGTH_SHORT);
+				firstNetworkLocation = location; // 1 発目の nw location を保持
+			}
+		}
+
 		if( isCellBasedProvider ){
 			LogUtil.v(TAG, "Cell based location (*" + receiveCdmaCellLocationCount + ")");
 			LogUtil.showToast(this, "基地局の位置を取得しました (*" + receiveCdmaCellLocationCount + "回目)", Toast.LENGTH_LONG);
+			latestCellBasedLocation = location;
 		}
 		else if( isGpsProvider ){
 			// GPS の位置情報はすべてに優先し、精度に関わらず必ず最新のものを使う
 			forceToUpdate = true;
-			LogUtil.v(TAG, "Gps Available Location. Force to update");
+			LogUtil.v(TAG, "Force To Update");
+			LogUtil.v(TAG, "Available Location");
 			LogUtil.showToast(this, "gps位置を取得しました。", Toast.LENGTH_SHORT);
 		}
 		else if( isNetworkProvider ) {
-			adoptLatterLocation = true;
-			LogUtil.v(TAG, "Network Available Location. Adopt latter location");
-			LogUtil.showToast(this, "network位置を取得しました。", Toast.LENGTH_SHORT);
+			if( previousNWLocation != null && LocationUtil.isSameLatLon(location, previousNWLocation, false) ){
+				// 2 回目以降で前回と同じ位置の場合
+				sameLocationCount += 1;
+				if( sameLocationCount >= MAX_COUNT_SAME_LOCATION && latestCellBasedLocation != null ){ 
+					// 同じのが 3 回来たらきちんと取れていないと判断し、すでに基地局の位置が取れていれば、その精度によらず、基地局の位置情報を採用する
+					LogUtil.v(TAG, "Same location. Use CellBasedLocation");
+					LogUtil.showToast(this, "同じ位置が" + sameLocationCount + "回取れたので基地局の位置を使います", Toast.LENGTH_LONG);
+					forceToUpdate = true;
+					candidateLocation = latestCellBasedLocation;
+					isGpsProvider = false;
+					isNetworkProvider = false;
+					isCellBasedProvider = true;
+				}
+				else{
+					// 同じ位置が来たのでカウント中、もしくはカウントが MAX_COUNT_SAME_LOCATION 以上だけど基地局の位置が取れていないとき (この時の位置情報は使わない）
+					LogUtil.v(TAG, "Same location count up (" + sameLocationCount + ")");
+					LogUtil.showToast(this, "同じ位置が取れました。" + sameLocationCount +"回目", Toast.LENGTH_SHORT);
+					return;
+				}
+			}
+			else{
+				// １個目もしくは前回と位置が違う場合は有効な位置情報
+
+				if( location != firstNetworkLocation ){
+					// ２回目以降で前回とは異なる位置の場合
+					// 　nework location は正しい位置である可能性が高いので、精度によらず後勝ちとする
+					adoptLatterLocation = true;
+					LogUtil.v(TAG, "Through Update Check");
+				}
+
+				sameLocationCount = 0;
+				previousNWLocation = location;
+
+				LogUtil.v(TAG, "Available Location");
+				LogUtil.showToast(this, "network位置を取得しました。", Toast.LENGTH_SHORT);
+
+			}
+			
 		}
 		
 		// throughUpdateCheck の値が true でも、updateLocation を呼び出しているのは、最高精度が更新されるかもしれないから
@@ -248,6 +330,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			Intent intent = new Intent(ACTION_CHANGED_LOCATION);
 			intent.putExtra(UPDATE_LOCATION_KEY_LOCATION, candidateLocation);
 			intent.putExtra(UPDATE_LOCATION_KEY_FORCE_TO_UPDATE, forceToUpdate);
+			intent.putExtra(UPDATE_LOCATION_KEY_DOUBTFUL_LOCATION, isDoubtfulLocation);
 			intent.putExtra(UPDATE_LOCATION_KEY_ADOPT_LATTER_LOCATION, adoptLatterLocation);
 			sendBroadcast(intent);
 		}
@@ -344,26 +427,18 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			}
 		}
 		else if( location.hasAccuracy() ){
-			if( LocationUtil.isCellbasedLocation(maxAccuracyProvider) || !LocationUtil.isCellbasedLocation(provider) ){
-				float nowAccuracy = location.getAccuracy();
-				if( nowAccuracy <= maxAccuracy ){
-					update = true;
+			float nowAccuracy = location.getAccuracy();
+			if( nowAccuracy <= maxAccuracy ){
+				update = true;
+				maxAccuracy = nowAccuracy;
+				maxAccuracyProvider = provider;
+			}
+			else if( adoptLatterLocation ) {
+				if( maxAccuracyProvider.equals(provider) ){
+					// 今回の位置情報のプロバイダが現在の最高精度の位置情報と同じプロバイダで、新しいものを採用するケースは
+					// 精度を更新する
+					update = true; 
 					maxAccuracy = nowAccuracy;
-					maxAccuracyProvider = provider;
-				}
-				else if( adoptLatterLocation ) {
-					if( maxAccuracyProvider == null
-							|| LocationUtil.isCellbasedLocation(maxAccuracyProvider)
-							|| maxAccuracyProvider.equals(provider) ){
-						// 1. ひとつめの位置情報の場合
-						// 2. 最高精度の位置情報が基地局情報の場合
-						// 3. 今回の位置情報のプロバイダが現在の最高精度の位置情報と同じプロバイダの場合
-						//  上記いずれかの場合は位置情報を更新する
-						locations.clear();
-						update = true; 
-						maxAccuracy = nowAccuracy;
-						maxAccuracyProvider = provider;
-					}
 				}
 			}
 		}
@@ -520,7 +595,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			PackageManager pm = getPackageManager();
 			PackageInfo pi = pm.getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES);
 			for (Signature sig : pi.signatures) {
-				Log.d("-----", String.format("%x",sig.hashCode()));
 				if (sig.hashCode() == HASH_OF_SIG_RELEASE ) {
 					isRelease = true;
 				}	

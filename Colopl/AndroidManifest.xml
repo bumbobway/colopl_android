@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
       package="jp.colopl"
-      android:versionCode="63"
-      android:versionName="2.3.14">
+      android:versionCode="64"
+      android:versionName="2.3.15">
     <uses-sdk android:minSdkVersion="4" />
     <permission android:name="jp.colopl.permission.C2D_MESSAGE" android:protectionLevel="signature" />
     <uses-permission android:name="jp.colopl.permission.C2D_MESSAGE" />

@@ -30,8 +30,6 @@ import com.google.android.c2dm.C2DMBaseReceiver;
 import com.google.android.c2dm.C2DMessaging;
 
 public class C2DMReceiver extends C2DMBaseReceiver {
-
-	public static final String ACTION_RECEIVED_C2DM_NOTIFICATION = "actionReceivedNotification";
 	
 	public C2DMReceiver() {
         super(Config.C2DM_SENDER_ID);
@@ -148,12 +146,6 @@ public class C2DMReceiver extends C2DMBaseReceiver {
 						n.setLatestEventInfo(this, getString(R.string.app_name), message, pending);
 						NotificationManager manager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
 						manager.notify(R.string.app_name, n);
-					} else {
-						Intent notification = new Intent(ACTION_RECEIVED_C2DM_NOTIFICATION);
-						notification.putExtra("subject", subject);
-						notification.putExtra("message", message);
-						notification.putExtra("url", url);
-						sendBroadcast(notification);
 					}
 					break;
 				}

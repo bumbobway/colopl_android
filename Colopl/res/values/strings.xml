@@ -213,5 +213,7 @@
 	<string name="please_input_photo_attribute">フォト情報を入力しよう</string>
 	<string name="changeable_later_except_area_info">※エリア以外の情報は後から変更することができます。</string>
 	<string name="create_short_cut">ショートカットを作成</string>
+	
+	<string name="dialog_message_production_warning">本番に接続しています。ご注意ください。</string>
 
 </resources>

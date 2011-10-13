@@ -272,36 +272,6 @@ public class StartActivity extends ColoplActivity implements
 	
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
-
-	private BroadcastReceiver c2dmNotificationReceiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {	
-			String message = intent.getStringExtra("message");
-			String subject = intent.getStringExtra("subject");
-			final String url = intent.getStringExtra("url");
-			final AlertDialog dialog = new AlertDialog.Builder(StartActivity.this)
-				.setTitle("【お知らせ通知】\n" + subject)
-				.setIcon(R.drawable.kuma)
-				.setMessage(message)
-				.setCancelable(false)
-				.setNegativeButton(R.string.close, null)
-				.setPositiveButton(R.string.show,
-					new DialogInterface.OnClickListener() {
-						@Override
-						public void onClick(DialogInterface dialog,
-								int whichButton) {
-							setAuthenticationCookies();
-							webView.loadUrl(url);
-						}
-					}).create();
-			handler.post(new Runnable() {
-				@Override
-				public void run() {
-					dialog.show();
-				}
-			});
-		}
-	};
 	
 	private BroadcastReceiver notificationReceiver = new BroadcastReceiver() {
 		@Override
@@ -1104,8 +1074,6 @@ public class StartActivity extends ColoplActivity implements
 	private void startNotificationService() {
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		registerReceiver(notificationReceiver, filter);
-		IntentFilter c2dmFilter = new IntentFilter(C2DMReceiver.ACTION_RECEIVED_C2DM_NOTIFICATION);
-		registerReceiver(c2dmNotificationReceiver, c2dmFilter);
 		if(Build.VERSION.SDK_INT < 8) {
 			startService(new Intent(this, NotificationService.class));
 		}
@@ -1113,7 +1081,6 @@ public class StartActivity extends ColoplActivity implements
 
 	private void stopNotificationService() {
 		unregisterReceiver(notificationReceiver);
-		unregisterReceiver(c2dmNotificationReceiver);
 		if(Build.VERSION.SDK_INT < 8) {
 			stopService(new Intent(this, NotificationService.class));
 		}
@@ -1329,12 +1296,24 @@ public class StartActivity extends ColoplActivity implements
 		if (getConfig().acceptNotification()) {
 			startNotificationService();
 		}
+		if( Config.debuggable ){
+			if( mainUrl.indexOf("://pl.colopl.jp/") != -1 ){
+				showProductionWarningDialog();
+			}
+		}
 		webView.loadUrl(mainUrl);
 		if( isStartNotification ){
 			startNotificationActivity();
 		}
 	}
 
+	private void showProductionWarningDialog(){
+		new AlertDialog.Builder(this)
+			.setTitle(R.string.confirm)
+			.setMessage(R.string.dialog_message_production_warning)
+			.setPositiveButton(R.string.ok, null)
+			.show();
+	}
 	@Override
 	public void onClick(View v) {
 		// 10分以上放置すると対応してませんページに飛ばされるので。
