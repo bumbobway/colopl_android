@@ -103,10 +103,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.felicanetworks.mfc.Device;
 import com.github.droidfu.cachefu.CacheHelper;
 import com.github.droidfu.cachefu.ImageCache;
 import com.github.droidfu.concurrent.BetterAsyncTask;
 import com.github.droidfu.imageloader.ImageLoader;
+import com.google.android.c2dm.C2DMessaging;
 
 /**
  * webViewでコロプラを表示するメインActivity
@@ -118,6 +120,9 @@ public class StartActivity extends ColoplActivity implements
 		DetectableKeyboardEventLayout.KeyboardListener {	
 
 	private static final String TAG = "StartActivity";
+
+	/* onSaveInstance で Bundle に保存する時のキー */
+	private static final String KEY_SAVE_PHOTO_SUBMIT_MAIL_ADDRESS = "key_save_photo_submit";
 
 	private WebView webView;
 	private ImageButton backButton;
@@ -189,11 +194,11 @@ public class StartActivity extends ColoplActivity implements
 	
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
-
+	
 	private BroadcastReceiver notificationReceiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {	
-			int count = intent.getIntExtra("count", 0);
+			int count = intent.getIntExtra(NotificationService.EXTRA_NOTIFICATION_COUNT, 0);
 			if (count == 0) {
 				clearNotificationView();
 				return;
@@ -225,11 +230,15 @@ public class StartActivity extends ColoplActivity implements
 				return false;
 			}
 			else {
-			// 認証クッキーの取得
-				String cookie = getCookie(getConfig().getCookieDomain(),
+				// 認証クッキーの取得
+				String pt = getCookie(getConfig().getCookieDomain(),
 						getConfig().getSession().getName());
-				if (cookie != null) {
-					getConfig().getSession().setSid(cookie);
+				if (pt != null) {
+					getConfig().getSession().setSid(pt);
+					String registrationId = C2DMessaging.getRegistrationId(StartActivity.this);
+					if (registrationId.equals("") || !getConfig().getC2DMRegistrationId().equals(registrationId)) {
+						C2DMessaging.register(StartActivity.this, Config.C2DM_SENDER_ID);
+					}
 				}
 			}
 			return true;
@@ -891,7 +900,7 @@ public class StartActivity extends ColoplActivity implements
 		webView.getSettings().setDefaultFontSize(20);
 		webView.getSettings().setPluginsEnabled(true);
 		webView.getSettings().setJavaScriptEnabled(true);
-		setWebViewAppCacheMaxSize(webView);
+//		setWebViewAppCacheMaxSize(webView);
 		webView.setWebViewClient(new ColoplWebViewClient());
 		webView.setOnTouchListener(new View.OnTouchListener() {
 			public boolean onTouch(View v, MotionEvent event) {
@@ -947,10 +956,6 @@ public class StartActivity extends ColoplActivity implements
 		// Felica かざすフォルダID 読み込み
 		felicaLibKazasu = new FelicaLib(this, handler);
 		felicaLibKazasu.openFelicaClient(this);
-
-		if (getConfig().acceptNotification()) {
-			startNotificationService();
-		}
 	}
 
 	private void setWebViewAppCacheMaxSize(WebView wv) {
@@ -983,14 +988,18 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void startNotificationService() {
-		startService(new Intent(this, NotificationService.class));
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		registerReceiver(notificationReceiver, filter);
+		if(Build.VERSION.SDK_INT < 8) {
+			startService(new Intent(this, NotificationService.class));
+		}
 	}
 
 	private void stopNotificationService() {
 		unregisterReceiver(notificationReceiver);
-		stopService(new Intent(this, NotificationService.class));
+		if(Build.VERSION.SDK_INT < 8) {
+			stopService(new Intent(this, NotificationService.class));
+		}
 	}
 	
 	/*
@@ -1200,12 +1209,27 @@ public class StartActivity extends ColoplActivity implements
 		}
 //		Log.e(TAG, "loadUrlInLaunch = " + mainUrl);
 		setBottomBarState(BottomBarState.GONE);
+		if (getConfig().acceptNotification()) {
+			startNotificationService();
+		}
+		if( Config.debuggable ){
+			if( mainUrl.indexOf("://pl.colopl.jp/") != -1 ){
+				showProductionWarningDialog();
+			}
+		}
 		webView.loadUrl(mainUrl);
 		if( isStartNotification ){
 			startNotificationActivity();
 		}
 	}
 
+	private void showProductionWarningDialog(){
+		new AlertDialog.Builder(this)
+			.setTitle(R.string.confirm)
+			.setMessage(R.string.dialog_message_production_warning)
+			.setPositiveButton(R.string.ok, null)
+			.show();
+	}
 	@Override
 	public void onClick(View v) {
 		// 10分以上放置すると対応してませんページに飛ばされるので。
@@ -1270,10 +1294,18 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 	
+	@Override  
+	protected void onSaveInstanceState(Bundle outState) {  
+		super.onSaveInstanceState(outState);  
+		webView.saveState(outState);
+		outState.putString(KEY_SAVE_PHOTO_SUBMIT_MAIL_ADDRESS, mailToPhotoSubmit);
+	}  
+	
 	@Override
 	protected void onRestoreInstanceState(Bundle savedInstanceState) {
 		super.onRestoreInstanceState(savedInstanceState);
 		webView.restoreState(savedInstanceState);
+		mailToPhotoSubmit = savedInstanceState.getString(KEY_SAVE_PHOTO_SUBMIT_MAIL_ADDRESS);
 	}
 
 	// メニューボタン押下時に実行
@@ -1625,9 +1657,11 @@ public class StartActivity extends ColoplActivity implements
 			boolean notificationSettingChanged = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_NOTIFICATION, false);
 			if (notificationSettingChanged) {
 				if (getConfig().acceptNotification()) {
+					C2DMessaging.register(this, Config.C2DM_SENDER_ID);
 					startNotificationService();
 				} else {
 					stopNotificationService();
+					C2DMessaging.unregister(this);
 				}
 			}
 			boolean sortingAppChanged = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_SORTINGAPP, false);

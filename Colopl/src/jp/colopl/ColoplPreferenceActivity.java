@@ -41,7 +41,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
 	private boolean acceptNotification;
 	private boolean sortingAppChanged;
 	private Dialog progressDialog;
-	
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

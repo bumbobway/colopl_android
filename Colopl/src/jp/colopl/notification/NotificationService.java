@@ -25,6 +25,7 @@ public class NotificationService extends Service {
 
 	private Config config;
 	public static final String ACTION_CHANGED_NOTIFICATION = "actionChangedNotification";
+	public static final String EXTRA_NOTIFICATION_COUNT = "extraNotificationCount";
 	private Handler handler = new Handler();
 	private static long DELAY_TIME = 5 * 60 * 1000;
 	
@@ -62,7 +63,7 @@ public class NotificationService extends Service {
 				if (countJson != null) {
 					int count = countJson.getInt("count");
 					Intent intent = new Intent(ACTION_CHANGED_NOTIFICATION);
-					intent.putExtra("count", count);
+					intent.putExtra(EXTRA_NOTIFICATION_COUNT, count);
 					sendBroadcast(intent);
 					if (count > 0) {
 						notifyActivity();

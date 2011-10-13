@@ -7,8 +7,10 @@ import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
+import jp.colopl.ColoplApplication;
 import jp.colopl.R;
 import jp.colopl.libs.ColoplAppInfo;
 import jp.colopl.util.Crypto;
@@ -21,9 +23,13 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.location.Location;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.preference.PreferenceManager;
 import android.provider.Settings;
+import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -36,15 +42,18 @@ public class Config {
 	// 設定情報を取得するURL
 	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
+	public static final String C2DM_SENDER_ID = "colopljp@gmail.com";
+	
 //	private static String PREF_AUTO_REGISTER_SETTING = "autoregister2"; // 自動位置登録からいっぱつ位置登録に変えたので設定キーも変えた
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	private static String PREF_REFERRER_AT_INSTALLED = "pref_ref_installed";
-//	private static String PREF_KEY_PREF_LOCATON_LATITUDE = "pref_location_lat";  欠番
-//	private static String PREF_KEY_PREF_LOCATON_LONGITUDE = "pref_location_lon"; 欠番
-//	private static String PREF_KEY_PREF_LOCATON_PROVIDER = "pref_location_prov"; 欠番
-//	private static String PREF_KEY_PREF_LOCATON_ACCURACY = "pref_location_acc";  欠番
-//	private static String PREF_KEY_PREF_LOCATON_TIME = "pref_location_time";     欠番
+	private static String PREF_C2DM_REGISTRATION_ID = "pref_c2dm_registration_id";
+	private static String PREF_KEY_PREF_LOCATON_LATITUDE = "pref_location_lat";
+	private static String PREF_KEY_PREF_LOCATON_LONGITUDE = "pref_location_lon";
+	private static String PREF_KEY_PREF_LOCATON_PROVIDER = "pref_location_prov";
+	private static String PREF_KEY_PREF_LOCATON_ACCURACY = "pref_location_acc";
+	private static String PREF_KEY_PREF_LOCATON_TIME = "pref_location_time";
 	
 	private static int WORDING_INDEX_NETWORK = 0; 
 	private static int WORDING_INDEX_GPS = 1; 
@@ -130,6 +139,8 @@ public class Config {
 		put("photoUploadUrl", new Object[]{SETTING_TYPE_STRING, "photoUploadUrl"});
 		put("photoPostUrl", new Object[]{SETTING_TYPE_STRING, "photoPostUrl"});
 		put("platformTopUrl", new Object[]{SETTING_TYPE_STRING, "platformTopUrl"});
+		put("notificationDevicePostUrl", new Object[]{SETTING_TYPE_STRING, "notificationDevicePostUrl"});
+		put("notificationDeviceDeleteUrl", new Object[]{SETTING_TYPE_STRING, "notificationDeviceDeleteUrl"});
 	}};
 	
 	public static boolean isProductionSetting(){
@@ -409,6 +420,14 @@ public class Config {
 	
 	public String getUrlOfNotificationClear() {
 		return getUrl("notificationClearUrl");
+	}
+	
+	public String getUrlOfNotificationDevicePost() {
+		return getUrl("notificationDevicePostUrl");
+	}
+	
+	public String getUrlOfNotificationDeviceDelete() {
+		return getUrl("notificationDeviceDeleteUrl");
 	}
 	
 	public String getUrlOfPlTop() {
@@ -720,5 +739,84 @@ public class Config {
 		}
 		return result;
 	}
+	
+	public boolean setPreviousNWLocation(Location loc){
+		if( loc == null ){
+			return false;
+		}
+		SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
+		boolean result = editor.putString(PREF_KEY_PREF_LOCATON_LATITUDE, String.valueOf(loc.getLatitude()))
+			.putString(PREF_KEY_PREF_LOCATON_LONGITUDE, String.valueOf(loc.getLongitude()))
+			.putLong(PREF_KEY_PREF_LOCATON_TIME, loc.getTime())
+			.putString(PREF_KEY_PREF_LOCATON_PROVIDER, loc.getProvider())
+			.putFloat(PREF_KEY_PREF_LOCATON_ACCURACY, loc.hasAccuracy() ? loc.getAccuracy() : -1.0f )
+			.commit();
+		return result;
+	}
 
+	public Location getPreviousLocation(){
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		double latitude = getPreviousLocationLatitude(prefs);
+		double longitude = getPreviousLocationLongitude(prefs);
+		long time = getPreviousLocationTime(prefs);
+		String provider = getPreviousLocationProvider(prefs);
+		float accuracy = getPreviousLocationAccuracy(prefs);
+		Location location = new Location(provider);
+		location.setLatitude(latitude);
+		location.setLongitude(longitude);
+		location.setTime(time);
+		if( accuracy > 0 ){
+			location.setAccuracy(accuracy);
+		}
+		return location;
+	}
+	
+	private double getPreviousLocationLatitude(SharedPreferences prefs){
+		String latStr = prefs.getString(PREF_KEY_PREF_LOCATON_LATITUDE, "0.0");
+		double latitude = 0.0;
+		try{
+			latitude = Double.valueOf(latStr);
+		} catch (NumberFormatException e){
+			Log.e(TAG, e.toString() );
+			Log.e(TAG, "getPreviousLocationLatitude: latStr = " + latStr);
+		}
+		return latitude;
+	}
+	
+	private double getPreviousLocationLongitude(SharedPreferences prefs){
+		String lonStr = prefs.getString(PREF_KEY_PREF_LOCATON_LONGITUDE, "0.0");
+		double longitude = 0.0;
+		try{
+			longitude = Double.valueOf(lonStr);
+		} catch (NumberFormatException e){
+			Log.e(TAG, e.toString() );
+			Log.e(TAG, "getPreviousLocationLongitude: lonStr = " + lonStr);
+		}
+		return longitude;
+	}
+
+	private long getPreviousLocationTime(SharedPreferences prefs){
+		long time = prefs.getLong(PREF_KEY_PREF_LOCATON_TIME, 0L);
+		return time;
+	}
+	
+	private String getPreviousLocationProvider(SharedPreferences prefs){
+		String provider = prefs.getString(PREF_KEY_PREF_LOCATON_PROVIDER, "");
+		return provider;
+	}
+
+	private float getPreviousLocationAccuracy(SharedPreferences prefs){
+		float accuracy = prefs.getFloat(PREF_KEY_PREF_LOCATON_ACCURACY, -1.0f);
+		return accuracy;
+	}
+
+	public String getC2DMRegistrationId() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString(PREF_C2DM_REGISTRATION_ID, "");
+	}
+	
+	public void setC2DMRegistrationId(String registrationId) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		prefs.edit().putString(PREF_C2DM_REGISTRATION_ID, registrationId).commit();
+	}
 }

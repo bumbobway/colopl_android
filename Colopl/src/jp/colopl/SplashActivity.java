@@ -10,6 +10,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
+import com.google.android.c2dm.C2DMessaging;
 
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -94,7 +95,6 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 				}).start();
 			}
 		}
-		
 	}
 	
 	@Override
@@ -143,6 +143,15 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 					.getName(), cookie);
 		}
 
+		// ptの値が変わっていたらC2DMをリセットする。
+		String pt = getCookie(getConfig().getCookieDomain(),
+				getConfig().getSession().getName());
+		if (pt == null || !pt.equals(getConfig().getSession().getSid())) {
+			if (!C2DMessaging.getRegistrationId(this).equals("")) {
+				C2DMessaging.unregister(SplashActivity.this);
+			}
+		}
+		
 		/*
 		Intent intent = new Intent(this, MainActivity.class);
 		if (getConfig().getRequiredVersion() > versionCode) {

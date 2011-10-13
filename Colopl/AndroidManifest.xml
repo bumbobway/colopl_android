@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
       package="jp.colopl"
-      android:versionCode="61"
-      android:versionName="2.3.12">
+      android:versionCode="64"
+      android:versionName="2.3.15">
     <uses-sdk android:minSdkVersion="4" />
+    <permission android:name="jp.colopl.permission.C2D_MESSAGE" android:protectionLevel="signature" />
+    <uses-permission android:name="jp.colopl.permission.C2D_MESSAGE" />
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
     <application android:icon="@drawable/icon" android:label="@string/app_name" android:name="ColoplApplication">
         <activity android:name=".SplashActivity" android:screenOrientation="portrait" android:theme="@style/ThemeNoAnimation" />
 		<activity android:name=".LocationConfirmActivity"
@@ -72,6 +75,20 @@
 			</intent-filter>
 		</receiver>
         <uses-library android:name="com.google.android.maps" /> 
+        
+        <service android:name=".C2DMReceiver" />
+        
+        <receiver android:name="com.google.android.c2dm.C2DMBroadcastReceiver"
+            android:permission="com.google.android.c2dm.permission.SEND">
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+                <category android:name="jp.colopl" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.c2dm.intent.REGISTRATION" />
+                <category android:name="jp.colopl" />
+            </intent-filter>
+        </receiver>
 	</application>
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -81,6 +98,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 	<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 	<uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
+	<uses-permission android:name="android.permission.GET_ACCOUNTS" />
 	
 	<!-- 
 	<uses-permission android:name="android.permission.READ_PHONE_STATE" />
