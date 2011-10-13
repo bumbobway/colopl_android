@@ -595,7 +595,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			PackageManager pm = getPackageManager();
 			PackageInfo pi = pm.getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES);
 			for (Signature sig : pi.signatures) {
-				Log.d("-----", String.format("%x",sig.hashCode()));
 				if (sig.hashCode() == HASH_OF_SIG_RELEASE ) {
 					isRelease = true;
 				}	
