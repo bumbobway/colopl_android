@@ -19,6 +19,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Parcelable;
+import android.preference.CheckBoxPreference;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceCategory;
@@ -120,6 +121,25 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
     protected void onResume(){
     	super.onResume();
     	setLocationServicePrefSummary();
+    	checkBackgroundDataSetting();
+    }
+    
+    private void checkBackgroundDataSetting(){
+    	if( ColoplApplication.isAvailableC2DM() ){
+    		return;
+    	}
+    	ColoplApplication app = (ColoplApplication) getApplicationContext();
+		CheckBoxPreference backgroundDataPreference = (CheckBoxPreference) findPreference(getString(R.string.pref_key_notification));
+    	if( !app.isBackgroundDataSetting() ){
+    		String prefNotificationKey = getString(R.string.pref_notification_summary_disabled);
+    		backgroundDataPreference.setEnabled(false);
+    		backgroundDataPreference.setSummary(prefNotificationKey);
+    		backgroundDataPreference.setChecked(false);
+    	}
+    	else{
+    		backgroundDataPreference.setEnabled(true);
+    		backgroundDataPreference.setSummary(R.string.pref_notification_summary); 		
+    	}
     }
     
     private void setLocationServicePrefSummary(){
