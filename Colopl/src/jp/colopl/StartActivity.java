@@ -1206,6 +1206,23 @@ public class StartActivity extends ColoplActivity implements
 					}
 				}
 			}
+		} else if (Intent.ACTION_MAIN.equals(getIntent().getAction())) {
+			// ログインしていない時のメイン起動は
+			String mainToken = getConfig().getSession().getSid();
+			if( mainToken == null || mainToken.length() == 0 ){
+				if( Config.URL_SETTINGS.startsWith("http://stg.pl.colopl.jp") ){
+					mainUrl = "http://s.colo.pl/ad/appStart_cstg.php";
+					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+					startActivity(intent);
+					return;
+				}
+				else if( Config.URL_SETTINGS.startsWith("http://pl.colopl.jp") ){
+					mainUrl = "http://s.colo.pl/ad/appStart.php";
+					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+					startActivity(intent);
+					return;
+				}
+			}
 		}
 //		Log.e(TAG, "loadUrlInLaunch = " + mainUrl);
 		setBottomBarState(BottomBarState.GONE);
