@@ -990,14 +990,17 @@ public class StartActivity extends ColoplActivity implements
 	private void startNotificationService() {
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		registerReceiver(notificationReceiver, filter);
-		if(Build.VERSION.SDK_INT < 8) {
+		IntentFilter c2dmFilter = new IntentFilter(C2DMReceiver.ACTION_RECEIVED_C2DM_NOTIFICATION);
+		registerReceiver(c2dmNotificationReceiver, c2dmFilter);
+		if( !ColoplApplication.isAvailableC2DM() ) {
 			startService(new Intent(this, NotificationService.class));
 		}
 	}
 
 	private void stopNotificationService() {
 		unregisterReceiver(notificationReceiver);
-		if(Build.VERSION.SDK_INT < 8) {
+		unregisterReceiver(c2dmNotificationReceiver);
+		if( !ColoplApplication.isAvailableC2DM() ) {
 			stopService(new Intent(this, NotificationService.class));
 		}
 	}
