@@ -103,6 +103,17 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
         
         ColoplDialogPreference shortcutIconPrefs = (ColoplDialogPreference) findPreference(getString(R.string.pref_key_create_shortcut));
         shortcutIconPrefs.setCallback(this);
+        
+        setupNotificationPreference();
+    }
+    
+    private void setupNotificationPreference(){
+    	// pollingでお知らせを撮るとき飲みバックグラウンドデータの設定を見るので、コロプラアプリからバックグラウンドデータ設定への遷移を用意する
+    	if( ColoplApplication.isAvailableC2DM() ){
+    		PreferenceCategory notificationCategory = (PreferenceCategory) findPreference("pref_notification_category");
+    		Preference backgroundDataPreference = findPreference(getString(R.string.pref_key_backgrounddata));
+    		notificationCategory.removePreference( backgroundDataPreference );
+    	}
     }
     
     @Override

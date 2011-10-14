@@ -104,6 +104,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	
 	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
 
+	public static boolean isAvailableC2DM(){
+		return Build.VERSION.SDK_INT >= 8;
+	}
+	
 	public HashMap<String, Location> getLocations() {
 		return locations;
 	}

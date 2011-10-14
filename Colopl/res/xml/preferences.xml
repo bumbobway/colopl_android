@@ -46,6 +46,15 @@
     <PreferenceCategory
     	android:key="pref_notification_category"
     	    	android:title="@string/pref_notification_category">
+        <PreferenceScreen
+        	android:key="@string/pref_key_backgrounddata"
+			android:title="@string/prefs_backgrounddata_title"
+			android:summary="@string/prefs_backgrounddata_message"
+			>
+			<intent
+				android:action="android.settings.SYNC_SETTINGS"
+				/>
+		</PreferenceScreen>
         <CheckBoxPreference
         	android:key="@string/pref_key_notification"
 			android:title="@string/pref_notification"
