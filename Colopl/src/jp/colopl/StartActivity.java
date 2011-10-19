@@ -990,14 +990,14 @@ public class StartActivity extends ColoplActivity implements
 	private void startNotificationService() {
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		registerReceiver(notificationReceiver, filter);
-		if(Build.VERSION.SDK_INT < 8) {
+		if( !ColoplApplication.isAvailableC2DM() ) {
 			startService(new Intent(this, NotificationService.class));
 		}
 	}
 
 	private void stopNotificationService() {
 		unregisterReceiver(notificationReceiver);
-		if(Build.VERSION.SDK_INT < 8) {
+		if( !ColoplApplication.isAvailableC2DM() ) {
 			stopService(new Intent(this, NotificationService.class));
 		}
 	}
@@ -1204,6 +1204,28 @@ public class StartActivity extends ColoplActivity implements
 							mainUrl = data.toString().replaceFirst("^colopl://", "http://");
 						}
 					}
+				}
+			}
+		} else if (Intent.ACTION_MAIN.equals(getIntent().getAction())) {
+			// ログインしていない時のメイン起動は
+			String mainToken = getConfig().getSession().getSid();
+			if( mainToken == null || mainToken.length() == 0 ){
+				String queryString = "";
+				if( urlWithFelicaParam != null ){
+					Uri felicaUri = Uri.parse(urlWithFelicaParam);
+					queryString = felicaUri.getQuery();
+				}
+				if( Config.URL_SETTINGS.startsWith("http://stg.pl.colopl.jp") ){
+					mainUrl = "http://s.colo.pl/ad/appStart_cstg.php?" + queryString;
+					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+					startActivity(intent);
+					return;
+				}
+				else if( Config.URL_SETTINGS.startsWith("http://pl.colopl.jp") ){
+					mainUrl = "http://s.colo.pl/ad/appStart.php?" + queryString;
+					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+					startActivity(intent);
+					return;
 				}
 			}
 		}
