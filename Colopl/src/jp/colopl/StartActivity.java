@@ -988,35 +988,6 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 
-	private void setWebViewAppCacheMaxSize(WebView wv) {
-		if(Build.VERSION.SDK_INT < 7) {
-			return;
-		}
-		
-		WebSettings ws = wv.getSettings();
-		Method method = null;
-		try {
-			method = ws.getClass().getMethod("setAppCacheMaxSize", new Class[]{ long.class });
-		} catch (SecurityException e) {
-			e.printStackTrace();
-		} catch (NoSuchMethodException e) {
-			e.printStackTrace();
-		}
-
-		if( method == null ){
-			return;
-		}
-		try {
-			method.invoke(ws, new Object[]{ new Long(5*1024*1024) });
-		} catch (IllegalArgumentException e) {
-			e.printStackTrace();
-		} catch (IllegalAccessException e) {
-			e.printStackTrace();
-		} catch (InvocationTargetException e) {
-			e.printStackTrace();
-		}
-	}
-
 	private void startNotificationService() {
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		registerReceiver(notificationReceiver, filter);
