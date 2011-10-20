@@ -125,7 +125,7 @@ abstract public class BaseFilterEffect implements FilterEffect {
 	// alpha 0...100
 	protected ColorMatrix sepiaMatrix(int alpha){
 		ColorMatrix cm = new ColorMatrix();
-		cm = adjustColor(cm, 10, 70, -35, 9);
+		cm = adjustColor(cm, 10, 70, -90, 9);
 
 		int a = alpha;
 		float sepiaR = 221.f;
