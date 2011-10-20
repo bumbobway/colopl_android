@@ -19,6 +19,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Parcelable;
+import android.preference.CheckBoxPreference;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceCategory;
@@ -41,7 +42,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
 	private boolean acceptNotification;
 	private boolean sortingAppChanged;
 	private Dialog progressDialog;
-	
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -103,12 +104,42 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
         
         ColoplDialogPreference shortcutIconPrefs = (ColoplDialogPreference) findPreference(getString(R.string.pref_key_create_shortcut));
         shortcutIconPrefs.setCallback(this);
+        
+        setupNotificationPreference();
+    }
+    
+    private void setupNotificationPreference(){
+    	// pollingでお知らせを撮るとき飲みバックグラウンドデータの設定を見るので、コロプラアプリからバックグラウンドデータ設定への遷移を用意する
+    	if( ColoplApplication.isAvailableC2DM() ){
+    		PreferenceCategory notificationCategory = (PreferenceCategory) findPreference("pref_notification_category");
+    		Preference backgroundDataPreference = findPreference(getString(R.string.pref_key_backgrounddata));
+    		notificationCategory.removePreference( backgroundDataPreference );
+    	}
     }
     
     @Override
     protected void onResume(){
     	super.onResume();
     	setLocationServicePrefSummary();
+    	checkBackgroundDataSetting();
+    }
+    
+    private void checkBackgroundDataSetting(){
+    	if( ColoplApplication.isAvailableC2DM() ){
+    		return;
+    	}
+    	ColoplApplication app = (ColoplApplication) getApplicationContext();
+		CheckBoxPreference backgroundDataPreference = (CheckBoxPreference) findPreference(getString(R.string.pref_key_notification));
+    	if( !app.isBackgroundDataSetting() ){
+    		String prefNotificationKey = getString(R.string.pref_notification_summary_disabled);
+    		backgroundDataPreference.setEnabled(false);
+    		backgroundDataPreference.setSummary(prefNotificationKey);
+    		backgroundDataPreference.setChecked(false);
+    	}
+    	else{
+    		backgroundDataPreference.setEnabled(true);
+    		backgroundDataPreference.setSummary(R.string.pref_notification_summary); 		
+    	}
     }
     
     private void setLocationServicePrefSummary(){

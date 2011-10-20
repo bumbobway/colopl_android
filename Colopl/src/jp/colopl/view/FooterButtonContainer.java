@@ -65,6 +65,8 @@ public class FooterButtonContainer extends FrameLayout {
 	
 	public void updateButton(String title, String iconUrl, String targetUrl) {
 		TextView tv = (TextView)childView.findViewById(R.id.footerbutton_title);
+		this.title = title;
+		this.targetUrl = targetUrl;
 		tv.setText(title);
 		button = (FooterButton)childView.findViewById(R.id.footerbutton);
 		ImageLoader.start(iconUrl, button);
@@ -82,5 +84,10 @@ public class FooterButtonContainer extends FrameLayout {
 
 	public void setActiveAppIndicatorEnabled(boolean enable){
 		indicator.setVisibility( enable ? VISIBLE : INVISIBLE);
+	}
+
+	public void updateButton(String title, String iconUrl, String targetUrl, int appId) {
+		updateButton(title, iconUrl, targetUrl);
+		this.appId = appId;
 	}
 }

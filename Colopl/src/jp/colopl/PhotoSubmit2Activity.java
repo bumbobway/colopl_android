@@ -2,6 +2,7 @@ package jp.colopl;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
@@ -18,6 +19,7 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 	public static final String EXTRA_KEY_COMMENT = "comment";
 	public static final String EXTRA_KEY_PERMISSION = "permission";
 	public static final String EXTRA_KEY_AREANAME = "areaname";
+	public static final String EXTRA_KEY_POSTFROM = "postfrom";
 
 	private Spinner spinner;
 	
@@ -45,8 +47,29 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		spinner = (Spinner)findViewById(R.id.photo_submit_setting);
 		spinner.setAdapter(adapter);
+		
+		String commentPreset = getIntent().getExtras().getString(EXTRA_KEY_COMMENT);
+		if( commentPreset != null ){
+			((EditText) findViewById(R.id.edit_text_comment)).setText(
+					commentPreset.length() > 140 ? commentPreset.substring(0,139) + "…" : commentPreset );
+		}
+		
+		String postFrom = getIntent().getExtras().getString(EXTRA_KEY_POSTFROM);
+		if( postFrom != null && postFrom.equals("colotwi") ){
+			setupViewForColotwi();
+		}
+
 	}
 
+	private void setupViewForColotwi(){
+		((TextView) findViewById(R.id.text_title)).setText(R.string.photo_submit_screen_title_coltwi);
+		((EditText) findViewById(R.id.edit_text_caption)).setVisibility(View.GONE);
+		((ViewGroup) findViewById(R.id.area_name_group)).setVisibility(View.GONE);
+		((ViewGroup) findViewById(R.id.photo_submit_setting_viewgroup)).setVisibility(View.GONE);
+		((TextView) findViewById(R.id.photo_submit_please_input_label)).setText(R.string.please_input_tweet);
+		((TextView) findViewById(R.id.photo_submit_infomation_label)).setText(R.string.photo_infomation_label_colotwi);
+	}
+	
 	@Override
 	public void onClick(View v) {
 		int id = v.getId();

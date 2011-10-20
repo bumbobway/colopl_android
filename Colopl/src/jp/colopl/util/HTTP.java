@@ -9,7 +9,10 @@ import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
+import java.util.ArrayList;
 import java.util.List;
+
+import jp.colopl.config.Config;
 
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
@@ -252,5 +255,25 @@ public class HTTP {
 				try { stream.close(); } catch (IOException e) {}
 			}
 		}
+	}
+	
+	
+	public static List<String> createCookies(Config config) {
+		List<String> cookies = new ArrayList<String>();
+		cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
+		cookies.add(config.getSession().getName() + "=" + config.getSession().getSid());
+		cookies.add(config.getAppVersionCookieName() + "=" + config.getVersionCode());
+		cookies.add(config.getAppTypeCookieName() + "=" + config.getAppTypeCookieValue());
+		if (Config.debuggable) {
+			long currentTime = System.currentTimeMillis();
+			try {
+				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
+				cookies.add("_dyhsiuj" + "=" + value);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
+		}
+		return cookies;
 	}
 }

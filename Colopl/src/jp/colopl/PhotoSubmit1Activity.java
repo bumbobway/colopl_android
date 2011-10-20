@@ -45,6 +45,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, PhotoUploadAsyncTaskDelegate, PhotoSubmitAfterDialog.OnClickListener, FilterButtonInitTaskDelegate {
 
@@ -71,6 +72,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private String mAreaName;
 	private String mPhotoUrlBase;
 	private String mPhotoUrl;
+	private String mPostFrom;
+	private String mCommentBody;
 	private boolean mSuccessDialogDismissed;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 	private int mOriginalRequestCode;
@@ -112,6 +115,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			mAreaName = null;
 			mPhotoUrl = null;
 			mPhotoUrlBase = null;
+			mPostFrom = null;
+			mCommentBody = null;
 		}
 		
 		imageView = (ImageView)findViewById(R.id.picture);
@@ -130,6 +135,11 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		mPermission = null;
 		
 		mDoScaleFlag = true;
+
+		if( mPostFrom != null && mPostFrom.equals("colotwi") ){
+			((TextView) findViewById(R.id.text_title)).setText(R.string.photo_submit_screen_title_coltwi);
+		}
+
 		mInFilterTask = false;
 		
 		initFilterOps();
@@ -154,6 +164,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 		mAreaName = mailToObj.getHeaders().get("areaname"); // MailTo オブジェクトの内部でパラメターアは小文字化されます
 		mPhotoUrlBase = mailToObj.getHeaders().get("returnurl");
+		mPostFrom = mailToObj.getHeaders().get("postfrom");
+		mCommentBody = mailToObj.getHeaders().get("body");
 		return true;
 	}
 
@@ -226,6 +238,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		else if ( id == R.id.button_right ){
 			Intent intent = new Intent(this, PhotoSubmit2Activity.class );
 			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_AREANAME, mAreaName);
+			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_POSTFROM, mPostFrom);
+			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_COMMENT, mCommentBody);
 			startActivityForResult(intent, ColoplApplication.REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT);
 		} else if (v.getClass().equals(EffectButton.class)) {
 			if( mInFilterTask ){
@@ -438,7 +452,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	@Override
 	public void onCancelButtonClick(ColoplDialog dialog) {
 		mSuccessDialogDismissed = true;
-		mPhotoUrl = null;
+		mPhotoUrl = null; // StartActivity に戻ったときに遷移させないために null にする
 	}
 
 	public void setPhotoUrlResultAndFinish(String photoUrl) {

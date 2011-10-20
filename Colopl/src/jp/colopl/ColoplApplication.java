@@ -92,7 +92,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final String UPDATE_LOCATION_KEY_FORCE_TO_UPDATE = "force";
 	public static final String UPDATE_LOCATION_KEY_DOUBTFUL_LOCATION = "doubt";
 	public static final String UPDATE_LOCATION_KEY_ADOPT_LATTER_LOCATION = "adopt";
-	public static final float ACCURACY_FOR_FIRST_CACHED_CELL_LOCATION = 500.f;
+	public static final float ACCURACY_FOR_FIRST_CACHED_WIFI_LOCATION = 500.f;
 
 	private static final int MAX_COUNT_SAME_LOCATION = 3;
 	private static final int MAX_COUNT_CDMA_CELL_LOCATION_RECEIVE = 3;
@@ -119,6 +119,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private int sameLocationCount;      // 同じ位置が取れた回数
 	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
 
+	public static boolean isAvailableC2DM(){
+		return Build.VERSION.SDK_INT >= 8;
+	}
+	
 	public HashMap<String, Location> getLocations() {
 		return locations;
 	}
@@ -258,10 +262,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 				if( locationExtras.getLocationSource() == LocationExtras.NW_LOCATION_SOURCE_CACHED
 						&& locationExtras.getLocationType() == LocationExtras.NW_LOCATION_TYPE_WIFI
 						&& location.hasAccuracy()
-						&& location.getAccuracy() < ACCURACY_FOR_FIRST_CACHED_CELL_LOCATION ){
-					location.setAccuracy(ACCURACY_FOR_FIRST_CACHED_CELL_LOCATION);
+						&& location.getAccuracy() < ACCURACY_FOR_FIRST_CACHED_WIFI_LOCATION ){
+					location.setAccuracy(ACCURACY_FOR_FIRST_CACHED_WIFI_LOCATION);
 					isDoubtfulLocation = true;
-					LogUtil.v(TAG, "First Cached/Cell Location. set Accuracyt to " + ACCURACY_FOR_FIRST_CACHED_CELL_LOCATION );
+					LogUtil.v(TAG, "First Cached/Wifi Location. set Accuracyt to " + ACCURACY_FOR_FIRST_CACHED_WIFI_LOCATION );
 				}
 				LogUtil.v(TAG, "First Network Location");
 				LogUtil.showToast(this, "１つ目の cached/wifi は採用しません", Toast.LENGTH_SHORT);
@@ -508,6 +512,11 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return (net != null && net.isConnected());
 	}
 	
+	public boolean isBackgroundDataSetting() {
+		ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+		return cm != null && cm.getBackgroundDataSetting() == true;
+	}
+		
 	public Config getConfig(){
 		return config;
 	}
@@ -541,7 +550,15 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	// モバイル接続(3G 回線かどうか) 
 	public boolean isMobileConnectivity() {
 		ConnectivityManager cm = (ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+		if (cm == null) {
+			return false;
+		}
+		
 		NetworkInfo ni = cm.getActiveNetworkInfo();
+		if (ni == null) {
+			return false;
+		}
+		
 		return ni.getType() == ConnectivityManager.TYPE_MOBILE;
 	}
 	
@@ -588,7 +605,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			PackageManager pm = getPackageManager();
 			PackageInfo pi = pm.getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES);
 			for (Signature sig : pi.signatures) {
-				Log.d("-----", String.format("%x",sig.hashCode()));
 				if (sig.hashCode() == HASH_OF_SIG_RELEASE ) {
 					isRelease = true;
 				}	

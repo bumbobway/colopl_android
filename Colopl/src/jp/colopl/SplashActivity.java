@@ -10,8 +10,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
+import com.google.android.c2dm.C2DMessaging;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.drawable.AnimationDrawable;
@@ -35,6 +37,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	private boolean isFirstLaunch = true;
 	private int numOfLaunches;
 	private AnimationDrawable splashAnimation;
+	private Dialog dialogForDebug;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -56,27 +59,33 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	public void onResume(){
 		super.onResume();
 		if (Config.debuggable) {
+			if( System.currentTimeMillis() > Config.getExpireTime() ){
+				showExpireApkDialog();
+				return;
+			}
 			getConfig().getSession().signOut();
-			LayoutInflater factory = LayoutInflater.from(this);
-			final View entryView = factory.inflate(R.layout.dialog, null);
-			final EditText edit = (EditText) entryView
-					.findViewById(R.id.dialog_text);
-			edit.setText(Config.URL_SETTINGS);
-			new AlertDialog.Builder(this)
-					.setTitle("URL設定")
-					.setIcon(R.drawable.kuma)
-					.setMessage("サーバのURLを入力してください")
-					.setView(entryView)
-					.setPositiveButton("OK",
-							new DialogInterface.OnClickListener() {
-								@Override
-								public void onClick(DialogInterface dialog,
-										int which) {
-									Config.URL_SETTINGS = edit.getText()
-											.toString();
-									new Thread(SplashActivity.this).start();
-								}
-							}).show();
+			if (dialogForDebug == null) {
+				LayoutInflater factory = LayoutInflater.from(this);
+				final View entryView = factory.inflate(R.layout.dialog, null);
+				final EditText edit = (EditText) entryView.findViewById(R.id.dialog_text);
+				edit.setText(Config.URL_SETTINGS);
+				dialogForDebug = new AlertDialog.Builder(this)
+									.setTitle("URL設定")
+									.setIcon(R.drawable.kuma)
+									.setMessage("サーバのURLを入力してください")
+									.setView(entryView)
+									.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+										@Override
+										public void onClick(DialogInterface dialog, int which) {
+											Config.URL_SETTINGS = edit.getText().toString();
+											new Thread(SplashActivity.this).start();
+										}
+									})
+									.create();
+			}
+			if (!dialogForDebug.isShowing()) {
+				dialogForDebug.show();
+			}
 		} else {
 			new Thread(this).start();
 			if( !isFirstLaunch ){
@@ -90,9 +99,24 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 				}).start();
 			}
 		}
-		
 	}
 	
+    private void showExpireApkDialog() {
+    	new AlertDialog.Builder(SplashActivity.this)
+    		.setIcon(R.drawable.error_kuma)
+    		.setTitle(getString(R.string.apk_expire_dialog_title))
+    		.setMessage(getString(R.string.apk_expire_dialog_message))
+    		.setCancelable(false)
+    		.setPositiveButton(android.R.string.ok,
+    				new DialogInterface.OnClickListener() {
+    					@Override
+    					public void onClick(DialogInterface dialog, int whichButton) {
+    						setResult(RESULT_CANCELED);
+    						finish();
+    					}
+    		}).show();
+    }
+
 	@Override
 	protected void onStart(){
 		super.onStart();
@@ -139,6 +163,15 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 					.getName(), cookie);
 		}
 
+		// ptの値が変わっていたらC2DMをリセットする。
+		String pt = getCookie(getConfig().getCookieDomain(),
+				getConfig().getSession().getName());
+		if (pt == null || !pt.equals(getConfig().getSession().getSid())) {
+			if (!C2DMessaging.getRegistrationId(this).equals("")) {
+				C2DMessaging.unregister(SplashActivity.this);
+			}
+		}
+		
 		/*
 		Intent intent = new Intent(this, MainActivity.class);
 		if (getConfig().getRequiredVersion() > versionCode) {

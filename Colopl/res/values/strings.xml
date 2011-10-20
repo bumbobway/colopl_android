@@ -13,6 +13,7 @@
     <string name="title">タイトル</string>
 	<string name="description">説明</string>
 	<string name="area_name">エリア名</string>
+	<string name="show">表示</string>
 	<string name="acl">acl</string>
     <string name="done">完了する</string>
 	<string name="create">作成する</string>
@@ -84,6 +85,9 @@
 	<string name="prefs_create_shortcut_title">ショートカットアイコン</string>
 	<string name="prefs_create_shortcut_message">ホーム画面にアプリのショートカットアイコンを作成することができます</string>
 	<string name="prefs_create_shortcut_dialog_message">ホーム画面にアプリのショートカットアイコンを作成しますか？</string>
+	<string name="prefs_backgrounddata_title">バックグラウンドデータ</string>
+	<string name="prefs_backgrounddata_message">バックグラウンドデータの設定を確認します</string>
+	<string name="pref_notification_summary_disabled">この端末でお知らせを受信するにはﾊﾞｯｸｸﾞﾗｳﾝﾄﾞﾃﾞ-ﾀの設定ONが必要です</string>
 	<string name="menu_quit_app">アプリを終了</string>
 	<string name="menu_inquiry">お問い合わせ</string>
 	<string name="menu_select_copy_text">テキストを選択してコピー</string>
@@ -192,10 +196,13 @@
 	
 	<string name="photo_submit_setting">公開設定</string>
 	<string name="photo_submit_screen_title">コロプラ写真投稿</string>
+	<string name="photo_submit_screen_title_coltwi">コロツイ写真投稿</string>
 	<string name="photo_submit_success">投稿しました!</string>
 	<string name="photo_submit_dialog_ok">投稿した写真を見る</string>
 	<string name="photo_title">タイトル</string>
 	<string name="photo_comment">コメント</string>
+	<string name="please_input_tweet">いまどうしてる?</string>
+	<string name="photo_infomation_label_colotwi">※画像とつぶやきはコロプラにも公開設定で投稿されます\n※つぶやきに画像のURLが付いて投稿されるため、つぶやきが長いと途中で切られる場合があります。</string>
 	<string name="upload_profile_image">写真を投稿中...</string>
 
 	<string name="inform_icon_change_title">アプリ名が変わりました！</string>
@@ -224,5 +231,10 @@
 	<string name="changeable_later_except_area_info">※エリア以外の情報は後から変更することができます。</string>
 	<string name="filter_image_in_operation">編集中…</string>
 	<string name="create_short_cut">ショートカットを作成</string>
+	
+	<string name="dialog_message_production_warning">本番に接続しています。ご注意ください。</string>
+
+	<string name="apk_expire_dialog_title">エラー</string>
+	<string name="apk_expire_dialog_message">テスト用 apk の期限が切れました。</string>
 
 </resources>

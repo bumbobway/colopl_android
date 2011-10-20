@@ -42,10 +42,13 @@ public class Config {
 	// 設定情報を取得するURL
 	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
+	public static final String C2DM_SENDER_ID = "colopljp@gmail.com";
+	
 //	private static String PREF_AUTO_REGISTER_SETTING = "autoregister2"; // 自動位置登録からいっぱつ位置登録に変えたので設定キーも変えた
 	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	private static String PREF_REFERRER_AT_INSTALLED = "pref_ref_installed";
+	private static String PREF_C2DM_REGISTRATION_ID = "pref_c2dm_registration_id";
 	private static String PREF_KEY_PREF_LOCATON_LATITUDE = "pref_location_lat";
 	private static String PREF_KEY_PREF_LOCATON_LONGITUDE = "pref_location_lon";
 	private static String PREF_KEY_PREF_LOCATON_PROVIDER = "pref_location_prov";
@@ -136,7 +139,22 @@ public class Config {
 		put("photoUploadUrl", new Object[]{SETTING_TYPE_STRING, "photoUploadUrl"});
 		put("photoPostUrl", new Object[]{SETTING_TYPE_STRING, "photoPostUrl"});
 		put("platformTopUrl", new Object[]{SETTING_TYPE_STRING, "platformTopUrl"});
+		put("notificationDevicePostUrl", new Object[]{SETTING_TYPE_STRING, "notificationDevicePostUrl"});
+		put("notificationDeviceDeleteUrl", new Object[]{SETTING_TYPE_STRING, "notificationDeviceDeleteUrl"});
 	}};
+	
+	public static boolean isProductionSetting(){
+		return URL_SETTINGS.startsWith("http://pl.");
+	}
+	
+	public static boolean isSuitableSettingForFakeCheckin(){
+		return !isProductionSetting() && debuggable;
+	}
+
+	public static long getExpireTime(){
+//		return Long.MAX_VALUE;   // 制限なし
+		return 1322665199000L;   // 2011-11-30 23:59:59
+	}
 	
 	private Context context;
 	
@@ -409,6 +427,14 @@ public class Config {
 		return getUrl("notificationClearUrl");
 	}
 	
+	public String getUrlOfNotificationDevicePost() {
+		return getUrl("notificationDevicePostUrl");
+	}
+	
+	public String getUrlOfNotificationDeviceDelete() {
+		return getUrl("notificationDeviceDeleteUrl");
+	}
+	
 	public String getUrlOfPlTop() {
 		String url = getUrl("platformTopUrl");
 		return url.equals("") ? "http://pl.colopl.jp/c/c/" : url;
@@ -437,9 +463,14 @@ public class Config {
 		return getUrl("photoPostUrl");
 	}
 	
-	private String getUrl(String url) {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		return urlOf(prefs.getString(url, ""));
+	private String getUrl(String name) {
+		String url = UrlConfig.getUrl(name);
+		if( url == null ){
+			SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+			url = urlOf(prefs.getString(name, ""));
+			UrlConfig.setUrl(name, url);
+		}
+		return url;
 	}
 	
 	/**
@@ -784,4 +815,13 @@ public class Config {
 		return accuracy;
 	}
 
+	public String getC2DMRegistrationId() {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		return prefs.getString(PREF_C2DM_REGISTRATION_ID, "");
+	}
+	
+	public void setC2DMRegistrationId(String registrationId) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		prefs.edit().putString(PREF_C2DM_REGISTRATION_ID, registrationId).commit();
+	}
 }
