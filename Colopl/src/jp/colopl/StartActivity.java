@@ -195,26 +195,30 @@ public class StartActivity extends ColoplActivity implements
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
 	
-	private BroadcastReceiver notificationReceiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {	
-			int count = intent.getIntExtra(NotificationService.EXTRA_NOTIFICATION_COUNT, 0);
-			if (count == 0) {
-				clearNotificationView();
-				return;
+	private BroadcastReceiver notificationReceiver;
+	
+	private BroadcastReceiver getNotificationReceiver(){
+		return new BroadcastReceiver() {
+			@Override
+			public void onReceive(Context context, Intent intent) {	
+				int count = intent.getIntExtra(NotificationService.EXTRA_NOTIFICATION_COUNT, 0);
+				if (count == 0) {
+					clearNotificationView();
+					return;
+				}
+				int id = 0;
+				if (count < 10) {
+					id = getResources().getIdentifier("n" + count,  "drawable", getPackageName());
+				} else {
+					id = R.drawable.more;
+				}
+				Drawable d = getResources().getDrawable(id);
+				notificationText.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
+				notificationText.setTextColor(Color.WHITE);
+				notificationText.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
 			}
-			int id = 0;
-			if (count < 10) {
-				id = getResources().getIdentifier("n" + count,  "drawable", getPackageName());
-			} else {
-				id = R.drawable.more;
-			}
-			Drawable d = getResources().getDrawable(id);
-			notificationText.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
-			notificationText.setTextColor(Color.WHITE);
-			notificationText.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
-		}
-	};
+		};
+	}
 	
 	private class PageFinishedTask extends BetterAsyncTask<Void, Void, Boolean> {
 
@@ -989,6 +993,9 @@ public class StartActivity extends ColoplActivity implements
 
 	private void startNotificationService() {
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
+		if( notificationReceiver == null ){
+			notificationReceiver = getNotificationReceiver();
+		}
 		registerReceiver(notificationReceiver, filter);
 		if( !ColoplApplication.isAvailableC2DM() ) {
 			startService(new Intent(this, NotificationService.class));
@@ -996,7 +1003,12 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void stopNotificationService() {
-		unregisterReceiver(notificationReceiver);
+		try{
+			unregisterReceiver(notificationReceiver);
+		} catch (IllegalArgumentException e ){
+			Log.e(TAG, "stopNotificationService catch exception.");
+			e.printStackTrace();
+		}
 		if( !ColoplApplication.isAvailableC2DM() ) {
 			stopService(new Intent(this, NotificationService.class));
 		}
