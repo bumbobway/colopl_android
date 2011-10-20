@@ -1532,8 +1532,8 @@ public class StartActivity extends ColoplActivity implements
 */
 		// 位置情報の取得を継続する
 		isToContinuingLocationFetch = true;
-		Location locForMap = LocationUtil.getMostAccurateLocation(getLocations());
-		transitionActivityToLocationConfirm(locForMap, checkinUrl);
+		// Location locForMap = LocationUtil.getMostAccurateLocation(getLocations());
+		transitionActivityToLocationConfirm(null, checkinUrl);
 	}
 
 	private synchronized void sendLocations(String url, boolean isAutoRegistered) {
