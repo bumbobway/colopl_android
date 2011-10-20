@@ -376,9 +376,8 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		
 		timer = new Timer();
 
-		// 起動元から位置情報を取得
-		Intent intent = getIntent();
-		locationToRegister = intent.getParcelableExtra(EXTRAS_KEY_LOCATION);
+		// 現在の位置情報を取得
+		locationToRegister = LocationUtil.getMostAccurateLocation(getLocations());
 		if( locationToRegister == null ){
 			MapController controller = map.getController();
 			controller.setCenter( new GeoPoint((int)(LAT_WHEN_NO_LOCATION*1E6), (int)(LON_WHEN_NO_LOCATION*1E6)) );
