@@ -13,6 +13,8 @@ import org.apache.http.message.BasicNameValuePair;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import com.google.android.zippy.SharedPreferencesCompat;
+
 import jp.colopl.ColoplApplication;
 import jp.colopl.R;
 import jp.colopl.config.Config;
@@ -153,7 +155,7 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 	private void setLastResponse(String response) {
 		SharedPreferences preferences = PreferenceManager
 				.getDefaultSharedPreferences(getApplicationContext());
-		preferences.edit().putString("notificationList", response).commit();
+		SharedPreferencesCompat.apply(preferences.edit().putString("notificationList", response));
 	}
 	
 	private String getLastResponse() {

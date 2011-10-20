@@ -7,10 +7,8 @@ import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
-import jp.colopl.ColoplApplication;
 import jp.colopl.R;
 import jp.colopl.libs.ColoplAppInfo;
 import jp.colopl.util.Crypto;
@@ -19,17 +17,16 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.google.android.zippy.SharedPreferencesCompat;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.location.Location;
-import android.net.wifi.WifiInfo;
-import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.preference.PreferenceManager;
 import android.provider.Settings;
-import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -260,10 +257,9 @@ public class Config {
 	}
 	
 	// 自動位置登録設定
-	public boolean setAutoRegisterSetting(boolean isAutoRegister) {
+	public void setAutoRegisterSetting(boolean isAutoRegister) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		boolean result = prefs.edit().putBoolean(context.getString(R.string.pref_key_autoregister), isAutoRegister).commit();
-		return result;
+		SharedPreferencesCompat.apply(prefs.edit().putBoolean(context.getString(R.string.pref_key_autoregister), isAutoRegister));
 	}
 	
 	public boolean getShowDialogForDoCoMoAPI(){
@@ -276,10 +272,9 @@ public class Config {
 	}
 
 	// （DoCoMo 端末のみ）起動時に sp mode api のダイアログを表示するか
-	public boolean setShowDialogForDoCoMoAPI(boolean isShowDialogForDoCoMoAPION) {
+	public void setShowDialogForDoCoMoAPI(boolean isShowDialogForDoCoMoAPION) {
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		boolean result = prefs.edit().putBoolean(context.getString(R.string.pref_key_docomochkonlaunch), isShowDialogForDoCoMoAPION).commit();
-		return result;
+		SharedPreferencesCompat.apply(prefs.edit().putBoolean(context.getString(R.string.pref_key_docomochkonlaunch), isShowDialogForDoCoMoAPION));
 	}
 	
 	public boolean isFirstLaunchOfThisVersion() {
@@ -353,10 +348,9 @@ public class Config {
 		return prefs.getString(PREF_REFERRER_AT_INSTALLED, "");
 	}
 
-	public boolean setReferrerAtInstalled(String referrer){
+	public void setReferrerAtInstalled(String referrer){
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		boolean result = prefs.edit().putString(PREF_REFERRER_AT_INSTALLED, referrer).commit();
-		return result;
+		SharedPreferencesCompat.apply(prefs.edit().putString(PREF_REFERRER_AT_INSTALLED, referrer));
 	}
 	
 	public int getNumberOfLaunces(){
@@ -364,15 +358,14 @@ public class Config {
 		return prefs.getInt(context.getString(R.string.pref_num_of_launches), 0);
 	}
 
-	public boolean incrementNumberOfLaunches(){
+	public void incrementNumberOfLaunches(){
 		int times = getNumberOfLaunces();
-		return setNumberOfLaunces( ++times );
+		setNumberOfLaunches(++times);
 	}
 	
-	public boolean setNumberOfLaunces(int times){
+	public void setNumberOfLaunches(int times){
 		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		boolean result = prefs.edit().putInt(context.getString(R.string.pref_num_of_launches), times).commit();
-		return result;
+		SharedPreferencesCompat.apply(prefs.edit().putInt(context.getString(R.string.pref_num_of_launches), times));
 	}
 
 	public String getBaseUrl() {
@@ -505,7 +498,7 @@ public class Config {
 			setSettings(prefs, settings.getJSONObject("urlSetting"), urlSettingList);
 			
 			// json settings を SharedPreference に格納する処理はここよりも上に書くこと
-			prefs.edit().putBoolean(SETTING_KEY_HAS_SETTINGS, true).commit(); // 設定がすべて格納されたことを示すフラグ
+			SharedPreferencesCompat.apply(prefs.edit().putBoolean(SETTING_KEY_HAS_SETTINGS, true)); // 設定がすべて格納されたことを示すフラグ
 			
 		} catch (Exception e) {
 			return false;
@@ -523,12 +516,12 @@ public class Config {
 				if( type == SETTING_TYPE_INT ){
 					int valueInt = Integer.valueOf(settings.getString(keyInJson));
 //					Log.d(TAG, keyInPref + ": " + valueInt);
-					prefs.edit().putInt(keyInPref, valueInt).commit();
+					SharedPreferencesCompat.apply(prefs.edit().putInt(keyInPref, valueInt));
 				}
 				else if( type == SETTING_TYPE_STRING ){
 					String valueStr = settings.getString(keyInJson);
 //					Log.d(TAG, keyInPref + ": " + valueStr);
-					prefs.edit().putString(keyInPref, valueStr).commit();
+					SharedPreferencesCompat.apply(prefs.edit().putString(keyInPref, valueStr));
 				}
 				else if( type == SETTING_TYPE_OBJECT ){
 					String methodName = (String) entry.getValue()[2];
@@ -745,18 +738,17 @@ public class Config {
 		return result;
 	}
 	
-	public boolean setPreviousNWLocation(Location loc){
+	public void setPreviousNWLocation(Location loc){
 		if( loc == null ){
-			return false;
+			return;
 		}
 		SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
-		boolean result = editor.putString(PREF_KEY_PREF_LOCATON_LATITUDE, String.valueOf(loc.getLatitude()))
-			.putString(PREF_KEY_PREF_LOCATON_LONGITUDE, String.valueOf(loc.getLongitude()))
-			.putLong(PREF_KEY_PREF_LOCATON_TIME, loc.getTime())
-			.putString(PREF_KEY_PREF_LOCATON_PROVIDER, loc.getProvider())
-			.putFloat(PREF_KEY_PREF_LOCATON_ACCURACY, loc.hasAccuracy() ? loc.getAccuracy() : -1.0f )
-			.commit();
-		return result;
+		SharedPreferencesCompat.
+			apply(editor.putString(PREF_KEY_PREF_LOCATON_LATITUDE, String.valueOf(loc.getLatitude()))
+				.putString(PREF_KEY_PREF_LOCATON_LONGITUDE, String.valueOf(loc.getLongitude()))
+				.putLong(PREF_KEY_PREF_LOCATON_TIME, loc.getTime())
+				.putString(PREF_KEY_PREF_LOCATON_PROVIDER, loc.getProvider())
+				.putFloat(PREF_KEY_PREF_LOCATON_ACCURACY, loc.hasAccuracy() ? loc.getAccuracy() : -1.0f ));
 	}
 
 	public Location getPreviousLocation(){

@@ -14,6 +14,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.google.android.zippy.SharedPreferencesCompat;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Parcelable;
@@ -42,7 +44,7 @@ public class AppConfig {
 		if (data != null) {
 			updatedConfig = true; 
 			SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-			prefs.edit().putString("applicationsList", data).commit();
+			SharedPreferencesCompat.apply(prefs.edit().putString("applicationsList", data));
 			apps = null;
 		}
 		
