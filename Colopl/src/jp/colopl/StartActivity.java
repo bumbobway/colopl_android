@@ -181,7 +181,10 @@ public class StartActivity extends ColoplActivity implements
 
 	private String mailToPhotoSubmit;
 	private boolean shouldShowFirstLaunchDialog = false;
-	
+
+	private long lastUpdateAuthenticationCookies = 0L;
+	private static final long LAST_UPDATE_AUTH_COOKIES_MAX_INTERVAL = 5 * 60 * 1000;
+
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
@@ -504,6 +507,34 @@ public class StartActivity extends ColoplActivity implements
 			});
 		}
 
+		@SuppressWarnings("unused")
+		public void showLoadingPanel() {
+			if( loadingPanel.isShown() ){
+				return;
+			}
+			handler.post(new Runnable(){
+				@Override
+				public void run() {
+					if( loadingPanel.showLoadingPanel(R.string.loading) ){
+						setAuthenticationCookies(false);
+					}
+				}
+			});
+		}
+
+		@SuppressWarnings("unused")
+		public void dismissLoadingPanel() {
+			if( ! loadingPanel.isShown() ){
+				return;
+			}
+			handler.post(new Runnable(){
+				@Override
+				public void run() {
+					loadingPanel.dismissLoadingPanel();
+				}
+			});
+		}
+
 		@Override
 		public void loadedMenuImage() {
 			handler.post(new Runnable(){
@@ -513,6 +544,7 @@ public class StartActivity extends ColoplActivity implements
 				}			
 			});
 		}
+		
 	}
 	
 	private void setMenuButtonEnabled(final Boolean enabled) {
@@ -1151,7 +1183,6 @@ public class StartActivity extends ColoplActivity implements
 		setAuthenticationCookies();
 
 		String mainUrl = getConfig().getUrlOfStart() + "?" + getConfig().getReferrerAtInstalled();
-		
 		// url が "http://pl.colopl.jp/c/c/smartphone/mediate" かつ a, c, p パラメータがない場合は felica かざすフォルダの パラメータ付きの url へ移動する
 		//  広告などを踏んでインストールした場合はすでに a, c, p のいずれかまたはすべてがすでに付いているのでその場合は urlWithFelicaParam は null が返る。 
 		String urlWithFelicaParam = getFelicaNewComerUrl(mainUrl); 
@@ -2095,12 +2126,20 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void setAuthenticationCookies() {
+		setAuthenticationCookies(true);
+	}
+	
+	private void setAuthenticationCookies(boolean forceUpdate){
+		long currentTime = System.currentTimeMillis();
+		if( !forceUpdate && currentTime - lastUpdateAuthenticationCookies < LAST_UPDATE_AUTH_COOKIES_MAX_INTERVAL ){
+			return;
+		}
+		lastUpdateAuthenticationCookies = currentTime;
 		setCookie(getConfig().getCookieDomain(), getConfig()
 				.getAndroidTokenCookieName(), getConfig().generateToken());
 		setCookie(getConfig().getCookiePlDomain(), getConfig().getTrackingCookieName(), getConfig().getReferrerAtInstalled());
 		setCookie(getConfig().getCookiePlDomain(), getConfig().getPseudoTermIdCookieName(), getConfig().getPseudoTermIdCookieString());
 		if (Config.debuggable) {
-			long currentTime = System.currentTimeMillis();
 			try {
 				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
 				setCookie(getConfig().getCookieDomain(), "_dyhsiuj", value);
