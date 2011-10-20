@@ -606,6 +606,7 @@ public class StartActivity extends ColoplActivity implements
 			if ((url.startsWith("http") && !url.contains("youtube.com")) || url.startsWith("javascript:")) {
 				return false;
 			}
+	
 			boolean result = StartActivity.this.onClickOtherSchemeLink(webView, url);
 			return result;
 		}		
