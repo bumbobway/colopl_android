@@ -500,9 +500,13 @@ public class Config {
 			Long time = Long.parseLong(settings.getString("time"));
 			if (time < 1278509264436L) return false;
 
-			setSettings(prefs, settings, appSettingList);
-			setSettings(prefs, settings.getJSONObject("checkinSetting"), checkinSettingList);
-			setSettings(prefs, settings.getJSONObject("urlSetting"), urlSettingList);
+			SharedPreferences.Editor editor = prefs.edit();
+			setSettings(editor, settings, appSettingList);
+			editor.commit();
+			setSettings(editor, settings.getJSONObject("checkinSetting"), checkinSettingList);
+			editor.commit();
+			setSettings(editor, settings.getJSONObject("urlSetting"), urlSettingList);
+			editor.commit();
 			
 			// json settings を SharedPreference に格納する処理はここよりも上に書くこと
 			prefs.edit().putBoolean(SETTING_KEY_HAS_SETTINGS, true).commit(); // 設定がすべて格納されたことを示すフラグ
@@ -514,7 +518,7 @@ public class Config {
 	}
 
 	
-	private void setSettings(SharedPreferences prefs, JSONObject settings, HashMap<String, Object[]> settingList) throws Exception {
+	private void setSettings(SharedPreferences.Editor editor, JSONObject settings, HashMap<String, Object[]> settingList) throws Exception {
 		try {
 			for( Map.Entry<String, Object[]> entry : settingList.entrySet() ){
 				String keyInPref = entry.getKey();
@@ -523,12 +527,12 @@ public class Config {
 				if( type == SETTING_TYPE_INT ){
 					int valueInt = Integer.valueOf(settings.getString(keyInJson));
 //					Log.d(TAG, keyInPref + ": " + valueInt);
-					prefs.edit().putInt(keyInPref, valueInt).commit();
+					editor.putInt(keyInPref, valueInt);
 				}
 				else if( type == SETTING_TYPE_STRING ){
 					String valueStr = settings.getString(keyInJson);
 //					Log.d(TAG, keyInPref + ": " + valueStr);
-					prefs.edit().putString(keyInPref, valueStr).commit();
+					editor.putString(keyInPref, valueStr);
 				}
 				else if( type == SETTING_TYPE_OBJECT ){
 					String methodName = (String) entry.getValue()[2];
