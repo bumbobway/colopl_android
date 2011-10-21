@@ -495,15 +495,16 @@ public class Config {
 
 			SharedPreferences.Editor editor = prefs.edit();
 			setSettings(editor, settings, appSettingList);
-			SharedPreferencesCompat.apply(editor);
+			editor.commit();
 			setSettings(editor, settings.getJSONObject("checkinSetting"), checkinSettingList);
-			SharedPreferencesCompat.apply(editor);
+			editor.commit();
 			setSettings(editor, settings.getJSONObject("urlSetting"), urlSettingList);
-			SharedPreferencesCompat.apply(editor);
 			
 			// json settings を SharedPreference に格納する処理はここよりも上に書くこと
-			SharedPreferencesCompat.apply(prefs.edit().putBoolean(SETTING_KEY_HAS_SETTINGS, true)); // 設定がすべて格納されたことを示すフラグ
-			
+			editor.putBoolean(SETTING_KEY_HAS_SETTINGS, true); // 設定がすべて格納されたことを示すフラグ
+
+			editor.commit();
+
 		} catch (Exception e) {
 			return false;
 		}
