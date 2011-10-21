@@ -44,7 +44,7 @@ public class AppConfig {
 		if (data != null) {
 			updatedConfig = true; 
 			SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-			SharedPreferencesCompat.apply(prefs.edit().putString("applicationsList", data));
+			prefs.edit().putString("applicationsList", data).commit();
 			apps = null;
 		}
 		
