@@ -125,7 +125,7 @@ public class Security {
              * Generally, encryption keys / passwords should only be kept in memory
              * long enough to perform the operation they need to perform.
              */
-            String base64EncodedPublicKey = "your public key here";
+            String base64EncodedPublicKey = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjFuMR9HmwDT6Lo+CLxf3EjDvG/A81zzAG7Sfoqjpuiy/26ryKF+rDPPDiWUBSVFRAADXzvwwaGEgmOYDreV+0A+XmJ/FoW3aYxX0pDmMUbge2D6X1DaFKhrX6bA3tVBxwNXagjc814tVW8In7nbo3z1fzpTWr2Td5ysiFdDkvl/GUbjVMii8hHE/FvQUN4m30jVGk76LVipULL6yNMOo5FhfZ2oEIKCCOAj5e+Z9WZK1pMzxGvY3LeQYVKrVBDa7N1nzCipVP+IR+0q2mBf6l5OpKJUc5qZazljcn0XeTmY7BODagj7tuWdXHeBxyngiTYoReFafEp56RKKaj4k7VQIDAQAB";
             PublicKey key = Security.generatePublicKey(base64EncodedPublicKey);
             verified = Security.verify(key, signedData, signature);
             if (!verified) {

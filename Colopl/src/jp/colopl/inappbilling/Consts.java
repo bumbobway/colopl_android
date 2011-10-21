@@ -65,11 +65,11 @@ public class Consts {
     // Intent actions that we send from the BillingReceiver to the
     // BillingService.  Defined by this application.
     public static final String ACTION_CONFIRM_NOTIFICATION =
-        "com.example.dungeons.CONFIRM_NOTIFICATION";
+        "jp.colopl.CONFIRM_NOTIFICATION";
     public static final String ACTION_GET_PURCHASE_INFORMATION =
-        "com.example.dungeons.GET_PURCHASE_INFORMATION";
+        "jp.colopl.GET_PURCHASE_INFORMATION";
     public static final String ACTION_RESTORE_TRANSACTIONS =
-        "com.example.dungeons.RESTORE_TRANSACTIONS";
+        "jp.colopl.RESTORE_TRANSACTIONS";
 
     // Intent actions that we receive in the BillingReceiver from Market.
     // These are defined by Market and cannot be changed.
@@ -101,5 +101,5 @@ public class Consts {
     public static final String BILLING_RESPONSE_REQUEST_ID = "REQUEST_ID";
     public static long BILLING_RESPONSE_INVALID_REQUEST_ID = -1;
 
-    public static final boolean DEBUG = false;
+    public static final boolean DEBUG = true;
 }

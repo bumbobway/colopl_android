@@ -59,6 +59,7 @@ import jp.colopl.view.LoadingPanel;
 import jp.colopl.view.MenuGridAdapter;
 import jp.colopl.view.MenuGridView;
 import jp.colopl.view.ObservableHorizontalScrollView;
+import jp.colopl.view.OnPostListener;
 
 import org.apache.http.NameValuePair;
 import org.apache.http.client.utils.URLEncodedUtils;
@@ -228,7 +229,7 @@ public class StartActivity extends ColoplActivity implements
             if (Consts.DEBUG) {
                 Log.i(TAG, "onPurchaseStateChange() itemId: " + itemId + " " + purchaseState);
             }
-
+            
         }
 
         @Override
@@ -241,6 +242,7 @@ public class StartActivity extends ColoplActivity implements
                 if (Consts.DEBUG) {
                     Log.i(TAG, "purchase was successfully sent to server");
                 }
+                
             } else if (responseCode == ResponseCode.RESULT_USER_CANCELED) {
                 if (Consts.DEBUG) {
                     Log.i(TAG, "user canceled purchase");
@@ -250,7 +252,6 @@ public class StartActivity extends ColoplActivity implements
                 if (Consts.DEBUG) {
                     Log.i(TAG, "purchase failed");
                 }
-                
             }
         }
 
@@ -261,7 +262,6 @@ public class StartActivity extends ColoplActivity implements
                 if (Consts.DEBUG) {
                     Log.d(TAG, "completed RestoreTransactions request");
                 }
-                
             } else {
                 if (Consts.DEBUG) {
                     Log.d(TAG, "RestoreTransactions error: " + responseCode);
@@ -348,6 +348,12 @@ public class StartActivity extends ColoplActivity implements
 	private int footerButtonSize = 0;
 
 	private class JavascriptInterface implements MenuGridAdapter.MenuImageLoaderCallback {
+		
+		@SuppressWarnings("unused")
+		public void inappbillingAgree(String commodityCode) {
+			//billingService.requestPurchase("android.test.purchased", null);
+			billingService.requestPurchase("jp.colopl." + commodityCode.toLowerCase(), null);
+		}
 		
 		@SuppressWarnings("unused")
 		public void reloadErrorPage() {
@@ -1141,6 +1147,7 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onStart() {
 		super.onStart();
+		ResponseHandler.register(purchaseObserver);
 		if( shouldShowFirstLaunchDialog ) {
 			int versionCode = getConfig().getVersionCode();
 			if( versionCode == 52 && getConfig().isFirstLaunchOfThisVersion()
@@ -1191,6 +1198,7 @@ public class StartActivity extends ColoplActivity implements
 	protected void onStop() {
 		super.onStop();
 		Log.e(TAG, "onStop");
+		ResponseHandler.unregister(purchaseObserver);
 		if( ! isToContinuingLocationFetch ){
 			Log.e(TAG, "onStop: remove updates");
 			stopLocationMeasurement();
@@ -1200,6 +1208,7 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
+		billingService.unbind();
 		webView.clearCache(true);
 		handler.removeCallbacksAndMessages(null);
 		if (getConfig().acceptNotification()) {
@@ -1337,8 +1346,7 @@ public class StartActivity extends ColoplActivity implements
 				webView.goForward();
 			break;
 		case R.id.button_menu:
-			//onClickSoftMenuButton();
-			billingService.requestPurchase("jp.colopl.coin100", null);
+			onClickSoftMenuButton();
 			break;
 		case R.id.button_checkin:
 			loadUrlWithCheckRequiredVersion(webView, getConfig().getUrlOfMulticastCheckIn());

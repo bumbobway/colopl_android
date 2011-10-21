@@ -135,6 +135,9 @@ public class Config {
 		put("notificationCountUrl", new Object[]{SETTING_TYPE_STRING, "notificationCountUrl"});
 		put("notificationListUrl", new Object[]{SETTING_TYPE_STRING, "notificationListUrl"});
 		put("notificationClearUrl", new Object[]{SETTING_TYPE_STRING, "notificationClearUrl"});
+		put("inAppBillingRequestIdUrl", new Object[]{SETTING_TYPE_STRING, "inAppBillingRequestIdUrl"});
+		put("inAppBillingDepositUrl", new Object[]{SETTING_TYPE_STRING, "inAppBillingDepositUrl"});
+		put("inAppBillingSuccessUrl", new Object[]{SETTING_TYPE_STRING, "inAppBillingSuccessUrl"});
 		put("nativeHookUrl", new Object[]{SETTING_TYPE_STRING, "nativeHookUrl"});
 		put("photoUploadUrl", new Object[]{SETTING_TYPE_STRING, "photoUploadUrl"});
 		put("photoPostUrl", new Object[]{SETTING_TYPE_STRING, "photoPostUrl"});
@@ -428,6 +431,18 @@ public class Config {
 	
 	public String getUrlOfNotificationDeviceDelete() {
 		return getUrl("notificationDeviceDeleteUrl");
+	}
+	
+	public String getUrlOfInAppBillingRequestId() {
+		return getUrl("inAppBillingRequestIdUrl");
+	}
+	
+	public String getUrlOfInAppBillingDeposit() {
+		return getUrl("inAppBillingDepositUrl");
+	}
+	
+	public String getUrlOfInAppBillingSuccess() {
+		return getUrl("inAppBillingSuccessUrl");
 	}
 	
 	public String getUrlOfPlTop() {
