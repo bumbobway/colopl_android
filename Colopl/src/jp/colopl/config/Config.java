@@ -493,9 +493,13 @@ public class Config {
 			Long time = Long.parseLong(settings.getString("time"));
 			if (time < 1278509264436L) return false;
 
-			setSettings(prefs, settings, appSettingList);
-			setSettings(prefs, settings.getJSONObject("checkinSetting"), checkinSettingList);
-			setSettings(prefs, settings.getJSONObject("urlSetting"), urlSettingList);
+			SharedPreferences.Editor editor = prefs.edit();
+			setSettings(editor, settings, appSettingList);
+			SharedPreferencesCompat.apply(editor);
+			setSettings(editor, settings.getJSONObject("checkinSetting"), checkinSettingList);
+			SharedPreferencesCompat.apply(editor);
+			setSettings(editor, settings.getJSONObject("urlSetting"), urlSettingList);
+			SharedPreferencesCompat.apply(editor);
 			
 			// json settings を SharedPreference に格納する処理はここよりも上に書くこと
 			SharedPreferencesCompat.apply(prefs.edit().putBoolean(SETTING_KEY_HAS_SETTINGS, true)); // 設定がすべて格納されたことを示すフラグ
@@ -507,7 +511,7 @@ public class Config {
 	}
 
 	
-	private void setSettings(SharedPreferences prefs, JSONObject settings, HashMap<String, Object[]> settingList) throws Exception {
+	private void setSettings(SharedPreferences.Editor editor, JSONObject settings, HashMap<String, Object[]> settingList) throws Exception {
 		try {
 			for( Map.Entry<String, Object[]> entry : settingList.entrySet() ){
 				String keyInPref = entry.getKey();
@@ -516,12 +520,12 @@ public class Config {
 				if( type == SETTING_TYPE_INT ){
 					int valueInt = Integer.valueOf(settings.getString(keyInJson));
 //					Log.d(TAG, keyInPref + ": " + valueInt);
-					SharedPreferencesCompat.apply(prefs.edit().putInt(keyInPref, valueInt));
+					editor.putInt(keyInPref, valueInt);
 				}
 				else if( type == SETTING_TYPE_STRING ){
 					String valueStr = settings.getString(keyInJson);
 //					Log.d(TAG, keyInPref + ": " + valueStr);
-					SharedPreferencesCompat.apply(prefs.edit().putString(keyInPref, valueStr));
+					editor.putString(keyInPref, valueStr);
 				}
 				else if( type == SETTING_TYPE_OBJECT ){
 					String methodName = (String) entry.getValue()[2];
