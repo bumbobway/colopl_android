@@ -1,5 +1,11 @@
 package jp.colopl;
 
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -76,10 +82,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final int REQUEST_CHOICE_IMAGE_FOR_SUBMIT = 6;
 	public static final int REQUEST_CAMERA_CAPTURE_FOR_SUBMIT = 7;
 	public static final int REQUEST_SHOW_PREFERENCE = 8;
-	public static final int REQUEST_PHOTO_EFFECT = 9;
-	public static final int REQUEST_SORTING_APP = 10;
-	public static final int REQUEST_PHOTO_SUBMIT = 11;
-	public static final int REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT = 12;
+	public static final int REQUEST_SORTING_APP = 9;
+	public static final int REQUEST_PHOTO_SUBMIT = 10;
+	public static final int REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT = 11;
 		
 	public static final int LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER = -3;
 	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -2;
