@@ -59,6 +59,10 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	public void onResume(){
 		super.onResume();
 		if (Config.debuggable) {
+			if( System.currentTimeMillis() > Config.getExpireTime() ){
+				showExpireApkDialog();
+				return;
+			}
 			getConfig().getSession().signOut();
 			if (dialogForDebug == null) {
 				LayoutInflater factory = LayoutInflater.from(this);
@@ -97,6 +101,22 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		}
 	}
 	
+    private void showExpireApkDialog() {
+    	new AlertDialog.Builder(SplashActivity.this)
+    		.setIcon(R.drawable.error_kuma)
+    		.setTitle(getString(R.string.apk_expire_dialog_title))
+    		.setMessage(getString(R.string.apk_expire_dialog_message))
+    		.setCancelable(false)
+    		.setPositiveButton(android.R.string.ok,
+    				new DialogInterface.OnClickListener() {
+    					@Override
+    					public void onClick(DialogInterface dialog, int whichButton) {
+    						setResult(RESULT_CANCELED);
+    						finish();
+    					}
+    		}).show();
+    }
+
 	@Override
 	protected void onStart(){
 		super.onStart();

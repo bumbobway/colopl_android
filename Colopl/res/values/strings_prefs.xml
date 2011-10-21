@@ -16,4 +16,5 @@
 	<string name="pref_num_of_launches">pref_num_launches</string>
 	<string name="pref_key_apppicker_sorting">pref_apppicker_sorting</string>
 	<string name="pref_key_create_shortcut">pref_create_shortcut</string>
+	<string name="pref_key_backgrounddata">pref_background</string>
 </resources>

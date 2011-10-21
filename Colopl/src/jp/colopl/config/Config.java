@@ -151,6 +151,11 @@ public class Config {
 		return !isProductionSetting() && debuggable;
 	}
 
+	public static long getExpireTime(){
+//		return Long.MAX_VALUE;   // 制限なし
+		return 1322665199000L;   // 2011-11-30 23:59:59
+	}
+	
 	private Context context;
 	
 	private Session session;
