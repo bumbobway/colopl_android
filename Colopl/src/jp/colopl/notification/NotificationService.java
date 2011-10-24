@@ -51,7 +51,7 @@ public class NotificationService extends Service {
 	private Runnable task = new  Runnable() {
 		@Override
 		public void run() {
-			if( ! ((ColoplApplication) getApplicationContext()).isBackgroundDataSetting() ){
+			if( ((ColoplApplication) getApplicationContext()).isBackgroundDataSetting() ){
 				String mainToken = config.getSession().getSid();
 				if (mainToken == null) {
 					return;
