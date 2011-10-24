@@ -37,7 +37,6 @@ import android.widget.TextView;
 
 public class NotificationListActivity extends ListActivity implements Runnable {
 
-	private Config config;
 	private Handler handler = new Handler();
 	private TextView emptyText;
 	private ImageButton closeButton;
@@ -48,7 +47,11 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 			new Thread(NotificationListActivity.this).start();
 		}
 	};
-		
+
+	protected Config getConfig() {
+		return ((ColoplApplication) getApplication()).getConfig();
+	}
+	
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
@@ -56,7 +59,6 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 		getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
 		registerReceiver(receiver, filter);
-		config = new Config(this.getApplicationContext());
 		setContentView(R.layout.notification_list);
 		emptyText = (TextView)findViewById(android.R.id.empty);
 		emptyText.setText(R.string.notification_loading);
@@ -98,12 +100,12 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 
 	@Override
 	public void run() {
-		String mainToken = config.getSession().getSid();
-		String url = config.getUrlOfNotificationList() + mainToken + "&count=20";
+		String mainToken = getConfig().getSession().getSid();
+		String url = getConfig().getUrlOfNotificationList() + mainToken + "&count=20";
 		List<String> cookies = new ArrayList<String>();
-		cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
+		cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
 		ColoplApplication application = (ColoplApplication) getApplication();
-		cookies.add(application.getConfig().getAppVersionCookieName() + "=" + config.getVersionCode());
+		cookies.add(application.getConfig().getAppVersionCookieName() + "=" + getConfig().getVersionCode());
 		String response = HTTP.get(url, cookies);
 		final List<JSONObject> list = new ArrayList<JSONObject>();
 		try {
@@ -129,7 +131,7 @@ public class NotificationListActivity extends ListActivity implements Runnable {
 		List<NameValuePair> postData = new ArrayList<NameValuePair>(1);
 		postData.add(new BasicNameValuePair("mainToken", mainToken));
 
-		String postResponse = HTTP.post(config.getUrlOfNotificationClear(), postData, cookies);
+		String postResponse = HTTP.post(getConfig().getUrlOfNotificationClear(), postData, cookies);
 		if (postResponse != null) {
 			Log.i("Notification Clear", postResponse);
 		}

@@ -24,11 +24,14 @@ import android.os.IBinder;
 
 public class NotificationService extends Service {
 
-	private Config config;
 	public static final String ACTION_CHANGED_NOTIFICATION = "actionChangedNotification";
 	public static final String EXTRA_NOTIFICATION_COUNT = "extraNotificationCount";
 	private Handler handler = new Handler();
 	private static long DELAY_TIME = 5 * 60 * 1000;
+	
+	protected Config getConfig() {
+		return ((ColoplApplication) getApplication()).getConfig();
+	}
 	
 	@Override
 	public IBinder onBind(Intent arg0) {
@@ -38,7 +41,6 @@ public class NotificationService extends Service {
 	@Override
 	public void onStart(Intent intent, int startId) {
 		super.onStart(intent, startId);
-		config = new Config(this.getApplicationContext());
 		handler.post(task);
 	}
 
@@ -52,13 +54,13 @@ public class NotificationService extends Service {
 		@Override
 		public void run() {
 			if( ! ((ColoplApplication) getApplicationContext()).isBackgroundDataSetting() ){
-				String mainToken = config.getSession().getSid();
+				String mainToken = getConfig().getSession().getSid();
 				if (mainToken == null) {
 					return;
 				}
 				List<String> cookies = new ArrayList<String>();
-				cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
-				String response = HTTP.get(config.getUrlOfNotificationCount() + mainToken, cookies);
+				cookies.add(getConfig().getAndroidTokenCookieName() + "=" + getConfig().generateToken());
+				String response = HTTP.get(getConfig().getUrlOfNotificationCount() + mainToken, cookies);
 				try {
 					JSONObject json = new JSONObject(response);
 					JSONObject countJson = json.getJSONObject("latestCount");
