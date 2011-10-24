@@ -976,14 +976,15 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	private void cancelPostLocationAsyncTask() {
 		if (mPostLocationAsyncTask != null) {
 			mPostLocationAsyncTask.cancel(true);
+			mPostLocationAsyncTask = null;
 		}
 	}
 
 	@Override
 	public void onPostLocation(String response) {
 		dismissBlockingLoadingPanel();
+		mPostLocationAsyncTask = null;
 		if (response == null) {
-			mPostLocationAsyncTask = null;
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
