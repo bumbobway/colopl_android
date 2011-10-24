@@ -81,8 +81,6 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 
 	protected Handler handler = new Handler();
 	
-	private Config config;
-	
 	private Dialog mDialog;
 	private LoadingPanel mLoadingPanel;
 	
@@ -118,9 +116,9 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	private String mPostLocationUrl;
 		
 	protected Config getConfig() {
-		return config;
+		return ((ColoplApplication) getApplication()).getConfig();
 	}
-	
+
 	private BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {
@@ -175,7 +173,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 				stopLocationReceiver(false);
 				releaseWakeLockWithDelay(DELAY_TO_RELEASE_WAKELOCK);
 				showGotLocationWithEnoughAccuracy();
-				if( config.isAutoRegisterSettingON() ){ // 精度が取れたから自動で位置登録する
+				if( getConfig().isAutoRegisterSettingON() ){ // 精度が取れたから自動で位置登録する
 					startPostLocationAsyncTask(mPostLocationUrl, getLocations());
 				}
 			}
@@ -320,12 +318,11 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		}
 	}
 	
+	
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		
-		config = new Config(getApplicationContext());
 		
 		mPostLocationUrl = getIntent().getStringExtra(EXTRAS_POST_LOCATION_URL);
 		mPostLocationAsyncTask = null;
@@ -905,7 +902,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 
 		}
 		else{
-			message = Html.fromHtml( String.format( getString(R.string.message_to_register_location), config.isAutoRegisterSettingON() ? "する" : "しない" ) );
+			message = Html.fromHtml( String.format( getString(R.string.message_to_register_location), getConfig().isAutoRegisterSettingON() ? "する" : "しない" ) );
 		}
 
 		infoMessageTextView.setText(message);
