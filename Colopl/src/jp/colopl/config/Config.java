@@ -164,6 +164,11 @@ public class Config {
 		session = new Session(context);
 	}
 	
+	public static void allClear(Context context) {
+		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		prefs.edit().clear().commit();
+	}
+	
 	public Session getSession() {
 		return session;
 	}

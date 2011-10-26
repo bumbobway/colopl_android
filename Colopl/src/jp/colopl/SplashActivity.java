@@ -78,6 +78,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 										@Override
 										public void onClick(DialogInterface dialog, int which) {
 											Config.URL_SETTINGS = edit.getText().toString();
+											Config.allClear(SplashActivity.this);
 											new Thread(SplashActivity.this).start();
 										}
 									})
