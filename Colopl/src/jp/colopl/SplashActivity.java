@@ -151,6 +151,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 				dismissProgressDialog();
 				finishAfterAlert(getString(R.string.settings_error),
 						getString(R.string.settings_error_occurred));
+				return;
 			}
 		}
 		
