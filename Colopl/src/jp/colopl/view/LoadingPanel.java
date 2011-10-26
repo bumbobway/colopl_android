@@ -62,9 +62,13 @@ public class LoadingPanel extends LinearLayout {
 		canvas.drawPath(path, paint);
 	}
 	
-	public void showLoadingPanel(int messageId) {
+	public boolean isShown(){
+		return getVisibility() == View.VISIBLE;
+	}
+	
+	public boolean showLoadingPanel(int messageId) {
 		if(getVisibility() == View.VISIBLE) {
-			return;
+			return false;
 		}
 		dogProgressMessage.setText(messageId);
 		setVisibility(View.VISIBLE);
@@ -76,14 +80,16 @@ public class LoadingPanel extends LinearLayout {
 				dogProgressAnimation.start();
 			}
 		});
+		return true;
 	}
 	
-	public void dismissLoadingPanel() {
+	public boolean dismissLoadingPanel() {
 		if(getVisibility() == View.GONE) {
-			return;//dissmissの状態で、dissmissを呼ぶとfadeoutのとき一瞬ちらつくため
+			return false;//dissmissの状態で、dissmissを呼ぶとfadeoutのとき一瞬ちらつくため
 		}
 		setAnimation(AnimationUtils.loadAnimation(getContext(), R.anim.fadeout));
 		dogProgressAnimation.stop();
 		setVisibility(View.GONE);
+		return true;
 	}
 }

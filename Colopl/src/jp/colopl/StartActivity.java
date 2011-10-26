@@ -181,7 +181,10 @@ public class StartActivity extends ColoplActivity implements
 
 	private String mailToPhotoSubmit;
 	private boolean shouldShowFirstLaunchDialog = false;
-	
+
+	private long lastUpdateAuthenticationCookies = 0L;
+	private static final long LAST_UPDATE_AUTH_COOKIES_MAX_INTERVAL = 5 * 60 * 1000;
+
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
@@ -195,26 +198,30 @@ public class StartActivity extends ColoplActivity implements
 	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
 	
-	private BroadcastReceiver notificationReceiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {	
-			int count = intent.getIntExtra(NotificationService.EXTRA_NOTIFICATION_COUNT, 0);
-			if (count == 0) {
-				clearNotificationView();
-				return;
+	private BroadcastReceiver notificationReceiver;
+	
+	private BroadcastReceiver getNotificationReceiver(){
+		return new BroadcastReceiver() {
+			@Override
+			public void onReceive(Context context, Intent intent) {	
+				int count = intent.getIntExtra(NotificationService.EXTRA_NOTIFICATION_COUNT, 0);
+				if (count == 0) {
+					clearNotificationView();
+					return;
+				}
+				int id = 0;
+				if (count < 10) {
+					id = getResources().getIdentifier("n" + count,  "drawable", getPackageName());
+				} else {
+					id = R.drawable.more;
+				}
+				Drawable d = getResources().getDrawable(id);
+				notificationText.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
+				notificationText.setTextColor(Color.WHITE);
+				notificationText.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
 			}
-			int id = 0;
-			if (count < 10) {
-				id = getResources().getIdentifier("n" + count,  "drawable", getPackageName());
-			} else {
-				id = R.drawable.more;
-			}
-			Drawable d = getResources().getDrawable(id);
-			notificationText.setCompoundDrawablesWithIntrinsicBounds(d, null, null, null);
-			notificationText.setTextColor(Color.WHITE);
-			notificationText.startAnimation(AnimationUtils.loadAnimation(StartActivity.this, R.anim.translate_down));
-		}
-	};
+		};
+	}
 	
 	private class PageFinishedTask extends BetterAsyncTask<Void, Void, Boolean> {
 
@@ -504,6 +511,34 @@ public class StartActivity extends ColoplActivity implements
 			});
 		}
 
+		@SuppressWarnings("unused")
+		public void showLoadingPanel() {
+			if( loadingPanel.isShown() ){
+				return;
+			}
+			handler.post(new Runnable(){
+				@Override
+				public void run() {
+					if( loadingPanel.showLoadingPanel(R.string.loading) ){
+						setAuthenticationCookies(false);
+					}
+				}
+			});
+		}
+
+		@SuppressWarnings("unused")
+		public void dismissLoadingPanel() {
+			if( ! loadingPanel.isShown() ){
+				return;
+			}
+			handler.post(new Runnable(){
+				@Override
+				public void run() {
+					loadingPanel.dismissLoadingPanel();
+				}
+			});
+		}
+
 		@Override
 		public void loadedMenuImage() {
 			handler.post(new Runnable(){
@@ -513,6 +548,7 @@ public class StartActivity extends ColoplActivity implements
 				}			
 			});
 		}
+		
 	}
 	
 	private void setMenuButtonEnabled(final Boolean enabled) {
@@ -606,6 +642,7 @@ public class StartActivity extends ColoplActivity implements
 			if ((url.startsWith("http") && !url.contains("youtube.com")) || url.startsWith("javascript:")) {
 				return false;
 			}
+	
 			boolean result = StartActivity.this.onClickOtherSchemeLink(webView, url);
 			return result;
 		}		
@@ -989,6 +1026,9 @@ public class StartActivity extends ColoplActivity implements
 
 	private void startNotificationService() {
 		IntentFilter filter = new IntentFilter(NotificationService.ACTION_CHANGED_NOTIFICATION);
+		if( notificationReceiver == null ){
+			notificationReceiver = getNotificationReceiver();
+		}
 		registerReceiver(notificationReceiver, filter);
 		if( !ColoplApplication.isAvailableC2DM() ) {
 			startService(new Intent(this, NotificationService.class));
@@ -996,7 +1036,12 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void stopNotificationService() {
-		unregisterReceiver(notificationReceiver);
+		try{
+			unregisterReceiver(notificationReceiver);
+		} catch (IllegalArgumentException e ){
+			Log.e(TAG, "stopNotificationService catch exception.");
+			e.printStackTrace();
+		}
 		if( !ColoplApplication.isAvailableC2DM() ) {
 			stopService(new Intent(this, NotificationService.class));
 		}
@@ -1151,7 +1196,6 @@ public class StartActivity extends ColoplActivity implements
 		setAuthenticationCookies();
 
 		String mainUrl = getConfig().getUrlOfStart() + "?" + getConfig().getReferrerAtInstalled();
-		
 		// url が "http://pl.colopl.jp/c/c/smartphone/mediate" かつ a, c, p パラメータがない場合は felica かざすフォルダの パラメータ付きの url へ移動する
 		//  広告などを踏んでインストールした場合はすでに a, c, p のいずれかまたはすべてがすでに付いているのでその場合は urlWithFelicaParam は null が返る。 
 		String urlWithFelicaParam = getFelicaNewComerUrl(mainUrl); 
@@ -1532,8 +1576,8 @@ public class StartActivity extends ColoplActivity implements
 */
 		// 位置情報の取得を継続する
 		isToContinuingLocationFetch = true;
-		Location locForMap = LocationUtil.getMostAccurateLocation(getLocations());
-		transitionActivityToLocationConfirm(locForMap, checkinUrl);
+		// Location locForMap = LocationUtil.getMostAccurateLocation(getLocations());
+		transitionActivityToLocationConfirm(null, checkinUrl);
 	}
 
 	private synchronized void sendLocations(String url, boolean isAutoRegistered) {
@@ -2095,12 +2139,20 @@ public class StartActivity extends ColoplActivity implements
 	}
 
 	private void setAuthenticationCookies() {
+		setAuthenticationCookies(true);
+	}
+	
+	private void setAuthenticationCookies(boolean forceUpdate){
+		long currentTime = System.currentTimeMillis();
+		if( !forceUpdate && currentTime - lastUpdateAuthenticationCookies < LAST_UPDATE_AUTH_COOKIES_MAX_INTERVAL ){
+			return;
+		}
+		lastUpdateAuthenticationCookies = currentTime;
 		setCookie(getConfig().getCookieDomain(), getConfig()
 				.getAndroidTokenCookieName(), getConfig().generateToken());
 		setCookie(getConfig().getCookiePlDomain(), getConfig().getTrackingCookieName(), getConfig().getReferrerAtInstalled());
 		setCookie(getConfig().getCookiePlDomain(), getConfig().getPseudoTermIdCookieName(), getConfig().getPseudoTermIdCookieString());
 		if (Config.debuggable) {
-			long currentTime = System.currentTimeMillis();
 			try {
 				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
 				setCookie(getConfig().getCookieDomain(), "_dyhsiuj", value);
