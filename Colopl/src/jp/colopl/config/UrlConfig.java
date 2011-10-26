@@ -13,6 +13,11 @@ public class UrlConfig {
 		return instance.getUrlString(name);
 	}
 	
+	static public void clearAll(){
+		UrlConfig instance = getInstance();
+		instance.clearAllSetting();
+	}
+	
 	static public void setUrl(String name, String url){
 		UrlConfig instance = getInstance();
 		instance.setUrlString(name, url);
@@ -39,4 +44,7 @@ public class UrlConfig {
 		mUrlMap.put(name, url);
 	}
 
+	private void clearAllSetting(){
+		mUrlMap.clear();
+	}
 }
