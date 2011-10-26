@@ -69,11 +69,9 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private String mCaption;
 	private String mComment;
 	private String mPermission;
-	private String mAreaName;
 	private String mPhotoUrlBase;
 	private String mPhotoUrl;
 	private String mPostFrom;
-	private String mCommentBody;
 	private boolean mSuccessDialogDismissed;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 	private int mOriginalRequestCode;
@@ -112,11 +110,9 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		mailAddress = getIntent().getExtras().getString(EXTRA_MAIL_ADDRESS);
 		if( ! parseMailAddress(mailAddress) ){
 			mailAddress = ""; // 空文字にして投稿時にエラーにさせる
-			mAreaName = null;
 			mPhotoUrl = null;
 			mPhotoUrlBase = null;
 			mPostFrom = null;
-			mCommentBody = null;
 		}
 		
 		imageView = (ImageView)findViewById(R.id.picture);
@@ -162,10 +158,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		if( mailToObj == null ){ // just to be safe
 			return false;
 		}
-		mAreaName = mailToObj.getHeaders().get("areaname"); // MailTo オブジェクトの内部でパラメターアは小文字化されます
 		mPhotoUrlBase = mailToObj.getHeaders().get("returnurl");
 		mPostFrom = mailToObj.getHeaders().get("postfrom");
-		mCommentBody = mailToObj.getHeaders().get("body");
 		return true;
 	}
 
@@ -237,9 +231,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 		else if ( id == R.id.button_right ){
 			Intent intent = new Intent(this, PhotoSubmit2Activity.class );
-			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_AREANAME, mAreaName);
-			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_POSTFROM, mPostFrom);
-			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_COMMENT, mCommentBody);
+			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_MAILADDRESS, mailAddress);
 			startActivityForResult(intent, ColoplApplication.REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT);
 		} else if (v.getClass().equals(EffectButton.class)) {
 			if( mInFilterTask ){
