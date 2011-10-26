@@ -42,6 +42,7 @@ public class NotificationAdapter extends ArrayAdapter<JSONObject> {
 			view.setBackgroundColor(Color.TRANSPARENT);
 		}
 		TextView content = (TextView)convertView.findViewById(R.id.content);
+		TextView description = (TextView)convertView.findViewById(R.id.description);
 		TextView fedAt = (TextView)convertView.findViewById(R.id.fedAt);
 		ImageView thumb = (ImageView)convertView.findViewById(R.id.thumbnail);
 		TextView notificationUrl = (TextView)convertView.findViewById(R.id.notification_url);
@@ -50,6 +51,7 @@ public class NotificationAdapter extends ArrayAdapter<JSONObject> {
 		
 		
 		String contentText = null;
+		String descriptionText = null;
 		String fedAtText = null;
 		String notifiUrlText = null;
 		String thumbnailUrlText = null;
@@ -57,6 +59,7 @@ public class NotificationAdapter extends ArrayAdapter<JSONObject> {
 		
 		try {
 			contentText = o.getString("content");
+			descriptionText = o.has("description") ? o.getString("description") : "";
 			fedAtText = o.getString("fedAt");
 			notifiUrlText = o.getString("url");
 			thumbnailUrlText = o.getString("thumbnailUrl");
@@ -66,6 +69,7 @@ public class NotificationAdapter extends ArrayAdapter<JSONObject> {
 		}
 
 		content.setText(contentText);
+		description.setText(descriptionText);
 		fedAt.setText(fedAtText);
 		notificationUrl.setText(notifiUrlText);
 		if( thumbnailUrlText == null ){
@@ -79,6 +83,8 @@ public class NotificationAdapter extends ArrayAdapter<JSONObject> {
 		} else {
 			ImageLoader.start(iconUrlText, icon);
 		}
+
+		convertView.setBackgroundResource( position%2==0 ? R.color.notification_row_background_even : R.color.notification_row_background_odd);
 		return convertView;
 	}
 }
