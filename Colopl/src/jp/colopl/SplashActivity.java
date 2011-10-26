@@ -4,6 +4,7 @@ import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
+import jp.colopl.config.UrlConfig;
 import jp.colopl.util.HTTP;
 
 import org.json.JSONException;
@@ -79,6 +80,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 										public void onClick(DialogInterface dialog, int which) {
 											Config.URL_SETTINGS = edit.getText().toString();
 											Config.allClear(SplashActivity.this);
+											UrlConfig.clearAll();
 											new Thread(SplashActivity.this).start();
 										}
 									})
