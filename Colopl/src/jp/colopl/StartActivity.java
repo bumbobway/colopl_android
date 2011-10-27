@@ -390,7 +390,7 @@ public class StartActivity extends ColoplActivity implements
 				
 		@SuppressWarnings("unused")
 		public void enableFooterMenuButton(String defined) {
-			final boolean existsFooterMenu = Boolean.valueOf(defined);
+			final boolean existsFooterMenu = defined.equals("undefined") ? false :  true;
 			// Menu Button
 			if (menuButton == null) {
 				return;
@@ -669,8 +669,7 @@ public class StartActivity extends ColoplActivity implements
 			}
 			view.loadUrl("javascript:android.createAppMenu(document.getElementById('spMenuUrl') ? document.getElementById('spMenuUrl').innerText : '' )");
 			switchState(AppState.LOADED);
-			view.loadUrl("javascript:android.enableFooterMenuButton(typeof footermenu.getData == 'function')");
-			
+			view.loadUrl("javascript:android.enableFooterMenuButton(typeof footermenu)");
 			loadingPanel.dismissLoadingPanel();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
 			
 			if (url.equals("file:///android_asset/")) {
