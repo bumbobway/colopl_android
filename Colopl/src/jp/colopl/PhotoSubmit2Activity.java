@@ -168,7 +168,7 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 			}
 		}
 		
-		if( (value = headers.get("perm")) != null ){
+		if( (value = headers.get("permidx")) != null ){
 			int idx = -1;
 			try{
 				idx = Integer.parseInt(value);
