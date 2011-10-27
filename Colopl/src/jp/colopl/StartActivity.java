@@ -389,8 +389,8 @@ public class StartActivity extends ColoplActivity implements
 		}
 				
 		@SuppressWarnings("unused")
-		public void enableMenuButton(String defined) {
-			final boolean existsToggleMenu = Boolean.valueOf(defined);
+		public void enableFooterMenuButton(String defined) {
+			final boolean existsFooterMenu = Boolean.valueOf(defined);
 			// Menu Button
 			if (menuButton == null) {
 				return;
@@ -398,7 +398,7 @@ public class StartActivity extends ColoplActivity implements
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					setBottomBarState(existsToggleMenu ? BottomBarState.FOOTER_VISIBLE : BottomBarState.GONE);
+					setBottomBarState(existsFooterMenu ? BottomBarState.FOOTER_VISIBLE : BottomBarState.GONE);
 				}
 			});
 		}
@@ -669,7 +669,7 @@ public class StartActivity extends ColoplActivity implements
 			}
 			view.loadUrl("javascript:android.createAppMenu(document.getElementById('spMenuUrl') ? document.getElementById('spMenuUrl').innerText : '' )");
 			switchState(AppState.LOADED);
-			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
+			view.loadUrl("javascript:android.enableFooterMenuButton(typeof footermenu.getData == 'function')");
 			
 			loadingPanel.dismissLoadingPanel();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
 			
