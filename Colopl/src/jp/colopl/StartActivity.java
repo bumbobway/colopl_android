@@ -549,6 +549,14 @@ public class StartActivity extends ColoplActivity implements
 			});
 		}
 		
+		@SuppressWarnings("unused")
+		public void openWithBrowser(String url){
+			if( url != null && url.length() != 0 ){
+				Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+				startActivity(intent);
+			}
+		}
+		
 	}
 	
 	private void setMenuButtonEnabled(final Boolean enabled) {
