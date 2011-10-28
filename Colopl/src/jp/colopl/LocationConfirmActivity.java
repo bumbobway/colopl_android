@@ -81,8 +81,6 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 
 	protected Handler handler = new Handler();
 	
-	private Config config;
-	
 	private Dialog mDialog;
 	private LoadingPanel mLoadingPanel;
 	
@@ -118,9 +116,9 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	private String mPostLocationUrl;
 		
 	protected Config getConfig() {
-		return config;
+		return ((ColoplApplication) getApplication()).getConfig();
 	}
-	
+
 	private BroadcastReceiver receiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {
@@ -175,7 +173,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 				stopLocationReceiver(false);
 				releaseWakeLockWithDelay(DELAY_TO_RELEASE_WAKELOCK);
 				showGotLocationWithEnoughAccuracy();
-				if( config.isAutoRegisterSettingON() ){ // 精度が取れたから自動で位置登録する
+				if( getConfig().isAutoRegisterSettingON() ){ // 精度が取れたから自動で位置登録する
 					startPostLocationAsyncTask(mPostLocationUrl, getLocations());
 				}
 			}
@@ -320,12 +318,11 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		}
 	}
 	
+	
 	// 画面作成時に実行
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		
-		config = new Config(getApplicationContext());
 		
 		mPostLocationUrl = getIntent().getStringExtra(EXTRAS_POST_LOCATION_URL);
 		mPostLocationAsyncTask = null;
@@ -376,9 +373,8 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 		
 		timer = new Timer();
 
-		// 起動元から位置情報を取得
-		Intent intent = getIntent();
-		locationToRegister = intent.getParcelableExtra(EXTRAS_KEY_LOCATION);
+		// 現在の位置情報を取得
+		locationToRegister = LocationUtil.getMostAccurateLocation(getLocations());
 		if( locationToRegister == null ){
 			MapController controller = map.getController();
 			controller.setCenter( new GeoPoint((int)(LAT_WHEN_NO_LOCATION*1E6), (int)(LON_WHEN_NO_LOCATION*1E6)) );
@@ -905,7 +901,7 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 
 		}
 		else{
-			message = Html.fromHtml( String.format( getString(R.string.message_to_register_location), config.isAutoRegisterSettingON() ? "する" : "しない" ) );
+			message = Html.fromHtml( String.format( getString(R.string.message_to_register_location), getConfig().isAutoRegisterSettingON() ? "する" : "しない" ) );
 		}
 
 		infoMessageTextView.setText(message);
@@ -979,14 +975,15 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	private void cancelPostLocationAsyncTask() {
 		if (mPostLocationAsyncTask != null) {
 			mPostLocationAsyncTask.cancel(true);
+			mPostLocationAsyncTask = null;
 		}
 	}
 
 	@Override
 	public void onPostLocation(String response) {
 		dismissBlockingLoadingPanel();
+		mPostLocationAsyncTask = null;
 		if (response == null) {
-			mPostLocationAsyncTask = null;
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
