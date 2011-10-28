@@ -118,6 +118,24 @@
 			    		/>
 			    </LinearLayout>
 			    <LinearLayout
+			    	android:id="@+id/spot_name_group"
+			    	android:layout_width="fill_parent"
+			    	android:layout_height="wrap_content"
+			    	android:gravity="center_vertical"
+			    	android:minHeight="40dp"
+			    	android:orientation="horizontal"
+			    	>
+			    	<TextView
+			    		style="@style/PhotoInfoTitle"
+			    		android:text="@string/spot_name"
+			    		/>
+			    	<TextView
+			    		android:id="@+id/spot_name"
+			    		style="@style/PhotoInfoValue"
+			    		android:text=""
+			    		/>
+			    </LinearLayout>
+			    <LinearLayout
 			    	android:id="@+id/photo_submit_setting_viewgroup"
 			    	android:layout_width="fill_parent"
 			    	android:layout_height="wrap_content"

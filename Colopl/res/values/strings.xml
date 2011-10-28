@@ -236,5 +236,7 @@
 
 	<string name="apk_expire_dialog_title">エラー</string>
 	<string name="apk_expire_dialog_message">テスト用 apk の期限が切れました。</string>
+	
+	<string name="spot_name">スポット名</string>
 
 </resources>
