@@ -28,6 +28,7 @@ import jp.colopl.util.DialogUtil;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.view.EffectButton;
 import jp.colopl.view.EffectButtonContainer;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -189,6 +190,15 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			if( mDoScaleFlag ){
 				mDoScaleFlag = false;
 				orgBitmap = getScaleImage();
+				if( orgBitmap == null ){
+					DialogUtil.showImageReadErrorDialog(this, new DialogInterface.OnClickListener(){
+						@Override
+						public void onClick(DialogInterface dialog, int which) {
+							PhotoSubmit1Activity.this.setCancelResultAndFinish(CANCEL_FOR_BACK);
+						}
+					});
+					return;
+				}
 				filteredBitmap = orgBitmap;
 				imageView.setImageBitmap(filteredBitmap);
 				createFilterButtons();
