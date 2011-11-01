@@ -1679,7 +1679,7 @@ public class StartActivity extends ColoplActivity implements
 		} else if (requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE_FOR_SUBMIT
 				|| requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT) {
 
-			photoSubmitDialog.dismiss();
+			dismissPhotoSubmitDialog();
 
 			if (resultCode == RESULT_OK) {
 				Intent i = new Intent(this, PhotoSubmit1Activity.class);
