@@ -14,6 +14,13 @@ LOCAL_SRC_FILES := dcapikey.c
 
 include $(BUILD_SHARED_LIBRARY)
 
+include $(CLEAR_VARS)
+
+LOCAL_MODULE    := mobfelica
+LOCAL_SRC_FILES := mobfelica.c
+
+include $(BUILD_SHARED_LIBRARY)
+
 #include $(CLEAR_VARS)
 #
 #LOCAL_MODULE    := location
