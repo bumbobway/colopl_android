@@ -19,6 +19,7 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void> impl
 	
 	private static final String TAG = "PhotoUploadAsyncTask";
 	private static final String JSON_KEY_ACTIVITY_ID = "activityId";
+	private static final int FILTER_TYPE_PROFILE_IMAGE = 9999;
 	private String mPostUrl;
 	private File mImageFile;
 	private List<NameValuePair> mPostData;
@@ -26,18 +27,28 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void> impl
 	private PhotoUploadAsyncTaskDelegate mDelegate;
 	private ProgressBar mDeterminateProgressBar;
 	private String mActivityId;
+	private int mFilterType;
+	
 	
 	public PhotoUploadAsyncTask(Context appContext, String postUrl, File file, List<NameValuePair> postData, List<String> cookies) {
+		this(appContext, postUrl, file, postData, cookies, FILTER_TYPE_PROFILE_IMAGE);
+	}
+	
+	public PhotoUploadAsyncTask(Context appContext, String postUrl, File file, List<NameValuePair> postData, List<String> cookies, int filterType) {
 		super(appContext);
 		this.mPostUrl = postUrl;
 		this.mImageFile = file;
 		this.mPostData = postData;
-		this.mCookies = cookies;		
+		this.mCookies = cookies;
+		this.mFilterType = filterType;
 	}
 
 	@Override
 	protected Void doCheckedInBackground(Context context, Void... params) throws Exception {
 		mActivityId = null;
+		mPostUrl += ( mPostUrl.indexOf('?') == -1 ) 
+						? "?filterType=" + mFilterType
+						: "&filterType=" + mFilterType;
 		String res = HTTP.postMultipart(mPostUrl, mPostData, mCookies, mImageFile, this);
 		if (res != null) {
 			JSONObject json = new JSONObject(res);

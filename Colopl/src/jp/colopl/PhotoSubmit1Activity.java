@@ -89,6 +89,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 
 	private List<Filter> mFilterOps;
 	
+	private int mEffectId;
+	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
@@ -137,6 +139,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 
 		mInFilterTask = false;
+		mEffectId = 0;
 		
 		initFilterOps();
 		
@@ -243,6 +246,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			
 			filterImageTask = new FilterButtonInitTask(this, FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE, orgBitmap);
 			filterImageTask.setDelegate(this);
+			filterImageTask.setEffectId(((EffectButton) v).getEffectId());
 			filterImageTask.execute(mFilterOps.get(selectedFilter));
 			
 		}
@@ -342,8 +346,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		return file;
 	}
 
-	private void startPhotoUploadAsyncTask(String postUrl, List<NameValuePair> postData,  List<String> cookies, File croppedImage) {
-		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImage, postData, cookies);
+	private void startPhotoUploadAsyncTask(String postUrl, List<NameValuePair> postData,  List<String> cookies, File croppedImage, int filterType) {
+		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImage, postData, cookies, filterType);
 		photoUploadAsyncTask.setProgressBar( getDeterminateProgressBar() );
 		photoUploadAsyncTask.setDelegate(this);
 		photoUploadAsyncTask.execute((Void[])null);
@@ -370,7 +374,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
 		}
 		
-		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoPost(), postData, cookies, file);
+		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoPost(), postData, cookies, file, mEffectId - BASE_FILTER_ID);
 	}
 
 
@@ -463,7 +467,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	}
 
 	@Override
-	public void buttonGeneratedProgress(int taskType, ThumbnailData td) {
+	public void buttonGeneratedProgress(int taskType, ThumbnailData td, int effectId) {
 		if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_BUTTON_THUMBNAIL ){
 			addEffectsButton(td.thumb, td.name);
 		} else if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE ){
@@ -471,6 +475,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			imageView.setImageBitmap(td.thumb);
 			filteredBitmap = td.thumb;
 			mInFilterTask = false;
+			mEffectId = effectId;
 		}
 	}
 
