@@ -25,14 +25,12 @@ public class PhotoUploadPreparationAsyncTask extends BetterAsyncTask<Bitmap, Voi
 		
 		super.doCheckedInBackground(context, params);
 		
-		
 		File file = ImageUtil.getTempFile(context);
 		FileOutputStream out = null;
 		try {
 			out = new FileOutputStream(file.getAbsolutePath());
 			boolean compressed = params[0].compress(Bitmap.CompressFormat.JPEG, 100, out);
 			if (!compressed) {
-				DialogUtil.showImageResizeErrorDialog(context);
 				return null;
 			}
 		} catch (IOException e) {
@@ -50,19 +48,26 @@ public class PhotoUploadPreparationAsyncTask extends BetterAsyncTask<Bitmap, Voi
 	
 	@Override
 	protected void handleError(Context arg0, Exception e) {
-		mListener.photoPrepFailure(e);
+		if (mListener != null) {
+			mListener.photoPrepFailure();
+		}
 	}
 
-	public void setListener(PhotoUploadPreparationAsyncTaskListener delegate){
-		this.mListener = delegate;
+	public void setListener(PhotoUploadPreparationAsyncTaskListener listener){
+		this.mListener = listener;
 	}
 	
-	public PhotoUploadPreparationAsyncTaskListener getDelegate(){
+	public PhotoUploadPreparationAsyncTaskListener getListener(){
 		return mListener;
 	}
 
 	@Override
 	protected void after(Context context, File result) {
+		
+		if (result == null) {
+			mListener.photoPrepFailure();
+		}
+			
 		if (mListener != null) {
 			mListener.photoPrepSuccess(result);
 		}

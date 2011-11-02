@@ -480,12 +480,13 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		if( f != null ){
 			showDeterminateProgressDialog("画像送信中です...");
 			uploadImage(f, mCaption, mComment, mPermission);
+		} else {
+			photoPrepFailure();
 		}
-
 	}
 
 	@Override
-	public void photoPrepFailure(Exception e) {
+	public void photoPrepFailure() {
 		DialogUtil.showImageReadErrorDialog(this);
 	}
 }
