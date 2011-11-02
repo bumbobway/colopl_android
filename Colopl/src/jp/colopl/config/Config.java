@@ -167,7 +167,7 @@ public class Config {
 	}
 	
 	synchronized private static SharedPreferences getDefaultSharedPreferences(Context context){
-		if( mDefaultSharedPreferences != null ){
+		if( mDefaultSharedPreferences == null ){
 			mDefaultSharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
 		}
 		return mDefaultSharedPreferences;
