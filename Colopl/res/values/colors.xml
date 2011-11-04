@@ -9,4 +9,6 @@
     <color name="text_in_map_yellow">#a0fff398</color>
     <color name="text_in_map_yellow_opaque">#fff398</color>
     <color name="alpha_black">#a000</color>
+    <color name="notification_row_background_even">#FEFEFE</color>
+    <color name="notification_row_background_odd">#F5F5F5</color>
 </resources>

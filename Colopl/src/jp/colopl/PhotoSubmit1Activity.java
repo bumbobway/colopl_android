@@ -30,6 +30,7 @@ import jp.colopl.util.DialogUtil;
 import jp.colopl.util.ImageUtil;
 import jp.colopl.view.EffectButton;
 import jp.colopl.view.EffectButtonContainer;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -72,11 +73,9 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private String mCaption;
 	private String mComment;
 	private String mPermission;
-	private String mAreaName;
 	private String mPhotoUrlBase;
 	private String mPhotoUrl;
 	private String mPostFrom;
-	private String mCommentBody;
 	private boolean mSuccessDialogDismissed;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 	private int mOriginalRequestCode;
@@ -94,6 +93,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private final int PREVIEW_MAX_EDGE = 180;
 
 	private List<Filter> mFilterOps;
+	
+	private int mEffectId;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -116,11 +117,9 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		mailAddress = getIntent().getExtras().getString(EXTRA_MAIL_ADDRESS);
 		if( ! parseMailAddress(mailAddress) ){
 			mailAddress = ""; // 空文字にして投稿時にエラーにさせる
-			mAreaName = null;
 			mPhotoUrl = null;
 			mPhotoUrlBase = null;
 			mPostFrom = null;
-			mCommentBody = null;
 		}
 		
 		imageView = (ImageView)findViewById(R.id.picture);
@@ -145,6 +144,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 
 		mInFilterTask = false;
+		mEffectId = 0;
 		
 		initFilterOps();
 		
@@ -166,10 +166,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		if( mailToObj == null ){ // just to be safe
 			return false;
 		}
-		mAreaName = mailToObj.getHeaders().get("areaname"); // MailTo オブジェクトの内部でパラメターアは小文字化されます
 		mPhotoUrlBase = mailToObj.getHeaders().get("returnurl");
 		mPostFrom = mailToObj.getHeaders().get("postfrom");
-		mCommentBody = mailToObj.getHeaders().get("body");
 		return true;
 	}
 
@@ -193,6 +191,15 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			if( mDoScaleFlag ){
 				mDoScaleFlag = false;
 				orgBitmap = getScaleImage();
+				if( orgBitmap == null ){
+					DialogUtil.showImageReadErrorDialog(this, new DialogInterface.OnClickListener(){
+						@Override
+						public void onClick(DialogInterface dialog, int which) {
+							PhotoSubmit1Activity.this.setCancelResultAndFinish(CANCEL_FOR_BACK);
+						}
+					});
+					return;
+				}
 				filteredBitmap = orgBitmap;
 				imageView.setImageBitmap(filteredBitmap);
 				createFilterButtons();
@@ -239,9 +246,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 		else if ( id == R.id.button_right ){
 			Intent intent = new Intent(this, PhotoSubmit2Activity.class );
-			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_AREANAME, mAreaName);
-			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_POSTFROM, mPostFrom);
-			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_COMMENT, mCommentBody);
+			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_MAILADDRESS, mailAddress);
 			startActivityForResult(intent, ColoplApplication.REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT);
 		} else if (v.getClass().equals(EffectButton.class)) {
 			if( mInFilterTask ){
@@ -253,6 +258,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			
 			filterImageTask = new FilterButtonInitTask(this, FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE, orgBitmap);
 			filterImageTask.setDelegate(this);
+			filterImageTask.setEffectId(((EffectButton) v).getEffectId());
 			filterImageTask.execute(mFilterOps.get(selectedFilter));
 			
 		}
@@ -334,8 +340,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		photoUploadPrepTask.execute(filteredBitmap);
 	}
 	
-	private void startPhotoUploadAsyncTask(String postUrl, List<NameValuePair> postData,  List<String> cookies, File croppedImage) {
-		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImage, postData, cookies);
+	private void startPhotoUploadAsyncTask(String postUrl, List<NameValuePair> postData,  List<String> cookies, File croppedImage, int filterType) {
+		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImage, postData, cookies, filterType);
 		photoUploadAsyncTask.setProgressBar( getDeterminateProgressBar() );
 		photoUploadAsyncTask.setDelegate(this);
 		photoUploadAsyncTask.execute((Void[])null);
@@ -362,7 +368,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
 		}
 		
-		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoPost(), postData, cookies, file);
+		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoPost(), postData, cookies, file, mEffectId - BASE_FILTER_ID);
 	}
 
 
@@ -455,7 +461,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	}
 
 	@Override
-	public void buttonGeneratedProgress(int taskType, ThumbnailData td) {
+	public void buttonGeneratedProgress(int taskType, ThumbnailData td, int effectId) {
 		if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_BUTTON_THUMBNAIL ){
 			addEffectsButton(td.thumb, td.name);
 		} else if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE ){
@@ -463,6 +469,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			imageView.setImageBitmap(td.thumb);
 			filteredBitmap = td.thumb;
 			mInFilterTask = false;
+			mEffectId = effectId;
 		}
 	}
 

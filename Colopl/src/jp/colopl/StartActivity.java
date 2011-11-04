@@ -389,8 +389,8 @@ public class StartActivity extends ColoplActivity implements
 		}
 				
 		@SuppressWarnings("unused")
-		public void enableMenuButton(String defined) {
-			final boolean existsToggleMenu = Boolean.valueOf(defined);
+		public void enableFooterMenuButton(String defined) {
+			final boolean existsFooterMenu = Boolean.valueOf(defined);
 			// Menu Button
 			if (menuButton == null) {
 				return;
@@ -398,7 +398,7 @@ public class StartActivity extends ColoplActivity implements
 			handler.post(new Runnable() {
 				@Override
 				public void run() {
-					setBottomBarState(existsToggleMenu ? BottomBarState.FOOTER_VISIBLE : BottomBarState.GONE);
+					setBottomBarState(existsFooterMenu ? BottomBarState.FOOTER_VISIBLE : BottomBarState.GONE);
 				}
 			});
 		}
@@ -549,6 +549,14 @@ public class StartActivity extends ColoplActivity implements
 			});
 		}
 		
+		@SuppressWarnings("unused")
+		public void openWithBrowser(String url){
+			if( url != null && url.length() != 0 ){
+				Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+				startActivity(intent);
+			}
+		}
+		
 	}
 	
 	private void setMenuButtonEnabled(final Boolean enabled) {
@@ -669,8 +677,8 @@ public class StartActivity extends ColoplActivity implements
 			}
 			view.loadUrl("javascript:android.createAppMenu(document.getElementById('spMenuUrl') ? document.getElementById('spMenuUrl').innerText : '' )");
 			switchState(AppState.LOADED);
-			view.loadUrl("javascript:android.enableMenuButton(typeof mainmenu.switchMenu == 'function')");
 			
+			view.loadUrl("javascript:android.enableFooterMenuButton(typeof footermenu == 'object' && typeof footermenu.getData == 'function')");
 			loadingPanel.dismissLoadingPanel();//戻る、進むボタンの場合、ここで宇宙犬のプログレスバをストップする
 			
 			if (url.equals("file:///android_asset/")) {
@@ -1671,7 +1679,7 @@ public class StartActivity extends ColoplActivity implements
 		} else if (requestCode == ColoplApplication.REQUEST_CHOICE_IMAGE_FOR_SUBMIT
 				|| requestCode == ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT) {
 
-			photoSubmitDialog.dismiss();
+			dismissPhotoSubmitDialog();
 
 			if (resultCode == RESULT_OK) {
 				Intent i = new Intent(this, PhotoSubmit1Activity.class);
