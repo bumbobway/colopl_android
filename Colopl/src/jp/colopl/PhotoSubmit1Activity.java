@@ -19,6 +19,8 @@ import jp.colopl.image.FilterButtonInitTask;
 import jp.colopl.image.FilterButtonInitTaskDelegate;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
+import jp.colopl.image.PhotoUploadPreparationAsyncTask;
+import jp.colopl.image.PhotoUploadPreparationAsyncTaskListener;
 import jp.colopl.image.effect.BaseFilterEffect;
 import jp.colopl.image.effect.Filter;
 import jp.colopl.image.effect.ThumbnailData;
@@ -48,7 +50,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, PhotoUploadAsyncTaskDelegate, PhotoSubmitAfterDialog.OnClickListener, FilterButtonInitTaskDelegate {
+public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, PhotoUploadAsyncTaskDelegate, 
+	PhotoSubmitAfterDialog.OnClickListener, FilterButtonInitTaskDelegate, PhotoUploadPreparationAsyncTaskListener {
 
 	public static final String TAG = "PhotoSubmit1Activity";
 	public static final String EXTRA_MAIL_ADDRESS = "mailAddress";
@@ -79,6 +82,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private boolean mDoScaleFlag;
 	private FilterButtonInitTask filterButtonInitTask;
 	private FilterButtonInitTask filterImageTask;
+	private PhotoUploadPreparationAsyncTask photoUploadPrepTask;
 	private boolean mInFilterTask;
 	private ViewGroup mEditProgressView;
 	
@@ -172,10 +176,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		super.onStart();
 		if( mFlagToSubmit == true ){
 			mFlagToSubmit = false;
-			File file = prepareToUpload();
-			if( file != null ){
-				uploadImage(file, mCaption, mComment, mPermission);
-			}
+			startPhotoUploadPrepTask();
 		}
 	}
 
@@ -226,6 +227,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	protected void onStop() {
 		super.onStop();
 		if (photoUploadAsyncTask != null) photoUploadAsyncTask.cancel(true);
+		if (photoUploadPrepTask != null) photoUploadPrepTask.cancel(true);
 		if (filterButtonInitTask != null) filterButtonInitTask.cancel(true);
 		if (filterImageTask != null) filterImageTask.cancel(true);
 	}
@@ -331,31 +333,13 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		
 		return rotatedImage;
 	}
-
-	private File prepareToUpload(){
-		// フィルのコピー
-		File file = ImageUtil.getTempFile(this);
-		FileOutputStream out = null;
-		try {
-			out = new FileOutputStream(file.getAbsolutePath());
-			boolean compressed = filteredBitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
-			if (!compressed) {
-				DialogUtil.showImageResizeErrorDialog(this);
-				return null;
-			}
-		} catch (IOException e) {
-		} finally {
-			if (out != null) try { out.close(); } catch (IOException e) {}
-		}
-		
-		if (out == null) {
-			DialogUtil.showImageReadErrorDialog(this);
-			return null;
-		}
-		showDeterminateProgressDialog("画像送信中です...");
-		return file;
+	
+	private void startPhotoUploadPrepTask() {
+		photoUploadPrepTask = new PhotoUploadPreparationAsyncTask(this);
+		photoUploadPrepTask.setListener(this);
+		photoUploadPrepTask.execute(filteredBitmap);
 	}
-
+	
 	private void startPhotoUploadAsyncTask(String postUrl, List<NameValuePair> postData,  List<String> cookies, File croppedImage, int filterType) {
 		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImage, postData, cookies, filterType);
 		photoUploadAsyncTask.setProgressBar( getDeterminateProgressBar() );
@@ -498,5 +482,18 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	public void buttonGenerateSucceeded(int taskType) {
 	}
 
+	@Override
+	public void photoPrepSuccess(File f) {
+		if( f != null ){
+			showDeterminateProgressDialog("画像送信中です...");
+			uploadImage(f, mCaption, mComment, mPermission);
+		} else {
+			photoPrepFailure();
+		}
+	}
 
+	@Override
+	public void photoPrepFailure() {
+		DialogUtil.showImageReadErrorDialog(this);
+	}
 }
