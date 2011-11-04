@@ -144,7 +144,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 
 		mInFilterTask = false;
-		mEffectId = 0;
+		mEffectId = BASE_FILTER_ID;
 		
 		initFilterOps();
 		
