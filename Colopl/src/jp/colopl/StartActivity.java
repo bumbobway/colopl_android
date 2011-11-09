@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import jp.HAKARU.android.AdManager;
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ColoplDialog;
 import jp.colopl.dialog.FelicaDialog;
@@ -1229,14 +1230,22 @@ public class StartActivity extends ColoplActivity implements
 						if ( mkey != null && done == null ){
 							if( host.startsWith("stg.pl.colopl.jp") ){
 								mainUrl = "http://s.colo.pl/ad/signup_cstg.php?mkey=" + mkey;
+								AdManager ad = new AdManager(this);
+								ad.sendConversion(mainUrl);
+								/*
 								Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
 								startActivity(intent);
+								*/
 								return;
 							}
 							else if( host.startsWith("pl.colopl.jp") ){
 								mainUrl = "http://s.colo.pl/ad/signup.php?mkey=" + mkey;								
+								AdManager ad = new AdManager(this);
+								ad.sendConversion(mainUrl);
+								/*
 								Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
 								startActivity(intent);
+								*/
 								return;
 							}
 						}
