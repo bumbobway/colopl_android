@@ -33,9 +33,22 @@ public class MobileFelicaClient implements FelicaEventListener {
 	public static final int ACTIVATE_OK = 0;
 	public static final int ACTIVATE_ALREADY = 1;
 
+	/* JNI ライブラリ */
+	static {
+		System.loadLibrary("mobfelica");
+	}
+
+	/* Felica 許可証の取得 */
+	public native static String getPermit1();
+	public native static String getPermit2();
+	public native static String getPermit3();
+	
+	
 	/**
 	 * 許可証配列。必要に応じて適切な値を設定。 (サンプルアプリケーションではnullとしている)
 	 */
+	/*
+	 * JNI 化しました。
 	private static final String[] PERMITS = {
 		//  00001 for DoCoMo
 		  "MIICFDCCAQsWBDAwMDEWAjAyFgYwMDAwMDAWDFNOMDAwMDAwMDI0NRYEMDAwMDAqGBMyMDExMDYyMjAwMDAwMCswOTAwGBMyMDk5MTIzMTIzNTk1OSswOTAwFghTVjAwMDA0MxYzaHR0cHM6Ly9tcy5mbm9wZi5qcC93cy9yZXZvY2F0aW9uP2s9MDImaT0xMDAwMDEmbj0xMHgwEhYEMDAwMQQKMAgWBjEwMDAwMTA0FgQwMDAyBCwwKgQCAAAEAgAHMCAwHhYERkUwMDAWMBQWCDAwMDA3NENCFggwMDAwNzRDQjAsFgQwMDA0BCQwIgQgupg3yNxw1Yb3oCKWPzUfpbBdquKDU9VeBL5txVKj15UDggEBACKNT1aQ4PPQ8KndWBsHiMEN6cpJdF/YckPymceeF2hnoGGfJMecnlMiLeJS/7o4dTE+UfxbiyohbDvDG2iOwvL04r9MfxHmhsWvqSk1ZTDrkCBfsCYB7BIgDUtGmOHiDzZBQXn7JF9OlB2Mgxd+H+cJ37ft2ucj+PUIrYPEu802qDi0cTnO0p4C7m7PI9d8Ewpo3JlPSnDxHUxyqnRHFb+Wuh9QTpaCZrrIumQRPCW9iHgAZ9WpNwJI7nKP8sWML0vJs9mCyNoqGik+7JvM4inHOzHbzv4FEQwwjfUPBgMG9CaTP1lDCk4uYQ0K7g6V4g03Fg6Nt0oi44tuCB2YnyU=",
@@ -44,6 +57,12 @@ public class MobileFelicaClient implements FelicaEventListener {
 		//  00003 for Softbank
 		  "MIICFDCCAQsWBDAwMDEWAjAyFgYwMDAwMDAWDFNOMDAwMDAwMDI0NxYEMDAwMDAqGBMyMDExMDYyMjAwMDAwMCswOTAwGBMyMDk5MTIzMTIzNTk1OSswOTAwFghTVjAwMDA0MxYzaHR0cHM6Ly9tcy5mbm9wZi5qcC93cy9yZXZvY2F0aW9uP2s9MDImaT0xMDAwMDMmbj0xMHgwEhYEMDAwMQQKMAgWBjEwMDAwMzA0FgQwMDAyBCwwKgQCAAAEAgAHMCAwHhYERkUwMDAWMBQWCDAwMDA3NENCFggwMDAwNzRDQjAsFgQwMDA0BCQwIgQgupg3yNxw1Yb3oCKWPzUfpbBdquKDU9VeBL5txVKj15UDggEBAGtxreCb/9H4kozBZhA1buixdbkajNry+sLLBEjYt5XvH9w8cVIPZCSz84rujeSsdijGF6ytpuC9UR/7P39gtfULNuIWswuuOTIelanJJkxpdYpR9nI2ZjDfddLkU4iXlt9FudnZwm/1kUn9PCyVjXc2Lfs3LNC9v9cSYojnz67bi0+Ld3ryNZptcu0a3dLYxtkVtTvfqBGAcRzzoBFl1a0xGrLFSOSV/qkPcsCV0gd1L2W9qPJ5pMVJYGk/qoh9P1m1fdzUuHacge1TmKPZuaE6lw0urJ8j7JGNgQ9rqouGAZSU1XyZhuGMJvLUyseDI4Ge1JlaHwcHhIDohHPOjSA="
 	};
+	*/
+	public static final String[] getPermits() {
+		return new String[]{
+				getPermit1(), getPermit2(), getPermit3()
+		};
+	}
 	
 	private static final int SYSTEM_CODE = 0xfe00;
 
@@ -141,7 +160,7 @@ public class MobileFelicaClient implements FelicaEventListener {
 			// 第1引数には、フェリカネットワークスより払い出された許可証
 			// (複数ある場合は許可証配列)を、第2引数には、
 			// 利用開始処理結果通知用リスナFelicaEventListenerを指定。
-			felica.activateFelica(PERMITS, this);
+			felica.activateFelica(getPermits(), this);
 			printDebugLog("Felica#activateFelica() succeeded. waiting...");
 		} catch (IllegalArgumentException e) {
 			// 不正な引数が指定された場合
