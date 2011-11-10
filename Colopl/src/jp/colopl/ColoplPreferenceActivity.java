@@ -34,6 +34,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
 
 	public static final String EXTRA_CHANGED_NOTIFICATION = "changedNotification";
 	public static final String EXTRA_CHANGED_SORTINGAPP = "changedSotringApp";
+	public static final String EXTRA_NOTIFICATION_SETTING_VALUE = "value_notification";
 	
 	protected Handler handler = new Handler();
 	private Preference locationServicePref;
@@ -158,6 +159,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
 			boolean newSetting = notificationPref.getSharedPreferences().getBoolean(getString(R.string.pref_key_notification), true);
 			Intent data = new Intent();
 			data.putExtra(EXTRA_CHANGED_NOTIFICATION, !(acceptNotification == newSetting));
+			data.putExtra(EXTRA_NOTIFICATION_SETTING_VALUE, newSetting);
 			data.putExtra(EXTRA_CHANGED_SORTINGAPP, sortingAppChanged);
 			setResult(RESULT_OK, data);
 			finish();
