@@ -1239,26 +1239,14 @@ public class StartActivity extends ColoplActivity implements
 						if ( mkey != null && done == null ){
 							if( host.startsWith("stg.pl.colopl.jp") ){
 								mainUrl = "http://s.colo.pl/ad/signup_cstg.php?mkey=" + mkey;
-								if( mAd == null ){
-									mAd = new AdManager(this);
-								}
-								mAd.sendConversion(mainUrl);
-								/*
 								Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
 								startActivity(intent);
-								*/
 								return;
 							}
 							else if( host.startsWith("pl.colopl.jp") ){
 								mainUrl = "http://s.colo.pl/ad/signup.php?mkey=" + mkey;								
-								if( mAd == null ){
-									mAd = new AdManager(this);
-								}
-								mAd.sendConversion(mainUrl);
-								/*
 								Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
 								startActivity(intent);
-								*/
 								return;
 							}
 						}
@@ -1291,14 +1279,22 @@ public class StartActivity extends ColoplActivity implements
 				}
 				if( Config.URL_SETTINGS.startsWith("http://stg.pl.colopl.jp") ){
 					mainUrl = "http://s.colo.pl/ad/appStart_cstg.php?" + queryString;
-					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
-					startActivity(intent);
+					if( mAd == null ){
+						mAd = new AdManager(this);
+					}
+					mAd.openConversionPage(mainUrl);
+//					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+//					startActivity(intent);
 					return;
 				}
 				else if( Config.URL_SETTINGS.startsWith("http://pl.colopl.jp") ){
 					mainUrl = "http://s.colo.pl/ad/appStart.php?" + queryString;
-					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
-					startActivity(intent);
+					if( mAd == null ){
+						mAd = new AdManager(this);
+					}
+					mAd.openConversionPage(mainUrl);
+//					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+//					startActivity(intent);
 					return;
 				}
 			}
