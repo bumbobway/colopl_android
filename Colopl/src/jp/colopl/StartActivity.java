@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import jp.HAKARU.android.AdManager;
+import jp.HAKARU.android.LtvManager;
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ColoplDialog;
 import jp.colopl.dialog.FelicaDialog;
@@ -185,7 +186,8 @@ public class StartActivity extends ColoplActivity implements
 
 	private long lastUpdateAuthenticationCookies = 0L;
 	private static final long LAST_UPDATE_AUTH_COOKIES_MAX_INTERVAL = 5 * 60 * 1000;
-
+	private AdManager mAd;
+	
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
@@ -941,6 +943,13 @@ public class StartActivity extends ColoplActivity implements
 		notificationButton.setOnClickListener(this);
 		
 		webView = (WebView) findViewById(R.id.webview);
+
+		if( mAd == null ){
+			mAd = new AdManager(this);
+		}
+		LtvManager ltv = new LtvManager(mAd);
+		ltv.setLtvCookie();
+
 		webView.clearCache(true);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 		webView.getSettings().setDefaultFontSize(20);
@@ -1230,8 +1239,10 @@ public class StartActivity extends ColoplActivity implements
 						if ( mkey != null && done == null ){
 							if( host.startsWith("stg.pl.colopl.jp") ){
 								mainUrl = "http://s.colo.pl/ad/signup_cstg.php?mkey=" + mkey;
-								AdManager ad = new AdManager(this);
-								ad.sendConversion(mainUrl);
+								if( mAd == null ){
+									mAd = new AdManager(this);
+								}
+								mAd.sendConversion(mainUrl);
 								/*
 								Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
 								startActivity(intent);
@@ -1240,8 +1251,10 @@ public class StartActivity extends ColoplActivity implements
 							}
 							else if( host.startsWith("pl.colopl.jp") ){
 								mainUrl = "http://s.colo.pl/ad/signup.php?mkey=" + mkey;								
-								AdManager ad = new AdManager(this);
-								ad.sendConversion(mainUrl);
+								if( mAd == null ){
+									mAd = new AdManager(this);
+								}
+								mAd.sendConversion(mainUrl);
 								/*
 								Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
 								startActivity(intent);
