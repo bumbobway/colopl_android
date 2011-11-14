@@ -22,7 +22,7 @@ public class ReferrerReceiver extends BroadcastReceiver {
 	 
 	private jp.HAKARU.android.InstallReceiver mHKR_InstallReceiver;
 	
-	public void ReferrerReceiver(){
+	public ReferrerReceiver(){
 		mHKR_InstallReceiver = new jp.HAKARU.android.InstallReceiver();
 	}
 	
