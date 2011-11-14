@@ -15,12 +15,13 @@ public class FilterButtonInitTask extends BetterAsyncTask<Filter, ThumbnailData,
 	private Bitmap mThumb;
 	private FilterButtonInitTaskDelegate mDelegate;
 	private int mTaskType;
-	
+	private int mEffectId;
 
 	public FilterButtonInitTask(Context context, int type, Bitmap thumb) {
 		super(context);
 		mThumb = thumb;
 		mTaskType = type;
+		mEffectId = 0;
 	}
 
 	@Override
@@ -40,7 +41,7 @@ public class FilterButtonInitTask extends BetterAsyncTask<Filter, ThumbnailData,
 	protected void onProgressUpdate(ThumbnailData... bms) {
 		super.onProgressUpdate(bms);
 		if (mDelegate != null) {
-			mDelegate.buttonGeneratedProgress(mTaskType, bms[0]);
+			mDelegate.buttonGeneratedProgress(mTaskType, bms[0], mEffectId);
 		}
 	}
 	
@@ -70,4 +71,13 @@ public class FilterButtonInitTask extends BetterAsyncTask<Filter, ThumbnailData,
 	public FilterButtonInitTaskDelegate getDelegate() {
 		return mDelegate;
 	}
+
+	public void setEffectId(int effectId) {
+		mEffectId = effectId;		
+	}
+
+	public int getEffectId() {
+		return mEffectId;
+	}
+	
 }
