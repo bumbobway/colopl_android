@@ -36,9 +36,16 @@ public class StartActivity extends Activity {
 
 	/** Called when the activity is first created. */
 	@Override
-	public void onCreate(Bundle savedInstanceState) {
+	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		requestWindowFeature(Window.FEATURE_NO_TITLE);
+	}
+
+	@Override
+	protected void onResume() {
+		super.onResume();
+		//以下追加 ***
+
 		setContentView(R.layout.main);
 
 		// ネットワークのオンオフ
@@ -95,19 +102,14 @@ public class StartActivity extends Activity {
 			}
 
 		}
+		if (mNetworkInfo == null || mNetworkInfo.isConnected() == false) {
+			showDialog(this, getString(R.string.network_error_message_title), getString(R.string.network_error_message_body));
+		}
 	}
 
 	@Override
 	public void onConfigurationChanged(Configuration newConfig) {
 		super.onConfigurationChanged(newConfig);
-	}
-
-	@Override
-	protected void onResume() {
-		super.onResume();
-		if (mNetworkInfo == null || mNetworkInfo.isConnected() == false) {
-			showDialog(this, getString(R.string.network_error_message_title), getString(R.string.network_error_message_body));
-		}
 	}
 
 	private class ShortCutWebViewClient extends WebViewClient {
@@ -120,14 +122,15 @@ public class StartActivity extends Activity {
 			mProgressDialog.setTitle(getString(R.string.webview_client_progress_message_title));
 			mProgressDialog.setMessage(getString(R.string.webview_client_progress_message_body));
 			mProgressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+			mProgressDialog.setCancelable(false);		//追加 ***
+			mProgressDialog.show();						//追加 ***
 		}
 
 		@Override
 		public void onPageStarted(WebView view, String url,
 				Bitmap favicon) {
 			super.onPageStarted(view, url, favicon);
-			mProgressDialog.show();
-
+			//mProgressDialog.show();					//削除 ***
 		}
 
 		@Override
