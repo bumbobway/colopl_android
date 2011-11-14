@@ -8,10 +8,18 @@ import jp.colopl.util.DialogUtil;
 import jp.colopl.util.ImageUtil;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.text.style.QuoteSpan;
+import android.util.Log;
 
 import com.github.droidfu.concurrent.BetterAsyncTask;
 
 public class PhotoUploadPreparationAsyncTask extends BetterAsyncTask<Bitmap, Void, File> {
+
+	private static final String TAG = "PhotoUploadPreparationAsyncTask";
+	private static final long MAX_SIZE = 1024 * 1024L;
+	private static final long MAX_COMPRESS_TIME = 5;
+	private static final int START_QUALITY = 95;
+	private static final int MIN_QUALITY = 60;
 	
 	PhotoUploadPreparationAsyncTaskListener mListener;
 
@@ -28,10 +36,23 @@ public class PhotoUploadPreparationAsyncTask extends BetterAsyncTask<Bitmap, Voi
 		File file = ImageUtil.getTempFile(context);
 		FileOutputStream out = null;
 		try {
-			out = new FileOutputStream(file.getAbsolutePath());
-			boolean compressed = params[0].compress(Bitmap.CompressFormat.JPEG, 100, out);
-			if (!compressed) {
-				return null;
+			int i = 0;
+			int quality = 95;
+			while(true){
+				if( quality < MIN_QUALITY ){
+					break;
+				}
+				out = new FileOutputStream(file.getAbsolutePath());
+				boolean compressed = params[0].compress(Bitmap.CompressFormat.JPEG, quality, out);
+				if (!compressed) {
+					return null;
+				}
+				long length = file.length();
+				if( length < MAX_SIZE ){
+					break;
+				}
+				quality -= 5;
+				Log.i(TAG, "file size is " + length +". Next quality is " + quality);
 			}
 		} catch (IOException e) {
 		} finally {
