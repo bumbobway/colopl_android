@@ -1730,7 +1730,8 @@ public class StartActivity extends ColoplActivity implements
 		if (resultCode == RESULT_OK) {
 			boolean notificationSettingChanged = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_CHANGED_NOTIFICATION, false);
 			if (notificationSettingChanged) {
-				if (getConfig().acceptNotification()) {
+				boolean newNotificationSetting = data.getBooleanExtra(ColoplPreferenceActivity.EXTRA_NOTIFICATION_SETTING_VALUE, false);
+				if (newNotificationSetting) {
 					C2DMessaging.register(this, Config.C2DM_SENDER_ID);
 					startNotificationService();
 				} else {
