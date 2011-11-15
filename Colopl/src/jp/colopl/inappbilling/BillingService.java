@@ -16,9 +16,13 @@
 
 package jp.colopl.inappbilling;
 
-import com.android.vending.billing.IMarketBillingService;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedList;
 
-
+import jp.colopl.inappbilling.Consts.PurchaseState;
+import jp.colopl.inappbilling.Consts.ResponseCode;
+import jp.colopl.inappbilling.Security.VerifiedPurchase;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.ComponentName;
@@ -30,20 +34,7 @@ import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-
-import org.apache.http.NameValuePair;
-import org.apache.http.message.BasicNameValuePair;
-
-import jp.colopl.config.Config;
-import jp.colopl.inappbilling.Consts.PurchaseState;
-import jp.colopl.inappbilling.Consts.ResponseCode;
-import jp.colopl.inappbilling.Security.VerifiedPurchase;
-import jp.colopl.util.Crypto;
-import jp.colopl.util.HTTP;
+import com.android.vending.billing.IMarketBillingService;
 
 
 /**
@@ -57,7 +48,7 @@ import jp.colopl.util.HTTP;
  * You should modify and obfuscate this code before using it.
  */
 public class BillingService extends Service implements ServiceConnection {
-    private static final String TAG = "BillingService";
+	private static final String TAG = "BillingService";
 
     /** The service connection to the remote MarketBillingService. */
     private static IMarketBillingService mService;
@@ -76,8 +67,6 @@ public class BillingService extends Service implements ServiceConnection {
     private static HashMap<Long, BillingRequest> mSentRequests =
         new HashMap<Long, BillingRequest>();
 
-    private Config config;
-    
     /**
      * The base class for all requests that use the MarketBillingService.
      * Each derived class overrides the run() method to call the appropriate
@@ -253,20 +242,8 @@ public class BillingService extends Service implements ServiceConnection {
         }
 
         @Override
-        protected void responseCodeReceived(final ResponseCode responseCode) {
-        	new Thread(new Runnable() {
-				@Override
-				public void run() {
-					// TODO:
-					List<NameValuePair> postData = new ArrayList<NameValuePair>();
-					postData.add(new BasicNameValuePair("mainToken", config.getSession().getSid()));
-					postData.add(new BasicNameValuePair("requestId", String.valueOf(mRequestId)));
-					String response = HTTP.post(config.getUrlOfInAppBillingRequestId(), postData, createCookies());
-					if (response != null) {
-						ResponseHandler.responseCodeReceived(BillingService.this, RequestPurchase.this, responseCode);
-					}
-				}
-			}).start();
+        protected void responseCodeReceived(ResponseCode responseCode) {
+            ResponseHandler.responseCodeReceived(BillingService.this, this, responseCode);
         }
     }
 
@@ -379,8 +356,13 @@ public class BillingService extends Service implements ServiceConnection {
 
     @Override
     public void onStart(Intent intent, int startId) {
-    	config = new Config(this);
-        handleCommand(intent, startId);
+    	/*
+    	 * サービスkillされたあと再起動時にintentがヌルでわたってくる可能性があるので
+    	 * http://developer.android.com/reference/android/app/Service.html#START_STICKY 
+    	 */
+    	if (intent != null) {
+    		handleCommand(intent, startId);
+    	}
     }
 
     /**
@@ -622,22 +604,4 @@ public class BillingService extends Service implements ServiceConnection {
             // This might happen if the service was disconnected
         }
     }
-    
-    private List<String> createCookies() {
-		List<String> cookies = new ArrayList<String>();
-		cookies.add(config.getAndroidTokenCookieName() + "=" + config.generateToken());
-		cookies.add(config.getAppVersionCookieName() + "=" + config.getVersionCode());
-		cookies.add(config.getAppTypeCookieName() + "=" + config.getAppTypeCookieValue());
-		if (Config.debuggable) {
-			long currentTime = System.currentTimeMillis();
-			try {
-				String value = Crypto.encryptMD5("lhmovdkjedd," + String.valueOf(currentTime));
-				cookies.add("_dyhsiuj" + "=" + value);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
-		}
-		return cookies;
-	}
 }
