@@ -1,5 +1,11 @@
 package jp.colopl;
 
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -118,6 +124,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private int sameLocationCount;      // 同じ位置が取れた回数
 	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
 
+	public static boolean isAvailableC2DM(){
+		return Build.VERSION.SDK_INT >= 8;
+	}
+	
 	public HashMap<String, Location> getLocations() {
 		return locations;
 	}
@@ -507,6 +517,11 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		return (net != null && net.isConnected());
 	}
 	
+	public boolean isBackgroundDataSetting() {
+		ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+		return cm != null && cm.getBackgroundDataSetting() == true;
+	}
+		
 	public Config getConfig(){
 		return config;
 	}

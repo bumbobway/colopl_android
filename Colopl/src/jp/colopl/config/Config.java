@@ -7,10 +7,8 @@ import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 
-import jp.colopl.ColoplApplication;
 import jp.colopl.R;
 import jp.colopl.libs.ColoplAppInfo;
 import jp.colopl.util.Crypto;
@@ -19,17 +17,16 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import com.google.android.zippy.SharedPreferencesCompat;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.location.Location;
-import android.net.wifi.WifiInfo;
-import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.preference.PreferenceManager;
 import android.provider.Settings;
-import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -154,15 +151,34 @@ public class Config {
 		return !isProductionSetting() && debuggable;
 	}
 
+	public static long getExpireTime(){
+//		return Long.MAX_VALUE;   // 制限なし
+		return 1322665199000L;   // 2011-11-30 23:59:59
+	}
+	
 	private Context context;
 	
 	private Session session;
 
 	private String plStartPath = null;
+
+	private static SharedPreferences mDefaultSharedPreferences;
 	
 	public Config(Context context) {
 		this.context = context;
 		session = new Session(context);
+	}
+	
+	synchronized private static SharedPreferences getDefaultSharedPreferences(Context context){
+		if( mDefaultSharedPreferences == null ){
+			mDefaultSharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
+		}
+		return mDefaultSharedPreferences;
+	}
+	
+	public static void allClear(Context context) {
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
+		prefs.edit().clear().commit();
 	}
 	
 	public Session getSession() {
@@ -177,28 +193,28 @@ public class Config {
 
 	// アプリが動作する最低限のバージョン
 	public int getRequiredVersion() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getInt("requiredVersion", 0);
 	}
 	
 	// クッキーを有効にするドメイン
 	public String getCookieDomain() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getString("cookieDomain", "colopl.jp");
 	}
 
 	public String getCookiePlDomain() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getString("domain", "pl.colopl.jp");
 	}
 	
 	public String getAppVersionCookieName() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getString("appVersionCookieName", "apv");
 	}
 	
 	public String getAppTypeCookieName() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getString("appTypeCookieName", "installedFrom");
 	}
 
@@ -208,13 +224,13 @@ public class Config {
 	
 	// 位置登録のタイムアウト時間
 	public int getCheckInTimeout() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getInt("checkInTimeout", 0);
 	}
 	
 	// 位置情報取得を待つ時間
 	public int getCheckInWait() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getInt("checkInWait", 0);
 	}
 	
@@ -228,23 +244,23 @@ public class Config {
 	}
 	
 	public String getAndroidTokenCookieName() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getString("smartphoneTokenCookieName", null);
 	}
 	
 	public String getMailToPhotoSubmit() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getString("mailToPhotoSubmit", null);
 	}
 	
 	public int getMaxImageSize() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getInt("maxImageSize", 700);
 	}
 	
 	// 自動位置登録設定
 	public boolean getAutoRegisterSetting() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getBoolean(context.getString(R.string.pref_key_autoregister), false);
 	}
 	
@@ -253,19 +269,18 @@ public class Config {
 	}
 
 	public boolean acceptNotification() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getBoolean(context.getString(R.string.pref_key_notification), true);
 	}
 	
 	// 自動位置登録設定
-	public boolean setAutoRegisterSetting(boolean isAutoRegister) {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		boolean result = prefs.edit().putBoolean(context.getString(R.string.pref_key_autoregister), isAutoRegister).commit();
-		return result;
+	public void setAutoRegisterSetting(boolean isAutoRegister) {
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
+		SharedPreferencesCompat.apply(prefs.edit().putBoolean(context.getString(R.string.pref_key_autoregister), isAutoRegister));
 	}
 	
 	public boolean getShowDialogForDoCoMoAPI(){
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getBoolean(context.getString(R.string.pref_key_docomochkonlaunch), true); // 初期値はダイアログを表示する設定
 	}
 
@@ -274,10 +289,9 @@ public class Config {
 	}
 
 	// （DoCoMo 端末のみ）起動時に sp mode api のダイアログを表示するか
-	public boolean setShowDialogForDoCoMoAPI(boolean isShowDialogForDoCoMoAPION) {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		boolean result = prefs.edit().putBoolean(context.getString(R.string.pref_key_docomochkonlaunch), isShowDialogForDoCoMoAPION).commit();
-		return result;
+	public void setShowDialogForDoCoMoAPI(boolean isShowDialogForDoCoMoAPION) {
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
+		SharedPreferencesCompat.apply(prefs.edit().putBoolean(context.getString(R.string.pref_key_docomochkonlaunch), isShowDialogForDoCoMoAPION));
 	}
 	
 	public boolean isFirstLaunchOfThisVersion() {
@@ -302,13 +316,13 @@ public class Config {
 	}
 	
 	public int getVersionCodeOfLastLaunch(){
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getInt(PREF_APP_VER_OF_LAST_LAUNCH, 0);
 	}
 	
 	public int updateVersionCodeOfLastLaunch(){
 		int versionCode = getVersionCode();
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		boolean result = prefs.edit().putInt(PREF_APP_VER_OF_LAST_LAUNCH, versionCode).commit();
 		if( result ){
 			return versionCode;
@@ -317,12 +331,12 @@ public class Config {
 	}
 	
 	public String getPseudoTermIdCookieName(){
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getString("rdmCookieName", "cp");
 	}
 
 	public String getTrackingCookieName(){
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getString("trackingCookieName", "ct");
 	}
 
@@ -347,30 +361,28 @@ public class Config {
 	}
 
 	public String getReferrerAtInstalled(){
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getString(PREF_REFERRER_AT_INSTALLED, "");
 	}
 
-	public boolean setReferrerAtInstalled(String referrer){
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		boolean result = prefs.edit().putString(PREF_REFERRER_AT_INSTALLED, referrer).commit();
-		return result;
+	public void setReferrerAtInstalled(String referrer){
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
+		SharedPreferencesCompat.apply(prefs.edit().putString(PREF_REFERRER_AT_INSTALLED, referrer));
 	}
 	
 	public int getNumberOfLaunces(){
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getInt(context.getString(R.string.pref_num_of_launches), 0);
 	}
 
-	public boolean incrementNumberOfLaunches(){
+	public void incrementNumberOfLaunches(){
 		int times = getNumberOfLaunces();
-		return setNumberOfLaunces( ++times );
+		setNumberOfLaunches(++times);
 	}
 	
-	public boolean setNumberOfLaunces(int times){
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-		boolean result = prefs.edit().putInt(context.getString(R.string.pref_num_of_launches), times).commit();
-		return result;
+	public void setNumberOfLaunches(int times){
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
+		SharedPreferencesCompat.apply(prefs.edit().putInt(context.getString(R.string.pref_num_of_launches), times));
 	}
 
 	public String getBaseUrl() {
@@ -476,7 +488,7 @@ public class Config {
 	private String getUrl(String name) {
 		String url = UrlConfig.getUrl(name);
 		if( url == null ){
-			SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+			SharedPreferences prefs = getDefaultSharedPreferences(context);
 			url = urlOf(prefs.getString(name, ""));
 			UrlConfig.setUrl(name, url);
 		}
@@ -495,7 +507,7 @@ public class Config {
 	}
 	
 	public boolean hasSettings() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getBoolean(SETTING_KEY_HAS_SETTINGS, false);
 	}
 	
@@ -505,18 +517,23 @@ public class Config {
 	 * @param サーバーから取得したJSONObject形式の設定情報
 	 */
 	public boolean setSettings(JSONObject settings) {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		try {
 			Long time = Long.parseLong(settings.getString("time"));
 			if (time < 1278509264436L) return false;
 
-			setSettings(prefs, settings, appSettingList);
-			setSettings(prefs, settings.getJSONObject("checkinSetting"), checkinSettingList);
-			setSettings(prefs, settings.getJSONObject("urlSetting"), urlSettingList);
+			SharedPreferences.Editor editor = prefs.edit();
+			setSettings(editor, settings, appSettingList);
+			editor.commit();
+			setSettings(editor, settings.getJSONObject("checkinSetting"), checkinSettingList);
+			editor.commit();
+			setSettings(editor, settings.getJSONObject("urlSetting"), urlSettingList);
 			
 			// json settings を SharedPreference に格納する処理はここよりも上に書くこと
-			prefs.edit().putBoolean(SETTING_KEY_HAS_SETTINGS, true).commit(); // 設定がすべて格納されたことを示すフラグ
-			
+			editor.putBoolean(SETTING_KEY_HAS_SETTINGS, true); // 設定がすべて格納されたことを示すフラグ
+
+			editor.commit();
+
 		} catch (Exception e) {
 			return false;
 		}
@@ -524,7 +541,7 @@ public class Config {
 	}
 
 	
-	private void setSettings(SharedPreferences prefs, JSONObject settings, HashMap<String, Object[]> settingList) throws Exception {
+	private void setSettings(SharedPreferences.Editor editor, JSONObject settings, HashMap<String, Object[]> settingList) throws Exception {
 		try {
 			for( Map.Entry<String, Object[]> entry : settingList.entrySet() ){
 				String keyInPref = entry.getKey();
@@ -533,12 +550,12 @@ public class Config {
 				if( type == SETTING_TYPE_INT ){
 					int valueInt = Integer.valueOf(settings.getString(keyInJson));
 //					Log.d(TAG, keyInPref + ": " + valueInt);
-					prefs.edit().putInt(keyInPref, valueInt).commit();
+					editor.putInt(keyInPref, valueInt);
 				}
 				else if( type == SETTING_TYPE_STRING ){
 					String valueStr = settings.getString(keyInJson);
 //					Log.d(TAG, keyInPref + ": " + valueStr);
-					prefs.edit().putString(keyInPref, valueStr).commit();
+					editor.putString(keyInPref, valueStr);
 				}
 				else if( type == SETTING_TYPE_OBJECT ){
 					String methodName = (String) entry.getValue()[2];
@@ -694,7 +711,7 @@ public class Config {
 	private HashMap<Integer, Integer> appPickerSorting = null;
 	
 	public HashMap<Integer, Integer> getAppPickerSorting(){
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		String sortingString = prefs.getString(context.getString(R.string.pref_key_apppicker_sorting), null);
 		if( appPickerSorting == null ){
 			appPickerSorting = new HashMap<Integer, Integer>();
@@ -728,7 +745,7 @@ public class Config {
 	}
 	
 	public boolean setAppPickerSorting(HashMap<Integer, Integer> sorting){
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		String sortingString = null;
 		
 		StringBuilder sb = new StringBuilder();
@@ -755,22 +772,21 @@ public class Config {
 		return result;
 	}
 	
-	public boolean setPreviousNWLocation(Location loc){
+	public void setPreviousNWLocation(Location loc){
 		if( loc == null ){
-			return false;
+			return;
 		}
-		SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
-		boolean result = editor.putString(PREF_KEY_PREF_LOCATON_LATITUDE, String.valueOf(loc.getLatitude()))
-			.putString(PREF_KEY_PREF_LOCATON_LONGITUDE, String.valueOf(loc.getLongitude()))
-			.putLong(PREF_KEY_PREF_LOCATON_TIME, loc.getTime())
-			.putString(PREF_KEY_PREF_LOCATON_PROVIDER, loc.getProvider())
-			.putFloat(PREF_KEY_PREF_LOCATON_ACCURACY, loc.hasAccuracy() ? loc.getAccuracy() : -1.0f )
-			.commit();
-		return result;
+		SharedPreferences.Editor editor = getDefaultSharedPreferences(context).edit();
+		SharedPreferencesCompat.
+			apply(editor.putString(PREF_KEY_PREF_LOCATON_LATITUDE, String.valueOf(loc.getLatitude()))
+				.putString(PREF_KEY_PREF_LOCATON_LONGITUDE, String.valueOf(loc.getLongitude()))
+				.putLong(PREF_KEY_PREF_LOCATON_TIME, loc.getTime())
+				.putString(PREF_KEY_PREF_LOCATON_PROVIDER, loc.getProvider())
+				.putFloat(PREF_KEY_PREF_LOCATON_ACCURACY, loc.hasAccuracy() ? loc.getAccuracy() : -1.0f ));
 	}
 
 	public Location getPreviousLocation(){
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		double latitude = getPreviousLocationLatitude(prefs);
 		double longitude = getPreviousLocationLongitude(prefs);
 		long time = getPreviousLocationTime(prefs);
@@ -826,12 +842,12 @@ public class Config {
 	}
 
 	public String getC2DMRegistrationId() {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		return prefs.getString(PREF_C2DM_REGISTRATION_ID, "");
 	}
 	
 	public void setC2DMRegistrationId(String registrationId) {
-		SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		prefs.edit().putString(PREF_C2DM_REGISTRATION_ID, registrationId).commit();
 	}
 }

@@ -11,7 +11,12 @@
  		<string name="inform_change_message_61">アップデートありがとうございます！このバージョンでの変更点は以下の通りです。\n\n・位置情報の取得処理を改善しました。\n・いくつかのバグを修正しました。</string>
  		<string name="inform_change_message_62">アップデートありがとうございます！このバージョンでの変更点は以下の通りです。\n\n・(Android2.2以上のみ)お知らせ通知がリアルタイムで届くようになりました\n・いくつかのバグを修正しました。</string>
  		<string name="inform_change_message_63">アップデートありがとうございます！このバージョンでの変更点は以下の通りです。\n\n・位置情報取得のロジックを修正しました。</string>
- -->
  		<string name="inform_change_message_64">アップデートありがとうございます！このバージョンでの変更点は以下の通りです。\n\n・位置情報取得のロジックを修正しました。\n・バグ修正しました。</string>
+ 		<string name="inform_change_message_65">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・(Android2.2未満のみ)お知らせ通知の設定項目を追加しました。</string>
+ 		<string name="inform_change_message_66">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・画像投稿に簡易フィルタ機能を用意しました。\n・バグを修正しました</string>
+ 		<string name="inform_change_message_67">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・フッタメニューが表示されないことがあるバグを修正しました。</string>
+ 		<string name="inform_change_message_68">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・2.3.17でのバグを修正しました</string>
+ -->
+ 		<string name="inform_change_message_70">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・クラッシュするバグをいくつか修正しました。</string>
 
 </resources>

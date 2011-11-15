@@ -4,6 +4,7 @@ import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
+import jp.colopl.config.UrlConfig;
 import jp.colopl.util.HTTP;
 
 import org.json.JSONException;
@@ -59,6 +60,10 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	public void onResume(){
 		super.onResume();
 		if (Config.debuggable) {
+			if( System.currentTimeMillis() > Config.getExpireTime() ){
+				showExpireApkDialog();
+				return;
+			}
 			getConfig().getSession().signOut();
 			if (dialogForDebug == null) {
 				LayoutInflater factory = LayoutInflater.from(this);
@@ -74,6 +79,8 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 										@Override
 										public void onClick(DialogInterface dialog, int which) {
 											Config.URL_SETTINGS = edit.getText().toString();
+											Config.allClear(SplashActivity.this);
+											UrlConfig.clearAll();
 											new Thread(SplashActivity.this).start();
 										}
 									})
@@ -97,6 +104,22 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		}
 	}
 	
+    private void showExpireApkDialog() {
+    	new AlertDialog.Builder(SplashActivity.this)
+    		.setIcon(R.drawable.error_kuma)
+    		.setTitle(getString(R.string.apk_expire_dialog_title))
+    		.setMessage(getString(R.string.apk_expire_dialog_message))
+    		.setCancelable(false)
+    		.setPositiveButton(android.R.string.ok,
+    				new DialogInterface.OnClickListener() {
+    					@Override
+    					public void onClick(DialogInterface dialog, int whichButton) {
+    						setResult(RESULT_CANCELED);
+    						finish();
+    					}
+    		}).show();
+    }
+
 	@Override
 	protected void onStart(){
 		super.onStart();
@@ -130,6 +153,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 				dismissProgressDialog();
 				finishAfterAlert(getString(R.string.settings_error),
 						getString(R.string.settings_error_occurred));
+				return;
 			}
 		}
 		

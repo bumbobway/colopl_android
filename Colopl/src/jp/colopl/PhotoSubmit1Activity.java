@@ -11,19 +11,30 @@ import java.util.List;
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 
+
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ColoplDialog;
 import jp.colopl.dialog.PhotoSubmitAfterDialog;
+import jp.colopl.image.FilterButtonInitTask;
+import jp.colopl.image.FilterButtonInitTaskDelegate;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
+import jp.colopl.image.PhotoUploadPreparationAsyncTask;
+import jp.colopl.image.PhotoUploadPreparationAsyncTaskListener;
+import jp.colopl.image.effect.BaseFilterEffect;
+import jp.colopl.image.effect.Filter;
+import jp.colopl.image.effect.ThumbnailData;
+import jp.colopl.image.exception.ImageResizeException;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.DialogUtil;
 import jp.colopl.util.ImageUtil;
+import jp.colopl.view.EffectButton;
+import jp.colopl.view.EffectButtonContainer;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
-import android.net.MailTo;
 import android.net.ParseException;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -31,12 +42,16 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.view.ViewGroup;
 import android.view.Window;
-import android.view.WindowManager.LayoutParams;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
-public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, PhotoUploadAsyncTaskDelegate, PhotoSubmitAfterDialog.OnClickListener {
+public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, PhotoUploadAsyncTaskDelegate, 
+	PhotoSubmitAfterDialog.OnClickListener, FilterButtonInitTaskDelegate, PhotoUploadPreparationAsyncTaskListener {
 
 	public static final String TAG = "PhotoSubmit1Activity";
 	public static final String EXTRA_MAIL_ADDRESS = "mailAddress";
@@ -49,20 +64,37 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 
 	private String imageFilePath;
 	private String mailAddress;
-	private Bitmap bitmap;
+	private Bitmap orgBitmap;
+	private Bitmap filteredBitmap;
+	private Bitmap thumb;
 	private ImageView imageView;
 	
 	private boolean mFlagToSubmit;
 	private String mCaption;
 	private String mComment;
 	private String mPermission;
-	private String mAreaName;
 	private String mPhotoUrlBase;
 	private String mPhotoUrl;
+	private String mPostFrom;
 	private boolean mSuccessDialogDismissed;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
 	private int mOriginalRequestCode;
 	private boolean mDoScaleFlag;
+	private FilterButtonInitTask filterButtonInitTask;
+	private FilterButtonInitTask filterImageTask;
+	private PhotoUploadPreparationAsyncTask photoUploadPrepTask;
+	private boolean mInFilterTask;
+	private ViewGroup mEditProgressView;
+	
+	int selectedFilter = 0;
+	private int generatedFilterId = BASE_FILTER_ID;
+
+	private final static int BASE_FILTER_ID = 0x0000C010; // 　コロ :)
+	private final int PREVIEW_MAX_EDGE = 180;
+
+	private List<Filter> mFilterOps;
+	
+	private int mEffectId;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -85,9 +117,9 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		mailAddress = getIntent().getExtras().getString(EXTRA_MAIL_ADDRESS);
 		if( ! parseMailAddress(mailAddress) ){
 			mailAddress = ""; // 空文字にして投稿時にエラーにさせる
-			mAreaName = null;
 			mPhotoUrl = null;
 			mPhotoUrlBase = null;
+			mPostFrom = null;
 		}
 		
 		imageView = (ImageView)findViewById(R.id.picture);
@@ -97,6 +129,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		Button nextButton = (Button) findViewById(R.id.button_right);
 		nextButton.setOnClickListener(this);
 		
+		mEditProgressView = (ViewGroup) findViewById(R.id.edit_progress);
+		
 		mFlagToSubmit = false;
 		mSuccessDialogDismissed = false;
 		mCaption = null;
@@ -104,6 +138,21 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		mPermission = null;
 		
 		mDoScaleFlag = true;
+
+		if( mPostFrom != null && mPostFrom.equals("colotwi") ){
+			((TextView) findViewById(R.id.text_title)).setText(R.string.photo_submit_screen_title_coltwi);
+		}
+
+		mInFilterTask = false;
+		mEffectId = BASE_FILTER_ID;
+		
+		initFilterOps();
+		
+	}
+
+	private void initFilterOps(){
+		Class<? extends BaseFilterEffect>[] effectClassList = BaseFilterEffect.getFilterClassList();
+		mFilterOps = Filter.getFilterOps( effectClassList, getResources() );
 	}
 
 	private boolean parseMailAddress(String mailaddr) {
@@ -117,8 +166,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		if( mailToObj == null ){ // just to be safe
 			return false;
 		}
-		mAreaName = mailToObj.getHeaders().get("areaname"); // MailTo オブジェクトの内部でパラメターアは小文字化されます
 		mPhotoUrlBase = mailToObj.getHeaders().get("returnurl");
+		mPostFrom = mailToObj.getHeaders().get("postfrom");
 		return true;
 	}
 
@@ -127,10 +176,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		super.onStart();
 		if( mFlagToSubmit == true ){
 			mFlagToSubmit = false;
-			File file = prepareToUpload();
-			if( file != null ){
-				uploadImage(file, mCaption, mComment, mPermission);
-			}
+			startPhotoUploadPrepTask();
 		}
 	}
 
@@ -144,22 +190,52 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			}
 			if( mDoScaleFlag ){
 				mDoScaleFlag = false;
-				bitmap = getScaleImage();
-				imageView.setImageBitmap(bitmap);
+				orgBitmap = getScaleImage();
+				if( orgBitmap == null ){
+					DialogUtil.showImageReadErrorDialog(this, new DialogInterface.OnClickListener(){
+						@Override
+						public void onClick(DialogInterface dialog, int which) {
+							PhotoSubmit1Activity.this.setCancelResultAndFinish(CANCEL_FOR_BACK);
+						}
+					});
+					return;
+				}
+				filteredBitmap = orgBitmap;
+				imageView.setImageBitmap(filteredBitmap);
+				createFilterButtons();
 			}
 		}
 	}
 	
+	@SuppressWarnings("unchecked")
+	private void createFilterButtons() {
+		try {
+			thumb = ImageUtil.getSquareImage(orgBitmap, PREVIEW_MAX_EDGE);
+		} catch (ImageResizeException e) {
+			Log.e(TAG, e.toString() );
+		}
+		if( thumb == null ){
+			return;
+		}	
+		
+		filterButtonInitTask = new FilterButtonInitTask(this, FilterButtonInitTask.TASK_TYPE_FILTER_BUTTON_THUMBNAIL, thumb);
+		filterButtonInitTask.setDelegate(this);
+		filterButtonInitTask.execute(mFilterOps.toArray(new Filter[mFilterOps.size()]));
+	}
+
 	@Override
 	protected void onStop() {
 		super.onStop();
 		if (photoUploadAsyncTask != null) photoUploadAsyncTask.cancel(true);
+		if (photoUploadPrepTask != null) photoUploadPrepTask.cancel(true);
+		if (filterButtonInitTask != null) filterButtonInitTask.cancel(true);
+		if (filterImageTask != null) filterImageTask.cancel(true);
 	}
 
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
-		if (bitmap != null ) bitmap.recycle();
+		if (orgBitmap != null ) orgBitmap.recycle();
 	}
 	
 	@Override
@@ -170,9 +246,27 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		}
 		else if ( id == R.id.button_right ){
 			Intent intent = new Intent(this, PhotoSubmit2Activity.class );
-			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_AREANAME, mAreaName);
+			intent.putExtra(PhotoSubmit2Activity.EXTRA_KEY_MAILADDRESS, mailAddress);
 			startActivityForResult(intent, ColoplApplication.REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT);
-		}	
+		} else if (v.getClass().equals(EffectButton.class)) {
+			if( mInFilterTask ){
+				return;
+			}
+			mInFilterTask = true;
+			showEditProgressView(true);
+			selectedFilter = ((EffectButton) v).getEffectId() - BASE_FILTER_ID;
+			
+			filterImageTask = new FilterButtonInitTask(this, FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE, orgBitmap);
+			filterImageTask.setDelegate(this);
+			filterImageTask.setEffectId(((EffectButton) v).getEffectId());
+			filterImageTask.execute(mFilterOps.get(selectedFilter));
+			
+		}
+
+	}
+
+	private void showEditProgressView(boolean visible) {
+		mEditProgressView.setVisibility( visible ? View.VISIBLE : View.GONE );
 	}
 
 	@Override
@@ -215,8 +309,9 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		// ファイルを読み込まない
 		opts.inJustDecodeBounds = true;
 		BitmapFactory.decodeFile(imageFilePath, opts);
-		int viewW = imageView.getWidth();
-		int viewH = imageView.getHeight();
+		FrameLayout centerView = (FrameLayout) findViewById(R.id.center_view);
+		int viewW = centerView.getWidth();
+		int viewH = centerView.getHeight();
 		int scaleW = opts.outWidth / viewW + 1;
 		int scaleH = opts.outHeight / viewH + 1;
 		int scale = Math.max(scaleW, scaleH);
@@ -238,33 +333,15 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		
 		return rotatedImage;
 	}
-
-	private File prepareToUpload(){
-		// フィルのコピー
-		File file = ImageUtil.getTempFile(this);
-		FileOutputStream out = null;
-		try {
-			out = new FileOutputStream(file.getAbsolutePath());
-			boolean compressed = bitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
-			if (!compressed) {
-				DialogUtil.showImageResizeErrorDialog(this);
-				return null;
-			}
-		} catch (IOException e) {
-		} finally {
-			if (out != null) try { out.close(); } catch (IOException e) {}
-		}
-		
-		if (out == null) {
-			DialogUtil.showImageReadErrorDialog(this);
-			return null;
-		}
-		showDeterminateProgressDialog("画像送信中です...");
-		return file;
+	
+	private void startPhotoUploadPrepTask() {
+		photoUploadPrepTask = new PhotoUploadPreparationAsyncTask(this);
+		photoUploadPrepTask.setListener(this);
+		photoUploadPrepTask.execute(filteredBitmap);
 	}
-
-	private void startPhotoUploadAsyncTask(String postUrl, List<NameValuePair> postData,  List<String> cookies, File croppedImage) {
-		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImage, postData, cookies);
+	
+	private void startPhotoUploadAsyncTask(String postUrl, List<NameValuePair> postData,  List<String> cookies, File croppedImage, int filterType) {
+		photoUploadAsyncTask = new PhotoUploadAsyncTask(this, postUrl, croppedImage, postData, cookies, filterType);
 		photoUploadAsyncTask.setProgressBar( getDeterminateProgressBar() );
 		photoUploadAsyncTask.setDelegate(this);
 		photoUploadAsyncTask.execute((Void[])null);
@@ -291,7 +368,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			cookies.add("_yomr" + "=" + String.valueOf(currentTime));
 		}
 		
-		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoPost(), postData, cookies, file);
+		startPhotoUploadAsyncTask(getConfig().getUrlOfPhotoPost(), postData, cookies, file, mEffectId - BASE_FILTER_ID);
 	}
 
 
@@ -343,6 +420,20 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		new PhotoSubmitAfterDialog.Builder(this, this, photoUrl).create().show();
 	}
 
+	private void addEffectsButton(Bitmap b, String name) {
+		EffectButtonContainer button = new EffectButtonContainer(PhotoSubmit1Activity.this, name, b, generatedFilterId);
+		ViewGroup rootView = (ViewGroup) findViewById(R.id.root_view);
+		int buttonHeight = rootView.getHeight() / 6;
+//		Log.d(TAG, "buttonHeight = " + buttonHeight);
+		button.setLayoutParams(new FrameLayout.LayoutParams(buttonHeight, buttonHeight));
+		button.setOnClickListener(PhotoSubmit1Activity.this);
+		button.setPadding(8, 10, 8, 13);
+		
+		LinearLayout layout = (LinearLayout)findViewById(R.id.effectsLayout);
+		layout.addView(button);
+		++generatedFilterId;
+	}
+	
 	@Override
 	public void onOkButtonClick(ColoplDialog dialog, String photoUrl) {
 		mSuccessDialogDismissed = true;
@@ -369,5 +460,40 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		finish();
 	}
 
+	@Override
+	public void buttonGeneratedProgress(int taskType, ThumbnailData td, int effectId) {
+		if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_BUTTON_THUMBNAIL ){
+			addEffectsButton(td.thumb, td.name);
+		} else if( taskType == FilterButtonInitTask.TASK_TYPE_FILTER_IMAGE ){
+			showEditProgressView(false);
+			imageView.setImageBitmap(td.thumb);
+			filteredBitmap = td.thumb;
+			mInFilterTask = false;
+			mEffectId = effectId;
+		}
+	}
 
+	@Override
+	public void buttonGeneratedFailure(int taskType, Exception ex) {
+		ex.printStackTrace();
+	}
+
+	@Override
+	public void buttonGenerateSucceeded(int taskType) {
+	}
+
+	@Override
+	public void photoPrepSuccess(File f) {
+		if( f != null ){
+			showDeterminateProgressDialog("画像送信中です...");
+			uploadImage(f, mCaption, mComment, mPermission);
+		} else {
+			photoPrepFailure();
+		}
+	}
+
+	@Override
+	public void photoPrepFailure() {
+		DialogUtil.showImageReadErrorDialog(this);
+	}
 }
