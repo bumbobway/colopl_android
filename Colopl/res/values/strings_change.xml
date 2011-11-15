@@ -16,7 +16,8 @@
  		<string name="inform_change_message_66">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・画像投稿に簡易フィルタ機能を用意しました。\n・バグを修正しました</string>
  		<string name="inform_change_message_67">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・フッタメニューが表示されないことがあるバグを修正しました。</string>
  		<string name="inform_change_message_68">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・2.3.17でのバグを修正しました</string>
- -->
  		<string name="inform_change_message_70">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・クラッシュするバグをいくつか修正しました。</string>
+ -->
+ 		<string name="inform_change_message_71">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・クラッシュするバグをいくつか修正しました。</string>
 
 </resources>

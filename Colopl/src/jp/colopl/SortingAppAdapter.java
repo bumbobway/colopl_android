@@ -51,8 +51,9 @@ public class SortingAppAdapter extends ArrayAdapter<Parcelable> {
 		
 		ColoplApp item = getItem(position);
 		holder.textView.setText(item.getName());
-		ImageLoader.start(item.getIconUrl(), holder.imageView);
-		
+		if( item.getIconUrl() != null ){
+			ImageLoader.start(item.getIconUrl(), holder.imageView);
+		}
 		convertView.setEnabled(isEnabled(position));
 		
 		return convertView;
