@@ -3,14 +3,27 @@
 <title>エラー</title>
 <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
 <style type="text/css">
-p {
-	text-align:center
+p.img {
+	margin-top:0;
+	margin-bottom:0;
+	text-align:center;
 }
-#message_area{
+#img_area{
 	position: relative;
 	width:80%;
 	margin-left: auto;
 	margin-right: auto;
+}
+#backurl{
+	visibility: %VISIBILITY%;
+}
+#errorbox p{
+	margin-top:0;
+	margin-bottom:0.6em;
+}
+.center{
+	text-align:center;
+	line-height:160%;
 }
 </style>
 <script>
@@ -23,10 +36,16 @@ var init = function(){
 </script>
 </head>
 <body id="body" onload="init()">
-<div id="message_area">
-<p><img src="kuma.png" width="70%" /></p>
-<p><img src="txt.png" width="80%" /></p>
-<p><span onclick="javascript:android.reloadErrorPage();return false;"><img src="btn.png" width="80%" /></span></p>
+<div id="img_area">
+<p class="img"><img src="kuma.png" width="70%" /></p>
 </div>
+<div id="errorbox"><p>ページ <a href="%ERRORURL%">%ERRORURL%</a> は一時的にご利用いただけないか、URLが変更された可能性があります。</p>
+<p><b>ヒント：</b>端末が圏外になっていないか、Wifi が接続されていることを確かめてください。</p>
+</div>
+<div class="center">
+<span id="backurl"><a href="%BACKURL%">前のページに戻る</a><br /></span>
+<a href="%MYPASSPORTURL%">マイパスポートに戻る</a><br />
+</div>
+<!-- <p><span onclick="javascript:android.reloadErrorPage();return false;"><img src="btn.png" width="80%" /></span></p> -->
 </body>
 </html>
