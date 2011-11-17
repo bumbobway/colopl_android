@@ -15,7 +15,7 @@ p.img {
 	margin-right: auto;
 }
 #backurl{
-	visibility: %VISIBILITY%;
+	display: %DISPLAY%;
 }
 #errorbox p{
 	margin-top:0;
@@ -40,7 +40,7 @@ var init = function(){
 <p class="img"><img src="kuma.png" width="70%" /></p>
 </div>
 <div id="errorbox"><p>ページ <a href="%ERRORURL%">%ERRORURL%</a> は一時的にご利用いただけないか、URLが変更された可能性があります。</p>
-<p><b>ヒント：</b>端末が圏外になっていないか、Wifi が接続されていることを確かめてください。</p>
+<p><b>ヒント：</b>%HINTTEXT%</p>
 </div>
 <div class="center">
 <span id="backurl"><a href="%BACKURL%">前のページに戻る</a><br /></span>

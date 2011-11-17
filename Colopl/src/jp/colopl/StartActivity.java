@@ -730,14 +730,18 @@ public class StartActivity extends ColoplActivity implements
 			String backUrl = historyItem != null ? historyItem.getUrl() : null;
 			String str = sb.toString();
 			if( backUrl != null && ! backUrl.equals(failingUrl)){
-				str = str.replaceAll("%VISIBILITY%", "visible");
+				str = str.replaceAll("%DISPLAY%", "inline");
 				str = str.replaceAll("%BACKURL%", backUrl);
 			}
 			else{
-				str = str.replaceAll("%VISIBILITY%", "hidden");
+				str = str.replaceAll("%DISPLAY%", "none");
 			}
 			str = str.replaceAll("%ERRORURL%", failingUrl);
 			str = str.replaceAll("%MYPASSPORTURL%", getConfig().getUrlOfPlTop());
+			String hintText = getApplicationContext().isMobileConnectivity()
+								? getString(R.string.error_asset_hinttext_3g)
+								: getString(R.string.error_asset_hinttext_wifi);
+			str = str.replaceAll("%HINTTEXT%", hintText);
 
 			return str;
 		}
