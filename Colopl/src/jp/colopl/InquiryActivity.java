@@ -111,7 +111,7 @@ public class InquiryActivity extends ColoplActivity {
 				(isGPSLocationEnabled ? 1 : 0),
 				(isNetworkLocationEnabled ? 1 : 0),
 				connectivityType,
-				platformId != null ? platformId : "");
+				platformId != null ? "P"+platformId : "");
 	}
 	
 }
