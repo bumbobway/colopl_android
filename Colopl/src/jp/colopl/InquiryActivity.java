@@ -1,5 +1,6 @@
 package jp.colopl;
 
+import jp.colopl.config.AppConfig;
 import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
@@ -21,6 +22,7 @@ public class InquiryActivity extends ColoplActivity {
 	private boolean isGPSLocationEnabled;
 	private boolean isNetworkLocationEnabled;
 	private int connectivityType;
+	private String platformId;
 	
 	private String subjectList[] = {
 		"[android]アプリに関するお問い合わせ",
@@ -42,6 +44,10 @@ public class InquiryActivity extends ColoplActivity {
 		isGPSLocationEnabled = getApplicationContext().isGPSLocationEnabled();
 		isNetworkLocationEnabled = getApplicationContext().isNetworkLocationEnabled();
 		
+		AppConfig appConfig = getApplicationContext().getAppConfig();
+		if( appConfig != null ){
+			platformId = appConfig.getPlatformId();
+		}
 		
 		webView = new WebView(this);
 		webView.getSettings().setJavaScriptEnabled(true);
@@ -95,8 +101,17 @@ public class InquiryActivity extends ColoplActivity {
 	}
 	
 	private String getBodyText(){
-		return String.format("%s 製品名: %s\nモデル名: %s\nversion: %s\nappver: %s(%d)\ngps: %d, nw: %d\ncnType: %d\n",
-				getText(R.string.inquiry_body_template), product, model, version, versionName, versionCode, (isGPSLocationEnabled ? 1 : 0), (isNetworkLocationEnabled ? 1 : 0), connectivityType);
+		return String.format("%s 製品名: %s\nモデル名: %s\nversion: %s\nappver: %s(%d)\ngps: %d, nw: %d\ncnType: %d\nパスポート番号: %s\n",
+				getText(R.string.inquiry_body_template),
+				product,
+				model,
+				version,
+				versionName,
+				versionCode,
+				(isGPSLocationEnabled ? 1 : 0),
+				(isNetworkLocationEnabled ? 1 : 0),
+				connectivityType,
+				platformId != null ? platformId : "");
 	}
 	
 }
