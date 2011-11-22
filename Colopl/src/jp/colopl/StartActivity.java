@@ -1,9 +1,9 @@
 package jp.colopl;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.InvocationTargetException;
@@ -76,7 +76,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -105,15 +104,14 @@ import android.view.animation.AnimationUtils;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
 import android.widget.AdapterView;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.felicanetworks.mfc.Device;
 import com.github.droidfu.cachefu.CacheHelper;
 import com.github.droidfu.cachefu.ImageCache;
 import com.github.droidfu.concurrent.BetterAsyncTask;
@@ -226,12 +224,14 @@ public class StartActivity extends ColoplActivity implements
         }
 
         @Override
-        public void onPurchaseStateChange(PurchaseState purchaseState, String itemId,
+        public void onPurchaseStateChange(PurchaseState purchaseState,String orderId, String itemId,
                 int quantity, long purchaseTime, String developerPayload) {
             if (Consts.DEBUG) {
                 Log.i(TAG, "onPurchaseStateChange() itemId: " + itemId + " " + purchaseState);
             }
-            
+            if (purchaseState == PurchaseState.PURCHASED_PARTIAL) {
+            	//エラーメッセージ
+            } 
         }
 
         @Override
@@ -249,7 +249,6 @@ public class StartActivity extends ColoplActivity implements
                 if (Consts.DEBUG) {
                     Log.i(TAG, "user canceled purchase");
                 }
-                
             } else {
                 if (Consts.DEBUG) {
                     Log.i(TAG, "purchase failed");
@@ -272,7 +271,6 @@ public class StartActivity extends ColoplActivity implements
         }
     }
 	
-	@SuppressWarnings("unused")
 	private BottomBarState bottomBarState;
 	
 	private BroadcastReceiver notificationReceiver;
@@ -356,9 +354,9 @@ public class StartActivity extends ColoplActivity implements
 	private class JavascriptInterface implements MenuGridAdapter.MenuImageLoaderCallback {
 		
 		@SuppressWarnings("unused")
-		public void inappbillingAgree(String commodityCode) {
+		public void inappbillingAgree(final String commodityCode) {
 			//billingService.requestPurchase("android.test.purchased", null);
-			billingService.requestPurchase("jp.colopl." + commodityCode.toLowerCase(), null);
+			billingService.requestPurchase("jp.colopl." + commodityCode.toLowerCase(), String.valueOf(System.currentTimeMillis()));
 		}
 		
 		@SuppressWarnings("unused")

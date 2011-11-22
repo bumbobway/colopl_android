@@ -2,6 +2,10 @@
 
 package jp.colopl.inappbilling;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
 import jp.colopl.inappbilling.BillingService.RequestPurchase;
 import jp.colopl.inappbilling.BillingService.RestoreTransactions;
 import jp.colopl.inappbilling.Consts.PurchaseState;
@@ -114,6 +118,17 @@ public class ResponseHandler {
                 PurchaseDatabase db = new PurchaseDatabase(context);
                 int quantity = db.updatePurchase(
                         orderId, productId, purchaseState, purchaseTime, developerPayload);
+                int updateNum = 0;
+                if (purchaseState == PurchaseState.PURCHASED) {
+                	updateNum = db.updatePurchasedItem(developerPayload, orderId, purchaseState);
+                } else {
+                	updateNum = db.updatePurchasedItem(orderId, purchaseState);
+                }
+                if (updateNum == 0) {
+                	Date d = new Date(purchaseTime);
+            		DateFormat df = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+                	db.insertPurchasedItem(orderId, productId, df.format(d), purchaseState, developerPayload);
+                }
                 db.close();
 
                 // This needs to be synchronized because the UI thread can change the
@@ -121,7 +136,7 @@ public class ResponseHandler {
                 synchronized(ResponseHandler.class) {
                     if (sPurchaseObserver != null) {
                         sPurchaseObserver.postPurchaseStateChange(
-                                purchaseState, productId, quantity, purchaseTime, developerPayload);
+                                purchaseState, orderId, productId, quantity, purchaseTime, developerPayload);
                     }
                 }
             }
@@ -144,10 +159,21 @@ public class ResponseHandler {
     public static void responseCodeReceived(Context context, RequestPurchase request,
             ResponseCode responseCode) {
         if (sPurchaseObserver != null) {
+        	if (responseCode == ResponseCode.RESULT_OK) {
+        		PurchaseDatabase db = new PurchaseDatabase(context);
+        		if (db.queryPurchasedItemsByProductId(request.mProductId) > 0) {
+        			db.updatePurchasedItem(request.mProductId, request.mDeveloperPayload);
+        		} else {
+        			Date d = new Date(System.currentTimeMillis());
+            		DateFormat df = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+                	db.insertPurchasedItem(null, request.mProductId, df.format(d), PurchaseState.TEMP, request.mDeveloperPayload);
+        		}
+            	db.close();
+            }
             sPurchaseObserver.onRequestPurchaseResponse(request, responseCode);
         }
     }
-
+    
     /**
      * This is called when we receive a response code from Android Market for a
      * RestoreTransactions request.

@@ -37,7 +37,7 @@ public class Config {
 	public static boolean debuggable = true;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://fujita.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://stg.pl.colopl.jp/c/api/app/settings";
 	
 	public static final String C2DM_SENDER_ID = "colopljp@gmail.com";
 	
@@ -132,7 +132,7 @@ public class Config {
 		put("notificationCountUrl", new Object[]{SETTING_TYPE_STRING, "notificationCountUrl"});
 		put("notificationListUrl", new Object[]{SETTING_TYPE_STRING, "notificationListUrl"});
 		put("notificationClearUrl", new Object[]{SETTING_TYPE_STRING, "notificationClearUrl"});
-		put("inAppBillingRequestIdUrl", new Object[]{SETTING_TYPE_STRING, "inAppBillingRequestIdUrl"});
+		put("inAppBillingRequestUrl", new Object[]{SETTING_TYPE_STRING, "inAppBillingRequestUrl"});
 		put("inAppBillingDepositUrl", new Object[]{SETTING_TYPE_STRING, "inAppBillingDepositUrl"});
 		put("inAppBillingSuccessUrl", new Object[]{SETTING_TYPE_STRING, "inAppBillingSuccessUrl"});
 		put("nativeHookUrl", new Object[]{SETTING_TYPE_STRING, "nativeHookUrl"});
@@ -445,8 +445,8 @@ public class Config {
 		return getUrl("notificationDeviceDeleteUrl");
 	}
 	
-	public String getUrlOfInAppBillingRequestId() {
-		return getUrl("inAppBillingRequestIdUrl");
+	public String getUrlOfInAppBillingRequest() {
+		return getUrl("inAppBillingRequestUrl");
 	}
 	
 	public String getUrlOfInAppBillingDeposit() {

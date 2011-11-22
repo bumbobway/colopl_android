@@ -16,13 +16,9 @@
 
 package jp.colopl.inappbilling;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedList;
+import com.android.vending.billing.IMarketBillingService;
 
-import jp.colopl.inappbilling.Consts.PurchaseState;
-import jp.colopl.inappbilling.Consts.ResponseCode;
-import jp.colopl.inappbilling.Security.VerifiedPurchase;
+
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.ComponentName;
@@ -34,7 +30,22 @@ import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
 
-import com.android.vending.billing.IMarketBillingService;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+
+import org.apache.http.NameValuePair;
+import org.apache.http.message.BasicNameValuePair;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import jp.colopl.config.Config;
+import jp.colopl.inappbilling.Consts.PurchaseState;
+import jp.colopl.inappbilling.Consts.ResponseCode;
+import jp.colopl.inappbilling.Security.VerifiedPurchase;
+import jp.colopl.network.HttpPostAsyncTask;
+import jp.colopl.network.HttpRequestListener;
 
 
 /**
@@ -48,7 +59,7 @@ import com.android.vending.billing.IMarketBillingService;
  * You should modify and obfuscate this code before using it.
  */
 public class BillingService extends Service implements ServiceConnection {
-	private static final String TAG = "BillingService";
+    private static final String TAG = "BillingService";
 
     /** The service connection to the remote MarketBillingService. */
     private static IMarketBillingService mService;
@@ -66,7 +77,9 @@ public class BillingService extends Service implements ServiceConnection {
      */
     private static HashMap<Long, BillingRequest> mSentRequests =
         new HashMap<Long, BillingRequest>();
-
+    
+    private int retryCount = 0;
+    
     /**
      * The base class for all requests that use the MarketBillingService.
      * Each derived class overrides the run() method to call the appropriate
@@ -242,8 +255,8 @@ public class BillingService extends Service implements ServiceConnection {
         }
 
         @Override
-        protected void responseCodeReceived(ResponseCode responseCode) {
-            ResponseHandler.responseCodeReceived(BillingService.this, this, responseCode);
+        protected void responseCodeReceived(final ResponseCode responseCode) {
+        	ResponseHandler.responseCodeReceived(BillingService.this, this, responseCode);
         }
     }
 
@@ -493,27 +506,79 @@ public class BillingService extends Service implements ServiceConnection {
      * @param signedData the signed JSON string (signed, not encrypted)
      * @param signature the signature for the data, signed with the private key
      */
-    private void purchaseStateChanged(int startId, String signedData, String signature) {
-        ArrayList<Security.VerifiedPurchase> purchases;
-        purchases = Security.verifyPurchase(signedData, signature);
-        if (purchases == null) {
-            return;
-        }
-
-        ArrayList<String> notifyList = new ArrayList<String>();
-        for (VerifiedPurchase vp : purchases) {
-            if (vp.notificationId != null) {
-                notifyList.add(vp.notificationId);
-            }
-            ResponseHandler.purchaseResponse(this, vp.purchaseState, vp.productId,
-                    vp.orderId, vp.purchaseTime, vp.developerPayload);
-        }
-        if (!notifyList.isEmpty()) {
-            String[] notifyIds = notifyList.toArray(new String[notifyList.size()]);
-            confirmNotifications(startId, notifyIds);
-        }
+    private void purchaseStateChanged(final int startId, final String signedData, final String signature) {
+        Config config = new Config(this);
+    	// HTTP通信
+		List<NameValuePair> postData = new ArrayList<NameValuePair>(3);
+		postData.add(new BasicNameValuePair("mainToken", config.getSession().getSid()));
+		postData.add(new BasicNameValuePair("signedData", signedData));
+		postData.add(new BasicNameValuePair("signature", signature));
+		HttpPostAsyncTask task = new HttpPostAsyncTask(this, config.getUrlOfInAppBillingDeposit(), postData);
+		task.setListener(new HttpRequestListener() {
+			@Override
+			public void onReceiveResponse(HttpPostAsyncTask request, String response) {
+				int statusCode = 0;
+				try {
+					JSONObject json = new JSONObject(response);
+					JSONObject statusJson = json.getJSONObject("status");
+					statusCode = statusJson.getInt("code");
+				} catch (JSONException e) {
+					//
+				}
+				if (statusCode == 100) {
+					final ArrayList<Security.VerifiedPurchase> purchases = Security.verifyPurchase(signedData, signature);
+			        if (purchases == null) {
+			            return;
+			        }
+			        ArrayList<String> notifyList = new ArrayList<String>();
+			        for (VerifiedPurchase vp : purchases) {
+			            if (vp.notificationId != null) {
+			                notifyList.add(vp.notificationId);
+			            }
+			            ResponseHandler.purchaseResponse(BillingService.this, vp.purchaseState, vp.productId,
+			                    vp.orderId, vp.purchaseTime, vp.developerPayload);
+			        }
+			        if (!notifyList.isEmpty()) {
+			            String[] notifyIds = notifyList.toArray(new String[notifyList.size()]);
+			            confirmNotifications(startId, notifyIds);
+			        }
+				} else {
+					retry(startId, signedData, signature);
+				}
+			}
+			@Override
+			public void onReceiveError(HttpPostAsyncTask request, Exception e) {
+				retry(startId, signedData, signature);
+			}
+		});
+		task.execute();
     }
 
+    private void retry(final int startId, final String signedData, final String signature) {
+    	retryCount++;
+		if (retryCount < 6) {
+			purchaseStateChanged(startId, signedData, signature);
+		} else {
+			final ArrayList<Security.VerifiedPurchase> purchases = Security.verifyPurchase(signedData, signature);
+	        if (purchases == null) {
+	            return;
+	        }
+			ArrayList<String> notifyList = new ArrayList<String>();
+	        for (VerifiedPurchase vp : purchases) {
+	            if (vp.notificationId != null) {
+	                notifyList.add(vp.notificationId);
+	            }
+	            vp.purchaseState = PurchaseState.PURCHASED_PARTIAL;
+	            ResponseHandler.purchaseResponse(BillingService.this, vp.purchaseState, vp.productId,
+	                    vp.orderId, vp.purchaseTime, vp.developerPayload);
+	        }
+	        if (!notifyList.isEmpty()) {
+	            String[] notifyIds = notifyList.toArray(new String[notifyList.size()]);
+	            confirmNotifications(startId, notifyIds);
+	        }
+		}
+    }
+    
     /**
      * This is called when we receive a response code from Android Market for a request
      * that we made. This is used for reporting various errors and for

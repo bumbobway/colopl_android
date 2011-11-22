@@ -55,11 +55,16 @@ public class PurchaseDatabase {
     };
 
     // These are the column names for the "purchased items" table.
-    static final String PURCHASED_PRODUCT_ID_COL = "_id";
-    static final String PURCHASED_QUANTITY_COL = "quantity";
+    static final String PURCHASED_ID_COL = "_id";
+    static final String PURCHASED_ORDER_ID_COL = "orderId";
+    static final String PURCHASED_PRODUCT_ID_COL = "productId";
+    static final String PURCHASED_TIME_COL = "purchasedTime";
+    static final String PURCHASED_STATE_COL = "state";
+    static final String PURCHASED_DEVELOPER_PAYLOAD_COL = "developerPayload";
 
     private static final String[] PURCHASED_COLUMNS = {
-        PURCHASED_PRODUCT_ID_COL, PURCHASED_QUANTITY_COL
+    	PURCHASED_ID_COL, PURCHASED_ORDER_ID_COL, PURCHASED_TIME_COL, 
+    	PURCHASED_PRODUCT_ID_COL, PURCHASED_STATE_COL, PURCHASED_DEVELOPER_PAYLOAD_COL
     };
 
     private SQLiteDatabase mDb;
@@ -95,23 +100,51 @@ public class PurchaseDatabase {
         values.put(HISTORY_DEVELOPER_PAYLOAD_COL, developerPayload);
         mDb.replace(PURCHASE_HISTORY_TABLE_NAME, null /* nullColumnHack */, values);
     }
-
+    
+    public synchronized int updatePurchasedItem(String developerPayload, String orderId, PurchaseState state) {
+    	Log.d(TAG, "updatePurchasedItem: developerPayload: " + developerPayload + " orderId: " + orderId + " state: " + state);
+        ContentValues values = new ContentValues();
+        values.put(PURCHASED_ORDER_ID_COL, orderId);
+        values.put(PURCHASED_STATE_COL, state.ordinal());
+        int num = mDb.update(PURCHASED_ITEMS_TABLE_NAME, values, PURCHASED_DEVELOPER_PAYLOAD_COL + " = ?", new String[]{developerPayload});
+        Log.d(TAG, "updatePurchasedItem: num:" + num);
+        return num;
+    }
+    
+    public synchronized int updatePurchasedItem(String orderId, PurchaseState state) {
+    	Log.d(TAG, "updatePurchasedItem: orderId: " + orderId + " state: " + state);
+        ContentValues values = new ContentValues();
+        values.put(PURCHASED_STATE_COL, state.ordinal());
+        int num = mDb.update(PURCHASED_ITEMS_TABLE_NAME, values, PURCHASED_ORDER_ID_COL + " = ?", new String[]{orderId});
+        Log.d(TAG, "updatePurchasedItem: num:" + num);
+        return num;
+    }
+    
+    public synchronized int updatePurchasedItem(String productId, String developerPayload) {
+    	Log.d(TAG, "updatePurchasedItem: productId: " + productId + " developerPayload: " + developerPayload);
+        ContentValues values = new ContentValues();
+        values.put(PURCHASED_DEVELOPER_PAYLOAD_COL, developerPayload);
+        int num = mDb.update(PURCHASED_ITEMS_TABLE_NAME, values, PURCHASED_PRODUCT_ID_COL + " = ?", new String[]{productId});
+        Log.d(TAG, "updatePurchasedItem: num:" + num);
+        return num;
+    }
+    
     /**
      * Updates the quantity of the given product to the given value. If the
      * given value is zero, then the product is removed from the table.
      * @param productId the product to update
      * @param quantity the number of times the product has been purchased
      */
-    private void updatePurchasedItem(String productId, int quantity) {
-        if (quantity == 0) {
-            mDb.delete(PURCHASED_ITEMS_TABLE_NAME, PURCHASED_PRODUCT_ID_COL + "=?",
-                    new String[] { productId });
-            return;
-        }
+    public synchronized void insertPurchasedItem(String orderId, String productId, String purchasedTime, PurchaseState state, String developerPayload) {
+    	Log.d(TAG, "insertPurchasedItem: orderId: " + orderId  + " productId: " + productId + " purchasedTime: " + purchasedTime + " state: " + state + " developerPayload: " + developerPayload);
         ContentValues values = new ContentValues();
+        values.put(PURCHASED_ORDER_ID_COL, orderId);
+        values.put(PURCHASED_DEVELOPER_PAYLOAD_COL, developerPayload);
         values.put(PURCHASED_PRODUCT_ID_COL, productId);
-        values.put(PURCHASED_QUANTITY_COL, quantity);
-        mDb.replace(PURCHASED_ITEMS_TABLE_NAME, null /* nullColumnHack */, values);
+        values.put(PURCHASED_TIME_COL, purchasedTime);
+        values.put(PURCHASED_STATE_COL, state.ordinal());
+        long num =mDb.replace(PURCHASED_ITEMS_TABLE_NAME, null /* nullColumnHack */, values);
+        Log.d(TAG, "insertPurchasedItem: num:" + num);
     }
 
     /**
@@ -129,6 +162,7 @@ public class PurchaseDatabase {
     public synchronized int updatePurchase(String orderId, String productId,
             PurchaseState purchaseState, long purchaseTime, String developerPayload) {
         insertOrder(orderId, productId, purchaseState, purchaseTime, developerPayload);
+        
         Cursor cursor = mDb.query(PURCHASE_HISTORY_TABLE_NAME, HISTORY_COLUMNS,
                 HISTORY_PRODUCT_ID_COL + "=?", new String[] { productId }, null, null, null, null);
         if (cursor == null) {
@@ -148,7 +182,7 @@ public class PurchaseDatabase {
             }
 
             // Update the "purchased items" table
-            updatePurchasedItem(productId, quantity);
+            //insertPurchasedItem(productId, purchaseTime);
         } finally {
             if (cursor != null) {
                 cursor.close();
@@ -157,13 +191,22 @@ public class PurchaseDatabase {
         return quantity;
     }
 
+    public int queryPurchasedItemsByProductId(String productId) {
+    	Cursor cursor = mDb.query(PURCHASED_ITEMS_TABLE_NAME, PURCHASED_COLUMNS, 
+    			PURCHASED_PRODUCT_ID_COL + "=?", new String[] { productId }, null, null, null, null);
+    	if (cursor == null) {
+    		return 0;
+    	}
+        return cursor.getCount();
+    }
+    
     /**
      * Returns a cursor that can be used to read all the rows and columns of
      * the "purchased items" table.
      */
     public Cursor queryAllPurchasedItems() {
         return mDb.query(PURCHASED_ITEMS_TABLE_NAME, PURCHASED_COLUMNS, null,
-                null, null, null, null);
+                null, null, null, "_id DESC");
     }
 
     /**
@@ -202,8 +245,12 @@ public class PurchaseDatabase {
                     HISTORY_DEVELOPER_PAYLOAD_COL + " TEXT, " +
                     HISTORY_PURCHASE_TIME_COL + " INTEGER)");
             db.execSQL("CREATE TABLE " + PURCHASED_ITEMS_TABLE_NAME + "(" +
-                    PURCHASED_PRODUCT_ID_COL + " TEXT PRIMARY KEY, " +
-                    PURCHASED_QUANTITY_COL + " INTEGER)");
+            		PURCHASED_ID_COL + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+            		PURCHASED_ORDER_ID_COL + " TEXT, " +
+            		PURCHASED_TIME_COL + " TEXT, " +
+                    PURCHASED_PRODUCT_ID_COL + " TEXT, " +
+                    PURCHASED_STATE_COL + " INTEGER, " +
+                    PURCHASED_DEVELOPER_PAYLOAD_COL + " TEXT)");
         }
     }
 }

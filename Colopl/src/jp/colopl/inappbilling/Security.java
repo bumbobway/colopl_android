@@ -110,29 +110,6 @@ public class Security {
         if (Consts.DEBUG) {
             Log.i(TAG, "signedData: " + signedData);
         }
-        boolean verified = false;
-        if (!TextUtils.isEmpty(signature)) {
-            /**
-             * Compute your public key (that you got from the Android Market publisher site).
-             *
-             * Instead of just storing the entire literal string here embedded in the
-             * program,  construct the key at runtime from pieces or
-             * use bit manipulation (for example, XOR with some other string) to hide
-             * the actual key.  The key itself is not secret information, but we don't
-             * want to make it easy for an adversary to replace the public key with one
-             * of their own and then fake messages from the server.
-             *
-             * Generally, encryption keys / passwords should only be kept in memory
-             * long enough to perform the operation they need to perform.
-             */
-            String base64EncodedPublicKey = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjFuMR9HmwDT6Lo+CLxf3EjDvG/A81zzAG7Sfoqjpuiy/26ryKF+rDPPDiWUBSVFRAADXzvwwaGEgmOYDreV+0A+XmJ/FoW3aYxX0pDmMUbge2D6X1DaFKhrX6bA3tVBxwNXagjc814tVW8In7nbo3z1fzpTWr2Td5ysiFdDkvl/GUbjVMii8hHE/FvQUN4m30jVGk76LVipULL6yNMOo5FhfZ2oEIKCCOAj5e+Z9WZK1pMzxGvY3LeQYVKrVBDa7N1nzCipVP+IR+0q2mBf6l5OpKJUc5qZazljcn0XeTmY7BODagj7tuWdXHeBxyngiTYoReFafEp56RKKaj4k7VQIDAQAB";
-            PublicKey key = Security.generatePublicKey(base64EncodedPublicKey);
-            verified = Security.verify(key, signedData, signature);
-            if (!verified) {
-                Log.w(TAG, "signature does not match data.");
-                return null;
-            }
-        }
 
         JSONObject jObject;
         JSONArray jTransactionsArray = null;
@@ -163,7 +140,6 @@ public class Security {
                 int response = jElement.getInt("purchaseState");
                 PurchaseState purchaseState = PurchaseState.valueOf(response);
                 String productId = jElement.getString("productId");
-                String packageName = jElement.getString("packageName");
                 long purchaseTime = jElement.getLong("purchaseTime");
                 String orderId = jElement.optString("orderId", "");
                 String notifyId = null;
@@ -171,12 +147,6 @@ public class Security {
                     notifyId = jElement.getString("notificationId");
                 }
                 String developerPayload = jElement.optString("developerPayload", null);
-
-                // If the purchase state is PURCHASED, then we require a
-                // verified nonce.
-                if (purchaseState == PurchaseState.PURCHASED && !verified) {
-                    continue;
-                }
                 purchases.add(new VerifiedPurchase(purchaseState, notifyId, productId,
                         orderId, purchaseTime, developerPayload));
             }
@@ -186,63 +156,5 @@ public class Security {
         }
         removeNonce(nonce);
         return purchases;
-    }
-
-    /**
-     * Generates a PublicKey instance from a string containing the
-     * Base64-encoded public key.
-     *
-     * @param encodedPublicKey Base64-encoded public key
-     * @throws IllegalArgumentException if encodedPublicKey is invalid
-     */
-    public static PublicKey generatePublicKey(String encodedPublicKey) {
-        try {
-            byte[] decodedKey = Base64.decode(encodedPublicKey);
-            KeyFactory keyFactory = KeyFactory.getInstance(KEY_FACTORY_ALGORITHM);
-            return keyFactory.generatePublic(new X509EncodedKeySpec(decodedKey));
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
-        } catch (InvalidKeySpecException e) {
-            Log.e(TAG, "Invalid key specification.");
-            throw new IllegalArgumentException(e);
-        } catch (Base64DecoderException e) {
-            Log.e(TAG, "Base64 decoding failed.");
-            throw new IllegalArgumentException(e);
-        }
-    }
-
-    /**
-     * Verifies that the signature from the server matches the computed
-     * signature on the data.  Returns true if the data is correctly signed.
-     *
-     * @param publicKey public key associated with the developer account
-     * @param signedData signed data from server
-     * @param signature server signature
-     * @return true if the data and signature match
-     */
-    public static boolean verify(PublicKey publicKey, String signedData, String signature) {
-        if (Consts.DEBUG) {
-            Log.i(TAG, "signature: " + signature);
-        }
-        Signature sig;
-        try {
-            sig = Signature.getInstance(SIGNATURE_ALGORITHM);
-            sig.initVerify(publicKey);
-            sig.update(signedData.getBytes());
-            if (!sig.verify(Base64.decode(signature))) {
-                Log.e(TAG, "Signature verification failed.");
-                return false;
-            }
-            return true;
-        } catch (NoSuchAlgorithmException e) {
-            Log.e(TAG, "NoSuchAlgorithmException.");
-        } catch (InvalidKeyException e) {
-            Log.e(TAG, "Invalid key specification.");
-        } catch (SignatureException e) {
-            Log.e(TAG, "Signature exception.");
-        } catch (Base64DecoderException e) {
-            Log.e(TAG, "Base64 decoding failed.");
-        }
-        return false;
     }
 }
