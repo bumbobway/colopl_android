@@ -39,6 +39,8 @@ import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.FelicaLib;
 import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.libs.webkit.ColoplWebChromeClient;
+import jp.colopl.network.HttpPostAsyncTask;
+import jp.colopl.network.HttpRequestListener;
 import jp.colopl.network.PostLocationAsyncTask;
 import jp.colopl.network.PostLocationAsyncTaskDelegate;
 import jp.colopl.notification.NotificationListActivity;
@@ -216,10 +218,8 @@ public class StartActivity extends ColoplActivity implements
             if (Consts.DEBUG) {
                 Log.i(TAG, "supported: " + supported);
             }
-            if (supported) {
-        
-            } else {
-                
+            if (!supported) {
+                // エラーメッセージ
             }
         }
 
@@ -229,7 +229,9 @@ public class StartActivity extends ColoplActivity implements
             if (Consts.DEBUG) {
                 Log.i(TAG, "onPurchaseStateChange() itemId: " + itemId + " " + purchaseState);
             }
-            if (purchaseState == PurchaseState.PURCHASED_PARTIAL) {
+            if (purchaseState == PurchaseState.PURCHASED) {
+            	webView.loadUrl(getConfig().getUrlOfInAppBillingSuccess());
+            } else if (purchaseState == PurchaseState.PURCHASED_PARTIAL) {
             	//エラーメッセージ
             } 
         }
@@ -355,8 +357,38 @@ public class StartActivity extends ColoplActivity implements
 		
 		@SuppressWarnings("unused")
 		public void inappbillingAgree(final String commodityCode) {
-			//billingService.requestPurchase("android.test.purchased", null);
-			billingService.requestPurchase("jp.colopl." + commodityCode.toLowerCase(), String.valueOf(System.currentTimeMillis()));
+			if (billingService.checkBillingSupported()) {
+				//billingService.requestPurchase("android.test.purchased", null);
+				final String itemId = "jp.colopl." + commodityCode.toLowerCase();
+				final String payload = String.valueOf(System.currentTimeMillis());
+				List<NameValuePair> postData = new ArrayList<NameValuePair>(3);
+				postData.add(new BasicNameValuePair("mainToken",getConfig().getSession().getSid()));
+				postData.add(new BasicNameValuePair("payload", payload));
+				postData.add(new BasicNameValuePair("itemId", itemId));
+				HttpPostAsyncTask task = new HttpPostAsyncTask(StartActivity.this, getConfig().getUrlOfInAppBillingRequest(), postData);
+				task.setListener(new HttpRequestListener() {
+					@Override
+					public void onReceiveResponse(HttpPostAsyncTask request, String response) {
+						int statusCode = 0;
+						try {
+							JSONObject json = new JSONObject(response);
+							statusCode = json.getInt("code");
+						} catch (JSONException e) {
+							//
+						}
+						if (statusCode == 100) {
+							billingService.requestPurchase(itemId, payload);
+						} else {
+							// エラーメッセージ
+						}
+					}
+					@Override
+					public void onReceiveError(HttpPostAsyncTask request, Exception e) {
+						// TODO エラーメッセージ
+					}
+				});
+				task.execute();
+			}
 		}
 		
 		@SuppressWarnings("unused")

@@ -37,7 +37,7 @@ public class Config {
 	public static boolean debuggable = true;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://stg.pl.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://fujita.colopl.jp/c/api/app/settings";
 	
 	public static final String C2DM_SENDER_ID = "colopljp@gmail.com";
 	

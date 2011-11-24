@@ -520,8 +520,7 @@ public class BillingService extends Service implements ServiceConnection {
 				int statusCode = 0;
 				try {
 					JSONObject json = new JSONObject(response);
-					JSONObject statusJson = json.getJSONObject("status");
-					statusCode = statusJson.getInt("code");
+					statusCode = json.getInt("code");
 				} catch (JSONException e) {
 					//
 				}

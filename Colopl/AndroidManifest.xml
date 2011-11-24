@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
       package="jp.colopl"
-      android:versionCode="72"
+      android:versionCode="73"
       android:versionName="2.4.0">
     <uses-sdk android:minSdkVersion="4" />
     <permission android:name="jp.colopl.permission.C2D_MESSAGE" android:protectionLevel="signature" />
