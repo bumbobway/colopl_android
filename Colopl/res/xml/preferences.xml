@@ -2,6 +2,7 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
 	<PreferenceCategory
+		android:key="@string/prefs_category_location_category"
 		android:title="@string/prefs_location">            
 		
         <PreferenceScreen
