@@ -76,6 +76,7 @@ import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.DialogInterface.OnClickListener;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.res.AssetManager;
@@ -234,6 +235,17 @@ public class StartActivity extends ColoplActivity implements
             	webView.loadUrl(getConfig().getUrlOfInAppBillingSuccess());
             } else if (purchaseState == PurchaseState.PURCHASED_PARTIAL) {
             	//エラーメッセージ
+            	new AlertDialog.Builder(StartActivity.this)
+    			.setIcon(R.drawable.error_kuma)
+    			.setTitle(R.string.payment_failure_title)
+    			.setMessage(R.string.payment_failure_message)
+    			.setPositiveButton(R.string.ok, new OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog, int which) {
+						// メール送信
+					}
+				})
+    			.show();
             } 
         }
 

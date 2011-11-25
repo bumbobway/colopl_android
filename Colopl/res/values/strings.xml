@@ -40,6 +40,8 @@
     <string name="please_gps_on">ヒント：現在地の取得設定でGPSからの取得を有効にすると、位置情報を取得しやすくなります</string>
     <string name="sending_loaction">位置情報を送信中です</string>
 	<string name="sending_location_auto">位置情報を送信中です</string>
+	<string name="payment_failure_title">コインの両替に失敗しました</string>
+	<string name="payment_failure_message">Android Marketの購入手続きは完了しましたがコロコインの両替に失敗しました。\niTunes Storeの購入手続きは完了しましたがコロコインの両替に失敗しました。\nGoogleから送信される確認メールは必ず保存してください。</string>
 <!--   
     <string name="sending_location_auto">いっぱつ位置登録中です</string>
   -->
