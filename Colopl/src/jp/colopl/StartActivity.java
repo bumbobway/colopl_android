@@ -103,6 +103,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.animation.AnimationUtils;
+import android.webkit.WebHistoryItem;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -721,6 +722,13 @@ public class StartActivity extends ColoplActivity implements
 		@Override
 		public boolean shouldOverrideUrlLoading(WebView wv, String url) {
 //			Log.e(TAG, "shouldOverrideUrlLoading: url = " + url);
+
+			if( url.startsWith("http://www.jalan.net") ){
+				Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+				startActivity(intent);
+				return true;
+			}
+
 			if ( url.startsWith("http") && !StringUtil.isSameHost(wv.getUrl(), url) ) {
 				setBottomBarState(BottomBarState.GONE);
 			}
@@ -810,18 +818,19 @@ public class StartActivity extends ColoplActivity implements
 			if (errorCode == -2 || errorCode == -6 || errorCode == -8) {
 				switchState(AppState.ERROR);
 				view.setTag(failingUrl);
-				view.loadDataWithBaseURL("file:///android_asset/", getErrorPageHtml(), "text/html", "utf-8", failingUrl);
+				view.loadDataWithBaseURL("file:///android_asset/", getErrorPageHtml(view, errorCode, failingUrl), "text/html", "utf-8", failingUrl);
 			} else {
 				Log.e(TAG, "ErrorCode:" + errorCode + " Description:" + description + " URL:" + failingUrl);
 			}
 		}
 		
-		private String getErrorPageHtml() {
+		private String getErrorPageHtml(WebView view, int errorCode, String failingUrl) {
 			AssetManager as = getResources().getAssets();
 			BufferedReader br = null;  
 	        StringBuilder sb = new StringBuilder(); 
-			try {
-				InputStream is = as.open("error.html");
+	        InputStream is = null;
+	        try {
+				is = as.open("error.html");
 				br = new BufferedReader(new InputStreamReader(is));
                 String str;     
                 while((str = br.readLine()) != null){     
@@ -833,8 +842,28 @@ public class StartActivity extends ColoplActivity implements
 				if (br != null) {
 					try { br.close(); } catch (IOException e) {}
 				}
+				if( is != null) {
+					try { is.close(); } catch (IOException e) {}
+				}
 			}
-			return sb.toString();
+			WebHistoryItem historyItem = view.copyBackForwardList().getItemAtIndex(0);
+			String backUrl = historyItem != null ? historyItem.getUrl() : null;
+			String str = sb.toString();
+			if( backUrl != null && ! backUrl.equals(failingUrl)){
+				str = str.replaceAll("%DISPLAY%", "inline");
+				str = str.replaceAll("%BACKURL%", backUrl);
+			}
+			else{
+				str = str.replaceAll("%DISPLAY%", "none");
+			}
+			str = str.replaceAll("%ERRORURL%", failingUrl);
+			str = str.replaceAll("%MYPASSPORTURL%", getConfig().getUrlOfPlTop());
+			String hintText = getApplicationContext().isMobileConnectivity()
+								? getString(R.string.error_asset_hinttext_3g)
+								: getString(R.string.error_asset_hinttext_wifi);
+			str = str.replaceAll("%HINTTEXT%", hintText);
+
+			return str;
 		}
 	}
 	
