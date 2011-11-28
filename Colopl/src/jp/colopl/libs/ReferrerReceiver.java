@@ -20,8 +20,17 @@ public class ReferrerReceiver extends BroadcastReceiver {
 
 	private static final String TAG = "ReferrerReceiver";
 	 
+	private jp.HAKARU.android.InstallReceiver mHKR_InstallReceiver;
+	
+	public ReferrerReceiver(){
+		mHKR_InstallReceiver = new jp.HAKARU.android.InstallReceiver();
+	}
+	
 	@Override
 	public void onReceive(Context context, Intent intent) {
+		
+		mHKR_InstallReceiver.onReceive(context, intent);
+		
 		// get referrer
 		String referrer = intent.getStringExtra("referrer");
 		if( TextUtils.isEmpty(referrer) ){

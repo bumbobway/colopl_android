@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import jp.HAKARU.android.AdManager;
+import jp.HAKARU.android.LtvManager;
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ColoplDialog;
 import jp.colopl.dialog.FelicaDialog;
@@ -185,7 +187,8 @@ public class StartActivity extends ColoplActivity implements
 
 	private long lastUpdateAuthenticationCookies = 0L;
 	private static final long LAST_UPDATE_AUTH_COOKIES_MAX_INTERVAL = 5 * 60 * 1000;
-
+	private AdManager mAd;
+	
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
@@ -969,6 +972,13 @@ public class StartActivity extends ColoplActivity implements
 		notificationButton.setOnClickListener(this);
 		
 		webView = (WebView) findViewById(R.id.webview);
+
+		if( mAd == null ){
+			mAd = new AdManager(this);
+		}
+		LtvManager ltv = new LtvManager(mAd);
+		ltv.setLtvCookie();
+
 		webView.clearCache(true);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 		webView.getSettings().setDefaultFontSize(20);
@@ -1298,14 +1308,22 @@ public class StartActivity extends ColoplActivity implements
 				}
 				if( Config.URL_SETTINGS.startsWith("http://stg.pl.colopl.jp") ){
 					mainUrl = "http://s.colo.pl/ad/appStart_cstg.php?" + queryString;
-					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
-					startActivity(intent);
+					if( mAd == null ){
+						mAd = new AdManager(this);
+					}
+					mAd.openConversionPage(mainUrl);
+//					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+//					startActivity(intent);
 					return;
 				}
 				else if( Config.URL_SETTINGS.startsWith("http://pl.colopl.jp") ){
 					mainUrl = "http://s.colo.pl/ad/appStart.php?" + queryString;
-					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
-					startActivity(intent);
+					if( mAd == null ){
+						mAd = new AdManager(this);
+					}
+					mAd.openConversionPage(mainUrl);
+//					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+//					startActivity(intent);
 					return;
 				}
 			}
