@@ -18,6 +18,8 @@
     <string name="done">完了する</string>
 	<string name="create">作成する</string>
     <string name="reset">元に戻す</string>
+    <string name="finish_app">アプリを終了する</string>
+    <string name="start_app">アプリを起動する</string>
     <string name="app_name">コロプラ</string>
     <string name="app_name_old">コロプラ+</string>
     <string name="error">エラー</string>
@@ -238,5 +240,7 @@
 	<string name="apk_expire_dialog_message">テスト用 apk の期限が切れました。</string>
 	
 	<string name="spot_name">スポット名</string>
-
+	<string name="message_acceptance_dialog">本アプリは以下のお客様の情報を利用します。\n\n1. ゲームを進めるために必要な位置情報\n2. お友達からの通知を受け取るために必要なGoogleアカウント情報(c2dmを利用しています、Android OS2.2以上のみ)</string>
+	<string name="error_asset_hinttext_3g">端末が圏外になっていないか、Wifi が接続されていることを確かめてください。</string>
+	<string name="error_asset_hinttext_wifi">Wifiの電波が弱いと接続に失敗する場合があります。Wifiをオフにして3G接続でもお試しください。</string>
 </resources>

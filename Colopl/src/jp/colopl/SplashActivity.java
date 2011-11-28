@@ -5,6 +5,7 @@ import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
 import jp.colopl.config.UrlConfig;
+import jp.colopl.libs.ColoplAppInfo;
 import jp.colopl.util.HTTP;
 
 import org.json.JSONException;
@@ -39,6 +40,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 	private int numOfLaunches;
 	private AnimationDrawable splashAnimation;
 	private Dialog dialogForDebug;
+	private Dialog dialogForAcceptance;
 	
 	@Override
 	public void onCreate(Bundle savedInstanceState) {
@@ -90,8 +92,16 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 				dialogForDebug.show();
 			}
 		} else {
-			new Thread(this).start();
-			if( !isFirstLaunch ){
+			if( isFirstLaunch ){
+				if( ColoplAppInfo.isFromAuOneMarket(this) ){
+					showDialogForAcceptance(); // au one market からDLしたアプリの初回起動はダイアログを表示する
+				}
+				else{
+					new Thread(this).start();
+				}
+			}
+			else{
+				new Thread(this).start();
 				setVersionCookie();
 				// ２回目移行の軌道は JSON settings だけは別スレッドで動作させる
 				new Thread(new Runnable(){
@@ -101,6 +111,34 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 					}					
 				}).start();
 			}
+		}
+	}
+	
+	private void showDialogForAcceptance() {
+		if( dialogForAcceptance == null ){
+			LayoutInflater factory = LayoutInflater.from(this);
+			final View view = factory.inflate(R.layout.dialog_acceptance, null);
+			dialogForAcceptance = new AlertDialog.Builder(this)
+					.setTitle(R.string.confirm)
+					.setIcon(R.drawable.kuma)
+					.setView(view)	
+					.setPositiveButton(R.string.start_app, new DialogInterface.OnClickListener() {
+						@Override
+						public void onClick(DialogInterface dialog, int which) {
+							new Thread(SplashActivity.this).start();
+						}
+					})
+					.create();
+			dialogForAcceptance.setOnCancelListener(new DialogInterface.OnCancelListener() {
+				@Override
+				public void onCancel(DialogInterface dialog) {
+					setResult(RESULT_CANCELED);
+					finish();
+				}
+			});
+		}
+		if( !dialogForAcceptance.isShowing() ){
+			dialogForAcceptance.show();
 		}
 	}
 	

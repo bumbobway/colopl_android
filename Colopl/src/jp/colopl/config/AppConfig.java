@@ -29,6 +29,7 @@ public class AppConfig {
 	private static final String JSON_APP_ICON_URL = "imageUrl";
 	
 	private List<ColoplApp> apps;
+	private String mPlatformId;
 	private Context context;
 
 	public AppConfig(Context context) {
@@ -72,6 +73,9 @@ public class AppConfig {
 				JSONObject json = jsonObj.getJSONObject("entry");
 				ColoplApp app = coloplAppFromJsonObject(json);
 				apps.add(app);
+			}
+			if( jsonObj.has("puid") ){
+				mPlatformId = jsonObj.getString("puid");
 			}
 		} catch (JSONException e) {
 			e.printStackTrace();
@@ -139,5 +143,9 @@ public class AppConfig {
 		}
 		config.setAppPickerSorting(appMap);
 		invalidateAppsSorting();
+	}
+	
+	public String getPlatformId(){
+		return mPlatformId;
 	}
 }

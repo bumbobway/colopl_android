@@ -17,6 +17,8 @@
  		<string name="inform_change_message_67">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・フッタメニューが表示されないことがあるバグを修正しました。</string>
  		<string name="inform_change_message_68">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・2.3.17でのバグを修正しました</string>
  		<string name="inform_change_message_70">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・クラッシュするバグをいくつか修正しました。</string>
+ 		<string name="inform_change_message_71">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・クラッシュするバグをいくつか修正しました。</string>
  -->
+ 		<string name="inform_change_message_72">アップデートありがとうございます！このバージョンでの主な変更点は以下の通りです。\n\n・じゃらんのサイトを標準ブラウザで開くようにしました。\n・ジモト情報局のショートカットアイコンを追加しました。</string>
 
 </resources>
