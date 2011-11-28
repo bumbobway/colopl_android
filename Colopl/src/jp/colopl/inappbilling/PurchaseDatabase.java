@@ -197,7 +197,9 @@ public class PurchaseDatabase {
     	if (cursor == null) {
     		return 0;
     	}
-        return cursor.getCount();
+    	int num = cursor.getCount();
+    	cursor.close();
+        return num;
     }
     
     /**

@@ -34,15 +34,15 @@ import android.util.Log;
 public class Config {
 	
 	private static final String TAG = "Config";
-	public static boolean debuggable = true;
+	public static boolean debuggable = false;
 	
 	// 設定情報を取得するURL
-	public static String URL_SETTINGS = "http://fujita.colopl.jp/c/api/app/settings";
+	public static String URL_SETTINGS = "http://pl.colopl.jp/c/api/app/settings";
 	
 	public static final String C2DM_SENDER_ID = "colopljp@gmail.com";
 	
 //	private static String PREF_AUTO_REGISTER_SETTING = "autoregister2"; // 自動位置登録からいっぱつ位置登録に変えたので設定キーも変えた
-	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定
+	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定	
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	private static String PREF_REFERRER_AT_INSTALLED = "pref_ref_installed";
 	private static String PREF_C2DM_REGISTRATION_ID = "pref_c2dm_registration_id";

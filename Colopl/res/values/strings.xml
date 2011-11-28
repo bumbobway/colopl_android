@@ -40,8 +40,6 @@
     <string name="please_gps_on">ヒント：現在地の取得設定でGPSからの取得を有効にすると、位置情報を取得しやすくなります</string>
     <string name="sending_loaction">位置情報を送信中です</string>
 	<string name="sending_location_auto">位置情報を送信中です</string>
-	<string name="payment_failure_title">コインの両替に失敗しました</string>
-	<string name="payment_failure_message">Android Marketの購入手続きは完了しましたがコロコインの両替に失敗しました。\niTunes Storeの購入手続きは完了しましたがコロコインの両替に失敗しました。\nGoogleから送信される確認メールは必ず保存してください。</string>
 <!--   
     <string name="sending_location_auto">いっぱつ位置登録中です</string>
   -->
@@ -245,4 +243,12 @@
 	<string name="message_acceptance_dialog">本アプリは以下のお客様の情報を利用します。\n\n1. ゲームを進めるために必要な位置情報\n2. お友達からの通知を受け取るために必要なGoogleアカウント情報(c2dmを利用しています、Android OS2.2以上のみ)</string>
 	<string name="error_asset_hinttext_3g">端末が圏外になっていないか、Wifi が接続されていることを確かめてください。</string>
 	<string name="error_asset_hinttext_wifi">Wifiの電波が弱いと接続に失敗する場合があります。Wifiをオフにして3G接続でもお試しください。</string>
+	
+	<string name="payment_failure_title">コインの両替に失敗しました</string>
+	<string name="payment_failure_message">Android Marketの購入手続きは完了しましたがコロコインの両替に失敗しました。\niTunes Storeの購入手続きは完了しましたがコロコインの両替に失敗しました。\nGoogleから送信される確認メールは必ず保存してください。</string>
+	<string name="payment_unsupport_billing_title">Google Checkoutエラー</string>
+	<string name="payment_unsupport_billing_message">お使いの端末はGoogle Checkoutに対応していないためアイテムの購入ができません。</string>
+	<string name="payment_server_error_title">サーバーエラー</string>
+	<string name="payment_server_error_message">サーバーエラーが発生しました。しばらくたってから再度お試しください。</string>
+	<string name="payment_mailto">mailto:coin@pl.colopl.jp</string>
 </resources>

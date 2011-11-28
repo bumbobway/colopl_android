@@ -85,6 +85,8 @@ import android.graphics.Color;
 import android.graphics.Picture;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -221,12 +223,15 @@ public class StartActivity extends ColoplActivity implements
                 Log.i(TAG, "supported: " + supported);
             }
             if (!supported) {
-                // エラーメッセージ
+            	new AlertDialog.Builder(StartActivity.this)
+        		.setTitle(R.string.payment_unsupport_billing_title)
+        		.setMessage(R.string.payment_unsupport_billing_message)
+        		.setPositiveButton(R.string.ok, null).create().show();
             }
         }
 
         @Override
-        public void onPurchaseStateChange(PurchaseState purchaseState,String orderId, String itemId,
+        public void onPurchaseStateChange(PurchaseState purchaseState, final String orderId, String itemId,
                 int quantity, long purchaseTime, String developerPayload) {
             if (Consts.DEBUG) {
                 Log.i(TAG, "onPurchaseStateChange() itemId: " + itemId + " " + purchaseState);
@@ -242,7 +247,27 @@ public class StartActivity extends ColoplActivity implements
     			.setPositiveButton(R.string.ok, new OnClickListener() {
 					@Override
 					public void onClick(DialogInterface dialog, int which) {
+						ConnectivityManager cm = (ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+						NetworkInfo ni = cm.getActiveNetworkInfo();
+						String platformId = getAppConfig().getPlatformId();
+						String message = String.format("%s\n製品名: %s\nモデル名: %s\nversion: %s\nappver: %s(%d)\ngps: %d, nw: %d\ncnType: %d\nパスポート番号: %s\n注文番号: %s",
+										"コロコインの両替に失敗しました。",
+										Build.PRODUCT,
+										Build.MODEL,
+										Build.VERSION.RELEASE,
+										getConfig().getVersionName(),
+										getConfig().getVersionCode(),
+										(getApplicationContext().isGPSLocationEnabled() ? 1 : 0),
+										(getApplicationContext().isNetworkLocationEnabled() ? 1 : 0),
+										ni.getType(),
+										platformId != null ? "P" + platformId : "",
+										orderId);
 						// メール送信
+						String mailto = getText(R.string.payment_mailto).toString();
+						Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mailto));
+						intent.putExtra(Intent.EXTRA_SUBJECT, "[android]コロコインに関するお問い合わせ"); 
+						intent.putExtra(Intent.EXTRA_TEXT, message);
+						startActivity(intent);
 					}
 				})
     			.show();
@@ -387,17 +412,26 @@ public class StartActivity extends ColoplActivity implements
 							JSONObject json = new JSONObject(response);
 							statusCode = json.getInt("code");
 						} catch (JSONException e) {
-							//
+							new AlertDialog.Builder(StartActivity.this)
+			        		.setTitle(R.string.payment_server_error_title)
+			        		.setMessage(R.string.payment_server_error_message)
+			        		.setPositiveButton(R.string.ok, null).create().show();
 						}
 						if (statusCode == 100) {
 							billingService.requestPurchase(itemId, payload);
 						} else {
-							// エラーメッセージ
+							new AlertDialog.Builder(StartActivity.this)
+			        		.setTitle(R.string.payment_server_error_title)
+			        		.setMessage(R.string.payment_server_error_message)
+			        		.setPositiveButton(R.string.ok, null).create().show();
 						}
 					}
 					@Override
 					public void onReceiveError(HttpPostAsyncTask request, Exception e) {
-						// TODO エラーメッセージ
+						new AlertDialog.Builder(StartActivity.this)
+		        		.setTitle(R.string.network_error)
+		        		.setMessage(R.string.network_error_occurred)
+		        		.setPositiveButton(R.string.ok, null).create().show();
 					}
 				});
 				task.execute();
