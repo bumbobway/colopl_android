@@ -88,7 +88,7 @@
                 <category android:name="jp.colopl" />
             </intent-filter>
         </receiver>
-		<meta-data android:name="HAKARU_APP_ID" android:value="7" />
+		<meta-data android:name="HAKARU_APP_ID" android:value="9" />
 		<meta-data android:name="HAKARU_SERVER_URL" android:value="0102245ff1c0d081aa892c5a7ca461748c1964cfacc0bf8a415aca36b716d3b440" />
 	</application>
     <uses-permission android:name="android.permission.INTERNET" />
