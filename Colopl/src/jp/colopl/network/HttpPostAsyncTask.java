@@ -57,12 +57,16 @@ public class HttpPostAsyncTask extends BetterAsyncTask<Void, Void, String> {
 	
 	@Override
 	protected void after(Context context, String response) {
-		listener.onReceiveResponse(this, response);
+		if (listener != null) {
+			listener.onReceiveResponse(this, response);
+		}
 	}
 
 	
 	@Override
 	protected void handleError(Context context, Exception e) {
-		listener.onReceiveError(this, e);
+		if (listener != null) {
+			listener.onReceiveError(this, e);
+		}
 	}
 }

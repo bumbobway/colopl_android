@@ -42,7 +42,7 @@ public class Config {
 	public static final String C2DM_SENDER_ID = "colopljp@gmail.com";
 	
 //	private static String PREF_AUTO_REGISTER_SETTING = "autoregister2"; // 自動位置登録からいっぱつ位置登録に変えたので設定キーも変えた
-	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定
+	private static String PREF_DIALOG_DOCOMO_API = "dialogdocomo"; // 欠番予定	
 	private static String PREF_APP_VER_OF_LAST_LAUNCH = "appverlast";
 	private static String PREF_REFERRER_AT_INSTALLED = "pref_ref_installed";
 	private static String PREF_C2DM_REGISTRATION_ID = "pref_c2dm_registration_id";
@@ -132,6 +132,9 @@ public class Config {
 		put("notificationCountUrl", new Object[]{SETTING_TYPE_STRING, "notificationCountUrl"});
 		put("notificationListUrl", new Object[]{SETTING_TYPE_STRING, "notificationListUrl"});
 		put("notificationClearUrl", new Object[]{SETTING_TYPE_STRING, "notificationClearUrl"});
+		put("inAppBillingRequestUrl", new Object[]{SETTING_TYPE_STRING, "inAppBillingRequestUrl"});
+		put("inAppBillingDepositUrl", new Object[]{SETTING_TYPE_STRING, "inAppBillingDepositUrl"});
+		put("inAppBillingSuccessUrl", new Object[]{SETTING_TYPE_STRING, "inAppBillingSuccessUrl"});
 		put("nativeHookUrl", new Object[]{SETTING_TYPE_STRING, "nativeHookUrl"});
 		put("photoUploadUrl", new Object[]{SETTING_TYPE_STRING, "photoUploadUrl"});
 		put("photoPostUrl", new Object[]{SETTING_TYPE_STRING, "photoPostUrl"});
@@ -440,6 +443,18 @@ public class Config {
 	
 	public String getUrlOfNotificationDeviceDelete() {
 		return getUrl("notificationDeviceDeleteUrl");
+	}
+	
+	public String getUrlOfInAppBillingRequest() {
+		return getUrl("inAppBillingRequestUrl");
+	}
+	
+	public String getUrlOfInAppBillingDeposit() {
+		return getUrl("inAppBillingDepositUrl");
+	}
+	
+	public String getUrlOfInAppBillingSuccess() {
+		return getUrl("inAppBillingSuccessUrl");
 	}
 	
 	public String getUrlOfPlTop() {
