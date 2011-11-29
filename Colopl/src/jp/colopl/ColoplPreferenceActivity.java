@@ -23,6 +23,8 @@ import android.preference.CheckBoxPreference;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceCategory;
+import android.preference.PreferenceGroup;
+import android.preference.PreferenceScreen;
 import android.text.Html;
 
 import android.view.KeyEvent;
@@ -35,6 +37,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
 	public static final String EXTRA_CHANGED_NOTIFICATION = "changedNotification";
 	public static final String EXTRA_CHANGED_SORTINGAPP = "changedSotringApp";
 	public static final String EXTRA_NOTIFICATION_SETTING_VALUE = "value_notification";
+	public static final String EXTRA_ONLY_AUTO_REGISTER = "autoregister";
 	
 	protected Handler handler = new Handler();
 	private Preference locationServicePref;
@@ -49,6 +52,38 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
         super.onCreate(savedInstanceState);
         
         addPreferencesFromResource(R.xml.preferences);
+        
+        if( getIntent().getBooleanExtra(EXTRA_ONLY_AUTO_REGISTER, false) ) {
+        	PreferenceScreen prefScreen = getPreferenceScreen();
+        	Preference locationPrefCategory = removeOtherPrefs(prefScreen, getString(R.string.prefs_category_location_category));
+        	if( locationPrefCategory != null ){
+        		removeOtherPrefs((PreferenceGroup)locationPrefCategory, getString(R.string.pref_key_autoregister));
+        	}
+        }
+        else{
+        	setupPreference();
+        }
+    }
+    
+    private Preference removeOtherPrefs( PreferenceGroup prefGroup, String keyToKeep ) {
+    	int count = prefGroup.getPreferenceCount();
+    	Preference target = null;
+    	int i = 0;
+    	while( i < count ){
+    		Preference pref = prefGroup.getPreference(i);
+    		String key = pref.getKey();
+    		if( key != null && key.equals(keyToKeep) ){
+    			target = pref;
+    			break;
+    		}
+			i += 1;
+    	}
+    	prefGroup.removeAll();
+    	prefGroup.addPreference(target);
+    	return target;
+    }
+    
+    private void setupPreference() {
         
         locationServicePref = findPreference(getString(R.string.pref_key_location_service));
         
@@ -121,6 +156,9 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
     @Override
     protected void onResume(){
     	super.onResume();
+    	if( getIntent().getBooleanExtra(EXTRA_ONLY_AUTO_REGISTER, false) ){
+    		return;
+    	}
     	setLocationServicePrefSummary();
     	checkBackgroundDataSetting();
     }
@@ -155,7 +193,7 @@ public class ColoplPreferenceActivity extends PreferenceActivity implements Colo
 
     @Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
-		if (keyCode == KeyEvent.KEYCODE_BACK) { // 戻るボタンはキャンセル扱い
+		if( keyCode == KeyEvent.KEYCODE_BACK && !getIntent().getBooleanExtra(EXTRA_ONLY_AUTO_REGISTER, false) ){
 			boolean newSetting = notificationPref.getSharedPreferences().getBoolean(getString(R.string.pref_key_notification), true);
 			Intent data = new Intent();
 			data.putExtra(EXTRA_CHANGED_NOTIFICATION, !(acceptNotification == newSetting));

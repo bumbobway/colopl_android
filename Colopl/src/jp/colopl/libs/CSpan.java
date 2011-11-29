@@ -5,7 +5,9 @@ import android.view.View;
 
 public class CSpan extends ClickableSpan{
 	
-	public  static final int TYPE_WIFI_SETTING = 1;
+	public static final int TYPE_UNKNOWN = 0;
+	public static final int TYPE_WIFI_SETTING = 1;
+	public static final int TYPE_REGISTER_SETTING = 2;
 	
 	public static interface OnClickListener {
 		public void onClick(View v, int type);
@@ -28,5 +30,9 @@ public class CSpan extends ClickableSpan{
 		if( mListener != null ){
 			mListener.onClick(v, mType);
 		}
+	}
+
+	public void setType(int typeRegisterSetting) {
+		mType = typeRegisterSetting;
 	}
 }
