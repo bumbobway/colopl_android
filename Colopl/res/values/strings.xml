@@ -247,7 +247,7 @@
 	<string name="message_acceptance_dialog">本アプリは以下のお客様の情報を利用します。\n\n1. ゲームを進めるために必要な位置情報を位置登録の際にコロプラへ送信します。</string>
 
 	<string name="payment_failure_title">コインの両替に失敗しました</string>
-	<string name="payment_failure_message">Android Marketの購入手続きは完了しましたがコロコインの両替に失敗しました。\niTunes Storeの購入手続きは完了しましたがコロコインの両替に失敗しました。\nGoogleから送信される確認メールは必ず保存してください。</string>
+	<string name="payment_failure_message">Android Marketの購入手続きは完了しましたがコロコインの両替に失敗しました。\nGoogleから送信される確認メールは必ず保存してください。</string>
 	<string name="payment_unsupport_billing_title">Google Checkoutエラー</string>
 	<string name="payment_unsupport_billing_message">お使いの端末はGoogle Checkoutに対応していないためアイテムの購入ができません。</string>
 	<string name="payment_server_error_title">サーバーエラー</string>
