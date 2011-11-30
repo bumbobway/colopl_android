@@ -13,6 +13,7 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 
 import jp.HAKARU.android.AdManager;
 import jp.HAKARU.android.LtvManager;
@@ -718,6 +719,14 @@ public class StartActivity extends ColoplActivity implements
 				Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
 				startActivity(intent);
 			}
+		}
+
+		@SuppressWarnings("unused")
+		public String getChecksumToken() {
+			// この関数があれば新しいアプリであると認定する
+			// （古い apk のバージョンをバイナリエディタで変更してもこの関数が無かったら古い apk だと分かる）
+			// 返り値に意味は無い。チェックサムでもなんでもない単なるランダムな文字列。
+			return UUID.randomUUID().toString();
 		}
 		
 	}
