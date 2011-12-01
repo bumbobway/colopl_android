@@ -524,7 +524,7 @@ public class BillingService extends Service implements ServiceConnection {
 				} catch (JSONException e) {
 					//
 				}
-				if (statusCode == 100) {
+				if (statusCode == 100 || statusCode == 300) {
 					final ArrayList<Security.VerifiedPurchase> purchases = Security.verifyPurchase(signedData, signature);
 			        if (purchases == null) {
 			            return;
