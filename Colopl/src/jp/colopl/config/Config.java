@@ -153,7 +153,7 @@ public class Config {
 
 	public static long getExpireTime(){
 //		return Long.MAX_VALUE;   // 制限なし
-		return 1325646000L;   // 2012-01-04 12:00:00
+		return 1325646000000L;   // 2012-01-04 12:00:00 とりあえず新年初営業日の昼頃にしておきました。
 	}
 	
 	private Context context;
