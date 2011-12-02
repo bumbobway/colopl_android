@@ -82,6 +82,7 @@ import android.content.DialogInterface;
 import android.content.DialogInterface.OnClickListener;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -95,6 +96,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Parcelable;
+import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
@@ -362,8 +364,16 @@ public class StartActivity extends ColoplActivity implements
 				if (pt != null) {
 					getConfig().getSession().setSid(pt);
 					String registrationId = C2DMessaging.getRegistrationId(StartActivity.this);
-					if (registrationId.equals("") || !getConfig().getC2DMRegistrationId().equals(registrationId)) {
-						C2DMessaging.register(StartActivity.this, Config.C2DM_SENDER_ID);
+					SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(StartActivity.this);
+					boolean enableNotification = pref.getBoolean(getString(R.string.pref_key_notification), true);
+					if (enableNotification) {
+						if (registrationId.equals("") || !getConfig().getC2DMRegistrationId().equals(registrationId)) {
+							C2DMessaging.register(StartActivity.this, Config.C2DM_SENDER_ID);
+						}
+					} else {
+						if (!registrationId.equals("")) {
+							C2DMessaging.unregister(StartActivity.this);
+						}
 					}
 				}
 			}
