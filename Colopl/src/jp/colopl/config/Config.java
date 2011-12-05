@@ -554,6 +554,10 @@ public class Config {
 				}
 				else if( type == SETTING_TYPE_STRING ){
 					String valueStr = settings.getString(keyInJson);
+					// クッキードメインの前にドットを付ける Android4.0対応
+					if (keyInJson.equals("cookieDomain") && Build.VERSION.SDK_INT >= 11) {
+						valueStr = "." + valueStr;
+					}
 //					Log.d(TAG, keyInPref + ": " + valueStr);
 					editor.putString(keyInPref, valueStr);
 				}
