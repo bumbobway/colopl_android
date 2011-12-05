@@ -835,4 +835,8 @@ public class Config {
 		SharedPreferences prefs = getDefaultSharedPreferences(context);
 		prefs.edit().putString(PREF_C2DM_REGISTRATION_ID, registrationId).commit();
 	}
+	
+	public String getLocationCheckKey() {
+		return "3912991f1a0";
+	}
 }

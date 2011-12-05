@@ -281,9 +281,34 @@ public class StartActivity extends ColoplActivity implements
 	private int footerButtonSize = 0;
 
 	private class JavascriptInterface implements MenuGridAdapter.MenuImageLoaderCallback {
+		
+		private boolean checkLocationKey(String key) {
+			boolean result = false;
+			String pageUrl = webView.getUrl();
+			String domain = "";
+			try {
+				URI uri = new URI(pageUrl);
+				domain = uri.getHost();
+			} catch (URISyntaxException e) {
+				e.printStackTrace();
+			}
+			String locationKey = getConfig().getLocationCheckKey();
+			try {
+				String md5_key = Crypto.encryptMD5(locationKey + "." + domain);
+				if (md5_key.equals(key)) {
+					result = true;
+				}
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			return result;
+		}
 
 		@SuppressWarnings("unused")
 		public int startLocationCheck(String key) {
+			if (!checkLocationKey(key)) {
+				return LOCATION_START_NG;
+			}
 			int result = startLocationMeasurementCheck();
 			if (result >= ColoplApplication.LOCATION_MEASUREMENT_OK) {
 				return LOCATION_START_OK;
@@ -294,24 +319,26 @@ public class StartActivity extends ColoplActivity implements
 
 		@SuppressWarnings("unused")
 		public void stopLocationCheck(String key) {
+			if (!checkLocationKey(key)) {
+				return;
+			}
 			stopLocationMeasurement();
 		}
 
 		@SuppressWarnings("unused")
 		public String getLocation(String key) {
 			Location location = ((ColoplApplication)getApplication()).getLatestLocation();
-			String result = "";
+			String result = null;
 			try {
 				JSONObject json = new JSONObject();
-				if (location != null) {
+				if (checkLocationKey(key) && location != null) {
 					json.put("latitude", location.getLatitude());
 					json.put("longitude", location.getLongitude());
 					json.put("time", location.getTime());
+					result = "(" + json.toString() + ")";
 				}
-				result = json.toString();
 			} catch (JSONException e) {
 				e.printStackTrace();
-				return result;
 			}
 			return result;
 		}
@@ -2156,7 +2183,7 @@ public class StartActivity extends ColoplActivity implements
 	}
 	private int startLocationMeasurementCheck() {
 		int started = ((ColoplApplication) getApplication()).startLocationMeasurement();
-		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK ) {
+		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK && started != ColoplApplication.LOCATION_MEASUREMENT_NG_ALREADY_START ) {
 			String message;
 			int title;
 			int neutralButtonText;

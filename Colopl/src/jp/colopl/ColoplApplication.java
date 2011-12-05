@@ -85,7 +85,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final int REQUEST_SORTING_APP = 9;
 	public static final int REQUEST_PHOTO_SUBMIT = 10;
 	public static final int REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT = 11;
-		
+
+	public static final int LOCATION_MEASUREMENT_NG_ALREADY_START = -4;
 	public static final int LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER = -3;
 	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -2;
 	public static final int LOCATION_MEASUREMENT_NG = -1;
@@ -124,6 +125,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private int sameLocationCount;      // 同じ位置が取れた回数
 	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
 	private Location latestLocation; // 最新の位置
+	private boolean isStartLocationMeasurement = false;
 
 	public static boolean isAvailableC2DM(){
 		return Build.VERSION.SDK_INT >= 8;
@@ -162,10 +164,15 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	}
 	
 	public int startLocationMeasurement() {
+		if (isStartLocationMeasurement) {
+			return LOCATION_MEASUREMENT_NG_ALREADY_START;
+		}
+		isStartLocationMeasurement = true;
 		if( allowMockLocation() ){
 			Toast.makeText(this, R.string.mock_location_not_allowed, Toast.LENGTH_LONG).show();
 			maxAccuracy = Float.MAX_VALUE;
 			locations.clear();
+			isStartLocationMeasurement = false;
 			return LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK;
 		}
 		previousNWLocation = getConfig().getPreviousLocation();
@@ -174,6 +181,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		int result = LOCATION_MEASUREMENT_NG;
 		if (isCarrierSoftBank() ){
 			if( isBothLocationProviderEnabled() ){
+				isStartLocationMeasurement = false;
 				return LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER;
 			}
 			else {
@@ -232,6 +240,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		firstNetworkLocation = null;
 		sameLocationCount = 0;
 		latestLocation = null;
+		isStartLocationMeasurement = false;
 		getConfig().setPreviousNWLocation(previousNWLocation);
 		
 	}
