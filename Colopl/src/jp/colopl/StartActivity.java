@@ -309,7 +309,7 @@ public class StartActivity extends ColoplActivity implements
 			if (!checkLocationKey(key)) {
 				return LOCATION_START_NG;
 			}
-			int result = startLocationMeasurementCheck();
+			int result = startLocationMeasurementCheck(false);
 			if (result >= ColoplApplication.LOCATION_MEASUREMENT_OK) {
 				return LOCATION_START_OK;
 			} else {
@@ -2179,11 +2179,13 @@ public class StartActivity extends ColoplActivity implements
 	
 	private AlertDialog dialogOnStartLocation;
 	private void startLocationMeasurement() {
-		startLocationMeasurementCheck();
+		startLocationMeasurementCheck(true);
 	}
-	private int startLocationMeasurementCheck() {
+	private int startLocationMeasurementCheck(boolean isShowDialog) {
 		int started = ((ColoplApplication) getApplication()).startLocationMeasurement();
-		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK && started != ColoplApplication.LOCATION_MEASUREMENT_NG_ALREADY_START ) {
+		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK 
+				&& isShowDialog 
+				&& started != ColoplApplication.LOCATION_MEASUREMENT_NG_ALREADY_START ) {
 			String message;
 			int title;
 			int neutralButtonText;
