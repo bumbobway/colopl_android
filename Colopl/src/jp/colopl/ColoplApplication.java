@@ -123,6 +123,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private Location previousNWLocation;  // 前回の位置(GPS or Network)
 	private int sameLocationCount;      // 同じ位置が取れた回数
 	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
+	private Location latestLocation; // 最新の位置
 
 	public static boolean isAvailableC2DM(){
 		return Build.VERSION.SDK_INT >= 8;
@@ -199,6 +200,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		locations.clear();
 		latestCellBasedLocation = null;
 		firstNetworkLocation = null;
+		latestLocation = null;
 		
 		sameLocationCount = 0;
 		
@@ -229,6 +231,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		latestCellBasedLocation = null;
 		firstNetworkLocation = null;
 		sameLocationCount = 0;
+		latestLocation = null;
 		getConfig().setPreviousNWLocation(previousNWLocation);
 		
 	}
@@ -343,6 +346,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			intent.putExtra(UPDATE_LOCATION_KEY_DOUBTFUL_LOCATION, isDoubtfulLocation);
 			intent.putExtra(UPDATE_LOCATION_KEY_ADOPT_LATTER_LOCATION, adoptLatterLocation);
 			sendBroadcast(intent);
+
+			// 最新の位置情報の保持
+			latestLocation = candidateLocation;
 		}
 	}
 
@@ -649,5 +655,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	 */
 	public boolean allowMockLocation() {
 		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
+	}
+	
+	public Location getLatestLocation() {
+		return latestLocation;
 	}
 }

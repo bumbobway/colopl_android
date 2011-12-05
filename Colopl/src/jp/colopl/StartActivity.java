@@ -185,6 +185,9 @@ public class StartActivity extends ColoplActivity implements
 
 	private long lastUpdateAuthenticationCookies = 0L;
 	private static final long LAST_UPDATE_AUTH_COOKIES_MAX_INTERVAL = 5 * 60 * 1000;
+	
+	private static final int LOCATION_START_OK = 1;
+	private static final int LOCATION_START_NG = 0;
 
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
@@ -278,6 +281,41 @@ public class StartActivity extends ColoplActivity implements
 	private int footerButtonSize = 0;
 
 	private class JavascriptInterface implements MenuGridAdapter.MenuImageLoaderCallback {
+
+		@SuppressWarnings("unused")
+		public int startLocationCheck(String key) {
+			int result = startLocationMeasurementCheck();
+			if (result >= ColoplApplication.LOCATION_MEASUREMENT_OK) {
+				return LOCATION_START_OK;
+			} else {
+				return LOCATION_START_NG;
+			}
+		}
+
+		@SuppressWarnings("unused")
+		public void stopLocationCheck(String key) {
+			stopLocationMeasurement();
+		}
+
+		@SuppressWarnings("unused")
+		public String getLocation(String key) {
+			Location location = ((ColoplApplication)getApplication()).getLatestLocation();
+			String result = "";
+			try {
+				JSONObject json = new JSONObject();
+				if (location != null) {
+					json.put("latitude", location.getLatitude());
+					json.put("longitude", location.getLongitude());
+					json.put("time", location.getTime());
+				}
+				result = json.toString();
+			} catch (JSONException e) {
+				e.printStackTrace();
+				return result;
+			}
+			return result;
+		}
+
 		
 		@SuppressWarnings("unused")
 		public void reloadErrorPage() {
@@ -2114,6 +2152,9 @@ public class StartActivity extends ColoplActivity implements
 	
 	private AlertDialog dialogOnStartLocation;
 	private void startLocationMeasurement() {
+		startLocationMeasurementCheck();
+	}
+	private int startLocationMeasurementCheck() {
 		int started = ((ColoplApplication) getApplication()).startLocationMeasurement();
 		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK ) {
 			String message;
@@ -2121,7 +2162,7 @@ public class StartActivity extends ColoplActivity implements
 			int neutralButtonText;
 			int iconRid;
 			if( started == ColoplApplication.LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK){
-				return;
+				return started;
 			}
 			else if( started == ColoplApplication.LOCATION_MEASUREMENT_NG ) {
 				iconRid = R.drawable.error_kuma;
@@ -2174,6 +2215,7 @@ public class StartActivity extends ColoplActivity implements
 							}).create();
 			dialogOnStartLocation.show();
 		}
+		return started;
 	}
 
 	private void setAuthenticationCookies() {
