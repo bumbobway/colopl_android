@@ -13,6 +13,8 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ColoplDialog;
@@ -185,9 +187,6 @@ public class StartActivity extends ColoplActivity implements
 
 	private long lastUpdateAuthenticationCookies = 0L;
 	private static final long LAST_UPDATE_AUTH_COOKIES_MAX_INTERVAL = 5 * 60 * 1000;
-	
-	private static final int LOCATION_START_OK = 1;
-	private static final int LOCATION_START_NG = 0;
 
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
@@ -282,6 +281,9 @@ public class StartActivity extends ColoplActivity implements
 
 	private class JavascriptInterface implements MenuGridAdapter.MenuImageLoaderCallback {
 		
+		private static final int LOCATION_START_OK = 1;
+		private static final int LOCATION_START_NG = 0;
+
 		private boolean checkLocationKey(String key) {
 			boolean result = false;
 			String pageUrl = webView.getUrl();
@@ -291,17 +293,35 @@ public class StartActivity extends ColoplActivity implements
 				domain = uri.getHost();
 			} catch (URISyntaxException e) {
 				e.printStackTrace();
+				return false;
 			}
 			String locationKey = getConfig().getLocationCheckKey();
+			String md5_key = null;
 			try {
-				String md5_key = Crypto.encryptMD5(locationKey + "." + domain);
-				if (md5_key.equals(key)) {
-					result = true;
-				}
+				md5_key = Crypto.encryptMD5(locationKey + "." + domain);
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
+			if (md5_key != null && md5_key.equals(key)) {
+				result = true;
+			}
 			return result;
+		}
+
+		@SuppressWarnings("unused")
+		public int startLocationCheck(String key, String callback, int timeout) {
+			if (!checkLocationKey(key)) {
+				return LOCATION_START_NG;
+			}
+			CallbackJavascriptListener listener = new CallbackJavascriptListener(callback, timeout);
+			((ColoplApplication) getApplication()).setCallbackJavaScriptListener(listener);
+			int result = startLocationMeasurementCheck(false);
+			if (result >= ColoplApplication.LOCATION_MEASUREMENT_OK) {
+				return LOCATION_START_OK;
+			} else {
+				((ColoplApplication) getApplication()).removeCallbackJavaScriptListener();
+				return LOCATION_START_NG;
+			}
 		}
 
 		@SuppressWarnings("unused")
@@ -327,15 +347,18 @@ public class StartActivity extends ColoplActivity implements
 
 		@SuppressWarnings("unused")
 		public String getLocation(String key) {
+			if (!checkLocationKey(key)) {
+				return null;
+			}
 			Location location = ((ColoplApplication)getApplication()).getLatestLocation();
 			String result = null;
 			try {
 				JSONObject json = new JSONObject();
-				if (checkLocationKey(key) && location != null) {
+				if (location != null) {
 					json.put("latitude", location.getLatitude());
 					json.put("longitude", location.getLongitude());
 					json.put("time", location.getTime());
-					result = "(" + json.toString() + ")";
+					result = json.toString();
 				}
 			} catch (JSONException e) {
 				e.printStackTrace();
@@ -2184,8 +2207,8 @@ public class StartActivity extends ColoplActivity implements
 	private int startLocationMeasurementCheck(boolean isShowDialog) {
 		int started = ((ColoplApplication) getApplication()).startLocationMeasurement();
 		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK 
-				&& isShowDialog 
-				&& started != ColoplApplication.LOCATION_MEASUREMENT_NG_ALREADY_START ) {
+				&& started != ColoplApplication.LOCATION_MEASUREMENT_NG_ALREADY_START 
+				&& isShowDialog ) {
 			String message;
 			int title;
 			int neutralButtonText;
@@ -2383,6 +2406,53 @@ public class StartActivity extends ColoplActivity implements
 			return true;
 		default:
 			return super.onContextItemSelected(item);
+		}
+	}
+
+	public class CallbackJavascriptListener {
+
+		private String mCallback;
+		private int mTimeout;
+		private boolean isCalled;
+		private Timer timer;
+
+		public CallbackJavascriptListener(String callback, int timeout) {
+			mCallback = callback;
+			mTimeout = timeout;
+			isCalled = false;
+			timer = new Timer(true);
+			timer.schedule(new TimerTask() {
+					public void run() {
+						callbackLocation(null);
+					}
+				}, (1000 * mTimeout));
+		}
+
+		public void callbackLocation(Location location) {
+			if (isCalled) {
+				return;
+			}
+			timer.cancel();
+			isCalled = true;
+			stopLocationMeasurement();
+			String result = null;
+			try {
+				if (location != null) {
+					JSONObject json = new JSONObject();
+					json.put("latitude", location.getLatitude());
+					json.put("longitude", location.getLongitude());
+					json.put("time", location.getTime());
+					result = json.toString();
+				}
+			} catch (JSONException e) {
+				e.printStackTrace();
+			}
+			Log.d("hashizume", "callbackLocation:" + location);
+			if (location == null) {
+				webView.loadUrl("javascript:" + mCallback + "(null)");
+			} else {
+				webView.loadUrl("javascript:" + mCallback + "('" + result + "')");
+			}
 		}
 	}
 
