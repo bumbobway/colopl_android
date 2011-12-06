@@ -16,6 +16,10 @@
 
 package jp.colopl.inappbilling;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
 import jp.colopl.inappbilling.Consts.PurchaseState;
 
 import android.content.ContentValues;
@@ -106,7 +110,12 @@ public class PurchaseDatabase {
         ContentValues values = new ContentValues();
         values.put(PURCHASED_ORDER_ID_COL, orderId);
         values.put(PURCHASED_STATE_COL, state.ordinal());
-        int num = mDb.update(PURCHASED_ITEMS_TABLE_NAME, values, PURCHASED_DEVELOPER_PAYLOAD_COL + " = ?", new String[]{developerPayload});
+        int num = 0;
+        try {
+        	num = mDb.update(PURCHASED_ITEMS_TABLE_NAME, values, PURCHASED_DEVELOPER_PAYLOAD_COL + " = ?", new String[]{developerPayload});
+        } catch (Exception e) {
+        	// ignore
+        }
         Log.d(TAG, "updatePurchasedItem: num:" + num);
         return num;
     }
@@ -115,7 +124,12 @@ public class PurchaseDatabase {
     	Log.d(TAG, "updatePurchasedItem: orderId: " + orderId + " state: " + state);
         ContentValues values = new ContentValues();
         values.put(PURCHASED_STATE_COL, state.ordinal());
-        int num = mDb.update(PURCHASED_ITEMS_TABLE_NAME, values, PURCHASED_ORDER_ID_COL + " = ?", new String[]{orderId});
+        int num = 0;
+        try {
+        	num = mDb.update(PURCHASED_ITEMS_TABLE_NAME, values, PURCHASED_ORDER_ID_COL + " = ?", new String[]{orderId});
+        } catch (Exception e) {
+        	// ignore
+        }
         Log.d(TAG, "updatePurchasedItem: num:" + num);
         return num;
     }
@@ -124,7 +138,12 @@ public class PurchaseDatabase {
     	Log.d(TAG, "updatePurchasedItem: productId: " + productId + " developerPayload: " + developerPayload);
         ContentValues values = new ContentValues();
         values.put(PURCHASED_DEVELOPER_PAYLOAD_COL, developerPayload);
-        int num = mDb.update(PURCHASED_ITEMS_TABLE_NAME, values, PURCHASED_PRODUCT_ID_COL + " = ?", new String[]{productId});
+        int num = 0;
+        try {
+        	num = mDb.update(PURCHASED_ITEMS_TABLE_NAME, values, PURCHASED_PRODUCT_ID_COL + " = ?", new String[]{productId});
+        } catch (Exception e) {
+        	// ignore
+        }
         Log.d(TAG, "updatePurchasedItem: num:" + num);
         return num;
     }
@@ -135,13 +154,15 @@ public class PurchaseDatabase {
      * @param productId the product to update
      * @param quantity the number of times the product has been purchased
      */
-    public synchronized void insertPurchasedItem(String orderId, String productId, String purchasedTime, PurchaseState state, String developerPayload) {
+    public synchronized void insertPurchasedItem(String orderId, String productId, long purchasedTime, PurchaseState state, String developerPayload) {
     	Log.d(TAG, "insertPurchasedItem: orderId: " + orderId  + " productId: " + productId + " purchasedTime: " + purchasedTime + " state: " + state + " developerPayload: " + developerPayload);
-        ContentValues values = new ContentValues();
+    	ContentValues values = new ContentValues();
         values.put(PURCHASED_ORDER_ID_COL, orderId);
         values.put(PURCHASED_DEVELOPER_PAYLOAD_COL, developerPayload);
         values.put(PURCHASED_PRODUCT_ID_COL, productId);
-        values.put(PURCHASED_TIME_COL, purchasedTime);
+        Date d = new Date(purchasedTime);
+		DateFormat df = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+        values.put(PURCHASED_TIME_COL, df.format(d));
         values.put(PURCHASED_STATE_COL, state.ordinal());
         long num =mDb.replace(PURCHASED_ITEMS_TABLE_NAME, null /* nullColumnHack */, values);
         Log.d(TAG, "insertPurchasedItem: num:" + num);

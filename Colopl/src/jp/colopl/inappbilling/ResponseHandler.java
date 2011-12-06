@@ -125,9 +125,7 @@ public class ResponseHandler {
                 	updateNum = db.updatePurchasedItem(orderId, purchaseState);
                 }
                 if (updateNum == 0) {
-                	Date d = new Date(purchaseTime);
-            		DateFormat df = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
-                	db.insertPurchasedItem(orderId, productId, df.format(d), purchaseState, developerPayload);
+                	db.insertPurchasedItem(orderId, productId, purchaseTime, purchaseState, developerPayload);
                 }
                 db.close();
 
@@ -164,9 +162,7 @@ public class ResponseHandler {
         		if (db.queryPurchasedItemsByProductId(request.mProductId) > 0) {
         			db.updatePurchasedItem(request.mProductId, request.mDeveloperPayload);
         		} else {
-        			Date d = new Date(System.currentTimeMillis());
-            		DateFormat df = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
-                	db.insertPurchasedItem(null, request.mProductId, df.format(d), PurchaseState.TEMP, request.mDeveloperPayload);
+                	db.insertPurchasedItem(null, request.mProductId, System.currentTimeMillis(), PurchaseState.TEMP, request.mDeveloperPayload);
         		}
             	db.close();
             }
