@@ -682,4 +682,10 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public void removeCallbackJavaScriptListener() {
 		callbackJavascriptListener = null;
 	}
+
+	public void stopLocationUpdateTimer() {
+		if (callbackJavascriptListener != null) {
+			callbackJavascriptListener.stopLocationUpdateTimer();
+		}
+	}
 }

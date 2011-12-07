@@ -326,11 +326,10 @@ public class StartActivity extends ColoplActivity implements
 			return result;
 		}
 
-		@SuppressWarnings("unused")
-		public int startLocationCheck(String key, String callback, int timeout) {
-			if (!checkLocationKey(key)
-					|| !checkCallbackName(callback)
-					|| !checkTimeout(timeout)) {
+		private int startLocationCheckMain(String key, String callback, int timeout, boolean isCheckCallback) {
+			if (!checkLocationKey(key) 
+					|| ((isCheckCallback == true) && (!checkCallbackName(callback) || !checkTimeout(timeout)))
+				) {
 				return LOCATION_START_NG;
 			}
 			CallbackJavascriptListener listener = new CallbackJavascriptListener(callback, timeout);
@@ -339,22 +338,18 @@ public class StartActivity extends ColoplActivity implements
 			if (result >= ColoplApplication.LOCATION_MEASUREMENT_OK) {
 				return LOCATION_START_OK;
 			} else {
-				((ColoplApplication) getApplication()).removeCallbackJavaScriptListener();
 				return LOCATION_START_NG;
 			}
 		}
 
 		@SuppressWarnings("unused")
+		public int startLocationCheck(String key, String callback, int timeout) {
+			return startLocationCheckMain(key, callback, timeout, true);
+		}
+
+		@SuppressWarnings("unused")
 		public int startLocationCheck(String key) {
-			if (!checkLocationKey(key)) {
-				return LOCATION_START_NG;
-			}
-			int result = startLocationMeasurementCheck(false);
-			if (result >= ColoplApplication.LOCATION_MEASUREMENT_OK) {
-				return LOCATION_START_OK;
-			} else {
-				return LOCATION_START_NG;
-			}
+			return startLocationCheckMain(key, null, 0, false);
 		}
 
 		@SuppressWarnings("unused")
@@ -707,6 +702,7 @@ public class StartActivity extends ColoplActivity implements
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
 			stopLocationMeasurement();
+			stopLocationTimer();
 			if (StartActivity.this.isPrefetchLocationUrl(urlString)) {
 				startLocationMeasurement();
 			}
@@ -1301,6 +1297,7 @@ public class StartActivity extends ColoplActivity implements
 			Log.e(TAG, "onStop: remove updates");
 			stopLocationMeasurement();
 		}
+		stopLocationTimer();
 	}
 
 	@Override
@@ -1312,6 +1309,7 @@ public class StartActivity extends ColoplActivity implements
 			stopNotificationService();
 		}
 		stopLocationMeasurement();
+		stopLocationTimer();
 		cancelAsyncTasks();
 		dismissDialogOnStartLocation();
 		dialogOnStartLocation = null;
@@ -1454,6 +1452,7 @@ public class StartActivity extends ColoplActivity implements
 			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			webView.stopLoading();
 			stopLocationMeasurement();
+			stopLocationTimer();
 			break;
 		case R.id.button_back:
 			if (webView.canGoBack())
@@ -2449,13 +2448,17 @@ public class StartActivity extends ColoplActivity implements
 				}, (1000 * mTimeout));
 		}
 
+		public void stopLocationUpdateTimer() {
+			timer.cancel();
+		}
+
 		public void callbackLocation(Location location) {
 			if (wasCalled) {
 				return;
 			}
 			wasCalled = true;
-			timer.cancel();
 			stopLocationMeasurement();
+			stopLocationUpdateTimer();
 			StringBuilder builder = new StringBuilder("javascript:");
 			builder.append("if( typeof ").append(mCallback).append(" == 'function' ) {");
 			builder.append(mCallback);
@@ -2484,6 +2487,10 @@ public class StartActivity extends ColoplActivity implements
 					}
 				});
 		}
+	}
+
+	public void stopLocationTimer() {
+		((ColoplApplication) getApplication()).stopLocationUpdateTimer();
 	}
 
 }
