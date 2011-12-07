@@ -2415,6 +2415,7 @@ public class StartActivity extends ColoplActivity implements
 		private int mTimeout;
 		private boolean isCalled;
 		private Timer timer;
+		private String javascriptUrl;
 
 		public CallbackJavascriptListener(String callback, int timeout) {
 			mCallback = callback;
@@ -2435,23 +2436,31 @@ public class StartActivity extends ColoplActivity implements
 			isCalled = true;
 			timer.cancel();
 			stopLocationMeasurement();
-			String result = null;
-			try {
-				if (location != null) {
+			StringBuilder builder = new StringBuilder("javascript:");
+			builder.append(mCallback);
+			if (location != null) {
+				String result = null;
+				try {
 					JSONObject json = new JSONObject();
 					json.put("latitude", location.getLatitude());
 					json.put("longitude", location.getLongitude());
 					json.put("time", location.getTime());
 					result = json.toString();
+				} catch (JSONException e) {
+					e.printStackTrace();
 				}
-			} catch (JSONException e) {
-				e.printStackTrace();
-			}
-			if (location == null) {
-				webView.loadUrl("javascript:" + mCallback + "(null)");
+				builder.append("('").append(result).append("')");
 			} else {
-				webView.loadUrl("javascript:" + mCallback + "('" + result + "')");
+				builder.append("(null)");
 			}
+			javascriptUrl = builder.toString();
+			handler.post(
+				new Runnable() {
+					@Override
+					public void run() {
+						webView.loadUrl(javascriptUrl);
+					}
+				});
 		}
 	}
 
