@@ -283,7 +283,7 @@ public class StartActivity extends ColoplActivity implements
 		
 		private static final int LOCATION_START_OK = 1;
 		private static final int LOCATION_START_NG = 0;
-
+		
 		private boolean checkLocationKey(String key) {
 			boolean result = false;
 			String pageUrl = webView.getUrl();
@@ -296,21 +296,41 @@ public class StartActivity extends ColoplActivity implements
 				return false;
 			}
 			String locationKey = getConfig().getLocationCheckKey();
-			String md5_key = null;
+			String md5Key = null;
 			try {
-				md5_key = Crypto.encryptMD5(locationKey + "." + domain);
+				md5Key = Crypto.encryptMD5(locationKey + "." + domain);
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
-			if (md5_key != null && md5_key.equals(key)) {
+			if (md5Key != null && md5Key.equals(key)) {
 				result = true;
+			}
+			return result;
+		}
+		
+		private boolean checkCallbackName(String callback) {
+			boolean result = true;
+			if (callback == null || callback.equals("")) {
+				result = false;
+			} else if (!callback.matches("[a-z_][a-zA-Z0-9_.]*")) {
+				result = false;
+			}
+			return result;
+		}
+		
+		private boolean checkTimeout(int timeout) {
+			boolean result = true;
+			if (timeout <= 0) {
+				result = false;
 			}
 			return result;
 		}
 
 		@SuppressWarnings("unused")
 		public int startLocationCheck(String key, String callback, int timeout) {
-			if (!checkLocationKey(key)) {
+			if (!checkLocationKey(key)
+					|| !checkCallbackName(callback)
+					|| !checkTimeout(timeout)) {
 				return LOCATION_START_NG;
 			}
 			CallbackJavascriptListener listener = new CallbackJavascriptListener(callback, timeout);
@@ -2413,15 +2433,15 @@ public class StartActivity extends ColoplActivity implements
 
 		private String mCallback;
 		private int mTimeout;
-		private boolean isCalled;
+		private boolean wasCalled;
 		private Timer timer;
 		private String javascriptUrl;
 
 		public CallbackJavascriptListener(String callback, int timeout) {
 			mCallback = callback;
 			mTimeout = timeout;
-			isCalled = false;
-			timer = new Timer(true);
+			wasCalled = false;
+			timer = new Timer();
 			timer.schedule(new TimerTask() {
 					public void run() {
 						callbackLocation(null);
@@ -2430,13 +2450,14 @@ public class StartActivity extends ColoplActivity implements
 		}
 
 		public void callbackLocation(Location location) {
-			if (isCalled) {
+			if (wasCalled) {
 				return;
 			}
-			isCalled = true;
+			wasCalled = true;
 			timer.cancel();
 			stopLocationMeasurement();
 			StringBuilder builder = new StringBuilder("javascript:");
+			builder.append("if( typeof ").append(mCallback).append(" == 'function' ) {");
 			builder.append(mCallback);
 			if (location != null) {
 				String result = null;
@@ -2449,10 +2470,11 @@ public class StartActivity extends ColoplActivity implements
 				} catch (JSONException e) {
 					e.printStackTrace();
 				}
-				builder.append("('").append(result).append("')");
+				builder.append("('").append(result).append("');");
 			} else {
-				builder.append("(null)");
+				builder.append("(null);");
 			}
+			builder.append("}");
 			javascriptUrl = builder.toString();
 			handler.post(
 				new Runnable() {
