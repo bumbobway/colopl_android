@@ -126,7 +126,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
 	private Location latestLocation; // 最新の位置
 	private boolean isStartLocationMeasurement = false;
-	private StartActivity.CallbackJavascriptListener callbackJavascriptListener;
 
 	public static boolean isAvailableC2DM(){
 		return Build.VERSION.SDK_INT >= 8;
@@ -359,10 +358,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 
 			// 最新の位置情報の保持
 			latestLocation = candidateLocation;
-			if (callbackJavascriptListener != null) {
-				callbackJavascriptListener.callbackLocation(candidateLocation);
-				removeCallbackJavaScriptListener();
-			}
 		}
 	}
 
@@ -670,22 +665,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public boolean allowMockLocation() {
 		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
 	}
-	
+
 	public Location getLatestLocation() {
 		return latestLocation;
-	}
-
-	public void setCallbackJavaScriptListener(StartActivity.CallbackJavascriptListener listener) {
-		callbackJavascriptListener = listener;
-	}
-
-	public void removeCallbackJavaScriptListener() {
-		callbackJavascriptListener = null;
-	}
-
-	public void stopLocationUpdateTimer() {
-		if (callbackJavascriptListener != null) {
-			callbackJavascriptListener.stopLocationUpdateTimer();
-		}
 	}
 }

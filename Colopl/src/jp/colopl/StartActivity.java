@@ -13,8 +13,6 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
 
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ColoplDialog;
@@ -280,11 +278,14 @@ public class StartActivity extends ColoplActivity implements
 	private int footerButtonSize = 0;
 
 	private class JavascriptInterface implements MenuGridAdapter.MenuImageLoaderCallback {
-		
+
 		private static final int LOCATION_START_OK = 1;
 		private static final int LOCATION_START_NG = 0;
-		
+
 		private boolean checkLocationKey(String key) {
+			if (key == null) {
+				return false;
+			}
 			boolean result = false;
 			String pageUrl = webView.getUrl();
 			String domain = "";
@@ -307,49 +308,18 @@ public class StartActivity extends ColoplActivity implements
 			}
 			return result;
 		}
-		
-		private boolean checkCallbackName(String callback) {
-			boolean result = true;
-			if (callback == null || callback.equals("")) {
-				result = false;
-			} else if (!callback.matches("[a-z_][a-zA-Z0-9_.]*")) {
-				result = false;
-			}
-			return result;
-		}
-		
-		private boolean checkTimeout(int timeout) {
-			boolean result = true;
-			if (timeout <= 0) {
-				result = false;
-			}
-			return result;
-		}
 
-		private int startLocationCheckMain(String key, String callback, int timeout, boolean isCheckCallback) {
-			if (!checkLocationKey(key) 
-					|| ((isCheckCallback == true) && (!checkCallbackName(callback) || !checkTimeout(timeout)))
-				) {
+		@SuppressWarnings("unused")
+		public int startLocationCheck(String key) {
+			if (!checkLocationKey(key)) {
 				return LOCATION_START_NG;
 			}
-			CallbackJavascriptListener listener = new CallbackJavascriptListener(callback, timeout);
-			((ColoplApplication) getApplication()).setCallbackJavaScriptListener(listener);
 			int result = startLocationMeasurementCheck(false);
 			if (result >= ColoplApplication.LOCATION_MEASUREMENT_OK) {
 				return LOCATION_START_OK;
 			} else {
 				return LOCATION_START_NG;
 			}
-		}
-
-		@SuppressWarnings("unused")
-		public int startLocationCheck(String key, String callback, int timeout) {
-			return startLocationCheckMain(key, callback, timeout, true);
-		}
-
-		@SuppressWarnings("unused")
-		public int startLocationCheck(String key) {
-			return startLocationCheckMain(key, null, 0, false);
 		}
 
 		@SuppressWarnings("unused")
@@ -367,16 +337,16 @@ public class StartActivity extends ColoplActivity implements
 			}
 			Location location = ((ColoplApplication)getApplication()).getLatestLocation();
 			String result = null;
-			try {
-				JSONObject json = new JSONObject();
-				if (location != null) {
+			if (location != null) {
+				try {
+					JSONObject json = new JSONObject();
 					json.put("latitude", location.getLatitude());
 					json.put("longitude", location.getLongitude());
 					json.put("time", location.getTime());
 					result = json.toString();
+				} catch (JSONException e) {
+					e.printStackTrace();
 				}
-			} catch (JSONException e) {
-				e.printStackTrace();
 			}
 			return result;
 		}
@@ -702,7 +672,6 @@ public class StartActivity extends ColoplActivity implements
 		public void onPageStarted(WebView view, String urlString, Bitmap favicon) {
 			super.onPageStarted(view, urlString, favicon);
 			stopLocationMeasurement();
-			stopLocationTimer();
 			if (StartActivity.this.isPrefetchLocationUrl(urlString)) {
 				startLocationMeasurement();
 			}
@@ -1297,7 +1266,6 @@ public class StartActivity extends ColoplActivity implements
 			Log.e(TAG, "onStop: remove updates");
 			stopLocationMeasurement();
 		}
-		stopLocationTimer();
 	}
 
 	@Override
@@ -1309,7 +1277,6 @@ public class StartActivity extends ColoplActivity implements
 			stopNotificationService();
 		}
 		stopLocationMeasurement();
-		stopLocationTimer();
 		cancelAsyncTasks();
 		dismissDialogOnStartLocation();
 		dialogOnStartLocation = null;
@@ -1452,7 +1419,6 @@ public class StartActivity extends ColoplActivity implements
 			setBottomBarStateRunnable(BottomBarState.FOOTER_VISIBLE);
 			webView.stopLoading();
 			stopLocationMeasurement();
-			stopLocationTimer();
 			break;
 		case R.id.button_back:
 			if (webView.canGoBack())
@@ -2225,8 +2191,8 @@ public class StartActivity extends ColoplActivity implements
 	}
 	private int startLocationMeasurementCheck(boolean isShowDialog) {
 		int started = ((ColoplApplication) getApplication()).startLocationMeasurement();
-		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK 
-				&& started != ColoplApplication.LOCATION_MEASUREMENT_NG_ALREADY_START 
+		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK
+				&& started != ColoplApplication.LOCATION_MEASUREMENT_NG_ALREADY_START
 				&& isShowDialog ) {
 			String message;
 			int title;
@@ -2426,71 +2392,6 @@ public class StartActivity extends ColoplActivity implements
 		default:
 			return super.onContextItemSelected(item);
 		}
-	}
-
-	public class CallbackJavascriptListener {
-
-		private String mCallback;
-		private int mTimeout;
-		private boolean wasCalled;
-		private Timer timer;
-		private String javascriptUrl;
-
-		public CallbackJavascriptListener(String callback, int timeout) {
-			mCallback = callback;
-			mTimeout = timeout;
-			wasCalled = false;
-			timer = new Timer();
-			timer.schedule(new TimerTask() {
-					public void run() {
-						callbackLocation(null);
-					}
-				}, (1000 * mTimeout));
-		}
-
-		public void stopLocationUpdateTimer() {
-			timer.cancel();
-		}
-
-		public void callbackLocation(Location location) {
-			if (wasCalled) {
-				return;
-			}
-			wasCalled = true;
-			stopLocationMeasurement();
-			stopLocationUpdateTimer();
-			StringBuilder builder = new StringBuilder("javascript:");
-			builder.append("if( typeof ").append(mCallback).append(" == 'function' ) {");
-			builder.append(mCallback);
-			if (location != null) {
-				String result = null;
-				try {
-					JSONObject json = new JSONObject();
-					json.put("latitude", location.getLatitude());
-					json.put("longitude", location.getLongitude());
-					json.put("time", location.getTime());
-					result = json.toString();
-				} catch (JSONException e) {
-					e.printStackTrace();
-				}
-				builder.append("('").append(result).append("');");
-			} else {
-				builder.append("(null);");
-			}
-			builder.append("}");
-			javascriptUrl = builder.toString();
-			handler.post(
-				new Runnable() {
-					@Override
-					public void run() {
-						webView.loadUrl(javascriptUrl);
-					}
-				});
-		}
-	}
-
-	public void stopLocationTimer() {
-		((ColoplApplication) getApplication()).stopLocationUpdateTimer();
 	}
 
 }
