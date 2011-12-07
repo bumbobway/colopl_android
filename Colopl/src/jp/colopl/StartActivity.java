@@ -2447,7 +2447,6 @@ public class StartActivity extends ColoplActivity implements
 			} catch (JSONException e) {
 				e.printStackTrace();
 			}
-			Log.d("hashizume", "callbackLocation:" + location);
 			if (location == null) {
 				webView.loadUrl("javascript:" + mCallback + "(null)");
 			} else {
