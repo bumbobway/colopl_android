@@ -2432,8 +2432,8 @@ public class StartActivity extends ColoplActivity implements
 			if (isCalled) {
 				return;
 			}
-			timer.cancel();
 			isCalled = true;
+			timer.cancel();
 			stopLocationMeasurement();
 			String result = null;
 			try {
