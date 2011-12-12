@@ -33,6 +33,7 @@ import android.util.Log;
 import android.view.Display;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.view.KeyEvent;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -53,6 +54,7 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 	public static final String EXTRA_KEY_MAILADDRESS = "mail";
 	public static final String EXTRA_KEY_BITMAP = "bitmap";
 	public static final String EXTRA_KEY_IMAGE_PATH = "imagePath";
+	public static final String EXTRA_KEY_EFFECT_ID = "effectId";
 	public static final String EXTRA_PHOTO_URL = "photoUrl";
 	public static final String EXTRA_CANCEL_REASON = "reason";
 	public static final String EXTRA_ORIG_REQ_CODE = "orgreqcode";
@@ -70,6 +72,7 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 	private String mailAddress;
 	private int mOriginalRequestCode;
 	private String mPhotoUrlBase;
+	private String mShowDialog;
 	private String mPhotoUrl;
 	private Bitmap mBitmap;
 	private PhotoUploadPreparationAsyncTask photoUploadPrepTask;
@@ -153,6 +156,7 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 		mPostFrom = mMailToObj.getHeaders().get("postfrom");
 		mCommentBody = mMailToObj.getHeaders().get("body");
 		mPhotoUrlBase = mMailToObj.getHeaders().get("returnurl");
+		mShowDialog = mMailToObj.getHeaders().get("showdialog");
 		return true;
 	}
 		
@@ -244,31 +248,16 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 			setCancelResultAndFinish(CANCEL_FOR_AGAIN);
 		}
 		else if( id == R.id.button_right ){
-			//setResultForSubmit();
 			startPhotoUploadPrepTask();
-			//finish();
 		}
 		else if ( id == R.id.button_go_photo_filter ){
 			Intent intent = new Intent(this, PhotoSubmit1Activity.class);
 			intent.putExtra(EXTRA_KEY_MAILADDRESS, mailAddress);
 			intent.putExtra(EXTRA_KEY_IMAGE_PATH, imageFilePath);
+			intent.putExtra(EXTRA_KEY_BITMAP, mBitmap);
+			intent.putExtra(EXTRA_KEY_EFFECT_ID, mEffectId);
 			startActivityForResult(intent, ColoplApplication.REQUEST_PHOTO_FILTER);
 		}
-	}
-
-	private void setResultForSubmit(){
-		
-		Intent data = new Intent();
-
-		String caption = ((EditText) findViewById(R.id.edit_text_caption)).getText().toString();
-		String comment = ((EditText) findViewById(R.id.edit_text_comment)).getText().toString();
-		String permission = mPermList.get(mSpinner.getSelectedItemPosition());
-
-		data.putExtra(EXTRA_KEY_CAPTION, caption);
-		data.putExtra(EXTRA_KEY_COMMENT, comment);
-		data.putExtra(EXTRA_KEY_PERMISSION, permission);
-		
-		setResult(RESULT_OK, data);
 	}
 
 	private void setPhotoInfo() {
@@ -410,7 +399,11 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 			setCancelResultAndFinish(CANCEL_FOR_BACK);
 		}
 		else{
-			showSuccessDialog(mPhotoUrl);
+			if (mShowDialog != null && mShowDialog.equals("0")) {
+				mSuccessDialogDismissed = true;
+			} else {
+				showSuccessDialog(mPhotoUrl);
+			}
 		}
 	}
 
@@ -477,5 +470,38 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 		intent.putExtra(EXTRA_PHOTO_URL, photoUrl);
 		setResult(RESULT_OK, intent);
 		finish();
+	}
+
+	@Override
+	protected void onStop() {
+		super.onStop();
+		if (photoUploadAsyncTask != null) photoUploadAsyncTask.cancel(true);
+		if (photoUploadPrepTask != null) photoUploadPrepTask.cancel(true);
+	}
+
+	@Override
+	protected void onDestroy() {
+		super.onDestroy();
+		if (mBitmap != null ) mBitmap.recycle();
+	}
+
+	@Override
+	public boolean onKeyDown(int keyCode, KeyEvent event) {
+		if (keyCode == KeyEvent.KEYCODE_BACK) { // H/W 戻るボタンはキャンセル扱い
+			setCancelResultAndFinish(CANCEL_FOR_AGAIN);
+			return true;
+		}
+		return super.onKeyDown(keyCode, event);
+	}
+
+	@Override
+	protected void onActivityResult(int requestCode, int resultCode, Intent data){
+		if( resultCode != RESULT_OK ){
+			return;
+		}
+		if( requestCode == ColoplApplication.REQUEST_PHOTO_FILTER ) {
+			mBitmap = (Bitmap) data.getParcelableExtra(EXTRA_KEY_BITMAP);
+			mEffectId = data.getIntExtra(EXTRA_KEY_EFFECT_ID, BASE_FILTER_ID);
+		}
 	}
 }

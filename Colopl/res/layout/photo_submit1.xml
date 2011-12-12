@@ -49,7 +49,7 @@
 			android:shadowDy="-1.0"
 			android:shadowRadius="1.0"
  			android:shadowColor="#000000"
-			android:text="@string/next"
+			android:text="@string/reflect"
 	       	android:layout_gravity="center_vertical|center_horizontal"
 	       	android:background="@drawable/title_btn_blue" />
     </LinearLayout>
