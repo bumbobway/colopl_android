@@ -7,6 +7,7 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewStub;
 import jp.colopl.PhotoSubmit1Activity;
+import jp.colopl.PhotoSubmit2Activity;
 import jp.colopl.R;
 
 public class PhotoSubmitAfterDialog extends ColoplDialog{
@@ -23,11 +24,11 @@ public class PhotoSubmitAfterDialog extends ColoplDialog{
 	}
 	
 	public static class Builder {
-		private PhotoSubmit1Activity mActivity;
+		private Context mActivity;
 		private String mPhotoUrl;
 		private OnClickListener mListener;
 		
-		public Builder(PhotoSubmit1Activity activity, OnClickListener listener, String photoUrl){
+		public Builder(Context activity, OnClickListener listener, String photoUrl){
 			mActivity = activity;
 			mPhotoUrl = photoUrl;
 			mListener = listener;

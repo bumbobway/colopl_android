@@ -85,6 +85,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final int REQUEST_SORTING_APP = 9;
 	public static final int REQUEST_PHOTO_SUBMIT = 10;
 	public static final int REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT = 11;
+	public static final int REQUEST_PHOTO_FILTER = 12;
 		
 	public static final int LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER = -3;
 	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -2;
