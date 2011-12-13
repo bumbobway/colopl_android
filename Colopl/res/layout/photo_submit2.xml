@@ -160,14 +160,38 @@
 			    android:textColor="#000"
 			    android:text="@string/changeable_later_except_area_info"
 			    />
-			<Button
-				android:id="@+id/button_go_photo_filter"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/go_photo_filter"
-				android:layout_marginTop="20dp"
+			<LinearLayout
+				android:layout_width="fill_parent"
+			    android:layout_height="fill_parent"
 				android:layout_gravity="center_horizontal"
-				/>
+			    android:orientation="vertical"
+				android:background="#cccccc"
+				android:layout_marginTop="20dp"
+				android:layout_marginBottom="10dp"
+				android:layout_marginLeft="10dp"
+				android:layout_marginRight="10dp"
+				>
+				<Button
+					android:id="@+id/button_go_photo_filter"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:text="@string/go_photo_filter"
+					android:layout_gravity="center_horizontal"
+					android:layout_marginTop="10dp"
+					/>
+				<ImageView
+					android:id="@+id/picture"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_gravity="center_horizontal"
+					android:background="@drawable/shadow_background"
+					android:paddingLeft="6px"
+					android:paddingTop="4px"
+					android:paddingRight="8px"
+					android:paddingBottom="9px"
+					android:layout_marginBottom="10dp"
+					/>
+			</LinearLayout>
 	    </LinearLayout>
 	</ScrollView>
  </LinearLayout>

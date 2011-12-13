@@ -40,6 +40,7 @@ import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -91,6 +92,8 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 		setContentView(R.layout.photo_submit2);
 
 		setPhotoInfo();
+
+		setImagePreview();
 
 		mPermList = null;
 		
@@ -324,7 +327,6 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 		mCaption = ((EditText) findViewById(R.id.edit_text_caption)).getText().toString();
 		mComment = ((EditText) findViewById(R.id.edit_text_comment)).getText().toString();
 		mPermission = mPermList.get(mSpinner.getSelectedItemPosition());
-		createUploadBitmap();
 		photoUploadPrepTask = new PhotoUploadPreparationAsyncTask(this);
 		photoUploadPrepTask.setListener(this);
 		photoUploadPrepTask.execute(mBitmap);
@@ -502,6 +504,13 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 		if( requestCode == ColoplApplication.REQUEST_PHOTO_FILTER ) {
 			mBitmap = (Bitmap) data.getParcelableExtra(EXTRA_KEY_BITMAP);
 			mEffectId = data.getIntExtra(EXTRA_KEY_EFFECT_ID, BASE_FILTER_ID);
+			setImagePreview();
 		}
+	}
+
+	private void setImagePreview() {
+		createUploadBitmap();
+		ImageView imageView = (ImageView) findViewById(R.id.picture);
+		imageView.setImageBitmap(mBitmap);
 	}
 }
