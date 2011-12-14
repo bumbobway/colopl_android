@@ -121,6 +121,7 @@ public class Config {
 	private static HashMap<String, Object[]> urlSettingList = new HashMap<String, Object[]>(){{
 		put("baseUrl", new Object[]{SETTING_TYPE_STRING, "baseUrl"});
 		put("startUrl", new Object[]{SETTING_TYPE_STRING, "startUrl"});
+		put("startForNotLoginUrl", new Object[]{SETTING_TYPE_STRING, "startForNotLoginUrl"});
 		put("upgradeUrl", new Object[]{SETTING_TYPE_STRING, "upgradeUrl"});
 		put("applicationsUrl", new Object[]{SETTING_TYPE_STRING, "applicationsUrl"});
 		put("singleCheckinUrl", new Object[]{SETTING_TYPE_STRING, "singleCheckinUrl"});
@@ -391,6 +392,10 @@ public class Config {
 	
 	public String getUrlOfStart() {
 		return getUrl("startUrl");
+	}
+	
+	public String getUrlOfStartForNotLogin() {
+		return getUrl("startForNotLoginUrl");
 	}
 	
 	public String getUrlOfUpgrade() {
