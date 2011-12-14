@@ -1502,6 +1502,7 @@ public class StartActivity extends ColoplActivity implements
 					mAd.openConversionPage(mainUrl);
 //					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
 //					startActivity(intent);
+					return;
 				}
 			}
 		}
