@@ -1,9 +1,12 @@
 package jp.colopl;
 
+import java.io.File;
 import java.util.List;
 
 import jp.colopl.image.FilterButtonInitTask;
 import jp.colopl.image.FilterButtonInitTaskDelegate;
+import jp.colopl.image.PhotoTempFileAsyncTask;
+import jp.colopl.image.PhotoTempFileAsyncTaskListener;
 import jp.colopl.image.effect.BaseFilterEffect;
 import jp.colopl.image.effect.Filter;
 import jp.colopl.image.effect.ThumbnailData;
@@ -16,7 +19,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Matrix;
 import android.net.ParseException;
 import android.os.Bundle;
 import android.util.Log;
@@ -31,14 +33,13 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, FilterButtonInitTaskDelegate {
+public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListener, FilterButtonInitTaskDelegate, PhotoTempFileAsyncTaskListener {
 
 	public static final String TAG = "PhotoSubmit1Activity";
 	public static final String EXTRA_PHOTO_URL = "photoUrl";
 	public static final String EXTRA_CANCEL_REASON = "reason";
 	public static final String EXTRA_ORIG_REQ_CODE = "orgreqcode";
 
-	private String imageFilePath;
 	private String mailAddress;
 	private Bitmap orgBitmap;
 	private Bitmap filteredBitmap;
@@ -51,6 +52,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	private FilterButtonInitTask filterImageTask;
 	private boolean mInFilterTask;
 	private ViewGroup mEditProgressView;
+	private PhotoTempFileAsyncTask mPhotoTempFileAsyncTask;
 	
 	int selectedFilter = 0;
 	private int generatedFilterId = BASE_FILTER_ID;
@@ -68,8 +70,6 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.photo_submit1);
 
-		imageFilePath = getIntent().getExtras().getString(PhotoSubmit2Activity.EXTRA_KEY_IMAGE_PATH);
-
 		mailAddress = getIntent().getExtras().getString(PhotoSubmit2Activity.EXTRA_KEY_MAILADDRESS);
 		if( ! parseMailAddress(mailAddress) ){
 			mailAddress = ""; // 空文字にして投稿時にエラーにさせる
@@ -79,9 +79,6 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		imageView = (ImageView)findViewById(R.id.picture);
 		Button backButton = (Button) findViewById(R.id.button_left);
 		backButton.setOnClickListener(this);
-
-		Button nextButton = (Button) findViewById(R.id.button_right);
-		nextButton.setOnClickListener(this);
 		
 		mEditProgressView = (ViewGroup) findViewById(R.id.edit_progress);
 		
@@ -93,7 +90,6 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 
 		mInFilterTask = false;
 		mEffectId = getIntent().getExtras().getInt(PhotoSubmit2Activity.EXTRA_KEY_EFFECT_ID, BASE_FILTER_ID);
-		filteredBitmap = (Bitmap) getIntent().getExtras().getParcelable(PhotoSubmit2Activity.EXTRA_KEY_BITMAP);
 		
 		initFilterOps();
 		
@@ -125,7 +121,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		if( hasFocus ) {
 			if( mDoScaleFlag ){
 				mDoScaleFlag = false;
-				orgBitmap = getScaleImage();
+				File originalFile = ImageUtil.getTempOriginalFile(this);
+				orgBitmap = BitmapFactory.decodeFile(originalFile.getPath());
 				if( orgBitmap == null ){
 					DialogUtil.showImageReadErrorDialog(this, new DialogInterface.OnClickListener(){
 						@Override
@@ -135,8 +132,16 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 					});
 					return;
 				}
-				if (filteredBitmap == null) {
-					filteredBitmap = orgBitmap;
+				File tempFile = ImageUtil.getTempFile(this);
+				filteredBitmap = BitmapFactory.decodeFile(tempFile.getPath());
+				if( filteredBitmap == null ){
+					DialogUtil.showImageReadErrorDialog(this, new DialogInterface.OnClickListener(){
+						@Override
+						public void onClick(DialogInterface dialog, int which) {
+							setCancelResult(PhotoSubmit2Activity.CANCEL_FOR_BACK);
+						}
+					});
+					return;
 				}
 				imageView.setImageBitmap(filteredBitmap);
 				createFilterButtons();
@@ -164,6 +169,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		super.onStop();
 		if (filterButtonInitTask != null) filterButtonInitTask.cancel(true);
 		if (filterImageTask != null) filterImageTask.cancel(true);
+		if (mPhotoTempFileAsyncTask != null) mPhotoTempFileAsyncTask.cancel(true);
 	}
 
 	@Override
@@ -177,9 +183,6 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	public void onClick(View v) {
 		int id = v.getId();
 		if( id == R.id.button_left ){
-			setCancelResult(PhotoSubmit2Activity.CANCEL_FOR_BACK);
-		}
-		else if ( id == R.id.button_right ){
 			setFilterBitmapResult();
 		} else if (v.getClass().equals(EffectButton.class)) {
 			if( mInFilterTask ){
@@ -209,36 +212,6 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 			return true;
 		}
 		return super.onKeyDown(keyCode, event);
-	}
-		
-	private Bitmap getScaleImage() {
-		BitmapFactory.Options opts = new BitmapFactory.Options();
-		// ファイルを読み込まない
-		opts.inJustDecodeBounds = true;
-		BitmapFactory.decodeFile(imageFilePath, opts);
-		FrameLayout centerView = (FrameLayout) findViewById(R.id.center_view);
-		int viewW = centerView.getWidth();
-		int viewH = centerView.getHeight();
-		int scaleW = opts.outWidth / viewW + 1;
-		int scaleH = opts.outHeight / viewH + 1;
-		int scale = Math.max(scaleW, scaleH);
-		// ファイルを読み込む
-		opts.inJustDecodeBounds = false;
-		opts.inSampleSize = scale;
-		Bitmap scaledBitmap = BitmapFactory.decodeFile(imageFilePath, opts);
-		// 画像回転
-		final int degrees = ImageUtil.getExifRotationDegrees(imageFilePath);
-		Matrix mat = new Matrix();
-        mat.postRotate(degrees);
-        Bitmap rotatedImage = null;
-        if (degrees > 0) {
-        	rotatedImage = Bitmap.createBitmap(scaledBitmap, 0, 0, scaledBitmap.getWidth(), scaledBitmap.getHeight(), mat, true);
-        	scaledBitmap.recycle();
-        } else {
-        	rotatedImage = scaledBitmap;
-        }
-		
-		return rotatedImage;
 	}
 
 	private void addEffectsButton(Bitmap b, String name) {
@@ -284,10 +257,26 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	}
 
 	private void setFilterBitmapResult() {
+		mPhotoTempFileAsyncTask = new PhotoTempFileAsyncTask(this);
+		mPhotoTempFileAsyncTask.setListener(this);
+		mPhotoTempFileAsyncTask.execute(filteredBitmap);
+	}
+
+	@Override
+	public void photoTempFileSuccess(File f) {
 		Intent data = new Intent();
-		data.putExtra(PhotoSubmit2Activity.EXTRA_KEY_BITMAP, filteredBitmap);
 		data.putExtra(PhotoSubmit2Activity.EXTRA_KEY_EFFECT_ID, mEffectId);
 		setResult(RESULT_OK, data);
 		finish();
+	}
+
+	@Override
+	public void photoTempFileFailure() {
+		DialogUtil.showImageReadErrorDialog(this, new DialogInterface.OnClickListener(){
+			@Override
+			public void onClick(DialogInterface dialog, int which) {
+				setCancelResult(PhotoSubmit2Activity.CANCEL_FOR_BACK);
+			}
+		});
 	}
 }

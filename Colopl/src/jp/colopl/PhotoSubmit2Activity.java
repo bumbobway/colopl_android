@@ -13,6 +13,10 @@ import org.apache.http.message.BasicNameValuePair;
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ColoplDialog;
 import jp.colopl.dialog.PhotoSubmitAfterDialog;
+import jp.colopl.image.PhotoTempFileAsyncTask;
+import jp.colopl.image.PhotoTempFileAsyncTaskListener;
+import jp.colopl.image.PhotoTempOriginalAsyncTask;
+import jp.colopl.image.PhotoTempOriginalAsyncTaskListener;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.PhotoUploadPreparationAsyncTask;
@@ -22,6 +26,7 @@ import jp.colopl.util.DialogUtil;
 import jp.colopl.util.ImageUtil;
 
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -45,7 +50,8 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListener, PhotoUploadPreparationAsyncTaskListener,
-	PhotoUploadAsyncTaskDelegate, PhotoSubmitAfterDialog.OnClickListener {
+	PhotoUploadAsyncTaskDelegate, PhotoSubmitAfterDialog.OnClickListener,
+	PhotoTempFileAsyncTaskListener, PhotoTempOriginalAsyncTaskListener {
 
 	public static final String TAG = "PhotoSubmit2Activity";
 	
@@ -53,8 +59,6 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 	public static final String EXTRA_KEY_COMMENT = "comment";
 	public static final String EXTRA_KEY_PERMISSION = "permission";
 	public static final String EXTRA_KEY_MAILADDRESS = "mail";
-	public static final String EXTRA_KEY_BITMAP = "bitmap";
-	public static final String EXTRA_KEY_IMAGE_PATH = "imagePath";
 	public static final String EXTRA_KEY_EFFECT_ID = "effectId";
 	public static final String EXTRA_PHOTO_URL = "photoUrl";
 	public static final String EXTRA_CANCEL_REASON = "reason";
@@ -78,6 +82,8 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 	private Bitmap mBitmap;
 	private PhotoUploadPreparationAsyncTask photoUploadPrepTask;
 	private PhotoUploadAsyncTask photoUploadAsyncTask;
+	private PhotoTempFileAsyncTask photoTempFileAsyncTask;
+	private PhotoTempOriginalAsyncTask photoTempOriginalAsyncTask;
 	private String mCaption;
 	private String mComment;
 	private String mPermission;
@@ -93,7 +99,7 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 
 		setPhotoInfo();
 
-		setImagePreview();
+		compressOriginalImage();
 
 		mPermList = null;
 		
@@ -256,8 +262,6 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 		else if ( id == R.id.button_go_photo_filter ){
 			Intent intent = new Intent(this, PhotoSubmit1Activity.class);
 			intent.putExtra(EXTRA_KEY_MAILADDRESS, mailAddress);
-			intent.putExtra(EXTRA_KEY_IMAGE_PATH, imageFilePath);
-			intent.putExtra(EXTRA_KEY_BITMAP, mBitmap);
 			intent.putExtra(EXTRA_KEY_EFFECT_ID, mEffectId);
 			startActivityForResult(intent, ColoplApplication.REQUEST_PHOTO_FILTER);
 		}
@@ -324,6 +328,7 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 	}
 
 	private void startPhotoUploadPrepTask() {
+		createUploadBitmap();
 		mCaption = ((EditText) findViewById(R.id.edit_text_caption)).getText().toString();
 		mComment = ((EditText) findViewById(R.id.edit_text_comment)).getText().toString();
 		mPermission = mPermList.get(mSpinner.getSelectedItemPosition());
@@ -479,6 +484,8 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 		super.onStop();
 		if (photoUploadAsyncTask != null) photoUploadAsyncTask.cancel(true);
 		if (photoUploadPrepTask != null) photoUploadPrepTask.cancel(true);
+		if (photoTempFileAsyncTask != null) photoTempFileAsyncTask.cancel(true);
+		if (photoTempOriginalAsyncTask != null) photoTempOriginalAsyncTask.cancel(true);
 	}
 
 	@Override
@@ -502,15 +509,57 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 			return;
 		}
 		if( requestCode == ColoplApplication.REQUEST_PHOTO_FILTER ) {
-			mBitmap = (Bitmap) data.getParcelableExtra(EXTRA_KEY_BITMAP);
 			mEffectId = data.getIntExtra(EXTRA_KEY_EFFECT_ID, BASE_FILTER_ID);
 			setImagePreview();
 		}
 	}
 
 	private void setImagePreview() {
-		createUploadBitmap();
 		ImageView imageView = (ImageView) findViewById(R.id.picture);
+		File file = ImageUtil.getTempFile(this);
+		mBitmap = BitmapFactory.decodeFile(file.getPath());
 		imageView.setImageBitmap(mBitmap);
+		imageView.setVisibility(View.VISIBLE);
 	}
+
+	private void compressOriginalImage() {
+		createUploadBitmap();
+		photoTempFileAsyncTask = new PhotoTempFileAsyncTask(this);
+		photoTempFileAsyncTask.setListener(this);
+		photoTempFileAsyncTask.execute(mBitmap);
+	}
+
+	private void errorFinishReadImage() {
+		DialogUtil.showImageReadErrorDialog(this, new DialogInterface.OnClickListener(){
+			@Override
+			public void onClick(DialogInterface dialog, int which) {
+				setCancelResultAndFinish(CANCEL_FOR_BACK);
+			}
+		});
+	}
+
+	@Override
+	public void photoTempFileSuccess(File f) {
+		setImagePreview();
+		photoTempOriginalAsyncTask = new PhotoTempOriginalAsyncTask(this);
+		photoTempOriginalAsyncTask.setListener(this);
+		photoTempOriginalAsyncTask.execute(mBitmap);
+	}
+
+	@Override
+	public void photoTempFileFailure() {
+		errorFinishReadImage();
+	}
+
+	@Override
+	public void photoTempOriginalSuccess(File f) {
+		Button filterButton = (Button) findViewById(R.id.button_go_photo_filter);
+		filterButton.setEnabled(true);
+	}
+
+	@Override
+	public void photoTempOriginalFailure() {
+		errorFinishReadImage();
+	}
+
 }

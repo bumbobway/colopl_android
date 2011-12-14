@@ -178,6 +178,7 @@
 					android:text="@string/go_photo_filter"
 					android:layout_gravity="center_horizontal"
 					android:layout_marginTop="10dp"
+					android:enabled="false"
 					/>
 				<ImageView
 					android:id="@+id/picture"
@@ -190,6 +191,8 @@
 					android:paddingRight="8px"
 					android:paddingBottom="9px"
 					android:layout_marginBottom="10dp"
+					android:adjustViewBounds="true"
+					android:visibility="gone"
 					/>
 			</LinearLayout>
 	    </LinearLayout>
