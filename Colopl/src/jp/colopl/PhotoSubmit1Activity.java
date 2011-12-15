@@ -19,7 +19,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.net.ParseException;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -40,7 +39,6 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	public static final String EXTRA_CANCEL_REASON = "reason";
 	public static final String EXTRA_ORIG_REQ_CODE = "orgreqcode";
 
-	private String mailAddress;
 	private Bitmap orgBitmap;
 	private Bitmap filteredBitmap;
 	private Bitmap thumb;
@@ -70,11 +68,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 		setContentView(R.layout.photo_submit1);
 
-		mailAddress = getIntent().getExtras().getString(PhotoSubmit2Activity.EXTRA_KEY_MAILADDRESS);
-		if( ! parseMailAddress(mailAddress) ){
-			mailAddress = ""; // 空文字にして投稿時にエラーにさせる
-			mPostFrom = null;
-		}
+		mPostFrom = getIntent().getExtras().getString(PhotoSubmit2Activity.EXTRA_KEY_POST_FROM);
 		
 		imageView = (ImageView)findViewById(R.id.picture);
 		Button backButton = (Button) findViewById(R.id.button_left);
@@ -100,21 +94,6 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		mFilterOps = Filter.getFilterOps( effectClassList, getResources() );
 	}
 
-	private boolean parseMailAddress(String mailaddr) {
-		jp.colopl.util.MailTo mailToObj = null;
-		try {
-			mailToObj = jp.colopl.util.MailTo.parse(mailaddr);
-		} catch (ParseException e){
-			Log.e(TAG, e.toString());
-			return false;
-		}
-		if( mailToObj == null ){ // just to be safe
-			return false;
-		}
-		mPostFrom = mailToObj.getHeaders().get("postfrom");
-		return true;
-	}
-
 	@Override
 	public void onWindowFocusChanged (boolean hasFocus){
 		super.onWindowFocusChanged(hasFocus);
@@ -127,7 +106,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 					DialogUtil.showImageReadErrorDialog(this, new DialogInterface.OnClickListener(){
 						@Override
 						public void onClick(DialogInterface dialog, int which) {
-							setCancelResult(PhotoSubmit2Activity.CANCEL_FOR_BACK);
+							setCancelAndFinish();
 						}
 					});
 					return;
@@ -138,7 +117,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 					DialogUtil.showImageReadErrorDialog(this, new DialogInterface.OnClickListener(){
 						@Override
 						public void onClick(DialogInterface dialog, int which) {
-							setCancelResult(PhotoSubmit2Activity.CANCEL_FOR_BACK);
+							setCancelAndFinish();
 						}
 					});
 					return;
@@ -167,9 +146,18 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	@Override
 	protected void onStop() {
 		super.onStop();
-		if (filterButtonInitTask != null) filterButtonInitTask.cancel(true);
-		if (filterImageTask != null) filterImageTask.cancel(true);
-		if (mPhotoTempFileAsyncTask != null) mPhotoTempFileAsyncTask.cancel(true);
+		if (filterButtonInitTask != null) {
+			filterButtonInitTask.cancel(true);
+			filterButtonInitTask = null;
+		}
+		if (filterImageTask != null) {
+			filterImageTask.cancel(true);
+			filterImageTask = null;
+		}
+		if (mPhotoTempFileAsyncTask != null) {
+			mPhotoTempFileAsyncTask.cancel(true);
+			mPhotoTempFileAsyncTask = null;
+		}
 	}
 
 	@Override
@@ -208,7 +196,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	@Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
 		if (keyCode == KeyEvent.KEYCODE_BACK) { // H/W 戻るボタンはキャンセル扱い
-			setCancelResult(PhotoSubmit2Activity.CANCEL_FOR_BACK);
+			setCancelAndFinish();
 			return true;
 		}
 		return super.onKeyDown(keyCode, event);
@@ -249,10 +237,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	public void buttonGenerateSucceeded(int taskType) {
 	}
 
-	private void setCancelResult(int reason) {
-		Intent intent = new Intent();
-		intent.putExtra(EXTRA_CANCEL_REASON, reason);
-		setResult(RESULT_CANCELED, intent);
+	private void setCancelAndFinish() {
+		setResult(RESULT_CANCELED);
 		finish();
 	}
 
@@ -275,7 +261,7 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		DialogUtil.showImageReadErrorDialog(this, new DialogInterface.OnClickListener(){
 			@Override
 			public void onClick(DialogInterface dialog, int which) {
-				setCancelResult(PhotoSubmit2Activity.CANCEL_FOR_BACK);
+				setCancelAndFinish();
 			}
 		});
 	}

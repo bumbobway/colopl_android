@@ -54,11 +54,9 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 	PhotoTempFileAsyncTaskListener, PhotoTempOriginalAsyncTaskListener {
 
 	public static final String TAG = "PhotoSubmit2Activity";
-	
-	public static final String EXTRA_KEY_CAPTION = "caption";
-	public static final String EXTRA_KEY_COMMENT = "comment";
-	public static final String EXTRA_KEY_PERMISSION = "permission";
+
 	public static final String EXTRA_KEY_MAILADDRESS = "mail";
+	public static final String EXTRA_KEY_POST_FROM = "postFrom";
 	public static final String EXTRA_KEY_EFFECT_ID = "effectId";
 	public static final String EXTRA_PHOTO_URL = "photoUrl";
 	public static final String EXTRA_CANCEL_REASON = "reason";
@@ -113,13 +111,6 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 		submitButton.setOnClickListener(this);
 
 		((ViewGroup) findViewById(R.id.spot_name_group)).setVisibility(View.GONE);
-		
-		mAreaName = null;
-		mPostFrom = null;
-		mCommentBody = null;
-		
-		String mailAddress = getIntent().getExtras().getString(EXTRA_KEY_MAILADDRESS);
-		parseMailAddress(mailAddress);
 
 		if( mAreaName == null ){
 			((ViewGroup) findViewById(R.id.area_name_group)).setVisibility(View.GONE);
@@ -261,7 +252,7 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 		}
 		else if ( id == R.id.button_go_photo_filter ){
 			Intent intent = new Intent(this, PhotoSubmit1Activity.class);
-			intent.putExtra(EXTRA_KEY_MAILADDRESS, mailAddress);
+			intent.putExtra(EXTRA_KEY_POST_FROM, mPostFrom);
 			intent.putExtra(EXTRA_KEY_EFFECT_ID, mEffectId);
 			startActivityForResult(intent, ColoplApplication.REQUEST_PHOTO_FILTER);
 		}
@@ -280,12 +271,20 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 
 		mOriginalRequestCode = getIntent().getExtras().getInt(EXTRA_ORIG_REQ_CODE, ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT);
 
+		mPhotoUrl = null;
+		mPhotoUrlBase = null;
+		mAreaName = null;
+		mPostFrom = null;
+		mCommentBody = null;
+
 		mailAddress = getIntent().getExtras().getString(EXTRA_KEY_MAILADDRESS);
 		if( ! parseMailAddress(mailAddress) ){
 			mailAddress = ""; // 空文字にして投稿時にエラーにさせる
 			mPhotoUrl = null;
 			mPhotoUrlBase = null;
+			mAreaName = null;
 			mPostFrom = null;
+			mCommentBody = null;
 		}
 
 		mSuccessDialogDismissed = false;
@@ -482,10 +481,22 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 	@Override
 	protected void onStop() {
 		super.onStop();
-		if (photoUploadAsyncTask != null) photoUploadAsyncTask.cancel(true);
-		if (photoUploadPrepTask != null) photoUploadPrepTask.cancel(true);
-		if (photoTempFileAsyncTask != null) photoTempFileAsyncTask.cancel(true);
-		if (photoTempOriginalAsyncTask != null) photoTempOriginalAsyncTask.cancel(true);
+		if (photoUploadAsyncTask != null) {
+			photoUploadAsyncTask.cancel(true);
+			photoUploadAsyncTask = null;
+		}
+		if (photoUploadPrepTask != null) {
+			photoUploadPrepTask.cancel(true);
+			photoUploadPrepTask = null;
+		}
+		if (photoTempFileAsyncTask != null) {
+			photoTempFileAsyncTask.cancel(true);
+			photoTempFileAsyncTask = null;
+		}
+		if (photoTempOriginalAsyncTask != null) {
+			photoTempOriginalAsyncTask.cancel(true);
+			photoTempOriginalAsyncTask = null;
+		}
 	}
 
 	@Override

@@ -66,7 +66,9 @@ public class PhotoTempOriginalAsyncTask extends BetterAsyncTask<Bitmap, Void, Fi
 
 	@Override
 	protected void after(Context context, File result) {
-					
+		if (isCancelled()) {
+			return;
+		}
 		if (mListener != null) {
 			
 			if (result == null) {
