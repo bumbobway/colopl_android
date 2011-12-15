@@ -102,6 +102,7 @@
 	<string name="message_to_register_location" formatted="false">現在、&lt;big&gt;&lt;b&gt;位置の確認をスキップ%s&lt;/b&gt;&lt;/big&gt;設定になっています。表示中のピンの位置でよろしければ取得中でも「位置登録」ボタンで位置登録できます。</string>
 	<string name="message_to_set_on_wifi"  formatted="false">&lt;big&gt;&lt;b&gt;Wi-Fiの設定&lt;/b&gt;&lt;/big&gt;を&lt;big&gt;&lt;b&gt;オン&lt;/b&gt;&lt;/big&gt;にすると、より正確な位置情報を取得することができます。アクセスポイントに接続していなくても大丈夫です。</string>
 	<string name="wifi_setting_regex_pattern">Wi-Fiの設定</string>
+	<string name="register_skip_setting_regex_pattern">スキップ(する|しない)</string>
 	<string name="dialog_title_location_retry">位置登録について</string>
 	<string name="dialog_message_location_retry">位置情報を再取得するには「もう一度」をタッチしてください</string>
 	<string name="inquiry_body_template">お問い合わせ内容:\n\n--- ※以下は消さないでください ---\n</string>
@@ -240,7 +241,16 @@
 	<string name="apk_expire_dialog_message">テスト用 apk の期限が切れました。</string>
 	
 	<string name="spot_name">スポット名</string>
-	<string name="message_acceptance_dialog">本アプリは以下のお客様の情報を利用します。\n\n1. ゲームを進めるために必要な位置情報\n2. お友達からの通知を受け取るために必要なGoogleアカウント情報(c2dmを利用しています、Android OS2.2以上のみ)</string>
 	<string name="error_asset_hinttext_3g">端末が圏外になっていないか、Wifi が接続されていることを確かめてください。</string>
 	<string name="error_asset_hinttext_wifi">Wifiの電波が弱いと接続に失敗する場合があります。Wifiをオフにして3G接続でもお試しください。</string>
+	
+	<string name="message_acceptance_dialog">本アプリは以下のお客様の情報を利用します。\n\n1. ゲームを進めるために必要な位置情報を位置登録の際にコロプラへ送信します。</string>
+
+	<string name="payment_failure_title">コインの両替に失敗しました</string>
+	<string name="payment_failure_message">Android Marketの購入手続きは完了しましたがコロコインの両替に失敗しました。\nGoogleから送信される確認メールは必ず保存してください。</string>
+	<string name="payment_unsupport_billing_title">Google Checkoutエラー</string>
+	<string name="payment_unsupport_billing_message">お使いの端末はGoogle Checkoutに対応していないためアイテムの購入ができません。</string>
+	<string name="payment_server_error_title">サーバーエラー</string>
+	<string name="payment_server_error_message">サーバーエラーが発生しました。しばらくたってから再度お試しください。</string>
+	<string name="payment_mailto">mailto:coin@pl.colopl.jp</string>
 </resources>

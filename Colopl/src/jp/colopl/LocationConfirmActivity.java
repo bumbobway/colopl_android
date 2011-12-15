@@ -879,32 +879,37 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 	
 	private void showLocationRegisterMessage(){
 		WifiManager wm = (WifiManager)getSystemService(WIFI_SERVICE);
-		CharSequence message;
+		String text = null;
+		Pattern pattern = null;
+		int type = CSpan.TYPE_UNKNOWN;
 		if( getColoplApplication().isCarrierSoftBank() && wm != null && !wm.isWifiEnabled() ){
-			String text = getString(R.string.message_to_set_on_wifi);
+			text = getString(R.string.message_to_set_on_wifi);
+			pattern = Pattern.compile(getString(R.string.wifi_setting_regex_pattern));
+			type = CSpan.TYPE_WIFI_SETTING;
+		}
+		else{
+			text = String.format(getString(R.string.message_to_register_location), getConfig().isAutoRegisterSettingON() ? "する" : "しない");
+			pattern = Pattern.compile(getString(R.string.register_skip_setting_regex_pattern));
+			type = CSpan.TYPE_REGISTER_SETTING;
+		}
+
+		if( text != null && pattern != null && type != CSpan.TYPE_UNKNOWN ){
 			Spanned spanned = Html.fromHtml(text);
 			SpannableString spannable = new SpannableString(spanned);
-			String text2 = infoMessageTextView.getText().toString();
-
-			Pattern patternId = Pattern.compile(getString(R.string.wifi_setting_regex_pattern));
-			Matcher matcherId = patternId.matcher(spanned);
-			
+			Matcher matcherId = pattern.matcher(spanned);
 			if( mClickableSpan == null ){
-				mClickableSpan = new CSpan(CSpan.TYPE_WIFI_SETTING);
+				mClickableSpan = new CSpan(type);
 				mClickableSpan.setOnClickListener(this);
+			}
+			else{
+				mClickableSpan.setType(type);
 			}
 			while(matcherId.find()){
 				spannable.setSpan(mClickableSpan, matcherId.start(0), matcherId.end(0), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 			}
 
-			message = spannable;
-
+			infoMessageTextView.setText(spannable);
 		}
-		else{
-			message = Html.fromHtml( String.format( getString(R.string.message_to_register_location), getConfig().isAutoRegisterSettingON() ? "する" : "しない" ) );
-		}
-
-		infoMessageTextView.setText(message);
 
 	}
 
@@ -956,10 +961,17 @@ public class LocationConfirmActivity extends MapActivity implements View.OnClick
 
 	@Override
 	public void onClick(View v, int type) {
-		if( v != infoMessageTextView || type != CSpan.TYPE_WIFI_SETTING ){
+		if( v != infoMessageTextView ) {
 			return;
 		}
-		startActivity(new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS));
+		if( type == CSpan.TYPE_WIFI_SETTING ){
+			startActivity(new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS));
+		}
+		else if ( type == CSpan.TYPE_REGISTER_SETTING ){
+			Intent intent = new Intent(this, ColoplPreferenceActivity.class);
+			intent.putExtra(ColoplPreferenceActivity.EXTRA_ONLY_AUTO_REGISTER, true);
+			startActivity(intent);
+		}
 	}
 	
 	private void startPostLocationAsyncTask(String postUrl, HashMap<String, Location> locations) {		

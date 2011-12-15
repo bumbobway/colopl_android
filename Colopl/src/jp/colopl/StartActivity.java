@@ -1,9 +1,9 @@
 package jp.colopl;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.InvocationTargetException;
@@ -13,7 +13,10 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 
+import jp.HAKARU.android.AdManager;
+import jp.HAKARU.android.LtvManager;
 import jp.colopl.config.Config;
 import jp.colopl.dialog.ColoplDialog;
 import jp.colopl.dialog.FelicaDialog;
@@ -26,11 +29,21 @@ import jp.colopl.image.PhotoCropAsyncTaskDelegate;
 import jp.colopl.image.PhotoUploadAsyncTask;
 import jp.colopl.image.PhotoUploadAsyncTaskDelegate;
 import jp.colopl.image.exception.ImageReadException;
+import jp.colopl.inappbilling.BillingService;
+import jp.colopl.inappbilling.BillingService.RequestPurchase;
+import jp.colopl.inappbilling.BillingService.RestoreTransactions;
+import jp.colopl.inappbilling.Consts;
+import jp.colopl.inappbilling.Consts.PurchaseState;
+import jp.colopl.inappbilling.Consts.ResponseCode;
+import jp.colopl.inappbilling.PurchaseObserver;
+import jp.colopl.inappbilling.ResponseHandler;
 import jp.colopl.libs.ShortCutIcon;
 import jp.colopl.libs.felica.FelicaCallback;
 import jp.colopl.libs.felica.FelicaLib;
 import jp.colopl.libs.felica.MobileFelicaClient;
 import jp.colopl.libs.webkit.ColoplWebChromeClient;
+import jp.colopl.network.HttpPostAsyncTask;
+import jp.colopl.network.HttpRequestListener;
 import jp.colopl.network.PostLocationAsyncTask;
 import jp.colopl.network.PostLocationAsyncTaskDelegate;
 import jp.colopl.notification.NotificationListActivity;
@@ -66,18 +79,24 @@ import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.DialogInterface.OnClickListener;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Picture;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.Parcelable;
+import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
@@ -96,15 +115,14 @@ import android.webkit.WebHistoryItem;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
 import android.widget.AdapterView;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.felicanetworks.mfc.Device;
 import com.github.droidfu.cachefu.CacheHelper;
 import com.github.droidfu.cachefu.ImageCache;
 import com.github.droidfu.concurrent.BetterAsyncTask;
@@ -182,10 +200,14 @@ public class StartActivity extends ColoplActivity implements
 
 	private String mailToPhotoSubmit;
 	private boolean shouldShowFirstLaunchDialog = false;
+	
+	private BillingService billingService;
+	private ColoplPurchaseObserver purchaseObserver;
 
 	private long lastUpdateAuthenticationCookies = 0L;
 	private static final long LAST_UPDATE_AUTH_COOKIES_MAX_INTERVAL = 5 * 60 * 1000;
-
+	private AdManager mAd;
+	
 	public enum AppState {
 		LOADING, LOADED, MENU_VISIBLE, ERROR
 	}
@@ -196,7 +218,105 @@ public class StartActivity extends ColoplActivity implements
 		APPS_VISIBLE
 	}
 	
-	@SuppressWarnings("unused")
+	private class ColoplPurchaseObserver extends PurchaseObserver {
+        public ColoplPurchaseObserver(Handler handler) {
+            super(StartActivity.this, handler);
+        }
+
+        @Override
+        public void onBillingSupported(boolean supported) {
+            if (Consts.DEBUG) {
+                Log.i(TAG, "supported: " + supported);
+            }
+            if (!supported) {
+            	new AlertDialog.Builder(StartActivity.this)
+        		.setTitle(R.string.payment_unsupport_billing_title)
+        		.setMessage(R.string.payment_unsupport_billing_message)
+        		.setPositiveButton(R.string.ok, null).create().show();
+            }
+        }
+
+        @Override
+        public void onPurchaseStateChange(PurchaseState purchaseState, final String orderId, String itemId,
+                int quantity, long purchaseTime, String developerPayload) {
+            if (Consts.DEBUG) {
+                Log.i(TAG, "onPurchaseStateChange() itemId: " + itemId + " " + purchaseState);
+            }
+            if (purchaseState == PurchaseState.PURCHASED) {
+            	webView.loadUrl(getConfig().getUrlOfInAppBillingSuccess());
+            } else if (purchaseState == PurchaseState.PURCHASED_PARTIAL) {
+            	//エラーメッセージ
+            	new AlertDialog.Builder(StartActivity.this)
+    			.setIcon(R.drawable.error_kuma)
+    			.setTitle(R.string.payment_failure_title)
+    			.setMessage(R.string.payment_failure_message)
+    			.setPositiveButton(R.string.ok, new OnClickListener() {
+					@Override
+					public void onClick(DialogInterface dialog, int which) {
+						ConnectivityManager cm = (ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+						NetworkInfo ni = cm.getActiveNetworkInfo();
+						String platformId = getAppConfig().getPlatformId();
+						String message = String.format("%s\n製品名: %s\nモデル名: %s\nversion: %s\nappver: %s(%d)\ngps: %d, nw: %d\ncnType: %d\nパスポート番号: %s\n注文番号: %s",
+										"コロコインの両替に失敗しました。",
+										Build.PRODUCT,
+										Build.MODEL,
+										Build.VERSION.RELEASE,
+										getConfig().getVersionName(),
+										getConfig().getVersionCode(),
+										(getApplicationContext().isGPSLocationEnabled() ? 1 : 0),
+										(getApplicationContext().isNetworkLocationEnabled() ? 1 : 0),
+										ni.getType(),
+										platformId != null ? "P" + platformId : "",
+										orderId);
+						// メール送信
+						String mailto = getText(R.string.payment_mailto).toString();
+						Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mailto));
+						intent.putExtra(Intent.EXTRA_SUBJECT, "[android]コロコインに関するお問い合わせ"); 
+						intent.putExtra(Intent.EXTRA_TEXT, message);
+						startActivity(intent);
+					}
+				})
+    			.show();
+            } 
+        }
+
+        @Override
+        public void onRequestPurchaseResponse(RequestPurchase request,
+                ResponseCode responseCode) {
+            if (Consts.DEBUG) {
+                Log.d(TAG, request.mProductId + ": " + responseCode);
+            }
+            if (responseCode == ResponseCode.RESULT_OK) {
+                if (Consts.DEBUG) {
+                    Log.i(TAG, "purchase was successfully sent to server");
+                }
+                
+            } else if (responseCode == ResponseCode.RESULT_USER_CANCELED) {
+                if (Consts.DEBUG) {
+                    Log.i(TAG, "user canceled purchase");
+                }
+            } else {
+                if (Consts.DEBUG) {
+                    Log.i(TAG, "purchase failed");
+                }
+            }
+        }
+
+        @Override
+        public void onRestoreTransactionsResponse(RestoreTransactions request,
+                ResponseCode responseCode) {
+            if (responseCode == ResponseCode.RESULT_OK) {
+                if (Consts.DEBUG) {
+                    Log.d(TAG, "completed RestoreTransactions request");
+                }
+            } else {
+                if (Consts.DEBUG) {
+                    Log.d(TAG, "RestoreTransactions error: " + responseCode);
+                }
+            }
+        }
+    }
+	
 	private BottomBarState bottomBarState;
 	
 	private BroadcastReceiver notificationReceiver;
@@ -244,8 +364,16 @@ public class StartActivity extends ColoplActivity implements
 				if (pt != null) {
 					getConfig().getSession().setSid(pt);
 					String registrationId = C2DMessaging.getRegistrationId(StartActivity.this);
-					if (registrationId.equals("") || !getConfig().getC2DMRegistrationId().equals(registrationId)) {
-						C2DMessaging.register(StartActivity.this, Config.C2DM_SENDER_ID);
+					SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(StartActivity.this);
+					boolean enableNotification = pref.getBoolean(getString(R.string.pref_key_notification), true);
+					if (enableNotification) {
+						if (registrationId.equals("") || !getConfig().getC2DMRegistrationId().equals(registrationId)) {
+							C2DMessaging.register(StartActivity.this, Config.C2DM_SENDER_ID);
+						}
+					} else {
+						if (!registrationId.equals("")) {
+							C2DMessaging.unregister(StartActivity.this);
+						}
 					}
 				}
 			}
@@ -351,6 +479,51 @@ public class StartActivity extends ColoplActivity implements
 			return result;
 		}
 
+		
+		@SuppressWarnings("unused")
+		public void inappbillingAgree(final String commodityCode) {
+			if (billingService.checkBillingSupported()) {
+				//billingService.requestPurchase("android.test.purchased", null);
+				final String itemId = "jp.colopl." + commodityCode.toLowerCase();
+				final String payload = String.valueOf(System.currentTimeMillis());
+				List<NameValuePair> postData = new ArrayList<NameValuePair>(3);
+				postData.add(new BasicNameValuePair("mainToken",getConfig().getSession().getSid()));
+				postData.add(new BasicNameValuePair("payload", payload));
+				postData.add(new BasicNameValuePair("itemId", itemId));
+				HttpPostAsyncTask task = new HttpPostAsyncTask(StartActivity.this, getConfig().getUrlOfInAppBillingRequest(), postData);
+				task.setListener(new HttpRequestListener() {
+					@Override
+					public void onReceiveResponse(HttpPostAsyncTask request, String response) {
+						int statusCode = 0;
+						try {
+							JSONObject json = new JSONObject(response);
+							statusCode = json.getInt("code");
+						} catch (JSONException e) {
+							new AlertDialog.Builder(StartActivity.this)
+			        		.setTitle(R.string.payment_server_error_title)
+			        		.setMessage(R.string.payment_server_error_message)
+			        		.setPositiveButton(R.string.ok, null).create().show();
+						}
+						if (statusCode == 100) {
+							billingService.requestPurchase(itemId, payload);
+						} else {
+							new AlertDialog.Builder(StartActivity.this)
+			        		.setTitle(R.string.payment_server_error_title)
+			        		.setMessage(R.string.payment_server_error_message)
+			        		.setPositiveButton(R.string.ok, null).create().show();
+						}
+					}
+					@Override
+					public void onReceiveError(HttpPostAsyncTask request, Exception e) {
+						new AlertDialog.Builder(StartActivity.this)
+		        		.setTitle(R.string.network_error)
+		        		.setMessage(R.string.network_error_occurred)
+		        		.setPositiveButton(R.string.ok, null).create().show();
+					}
+				});
+				task.execute();
+			}
+		}
 		
 		@SuppressWarnings("unused")
 		public void reloadErrorPage() {
@@ -629,6 +802,14 @@ public class StartActivity extends ColoplActivity implements
 				Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
 				startActivity(intent);
 			}
+		}
+
+		@SuppressWarnings("unused")
+		public String getChecksumToken() {
+			// この関数があれば新しいアプリであると認定する
+			// （古い apk のバージョンをバイナリエディタで変更してもこの関数が無かったら古い apk だと分かる）
+			// 返り値に意味は無い。チェックサムでもなんでもない単なるランダムな文字列。
+			return UUID.randomUUID().toString();
 		}
 		
 	}
@@ -1042,6 +1223,13 @@ public class StartActivity extends ColoplActivity implements
 		notificationButton.setOnClickListener(this);
 		
 		webView = (WebView) findViewById(R.id.webview);
+
+		if( mAd == null ){
+			mAd = new AdManager(this);
+		}
+		LtvManager ltv = new LtvManager(mAd);
+		ltv.setLtvCookie();
+
 		webView.clearCache(true);
 		webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
 		webView.getSettings().setDefaultFontSize(20);
@@ -1103,6 +1291,12 @@ public class StartActivity extends ColoplActivity implements
 		// Felica かざすフォルダID 読み込み
 		felicaLibKazasu = new FelicaLib(this, handler);
 		felicaLibKazasu.openFelicaClient(this);
+		
+		purchaseObserver = new ColoplPurchaseObserver(handler);
+        billingService = new BillingService();
+        billingService.setContext(this);
+        
+        ResponseHandler.register(purchaseObserver);
 	}
 
 	private void setWebViewAppCacheMaxSize(WebView wv) {
@@ -1212,6 +1406,7 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onStart() {
 		super.onStart();
+		ResponseHandler.register(purchaseObserver);
 		if( shouldShowFirstLaunchDialog ) {
 			int versionCode = getConfig().getVersionCode();
 			if( versionCode == 52 && getConfig().isFirstLaunchOfThisVersion()
@@ -1262,6 +1457,7 @@ public class StartActivity extends ColoplActivity implements
 	protected void onStop() {
 		super.onStop();
 		Log.e(TAG, "onStop");
+		ResponseHandler.unregister(purchaseObserver);
 		if( ! isToContinuingLocationFetch ){
 			Log.e(TAG, "onStop: remove updates");
 			stopLocationMeasurement();
@@ -1271,6 +1467,7 @@ public class StartActivity extends ColoplActivity implements
 	@Override
 	protected void onDestroy() {
 		super.onDestroy();
+		billingService.unbind();
 		webView.clearCache(true);
 		handler.removeCallbacksAndMessages(null);
 		if (getConfig().acceptNotification()) {
@@ -1371,14 +1568,22 @@ public class StartActivity extends ColoplActivity implements
 				}
 				if( Config.URL_SETTINGS.startsWith("http://stg.pl.colopl.jp") ){
 					mainUrl = "http://s.colo.pl/ad/appStart_cstg.php?" + queryString;
-					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
-					startActivity(intent);
+					if( mAd == null ){
+						mAd = new AdManager(this);
+					}
+					mAd.openConversionPage(mainUrl);
+//					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+//					startActivity(intent);
 					return;
 				}
 				else if( Config.URL_SETTINGS.startsWith("http://pl.colopl.jp") ){
 					mainUrl = "http://s.colo.pl/ad/appStart.php?" + queryString;
-					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
-					startActivity(intent);
+					if( mAd == null ){
+						mAd = new AdManager(this);
+					}
+					mAd.openConversionPage(mainUrl);
+//					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
+//					startActivity(intent);
 					return;
 				}
 			}

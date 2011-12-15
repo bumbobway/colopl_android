@@ -175,7 +175,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			isStartLocationMeasurement = false;
 			return LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK;
 		}
-		previousNWLocation = getConfig().getPreviousLocation();
 		
 		List<String> providers = locationManager.getProviders(true);
 		int result = LOCATION_MEASUREMENT_NG;
@@ -239,9 +238,6 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		latestCellBasedLocation = null;
 		firstNetworkLocation = null;
 		sameLocationCount = 0;
-		latestLocation = null;
-		isStartLocationMeasurement = false;
-		getConfig().setPreviousNWLocation(previousNWLocation);
 		
 	}
 	
