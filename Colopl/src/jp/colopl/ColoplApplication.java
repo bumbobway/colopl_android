@@ -238,6 +238,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		latestCellBasedLocation = null;
 		firstNetworkLocation = null;
 		sameLocationCount = 0;
+		latestLocation = null;
+		isStartLocationMeasurement = false;
 		
 	}
 	
