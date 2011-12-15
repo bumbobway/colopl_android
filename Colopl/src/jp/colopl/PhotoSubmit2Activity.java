@@ -145,7 +145,7 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 		mMailToObj = null;
 		try {
 			mMailToObj = jp.colopl.util.MailTo.parse(mailaddr);
-		} catch (ParseException e){
+		} catch (RuntimeException e){
 			Log.e(TAG, e.toString());
 			return false;
 		}
@@ -170,6 +170,11 @@ public class PhotoSubmit2Activity extends ColoplActivity implements OnClickListe
 	}
 	
 	private void setupViewAsCustom(){
+
+		if (mMailToObj == null) {
+			return;
+		}
+
 		Map<String, String> headers = mMailToObj.getHeaders();
 		String value = null;
 
