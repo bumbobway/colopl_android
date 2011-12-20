@@ -4,11 +4,13 @@ import jp.colopl.R;
 import jp.colopl.StartActivity;
 import jp.colopl.dialog.ColoplDialog;
 import android.content.DialogInterface;
+import android.net.http.SslError;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewStub;
 import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
+import android.webkit.SslErrorHandler;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.widget.EditText;
@@ -216,4 +218,8 @@ public class ColoplWebChromeClient extends WebChromeClient {
 	    return true;
 	}
 
+	// https通信で画面が真っ白になる問題の回避策
+	public void onReceivedSslError (WebView view, SslErrorHandler handler, SslError error) {
+		 handler.proceed() ;
+	}
 }

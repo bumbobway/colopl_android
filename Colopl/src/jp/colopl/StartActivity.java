@@ -1493,18 +1493,9 @@ public class StartActivity extends ColoplActivity implements
 					Uri felicaUri = Uri.parse(urlWithFelicaParam);
 					queryString = felicaUri.getQuery();
 				}
-				if( Config.URL_SETTINGS.startsWith("http://stg.pl.colopl.jp") ){
-					mainUrl = "http://s.colo.pl/ad/appStart_cstg.php?" + queryString;
-					if( mAd == null ){
-						mAd = new AdManager(this);
-					}
-					mAd.openConversionPage(mainUrl);
-//					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
-//					startActivity(intent);
-					return;
-				}
-				else if( Config.URL_SETTINGS.startsWith("http://pl.colopl.jp") ){
-					mainUrl = "http://s.colo.pl/ad/appStart.php?" + queryString;
+				String urlOfStartForNotLogin = getConfig().getUrlOfStartForNotLogin();
+				if (urlOfStartForNotLogin != null && !urlOfStartForNotLogin.equals("")) {
+					mainUrl = urlOfStartForNotLogin + "?" + queryString;
 					if( mAd == null ){
 						mAd = new AdManager(this);
 					}

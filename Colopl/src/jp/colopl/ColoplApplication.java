@@ -171,14 +171,14 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		
 		List<String> providers = locationManager.getProviders(true);
 		int result = LOCATION_MEASUREMENT_NG;
-		if (isCarrierSoftBank() ){
-			if( isBothLocationProviderEnabled() ){
-				return LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER;
+			if (isCarrierSoftBank() ){
+				if( !isBothLocationProviderEnabled() ){
+					return LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER;
+				}
+				else {
+					result = LOCATION_MEASUREMENT_OK;
+				}
 			}
-			else {
-				return LOCATION_MEASUREMENT_OK;
-			}
-		}
 		else if (!isAnyLocationProviderEnabled() ) { 
 			if( isAvailableDoCoMoAPI() ){
 				result = LOCATION_MEASUREMENT_ONLY_SPMODE;
@@ -536,7 +536,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	// 使用中のキャリアが DoCoMo かどうか
 	public boolean isCarrierDoCoMo() {
 		String carrierName = ((TelephonyManager)getSystemService(TELEPHONY_SERVICE)).getNetworkOperatorName();
-		if( carrierName.toUpperCase().indexOf("DOCOMO") > 0 ){
+		if( carrierName.toUpperCase().indexOf("DOCOMO") != -1 ){
 			return true;
 		}   
 		return false;
@@ -545,7 +545,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	// 使用中のキャリアが Softbank かどうか
 	public boolean isCarrierSoftBank() {
 		String carrierName = ((TelephonyManager)getSystemService(TELEPHONY_SERVICE)).getNetworkOperatorName();
-		if( carrierName.toUpperCase().indexOf("SOFTBANK") > 0 ){
+		if( carrierName.toUpperCase().indexOf("SOFTBANK") != -1 ){
 			return true;
 		}   
 		return false;
