@@ -732,7 +732,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 
 		@SuppressWarnings("unused")
-		public String getChecksumToken() {
+		public String getRandomToken() {
 			// この関数があれば新しいアプリであると認定する
 			// （古い apk のバージョンをバイナリエディタで変更してもこの関数が無かったら古い apk だと分かる）
 			// 返り値に意味は無い。チェックサムでもなんでもない単なるランダムな文字列。
