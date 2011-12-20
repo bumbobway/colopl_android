@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
 import java.util.ArrayList;
@@ -161,7 +162,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	}
 	
 	public int startLocationMeasurement() {
-		if( allowMockLocation() ){
+		if (allowMockLocation() || isPhoneRooted()) {
 			Toast.makeText(this, R.string.mock_location_not_allowed, Toast.LENGTH_LONG).show();
 			maxAccuracy = Float.MAX_VALUE;
 			locations.clear();
@@ -647,5 +648,37 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	 */
 	public boolean allowMockLocation() {
 		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
+	}
+	
+	/**
+	 * Android 端末がroot化されているかどうかを判定する
+	 * 
+	 * @return root化されているか
+	 */
+	public boolean isPhoneRooted() {
+		// get from build info
+	    String buildTags = android.os.Build.TAGS;
+	    if (buildTags != null && buildTags.contains("test-keys")) {
+	    	return true;
+	    }
+	    // check if /system/app/Superuser.apk is present
+	    try {
+	    	File file = new File("/system/app/Superuser.apk");
+	    	if (file.exists()) {
+	    		return true;
+	    	}
+	    } catch (Throwable e1) {
+	    	// ignore
+	    }
+	    
+	    try {
+	    	// このコマンドが実行できればroot化していると判定
+			Runtime.getRuntime().exec(new String[] {"/system/xbin/which","su"});
+			return true;
+		} catch (IOException e) {		
+			e.printStackTrace();
+		}
+	    
+	    return false;
 	}
 }
