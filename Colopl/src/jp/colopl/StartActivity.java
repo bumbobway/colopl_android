@@ -1907,12 +1907,12 @@ public class StartActivity extends ColoplActivity implements
 			dismissPhotoSubmitDialog();
 
 			if (resultCode == RESULT_OK) {
-				Intent i = new Intent(this, PhotoSubmit1Activity.class);
+				Intent i = new Intent(this, PhotoSubmit2Activity.class);
 				if (data != null) {
 					i.setData(data.getData());
 				}
-				i.putExtra(PhotoSubmit1Activity.EXTRA_MAIL_ADDRESS, mailToPhotoSubmit);
-				i.putExtra(PhotoSubmit1Activity.EXTRA_ORIG_REQ_CODE, requestCode);
+				i.putExtra(PhotoSubmit2Activity.EXTRA_KEY_MAILADDRESS, mailToPhotoSubmit);
+				i.putExtra(PhotoSubmit2Activity.EXTRA_ORIG_REQ_CODE, requestCode);
 				startActivityForResult(i, ColoplApplication.REQUEST_PHOTO_SUBMIT);
 			}
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_PREFERENCE) {
@@ -1926,12 +1926,12 @@ public class StartActivity extends ColoplActivity implements
 
 	private void onActivityResultPhotoSubmit(int requestCode, int resultCode, Intent data) {
 		if( resultCode == RESULT_CANCELED ){
-			int reason = PhotoSubmit1Activity.CANCEL_FOR_BACK;
+			int reason = PhotoSubmit2Activity.CANCEL_FOR_BACK;
 			if( data != null ){
-				reason = data.getIntExtra(PhotoSubmit1Activity.EXTRA_CANCEL_REASON, PhotoSubmit1Activity.CANCEL_FOR_BACK);
+				reason = data.getIntExtra(PhotoSubmit2Activity.EXTRA_CANCEL_REASON, PhotoSubmit2Activity.CANCEL_FOR_BACK);
 			}
-			if( reason == PhotoSubmit1Activity.CANCEL_FOR_AGAIN ){
-				int origReqCode = data.getIntExtra(PhotoSubmit1Activity.EXTRA_ORIG_REQ_CODE, ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT);
+			if( reason == PhotoSubmit2Activity.CANCEL_FOR_AGAIN ){
+				int origReqCode = data.getIntExtra(PhotoSubmit2Activity.EXTRA_ORIG_REQ_CODE, ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT);
 				if( origReqCode == ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT ){
 					PhotoSubmitPickerDialogBuilder.startActivityForCameraCaptureForSubmit(this);
 				}
@@ -1943,7 +1943,7 @@ public class StartActivity extends ColoplActivity implements
 		else if( resultCode == RESULT_OK ){
 			String photoUrl = null;
 			if( data != null ){
-				photoUrl = data.getStringExtra(PhotoSubmit1Activity.EXTRA_PHOTO_URL);
+				photoUrl = data.getStringExtra(PhotoSubmit2Activity.EXTRA_PHOTO_URL);
 			}
 			if( !TextUtils.isEmpty(photoUrl) ){
 				webView.loadUrl(photoUrl);

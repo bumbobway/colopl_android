@@ -74,6 +74,9 @@ public class PhotoUploadAsyncTask extends BetterAsyncTask<Void, Void, Void> impl
 
 	@Override
 	protected void after(Context context, Void result) {
+		if (isCancelled()) {
+			return;
+		}
 		if (mDelegate != null) {
 			mDelegate.photoUploadSuccess(mActivityId);
 		}

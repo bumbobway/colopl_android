@@ -33,6 +33,7 @@ import android.text.format.DateFormat;
 public class ImageUtil {
 	
 	private static final String TEMPORARY_IMAGE_FILENAME = "image.jpeg";
+	private static final String TEMPORARY_ORIGINAL_IMAGE_FILENAME = "original.jpeg";
 	public static final int SCALE_DOWN_SIZE = 640;
 	public static final int THUMBNAIL_MAX_SIZE = 480;
 	public static final int CROP_MAX_SIZE = 320;
@@ -177,11 +178,19 @@ public class ImageUtil {
 	}
 	
 	public static File getTempFile(Context context) {
+		return getTempFile(context, ImageUtil.TEMPORARY_IMAGE_FILENAME);
+	}
+
+	public static File getTempOriginalFile(Context context) {
+		return getTempFile(context, ImageUtil.TEMPORARY_ORIGINAL_IMAGE_FILENAME);
+	}
+
+	public static File getTempFile(Context context, String fileName) {
 		final File path = new File( Environment.getExternalStorageDirectory(), context.getPackageName() );
 		if (!path.exists()){
 			path.mkdir();
 		}
-		return new File(path, ImageUtil.TEMPORARY_IMAGE_FILENAME);
+		return new File(path, fileName);
 	}
 	
 	public static Uri getTempFileUri(Context context) {

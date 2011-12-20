@@ -51,7 +51,8 @@
  			android:shadowColor="#000000"
 			android:text="@string/next"
 	       	android:layout_gravity="center_vertical|center_horizontal"
-	       	android:background="@drawable/title_btn_blue" />
+			android:background="@drawable/title_btn_blue"
+			android:visibility="invisible" />
     </LinearLayout>
 	<jp.colopl.view.ObservableHorizontalScrollView android:layout_height="wrap_content" 
 			android:layout_width="fill_parent" 
@@ -88,6 +89,7 @@
 			android:paddingTop="4px"
 			android:paddingRight="8px"
 			android:paddingBottom="9px"
+			android:adjustViewBounds="true"
 	    	/>
 		<LinearLayout
 			android:id="@+id/edit_progress" 
