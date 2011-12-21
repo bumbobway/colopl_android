@@ -662,9 +662,23 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	    if (buildTags != null && buildTags.contains("test-keys")) {
 	    	return true;
 	    }
-	    // check if /system/app/Superuser.apk is present
+	    
 	    try {
+	    	// check if /system/app/Superuser.apk is present
 	    	File file = new File("/system/app/Superuser.apk");
+	    	if (file.exists()) {
+	    		return true;
+	    	}
+	    	file = new File("/system/app/SuperUser.apk");
+	    	if (file.exists()) {
+	    		return true;
+	    	}
+	    	// suコマンドの存在有無
+	    	file = new File("/system/bin/su");
+	    	if (file.exists()) {
+	    		return true;
+	    	}
+	    	file = new File("/system/xbin/su");
 	    	if (file.exists()) {
 	    		return true;
 	    	}
@@ -674,12 +688,12 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	    
 	    try {
 	    	// このコマンドが実行できればroot化していると判定
-			Runtime.getRuntime().exec(new String[] {"/system/xbin/which","su"});
+			Runtime.getRuntime().exec(new String[] {"which","su"});
 			return true;
 		} catch (IOException e) {		
 			e.printStackTrace();
 		}
-	    
+		
 	    return false;
 	}
 }
