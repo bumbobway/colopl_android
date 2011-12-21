@@ -63,6 +63,8 @@ public class PhotoUploadPreparationAsyncTask extends BetterAsyncTask<Bitmap, Voi
 			return null;
 		}
 		
+		ImageUtil.saveImageInfo(context, file);
+
 		return file;
 	}
 

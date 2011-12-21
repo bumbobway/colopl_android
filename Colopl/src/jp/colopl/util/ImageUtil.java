@@ -29,6 +29,7 @@ import android.provider.MediaStore;
 import android.provider.MediaStore.Audio.Media;
 import android.provider.MediaStore.Images;
 import android.text.format.DateFormat;
+import android.util.Log;
 
 public class ImageUtil {
 	
@@ -444,4 +445,31 @@ public class ImageUtil {
     	return bos.toByteArray();
     }
     
+    /**
+     * 画像ファイルの情報を登録する
+     * @param context
+     * @param file
+     */
+    public static void saveImageInfo(Context context, File file) {
+		if (file.exists()) {
+			ContentValues values = new ContentValues();
+			values.put(MediaStore.Images.Media.TITLE, file.getName());
+			values.put(MediaStore.Images.Media.DISPLAY_NAME, file.getName());
+			values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+			values.put(MediaStore.Images.Media.DATA, file.getAbsolutePath());
+			values.put(MediaStore.Images.Media.DATE_TAKEN, System.currentTimeMillis());
+			values.put(MediaStore.Images.Media.SIZE, file.length());
+			ContentResolver contentResolver = context.getContentResolver();
+			String[] projection = {MediaStore.Images.Media._ID,MediaStore.Images.Media.DATA};
+			Cursor cursor = contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, projection, MediaStore.Images.Media.DATA + " = ?", new String[] { file.getAbsolutePath() }, null);
+			if (cursor.getCount() != 0) {
+				cursor.moveToFirst();
+				contentResolver.update(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values, MediaStore.Images.Media._ID + " = ?", new String[] { cursor.getString(cursor.getColumnIndex(MediaStore.Images.Media._ID)) });
+				cursor.close();
+			} else {
+				contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+			}
+		}
+    }
+
 }
