@@ -1,14 +1,6 @@
 package jp.colopl;
 
-import java.io.BufferedReader;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.StringReader;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
@@ -23,12 +15,8 @@ import jp.colopl.config.Config;
 import jp.colopl.libs.ColoplCellLocationListener;
 import jp.colopl.libs.ColoplCellLocationListenerCallback;
 import jp.colopl.libs.LocationExtras;
-import jp.colopl.util.Crypto;
-import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.LogUtil;
-
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -38,7 +26,6 @@ import android.graphics.Picture;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
-import android.location.LocationProvider;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -48,7 +35,6 @@ import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
-import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -682,18 +668,20 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	    	if (file.exists()) {
 	    		return true;
 	    	}
-	    } catch (Throwable e1) {
+	    } catch (Exception e) {
 	    	// ignore
 	    }
 	    
+	    /*
 	    try {
-	    	// このコマンドが実行できればroot化していると判定
-			Runtime.getRuntime().exec(new String[] {"which","su"});
+			Process proc = Runtime.getRuntime().exec(new String[] {"$PATH"});
+			proc.waitFor();
+			// パスが通っているフォルダにsuが無いか調べる
 			return true;
-		} catch (IOException e) {		
-			e.printStackTrace();
+		} catch (Exception e) {		
+			// ignore
 		}
-		
+		*/
 	    return false;
 	}
 }
