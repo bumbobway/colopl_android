@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.StringReader;
+import java.lang.Thread.UncaughtExceptionHandler;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -22,6 +23,7 @@ import jp.colopl.config.Config;
 import jp.colopl.libs.ColoplCellLocationListener;
 import jp.colopl.libs.ColoplCellLocationListenerCallback;
 import jp.colopl.libs.LocationExtras;
+import jp.colopl.util.AnalyticsUtil;
 import jp.colopl.util.Crypto;
 import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
@@ -32,6 +34,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.pm.Signature;
 import android.graphics.Picture;
 import android.location.Location;
@@ -54,7 +57,7 @@ import android.widget.Toast;
 import com.github.droidfu.DroidFuApplication;
 
 
-public class ColoplApplication extends DroidFuApplication implements LocationListener, ColoplCellLocationListenerCallback, DoCoMoAsyncTaskDelegate {
+public class ColoplApplication extends DroidFuApplication implements LocationListener, ColoplCellLocationListenerCallback, DoCoMoAsyncTaskDelegate, UncaughtExceptionHandler {
 
 	static final String ACTION_CHANGED_LOCATION = "jp.colopl.action.CHANGED_LOCATION";
 	private static final String TAG = "ColoplApplication";
@@ -123,6 +126,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private Location previousNWLocation;  // 前回の位置(GPS or Network)
 	private int sameLocationCount;      // 同じ位置が取れた回数
 	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
+	private AnalyticsUtil mAnalytics;
+	private UncaughtExceptionHandler mDefaultUEH;
 
 	public static boolean isAvailableC2DM(){
 		return Build.VERSION.SDK_INT >= 8;
@@ -142,11 +147,14 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	@Override
 	public void onCreate() {
 		super.onCreate();
+		mDefaultUEH = Thread.getDefaultUncaughtExceptionHandler();
+		Thread.setDefaultUncaughtExceptionHandler(this);
 		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		config = new Config(this);
 		appConfig = new AppConfig(this);
+		initAnalytics();
 		
 		LogUtil.setup(this);
 	}
@@ -647,5 +655,42 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	 */
 	public boolean allowMockLocation() {
 		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
+	}
+
+	/**
+	 * Analyticsの初期化
+	 */
+	private void initAnalytics() {
+		mAnalytics = new AnalyticsUtil(getApplicationContext());
+	}
+
+	/**
+	 * Analyticsのインスタンスの取得
+	 * @return
+	 */
+	public AnalyticsUtil getAnalyticsUtil() {
+		return mAnalytics;
+	}
+
+	@Override
+	public void uncaughtException(Thread thread, Throwable ex) {
+		if (mAnalytics == null) {
+			initAnalytics();
+		}
+		String className = ex.getClass().getName();
+		mAnalytics.setCustomVar(AnalyticsUtil.SLOT_NO1, "exceptionName", className, AnalyticsUtil.SCOPE_PAGE);
+		mAnalytics.setCustomVar(AnalyticsUtil.SLOT_NO2, "exceptionMessage", ex.getMessage(), AnalyticsUtil.SCOPE_PAGE);
+		Throwable cause = ex.getCause();
+		if (cause != null) {
+			mAnalytics.setCustomVar(AnalyticsUtil.SLOT_NO3, "causeName", cause.getClass().getName(), AnalyticsUtil.SCOPE_PAGE);
+			mAnalytics.setCustomVar(AnalyticsUtil.SLOT_NO4, "causeMessage", cause.getMessage(), AnalyticsUtil.SCOPE_PAGE);
+		}
+		String versionName = "";
+		try {
+			versionName = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_META_DATA).versionName;
+		} catch (NameNotFoundException e) {
+		}
+		mAnalytics.trackPageView("/error/abort/" + className + "/a/" + versionName);
+		mDefaultUEH.uncaughtException(thread, ex);
 	}
 }

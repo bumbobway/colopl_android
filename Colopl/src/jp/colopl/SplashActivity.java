@@ -1,11 +1,15 @@
 package jp.colopl;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
 import jp.colopl.api.docomo.DoCoMoAPI;
 import jp.colopl.api.docomo.DoCoMoLocationInfo;
 import jp.colopl.api.docomo.ResultInfo;
 import jp.colopl.config.Config;
 import jp.colopl.config.UrlConfig;
 import jp.colopl.libs.ColoplAppInfo;
+import jp.colopl.util.AnalyticsUtil;
 import jp.colopl.util.HTTP;
 
 import org.json.JSONException;
@@ -53,6 +57,15 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		getConfig().incrementNumberOfLaunches();
 
 		isFirstLaunch = getApplicationContext().isFirstLaunch();
+		if (isFirstLaunch) {
+			// インストールAnalyticsログ
+			Date date = new Date();
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+			String installDate = sdf.format(date);
+			AnalyticsUtil analyticsUtil = getColoplApplication().getAnalyticsUtil();
+			analyticsUtil.setCustomVar(AnalyticsUtil.SLOT_NO1, "installDate", installDate, AnalyticsUtil.SCOPE_PAGE);
+			analyticsUtil.trackPageView("/install/a/" + getConfig().getVersionName());
+		}
 
 		//set splash loading animation
 		ImageView splashImageView = (ImageView) findViewById(R.id.splash_image);
@@ -310,6 +323,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 			if( SplashActivity.this.isFinishing() ){
 				return;
 			}
+			getColoplApplication().getAnalyticsUtil().trackPageView("/error/start/a/" + getConfig().getVersionName());
 			new AlertDialog.Builder(SplashActivity.this)
 					.setIcon(R.drawable.error_kuma)
 					.setTitle(getString(R.string.network_error))
@@ -371,6 +385,7 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 				if( SplashActivity.this.isFinishing() ){
 					return;
 				}
+				getColoplApplication().getAnalyticsUtil().trackPageView("/error/start/a/" + getConfig().getVersionName());
 				new AlertDialog.Builder(SplashActivity.this)
 						.setIcon(R.drawable.error_kuma)
 						.setTitle(title)
@@ -394,5 +409,9 @@ public class SplashActivity extends ColoplActivity implements Runnable {
 		String versionString = Integer.toString(getConfig().getVersionCode());
 		setCookie(getConfig().getCookieDomain(), getConfig().getAppVersionCookieName(), versionString);
 		setCookie(getConfig().getCookieDomain(), getConfig().getAppTypeCookieName(), getConfig().getAppTypeCookieValue());
+	}
+
+	private ColoplApplication getColoplApplication() {
+		return (ColoplApplication) getApplication();
 	}
 }
