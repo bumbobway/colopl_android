@@ -23,7 +23,7 @@
 			android:shadowDy="-1.0"
 			android:shadowRadius="1.0"
  			android:shadowColor="#CCCCCC"
-			android:text="@string/back"
+			android:text="@string/cancel_half"
 	       	android:layout_gravity="center_vertical|center_horizontal"
 	       	android:background="@drawable/title_btn_silver" />
         <TextView android:id="@+id/text_title"
