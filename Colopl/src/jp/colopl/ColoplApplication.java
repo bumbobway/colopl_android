@@ -135,7 +135,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		config = new Config(this);
 		appConfig = new AppConfig(this);
-		
+		System.setProperty("http.keepAlive", "false");
 		LogUtil.setup(this);
 	}
 

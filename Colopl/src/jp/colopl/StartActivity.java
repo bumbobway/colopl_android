@@ -1187,8 +1187,8 @@ public class StartActivity extends ColoplActivity implements
 			});
 		}
 		
-		WebSettings wb = webView.getSettings();
-		wb.setRenderPriority(WebSettings.RenderPriority.HIGH);
+		//WebSettings wb = webView.getSettings();
+		//wb.setRenderPriority(WebSettings.RenderPriority.HIGH);
 
 		// この設定がないとJavascriptのAlertやConfirmが表示できない
 		webView.setWebChromeClient(new ColoplWebChromeClient(this));
