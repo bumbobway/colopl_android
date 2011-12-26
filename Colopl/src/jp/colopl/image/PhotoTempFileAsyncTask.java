@@ -45,6 +45,8 @@ public class PhotoTempFileAsyncTask extends BetterAsyncTask<Bitmap, Void, File> 
 			return null;
 		}
 		
+		ImageUtil.saveImageInfo(context, file);
+
 		return file;
 	}
 
