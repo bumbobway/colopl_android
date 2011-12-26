@@ -1854,6 +1854,8 @@ public class StartActivity extends ColoplActivity implements
 		} else if (postResponse.startsWith("http://")) {
 			webView.loadUrl(postResponse);
 		} else {
+			// 位置情報取得失敗
+			getColoplApplication().getAnalyticsUtil().trackPageView("/error/location/a/" + getConfig().getVersionName());
 			webView.loadDataWithBaseURL(getConfig().getBaseUrl(), postResponse, "text/html", "UTF-8", null);
 		}
 	}
@@ -1989,6 +1991,8 @@ public class StartActivity extends ColoplActivity implements
 			if (result.startsWith("http://")) {
 				webView.loadUrl(result);
 			} else {
+				// 位置情報取得失敗
+				getColoplApplication().getAnalyticsUtil().trackPageView("/error/location/a/" + getConfig().getVersionName());
 				webView.loadDataWithBaseURL(getConfig().getBaseUrl(), result, "text/html", "UTF-8", null);
 			}
 			 
@@ -2511,4 +2515,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 	}
 
+	private ColoplApplication getColoplApplication() {
+		return (ColoplApplication) getApplication();
+	}
 }

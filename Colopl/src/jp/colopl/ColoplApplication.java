@@ -1,6 +1,7 @@
 package jp.colopl;
 
 import java.io.File;
+import java.lang.Thread.UncaughtExceptionHandler;
 import java.util.HashMap;
 import java.util.List;
 
@@ -15,6 +16,8 @@ import jp.colopl.config.Config;
 import jp.colopl.libs.ColoplCellLocationListener;
 import jp.colopl.libs.ColoplCellLocationListenerCallback;
 import jp.colopl.libs.LocationExtras;
+import jp.colopl.libs.MyUncaughtExceptionHandler;
+import jp.colopl.util.AnalyticsUtil;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.LogUtil;
 import android.content.Context;
@@ -111,6 +114,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private Location previousNWLocation;  // 前回の位置(GPS or Network)
 	private int sameLocationCount;      // 同じ位置が取れた回数
 	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
+	private AnalyticsUtil mAnalytics;
 
 	public static boolean isAvailableC2DM(){
 		return Build.VERSION.SDK_INT >= 8;
@@ -130,12 +134,14 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	@Override
 	public void onCreate() {
 		super.onCreate();
+		initAnalytics();
+		Thread.setDefaultUncaughtExceptionHandler(new MyUncaughtExceptionHandler(mAnalytics));
 		locationManager = (LocationManager)getSystemService(Context.LOCATION_SERVICE);
 		PowerManager pm = (PowerManager)getSystemService(Context.POWER_SERVICE);
 		wakelock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, this.getClass().getName());
 		config = new Config(this);
 		appConfig = new AppConfig(this);
-		System.setProperty("http.keepAlive", "false");
+		initAnalytics();
 		LogUtil.setup(this);
 	}
 
@@ -635,6 +641,21 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	 */
 	public boolean allowMockLocation() {
 		return (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION, 0) == 1);
+	}
+
+	/**
+	 * Analyticsの初期化
+	 */
+	private void initAnalytics() {
+		mAnalytics = new AnalyticsUtil(getApplicationContext());
+	}
+
+	/**
+	 * Analyticsのインスタンスの取得
+	 * @return
+	 */
+	public AnalyticsUtil getAnalyticsUtil() {
+		return mAnalytics;
 	}
 	
 	/**
