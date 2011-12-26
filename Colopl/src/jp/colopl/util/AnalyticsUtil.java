@@ -1,6 +1,8 @@
 package jp.colopl.util;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageManager.NameNotFoundException;
 import android.util.Log;
 
 import com.google.android.apps.analytics.GoogleAnalyticsTracker;
@@ -84,5 +86,14 @@ public class AnalyticsUtil {
 	public void dispatch() {
 		Log.d(TAG, "dispatch");
 		mTracker.dispatch();
+	}
+
+	public String getVersionName() {
+		String versionName = "";
+		try {
+			versionName = mContext.getPackageManager().getPackageInfo(mContext.getPackageName(), PackageManager.GET_META_DATA).versionName;
+		} catch (NameNotFoundException e) {
+		}
+		return versionName;
 	}
 }
