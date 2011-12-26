@@ -73,6 +73,9 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 		imageView = (ImageView)findViewById(R.id.picture);
 		Button backButton = (Button) findViewById(R.id.button_left);
 		backButton.setOnClickListener(this);
+
+		Button nextButton = (Button) findViewById(R.id.button_right);
+		nextButton.setOnClickListener(this);
 		
 		mEditProgressView = (ViewGroup) findViewById(R.id.edit_progress);
 		
@@ -171,6 +174,8 @@ public class PhotoSubmit1Activity extends ColoplActivity implements OnClickListe
 	public void onClick(View v) {
 		int id = v.getId();
 		if( id == R.id.button_left ){
+			setCancelAndFinish();
+		} else if ( id == R.id.button_right ) {
 			setFilterBitmapResult();
 		} else if (v.getClass().equals(EffectButton.class)) {
 			if( mInFilterTask ){

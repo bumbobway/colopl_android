@@ -18,12 +18,12 @@
 	       	android:minWidth="72dip"
            	android:padding="8dip"
            	android:scaleType="centerInside"
-           	android:textColor="#888888"
+			android:textColor="#000"
 			android:textStyle="bold"
 			android:shadowDy="-1.0"
 			android:shadowRadius="1.0"
  			android:shadowColor="#CCCCCC"
-			android:text="@string/back"
+			android:text="@string/cancel_half"
 	       	android:layout_gravity="center_vertical|center_horizontal"
 	       	android:background="@drawable/title_btn_silver" />
         <TextView android:id="@+id/text_title"
@@ -49,10 +49,9 @@
 			android:shadowDy="-1.0"
 			android:shadowRadius="1.0"
  			android:shadowColor="#000000"
-			android:text="@string/next"
+			android:text="@string/finish"
 	       	android:layout_gravity="center_vertical|center_horizontal"
-			android:background="@drawable/title_btn_blue"
-			android:visibility="invisible" />
+			android:background="@drawable/title_btn_blue" />
     </LinearLayout>
 	<jp.colopl.view.ObservableHorizontalScrollView android:layout_height="wrap_content" 
 			android:layout_width="fill_parent" 
