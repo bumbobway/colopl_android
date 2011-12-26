@@ -465,10 +465,10 @@ public class ImageUtil {
 			if (cursor.getCount() != 0) {
 				cursor.moveToFirst();
 				contentResolver.update(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values, MediaStore.Images.Media._ID + " = ?", new String[] { cursor.getString(cursor.getColumnIndex(MediaStore.Images.Media._ID)) });
-				cursor.close();
 			} else {
 				contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
 			}
+			cursor.close();
 		}
     }
 
