@@ -732,7 +732,7 @@ public class StartActivity extends ColoplActivity implements
 		}
 
 		@SuppressWarnings("unused")
-		public String getChecksumToken() {
+		public String getRandomToken() {
 			// この関数があれば新しいアプリであると認定する
 			// （古い apk のバージョンをバイナリエディタで変更してもこの関数が無かったら古い apk だと分かる）
 			// 返り値に意味は無い。チェックサムでもなんでもない単なるランダムな文字列。
@@ -1187,8 +1187,8 @@ public class StartActivity extends ColoplActivity implements
 			});
 		}
 		
-		WebSettings wb = webView.getSettings();
-		wb.setRenderPriority(WebSettings.RenderPriority.HIGH);
+		//WebSettings wb = webView.getSettings();
+		//wb.setRenderPriority(WebSettings.RenderPriority.HIGH);
 
 		// この設定がないとJavascriptのAlertやConfirmが表示できない
 		webView.setWebChromeClient(new ColoplWebChromeClient(this));
@@ -1493,18 +1493,9 @@ public class StartActivity extends ColoplActivity implements
 					Uri felicaUri = Uri.parse(urlWithFelicaParam);
 					queryString = felicaUri.getQuery();
 				}
-				if( Config.URL_SETTINGS.startsWith("http://stg.pl.colopl.jp") ){
-					mainUrl = "http://s.colo.pl/ad/appStart_cstg.php?" + queryString;
-					if( mAd == null ){
-						mAd = new AdManager(this);
-					}
-					mAd.openConversionPage(mainUrl);
-//					Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mainUrl));
-//					startActivity(intent);
-					return;
-				}
-				else if( Config.URL_SETTINGS.startsWith("http://pl.colopl.jp") ){
-					mainUrl = "http://s.colo.pl/ad/appStart.php?" + queryString;
+				String urlOfStartForNotLogin = getConfig().getUrlOfStartForNotLogin();
+				if (urlOfStartForNotLogin != null && !urlOfStartForNotLogin.equals("")) {
+					mainUrl = urlOfStartForNotLogin + "?" + queryString;
 					if( mAd == null ){
 						mAd = new AdManager(this);
 					}
@@ -1918,12 +1909,12 @@ public class StartActivity extends ColoplActivity implements
 			dismissPhotoSubmitDialog();
 
 			if (resultCode == RESULT_OK) {
-				Intent i = new Intent(this, PhotoSubmit1Activity.class);
+				Intent i = new Intent(this, PhotoSubmit2Activity.class);
 				if (data != null) {
 					i.setData(data.getData());
 				}
-				i.putExtra(PhotoSubmit1Activity.EXTRA_MAIL_ADDRESS, mailToPhotoSubmit);
-				i.putExtra(PhotoSubmit1Activity.EXTRA_ORIG_REQ_CODE, requestCode);
+				i.putExtra(PhotoSubmit2Activity.EXTRA_KEY_MAILADDRESS, mailToPhotoSubmit);
+				i.putExtra(PhotoSubmit2Activity.EXTRA_ORIG_REQ_CODE, requestCode);
 				startActivityForResult(i, ColoplApplication.REQUEST_PHOTO_SUBMIT);
 			}
 		} else if (requestCode == ColoplApplication.REQUEST_SHOW_PREFERENCE) {
@@ -1937,12 +1928,12 @@ public class StartActivity extends ColoplActivity implements
 
 	private void onActivityResultPhotoSubmit(int requestCode, int resultCode, Intent data) {
 		if( resultCode == RESULT_CANCELED ){
-			int reason = PhotoSubmit1Activity.CANCEL_FOR_BACK;
+			int reason = PhotoSubmit2Activity.CANCEL_FOR_BACK;
 			if( data != null ){
-				reason = data.getIntExtra(PhotoSubmit1Activity.EXTRA_CANCEL_REASON, PhotoSubmit1Activity.CANCEL_FOR_BACK);
+				reason = data.getIntExtra(PhotoSubmit2Activity.EXTRA_CANCEL_REASON, PhotoSubmit2Activity.CANCEL_FOR_BACK);
 			}
-			if( reason == PhotoSubmit1Activity.CANCEL_FOR_AGAIN ){
-				int origReqCode = data.getIntExtra(PhotoSubmit1Activity.EXTRA_ORIG_REQ_CODE, ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT);
+			if( reason == PhotoSubmit2Activity.CANCEL_FOR_AGAIN ){
+				int origReqCode = data.getIntExtra(PhotoSubmit2Activity.EXTRA_ORIG_REQ_CODE, ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT);
 				if( origReqCode == ColoplApplication.REQUEST_CAMERA_CAPTURE_FOR_SUBMIT ){
 					PhotoSubmitPickerDialogBuilder.startActivityForCameraCaptureForSubmit(this);
 				}
@@ -1954,7 +1945,7 @@ public class StartActivity extends ColoplActivity implements
 		else if( resultCode == RESULT_OK ){
 			String photoUrl = null;
 			if( data != null ){
-				photoUrl = data.getStringExtra(PhotoSubmit1Activity.EXTRA_PHOTO_URL);
+				photoUrl = data.getStringExtra(PhotoSubmit2Activity.EXTRA_PHOTO_URL);
 			}
 			if( !TextUtils.isEmpty(photoUrl) ){
 				webView.loadUrl(photoUrl);

@@ -1,14 +1,7 @@
 package jp.colopl;
 
-import java.io.BufferedReader;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.InputStream;
-import java.io.StringReader;
 import java.lang.Thread.UncaughtExceptionHandler;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
@@ -24,12 +17,8 @@ import jp.colopl.libs.ColoplCellLocationListener;
 import jp.colopl.libs.ColoplCellLocationListenerCallback;
 import jp.colopl.libs.LocationExtras;
 import jp.colopl.util.AnalyticsUtil;
-import jp.colopl.util.Crypto;
-import jp.colopl.util.HTTP;
 import jp.colopl.util.LocationUtil;
 import jp.colopl.util.LogUtil;
-
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -40,7 +29,6 @@ import android.graphics.Picture;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
-import android.location.LocationProvider;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -50,7 +38,6 @@ import android.os.PowerManager;
 import android.os.PowerManager.WakeLock;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
-import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -88,6 +75,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final int REQUEST_SORTING_APP = 9;
 	public static final int REQUEST_PHOTO_SUBMIT = 10;
 	public static final int REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT = 11;
+	public static final int REQUEST_PHOTO_FILTER = 12;
 		
 	public static final int LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER = -3;
 	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -2;
@@ -155,7 +143,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		config = new Config(this);
 		appConfig = new AppConfig(this);
 		initAnalytics();
-		
+		System.setProperty("http.keepAlive", "false");
 		LogUtil.setup(this);
 	}
 
@@ -169,7 +157,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	}
 	
 	public int startLocationMeasurement() {
-		if( allowMockLocation() ){
+		if (allowMockLocation() || isPhoneRooted()) {
 			Toast.makeText(this, R.string.mock_location_not_allowed, Toast.LENGTH_LONG).show();
 			maxAccuracy = Float.MAX_VALUE;
 			locations.clear();
@@ -178,14 +166,14 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		
 		List<String> providers = locationManager.getProviders(true);
 		int result = LOCATION_MEASUREMENT_NG;
-		if (isCarrierSoftBank() ){
-			if( isBothLocationProviderEnabled() ){
-				return LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER;
+			if (isCarrierSoftBank() ){
+				if( !isBothLocationProviderEnabled() ){
+					return LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER;
+				}
+				else {
+					result = LOCATION_MEASUREMENT_OK;
+				}
 			}
-			else {
-				return LOCATION_MEASUREMENT_OK;
-			}
-		}
 		else if (!isAnyLocationProviderEnabled() ) { 
 			if( isAvailableDoCoMoAPI() ){
 				result = LOCATION_MEASUREMENT_ONLY_SPMODE;
@@ -543,7 +531,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	// 使用中のキャリアが DoCoMo かどうか
 	public boolean isCarrierDoCoMo() {
 		String carrierName = ((TelephonyManager)getSystemService(TELEPHONY_SERVICE)).getNetworkOperatorName();
-		if( carrierName.toUpperCase().indexOf("DOCOMO") > 0 ){
+		if( carrierName.toUpperCase().indexOf("DOCOMO") != -1 ){
 			return true;
 		}   
 		return false;
@@ -552,7 +540,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	// 使用中のキャリアが Softbank かどうか
 	public boolean isCarrierSoftBank() {
 		String carrierName = ((TelephonyManager)getSystemService(TELEPHONY_SERVICE)).getNetworkOperatorName();
-		if( carrierName.toUpperCase().indexOf("SOFTBANK") > 0 ){
+		if( carrierName.toUpperCase().indexOf("SOFTBANK") != -1 ){
 			return true;
 		}   
 		return false;
@@ -692,5 +680,53 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 		mAnalytics.trackPageView("/error/abort/" + className + "/a/" + versionName);
 		mDefaultUEH.uncaughtException(thread, ex);
+	}
+	
+	/**
+	 * Android 端末がroot化されているかどうかを判定する
+	 * 
+	 * @return root化されているか
+	 */
+	public boolean isPhoneRooted() {
+		// get from build info
+	    String buildTags = android.os.Build.TAGS;
+	    if (buildTags != null && buildTags.contains("test-keys")) {
+	    	return true;
+	    }
+	    
+	    try {
+	    	// check if /system/app/Superuser.apk is present
+	    	File file = new File("/system/app/Superuser.apk");
+	    	if (file.exists()) {
+	    		return true;
+	    	}
+	    	file = new File("/system/app/SuperUser.apk");
+	    	if (file.exists()) {
+	    		return true;
+	    	}
+	    	// suコマンドの存在有無
+	    	file = new File("/system/bin/su");
+	    	if (file.exists()) {
+	    		return true;
+	    	}
+	    	file = new File("/system/xbin/su");
+	    	if (file.exists()) {
+	    		return true;
+	    	}
+	    } catch (Exception e) {
+	    	// ignore
+	    }
+	    
+	    /*
+	    try {
+			Process proc = Runtime.getRuntime().exec(new String[] {"$PATH"});
+			proc.waitFor();
+			// パスが通っているフォルダにsuが無いか調べる
+			return true;
+		} catch (Exception e) {		
+			// ignore
+		}
+		*/
+	    return false;
 	}
 }

@@ -207,6 +207,7 @@
 	<string name="please_input_tweet">いまどうしてる?</string>
 	<string name="photo_infomation_label_colotwi">※画像とつぶやきはコロプラにも公開設定で投稿されます\n※つぶやきに画像のURLが付いて投稿されるため、つぶやきが長いと途中で切られる場合があります。</string>
 	<string name="upload_profile_image">写真を投稿中...</string>
+	<string name="go_photo_filter">写真にフィルターをかける</string>
 
 	<string name="inform_icon_change_title">アプリ名が変わりました！</string>
 	<string name="inform_icon_change_message">アプリ名とアイコンが\n次のように変わりました！\n今後ともよろしくお願いします</string>

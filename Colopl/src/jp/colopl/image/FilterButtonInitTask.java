@@ -59,6 +59,9 @@ public class FilterButtonInitTask extends BetterAsyncTask<Filter, ThumbnailData,
 
 	@Override
 	protected void after(Context context, Void arg1) {
+		if (isCancelled()) {
+			return;
+		}
 		if (mDelegate != null ){
 			mDelegate.buttonGenerateSucceeded(mTaskType);
 		}

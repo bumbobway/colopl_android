@@ -84,7 +84,9 @@ public class PhotoUploadPreparationAsyncTask extends BetterAsyncTask<Bitmap, Voi
 
 	@Override
 	protected void after(Context context, File result) {
-					
+		if (isCancelled()) {
+			return;
+		}
 		if (mListener != null) {
 			
 			if (result == null) {
