@@ -406,6 +406,79 @@ public class StartActivity extends ColoplActivity implements
 	private int footerButtonSize = 0;
 
 	private class JavascriptInterface implements MenuGridAdapter.MenuImageLoaderCallback {
+
+		private static final int LOCATION_START_OK = 1;
+		private static final int LOCATION_START_NG = 0;
+
+		private boolean checkLocationKey(String key) {
+			if (key == null) {
+				return false;
+			}
+			boolean result = false;
+			String pageUrl = webView.getUrl();
+			String domain = "";
+			try {
+				URI uri = new URI(pageUrl);
+				domain = uri.getHost();
+			} catch (URISyntaxException e) {
+				e.printStackTrace();
+				return false;
+			}
+			String locationKey = getConfig().getLocationCheckKey();
+			String md5Key = null;
+			try {
+				md5Key = Crypto.encryptMD5(locationKey + "." + domain);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			if (md5Key != null && md5Key.equals(key)) {
+				result = true;
+			}
+			return result;
+		}
+
+		@SuppressWarnings("unused")
+		public int startLocationCheck(String key) {
+			if (!checkLocationKey(key)) {
+				return LOCATION_START_NG;
+			}
+			int result = startLocationMeasurementCheck(false);
+			if (result >= ColoplApplication.LOCATION_MEASUREMENT_OK) {
+				return LOCATION_START_OK;
+			} else {
+				return LOCATION_START_NG;
+			}
+		}
+
+		@SuppressWarnings("unused")
+		public void stopLocationCheck(String key) {
+			if (!checkLocationKey(key)) {
+				return;
+			}
+			stopLocationMeasurement();
+		}
+
+		@SuppressWarnings("unused")
+		public String getLocation(String key) {
+			if (!checkLocationKey(key)) {
+				return null;
+			}
+			Location location = ((ColoplApplication)getApplication()).getLatestLocation();
+			String result = null;
+			if (location != null) {
+				try {
+					JSONObject json = new JSONObject();
+					json.put("latitude", location.getLatitude());
+					json.put("longitude", location.getLongitude());
+					json.put("time", location.getTime());
+					result = json.toString();
+				} catch (JSONException e) {
+					e.printStackTrace();
+				}
+			}
+			return result;
+		}
+
 		
 		@SuppressWarnings("unused")
 		public void inappbillingAgree(final String commodityCode) {
@@ -2314,14 +2387,19 @@ public class StartActivity extends ColoplActivity implements
 	
 	private AlertDialog dialogOnStartLocation;
 	private void startLocationMeasurement() {
+		startLocationMeasurementCheck(true);
+	}
+	private int startLocationMeasurementCheck(boolean isShowDialog) {
 		int started = ((ColoplApplication) getApplication()).startLocationMeasurement();
-		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK ) {
+		if ( started != ColoplApplication.LOCATION_MEASUREMENT_OK
+				&& started != ColoplApplication.LOCATION_MEASUREMENT_NG_ALREADY_START
+				&& isShowDialog ) {
 			String message;
 			int title;
 			int neutralButtonText;
 			int iconRid;
 			if( started == ColoplApplication.LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK){
-				return;
+				return started;
 			}
 			else if( started == ColoplApplication.LOCATION_MEASUREMENT_NG ) {
 				iconRid = R.drawable.error_kuma;
@@ -2374,6 +2452,7 @@ public class StartActivity extends ColoplActivity implements
 							}).create();
 			dialogOnStartLocation.show();
 		}
+		return started;
 	}
 
 	private void setAuthenticationCookies() {

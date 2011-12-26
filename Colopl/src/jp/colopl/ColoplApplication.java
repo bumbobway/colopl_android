@@ -77,6 +77,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	public static final int REQUEST_EDIT_PHOTO_ATTRIBUTE_FOR_SUBMIT = 11;
 	public static final int REQUEST_PHOTO_FILTER = 12;
 		
+
+	public static final int LOCATION_MEASUREMENT_NG_ALREADY_START = -4;
 	public static final int LOCATION_MEASUREMENT_NG_REQUIRED_BOTH_PROVIDER = -3;
 	public static final int LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK = -2;
 	public static final int LOCATION_MEASUREMENT_NG = -1;
@@ -115,6 +117,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	private int sameLocationCount;      // 同じ位置が取れた回数
 	private int receiveCdmaCellLocationCount; // CdmaCellLocation を受信した回数
 	private AnalyticsUtil mAnalytics;
+	private Location latestLocation; // 最新の位置
+	private boolean isStartLocationMeasurement = false;
 
 	public static boolean isAvailableC2DM(){
 		return Build.VERSION.SDK_INT >= 8;
@@ -155,10 +159,15 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 	}
 	
 	public int startLocationMeasurement() {
+		if (isStartLocationMeasurement) {
+			return LOCATION_MEASUREMENT_NG_ALREADY_START;
+		}
+		isStartLocationMeasurement = true;
 		if (allowMockLocation() || isPhoneRooted()) {
 			Toast.makeText(this, R.string.mock_location_not_allowed, Toast.LENGTH_LONG).show();
 			maxAccuracy = Float.MAX_VALUE;
 			locations.clear();
+			isStartLocationMeasurement = false;
 			return LOCATION_MEASUREMENT_NOT_ALLOWED_MOCK;
 		}
 		
@@ -192,6 +201,7 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		locations.clear();
 		latestCellBasedLocation = null;
 		firstNetworkLocation = null;
+		latestLocation = null;
 		
 		sameLocationCount = 0;
 		
@@ -222,6 +232,8 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		latestCellBasedLocation = null;
 		firstNetworkLocation = null;
 		sameLocationCount = 0;
+		latestLocation = null;
+		isStartLocationMeasurement = false;
 		
 	}
 	
@@ -335,6 +347,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 			intent.putExtra(UPDATE_LOCATION_KEY_DOUBTFUL_LOCATION, isDoubtfulLocation);
 			intent.putExtra(UPDATE_LOCATION_KEY_ADOPT_LATTER_LOCATION, adoptLatterLocation);
 			sendBroadcast(intent);
+
+			// 最新の位置情報の保持
+			latestLocation = candidateLocation;
 		}
 	}
 
@@ -704,5 +719,9 @@ public class ColoplApplication extends DroidFuApplication implements LocationLis
 		}
 		*/
 	    return false;
+	}
+
+	public Location getLatestLocation() {
+		return latestLocation;
 	}
 }
